@@ -3,7 +3,26 @@
  * knob turns by it, and a theme can draw a fader track that fills to it.
  * Optional: an app that renders --value server-side (or has its own
  * control code) can leave this out. See CONTRACT.md "Mixing-console
- * primitives". */
+ * primitives".
+ *
+ * Exposes window.ftlControls.init(root) for dynamically inserted fragments
+ * and hooks htmx:after:swap (HTMX 4) / htmx:afterSwap (HTMX 2) automatically. */
+(function () {
+  var inits = [];
+  function all(root, sel) {
+    root = root && root.querySelectorAll ? root : document;
+    var list = Array.prototype.slice.call(root.querySelectorAll(sel));
+    if (root.matches && root.matches(sel)) list.unshift(root);
+    return list;
+  }
+  function init(root) {
+    for (var i = 0; i < inits.length; i++) inits[i](root);
+  }
+  window.ftlControls = { init: init, _reg: function (fn) { inits.push(fn); fn(document); }, _all: all };
+  document.addEventListener("htmx:after:swap", function (e) { init(e.target); });
+  document.addEventListener("htmx:afterSwap", function (e) { init(e.target); });
+})();
+
 (function () {
   var SEL = ".knob input, input.fader, input.is-bipolar";
   function sync(input) {
@@ -12,7 +31,7 @@
     host.style.setProperty("--value", max > min ? ((input.value - min) / (max - min)).toFixed(4) : "0");
   }
   document.addEventListener("input", function (e) { if (e.target.matches(SEL)) sync(e.target); });
-  document.querySelectorAll(SEL).forEach(sync);
+  window.ftlControls._reg(function (root) { window.ftlControls._all(root, SEL).forEach(sync); });
 })();
 
 /* Knobs turn by dragging up and down, the way hardware-style rotaries are
@@ -109,7 +128,9 @@
     if (region.matches(".waveform-window")) { var t = target(wf); if (t) view(t, +region.style.getPropertyValue("--start"), +region.style.getPropertyValue("--end"), true); }
     else if (wf) outOfView(wf);
   });
-  document.querySelectorAll(".waveform-region").forEach(function (r) { sync(r); });
+  window.ftlControls._reg(function (root) {
+    window.ftlControls._all(root, ".waveform-region").forEach(function (r) { sync(r); });
+  });
   // A marker button with data-time (seconds) seeks there.
   document.addEventListener("click", function (e) {
     var m = e.target.closest && e.target.closest("button.waveform-marker[data-time]");
@@ -225,7 +246,9 @@
       el.innerHTML = out.join("");
     });
   }
-  document.querySelectorAll(".waveform[id]").forEach(function (wf) { var v = win(wf); ruler(wf, v[0], v[1], +(seekOf(wf) || {}).min || 0, seekOf(wf) ? (seekOf(wf).max === "" ? 100 : +seekOf(wf).max) : 1); });
+  window.ftlControls._reg(function (root) {
+    window.ftlControls._all(root, ".waveform[id]").forEach(function (wf) { var v = win(wf); ruler(wf, v[0], v[1], +(seekOf(wf) || {}).min || 0, seekOf(wf) ? (seekOf(wf).max === "" ? 100 : +seekOf(wf).max) : 1); });
+  });
   // Zoom buttons: <div class="waveform-zoom" data-for="id"><button data-zoom="in|out|reset|fit|select">.
   document.addEventListener("click", function (e) {
     var btn = e.target.closest && e.target.closest(".waveform-zoom [data-zoom]");

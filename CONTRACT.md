@@ -157,8 +157,9 @@ hardcoding a list or scraping CSS comments.
   "full layout requires the app shell") instead of a user discovering the
   gap by linking the theme and wondering why LCARS looks like a recolored
   default page.
-- **`variants` lists the theme's sub-themes** (`id`, `label`) — see
-  "Palette variants". Offer each in the picker beneath its theme.
+- **`variants` lists the theme's sub-themes** (`id`, `label`, plus `tint` as a
+  6-digit `#rrggbb` hex when the theme declares `tint`) — see "Palette variants".
+  Offer each in the picker beneath its theme.
 - **`tint` describes the theme's user-chosen colour**, if it has one —
   see "Theme tint". When present, your appearance settings **must**
   offer it.

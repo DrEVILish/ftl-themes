@@ -57,4 +57,13 @@ assert "getComputedStyle(html)" in (ROOT / "assets/js/foldable.js").read_text()
 assert "window.viewport" not in (ROOT / "assets/js/foldable.js").read_text()
 assert "window.ftlAppReady" in (ROOT / "assets/js/boot.js").read_text()
 assert "prefers-reduced-motion" in (ROOT / "core/components/experience.css").read_text()
+aero_variants = {v["id"]: v for v in by_slug["win7-aero"]["variants"]}
+assert aero_variants["twilight"]["tint"] == "#0046ad"
+assert aero_variants["frost"]["tint"] == "#fcfcfc"
+assert all(len(v.get("tint", "")) == 7 and v["tint"].startswith("#") for v in aero_variants.values())
+core_dist = (ROOT / "dist/core.css").read_text()
+for needle in (".progress.is-indeterminate", ".progress-bar.is-indeterminate", ".columns.is-sidebar", ".scroll.is-viewport"):
+    assert needle in core_dist, f"missing {needle} in dist/core.css"
+controls_js = (ROOT / "assets/js/controls.js").read_text()
+assert "window.ftlControls" in controls_js and "htmx:after:swap" in controls_js and "htmx:afterSwap" in controls_js
 print("feature extension checks passed (Windows and iOS theme families)")

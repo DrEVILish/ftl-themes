@@ -81,3 +81,44 @@ assert.match(layout, /env\(viewport-segment-right 0 0\)/);
 assert.match(layout, /env\(viewport-segment-bottom 0 0\)/);
 assert.match(layout, /\.app-rail\s*\{\s*display:\s*none !important/);
 console.log('foldable CSS guard checks passed (PWA segment layouts and hinge clearance)');
+
+// controls.js: window.ftlControls.init(root) and htmx:after:swap sync dynamically inserted controls.
+{
+  const docListeners = new Map();
+  const makeFader = (value, min = '0', max = '100') => {
+    const props = {};
+    return {
+      value: String(value), min, max,
+      matches: (sel) => sel.includes('input.fader'),
+      closest: () => null,
+      style: { setProperty: (k, v) => { props[k] = v; } },
+      _props: props,
+    };
+  };
+  const swappedFader = makeFader(25);
+  const fragment = {
+    matches: () => false,
+    querySelectorAll: (sel) => sel.includes('input.fader') ? [swappedFader] : [],
+  };
+  const ctx = {
+    document: {
+      documentElement: { classList: { add() {}, remove() {} } },
+      querySelectorAll: () => [],
+      addEventListener: (type, fn) => {
+        if (!docListeners.has(type)) docListeners.set(type, []);
+        docListeners.get(type).push(fn);
+      },
+    },
+    window: {},
+    Event: class { constructor(type) { this.type = type; } },
+    CustomEvent: class { constructor(type, opts) { this.type = type; this.detail = opts?.detail; } },
+  };
+  vm.runInNewContext(fs.readFileSync(new URL('../assets/js/controls.js', import.meta.url), 'utf8'), ctx);
+  assert.equal(typeof ctx.window.ftlControls?.init, 'function');
+  for (const fn of docListeners.get('htmx:after:swap') || []) fn({ target: fragment });
+  assert.equal(swappedFader._props['--value'], '0.2500');
+  swappedFader.value = '75';
+  ctx.window.ftlControls.init(fragment);
+  assert.equal(swappedFader._props['--value'], '0.7500');
+  console.log('controls.js HTMX swap and init checks passed');
+}

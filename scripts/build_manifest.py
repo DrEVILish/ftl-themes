@@ -96,6 +96,24 @@ def root_tokens(src, slug):
     return out
 
 
+def variant_tokens(src, slug):
+    """variant_id -> {--name: value} from unconditional
+    html[data-theme="<slug>"][data-variant="<id>"] blocks."""
+    pat = re.compile(r'^html\[data-theme="%s"\]\[data-variant="([^"]+)"\]$' % re.escape(slug))
+    out = {}
+    for rule in cssparse.rules(src):
+        if not cssparse.unconditional(rule.context):
+            continue
+        for sel in rule.selector.split(","):
+            m = pat.match(sel.strip())
+            if m:
+                bucket = out.setdefault(m.group(1), {})
+                for name, value in cssparse.declarations(rule.body):
+                    if name.startswith("--"):
+                        bucket[name] = value
+    return out
+
+
 def resolve_color(tokens, value, depth=0):
     """parse_color, following var(--…) chains through tokens."""
     if depth > 6:
@@ -198,6 +216,16 @@ def write_manifest():
         # Theme tint (CONTRACT.md "Theme tint"): `Tint: --token #default Label`.
         tm = re.match(r"(--[a-z0-9-]+)\s+(#[0-9a-fA-F]{6})\s*(.*)$", header_field(src, "Tint"))
         tint = {"token": tm.group(1), "default": tm.group(2).lower(), "label": tm.group(3) or "Tint"} if tm else None
+        if tint and variants:
+            vtoks = variant_tokens(inherited, slug)
+            base_toks = root_tokens(inherited, slug)
+            for v in variants:
+                merged = {**base_toks, **vtoks.get(v["id"], {})}
+                c = resolve_color(merged, merged.get(tint["token"], ""))
+                if c is not None:
+                    v["tint"] = "#%02x%02x%02x" % (int(round(c[0])), int(round(c[1])), int(round(c[2])))
+                else:
+                    v["tint"] = tint["default"]
         full_src = inherited
         own_classes = component_classes(full_src)
         overrides = icon_ids(os.path.join(os.path.dirname(path), "icons.svg"))

@@ -6,6 +6,14 @@ changes are called out explicitly here.
 ## Unreleased
 
 ### Added
+- `.progress.is-indeterminate` and `.progress-bar.is-indeterminate` (animated sweeping bar for
+  `div`-based progress indicators, matching native `progress.progress:indeterminate`), plus
+  CSP-friendly layout/scroll presets `.columns.is-sidebar` (`--columns-sidebar`, default
+  `14rem minmax(0, 1fr)`) and `.scroll.is-viewport` (`--scroll-viewport-max`, default `75vh`).
+- Per-variant `#rrggbb` `tint` defaults in `dist/themes.json` for tint-enabled themes (e.g.
+  `win7-aero` variants now expose their resolved hex tint directly for `<input type="color">`).
+- `window.ftlControls.init(root)` in `assets/js/controls.js` for idempotent re-sync of dynamically
+  inserted controls, plus automatic `htmx:after:swap` (HTMX 4) and `htmx:afterSwap` (HTMX 2) hooks.
 - `.dropdown-item.is-danger`, `.field-row.is-wrap` (wrapping label, hint under it in the row),
   `label.switch` with a `.switch-label` (a form checkbox switch with its text), and display-only
   `.waveform.is-static` (no hover preview, no seeking).
