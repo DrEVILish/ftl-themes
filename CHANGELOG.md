@@ -6,6 +6,16 @@ changes are called out explicitly here.
 ## Unreleased
 
 ### Added
+- Remaining top-10 UI library parity primitives (CSS-first): `.scroll.has-shadows` (scroll-driven
+  overflow edge shadows), `.tour-spotlight` / `.tour-popover` / `.tour-footer` (guided tour /
+  coachmark spotlight), `.rating.is-half` (interactive half-star rating), `.combobox.is-multi`
+  (multi-select & tree-select composition), and `.color-picker` (2D SV plane + hue/alpha sliders).
+- Five new themes (catalogue now **54 themes / 49 variants**):
+  - `xbox` (`game-ui`, 2000s — Official Xbox WindowBlinds 2002 measured palette)
+  - `editorial` (`design-system` — Paper default + `sepia` & `dark` Night Ink E-Ink variants)
+  - `neobrutalism` (`design-system` — bold 2px frames & hard offset shadows, light + `dark`)
+  - `adwaita` (`os-shell`, 2020s — GNOME / libadwaita Linux desktop, light + `dark`)
+  - `gameboy` (`handheld-device`, 1990s — Game Boy DMG-01 4-shade olive LCD)
 - Top-10 UI library parity & specialist components (CSS-first, Baseline 2024):
   - Forms (`core/components/forms.css`): `.fab-dial` (Speed Dial expandable FAB), `.strength-meter`
     (4-segment password strength meter), `.transfer` (dual-list shuttle).

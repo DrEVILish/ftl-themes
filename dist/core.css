@@ -4059,6 +4059,16 @@ input[type="color"] { min-block-size: var(--tap-min); min-inline-size: var(--tap
    <div class="scroll" style="--scroll-max: 12rem">. */
 .scroll { max-block-size: var(--scroll-max, none); }
 .scroll.is-viewport { --scroll-max: var(--scroll-viewport-max, 75vh); }
+/* Scroll-driven overflow shadows (progressive enhancement): fades in subtle
+   top/bottom edge shadows only while content is scrolled past the edge. */
+@keyframes scroll-shadow-top { from { box-shadow: inset 0 0 0 transparent; } to { box-shadow: inset 0 10px 10px -10px rgb(0 0 0 / 0.35); } }
+@supports (animation-timeline: scroll()) {
+  .scroll.has-shadows {
+    animation: scroll-shadow-top linear both;
+    animation-timeline: scroll(self block);
+    animation-range: 0 24px;
+  }
+}
 
 /* A table's own horizontal scroller, so a wide table scrolls inside its
    panel, card or modal instead of being cut off or widening the page. */
@@ -7839,6 +7849,62 @@ button.color-dot:focus-visible { outline: 2px solid var(--focus); outline-offset
 @media (max-width: 640px) {
   .transfer { grid-template-columns: minmax(0, 1fr); }
   .transfer-actions { flex-direction: row; justify-content: center; }
+}
+
+/* --- .rating.is-half — Interactive half-star rating -------------------------
+ * Uses 10 radio+label pairs (values 5.0 down to 0.5 in RTL/row-reverse order);
+ * odd/even labels clip to left and right star halves. */
+.rating.is-half > label { inline-size: 0.65em; overflow: hidden; }
+.rating.is-half > label:nth-of-type(odd) { padding-inline-start: 0; }
+.rating.is-half > label:nth-of-type(even) { padding-inline-end: 0; }
+
+/* --- .combobox.is-multi & tree-select composition --------------------------- */
+.combobox.is-multi > .tag-input { inline-size: 100%; }
+.combobox > .listbox .tree { padding: var(--space-2xs); }
+
+/* --- .color-picker — 2D SV plane + hue/alpha sliders ------------------------
+ * Set --picker-hue (0..360) and --picker-x / --picker-y (0%..100%) on .color-picker. */
+.color-picker {
+  display: grid;
+  gap: var(--space-xs);
+  inline-size: min(100%, 16rem);
+  padding: var(--space-xs);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.color-plane {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border-radius: calc(var(--radius) * 0.75);
+  background:
+    linear-gradient(180deg, transparent, #000),
+    linear-gradient(90deg, #fff, hsl(var(--picker-hue, 210) 100% 50%));
+  border: 1px solid var(--hairline);
+  cursor: crosshair;
+}
+.color-plane::after {
+  content: "";
+  position: absolute;
+  left: var(--picker-x, 70%);
+  top: var(--picker-y, 30%);
+  inline-size: 0.85rem;
+  block-size: 0.85rem;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.6);
+  translate: -50% -50%;
+  pointer-events: none;
+}
+.color-hue {
+  inline-size: 100%;
+  background: linear-gradient(90deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+  border-radius: 999px;
+}
+.color-alpha {
+  inline-size: 100%;
+  background: linear-gradient(90deg, transparent, hsl(var(--picker-hue, 210) 100% 50%));
+  border-radius: 999px;
 }
 
 /* --- Motion ------------------------------------------------------------------ */
@@ -17116,6 +17182,36 @@ dialog.lightbox::backdrop { background: var(--overlay-bg, rgb(0 0 0 / 0.8)); }
   inset-inline-end: var(--space-l);
   inset-block-end: calc(var(--space-l) + env(safe-area-inset-bottom, 0px));
   z-index: var(--z-sticky);
+}
+
+/* --- .tour-* — Guided tour / coachmark spotlight ----------------------------
+ * Highlight a target element with .tour-spotlight (box-shadow scrim) and pair
+ * it with a .tour-popover step card. */
+.tour-spotlight {
+  position: relative;
+  z-index: var(--z-modal);
+  border-radius: var(--radius);
+  box-shadow: 0 0 0 3px var(--accent), 0 0 0 9999px var(--overlay-bg, rgb(0 0 0 / 0.55));
+}
+.tour-popover {
+  position: relative;
+  z-index: var(--z-modal);
+  inline-size: min(22rem, calc(100vw - 2rem));
+  padding: var(--space-m);
+  background: var(--popover-bg, var(--surface));
+  color: var(--text);
+  border: 1px solid var(--popover-border, var(--border));
+  border-radius: var(--popover-radius, var(--radius));
+  box-shadow: var(--popover-shadow, var(--modal-shadow, 0 12px 32px rgb(0 0 0 / 0.25)));
+}
+.tour-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  margin-block-start: var(--space-s);
+  font-size: 0.85rem;
+  color: var(--muted);
 }
 /* --- v5 tables (PLAN.md §7 editable tables and small screens, §18 advanced
  * tables, §9 #48 table in a modal) ------------------------------------------

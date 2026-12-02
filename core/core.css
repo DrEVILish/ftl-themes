@@ -3979,6 +3979,16 @@ input[type="color"] { min-block-size: var(--tap-min); min-inline-size: var(--tap
    <div class="scroll" style="--scroll-max: 12rem">. */
 .scroll { max-block-size: var(--scroll-max, none); }
 .scroll.is-viewport { --scroll-max: var(--scroll-viewport-max, 75vh); }
+/* Scroll-driven overflow shadows (progressive enhancement): fades in subtle
+   top/bottom edge shadows only while content is scrolled past the edge. */
+@keyframes scroll-shadow-top { from { box-shadow: inset 0 0 0 transparent; } to { box-shadow: inset 0 10px 10px -10px rgb(0 0 0 / 0.35); } }
+@supports (animation-timeline: scroll()) {
+  .scroll.has-shadows {
+    animation: scroll-shadow-top linear both;
+    animation-timeline: scroll(self block);
+    animation-range: 0 24px;
+  }
+}
 
 /* A table's own horizontal scroller, so a wide table scrolls inside its
    panel, card or modal instead of being cut off or widening the page. */

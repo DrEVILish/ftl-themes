@@ -219,7 +219,7 @@ For an app that keeps its own markup and only wants a theme's palette,
 `dist/tokens.css` holds every theme's tokens in one file: each theme's own
 `html[data-theme="slug"]` token blocks (palette variants included), its
 `@font-face` rules and its element-level rules (heading treatments and the
-like), scoped so 49 themes' worth of rules never collide. It contains **no
+like), scoped so 54 themes' worth of rules never collide. It contains **no
 component or app-shell rules**, so the whole file is still smaller
 than a handful of full bundles.
 
@@ -2190,7 +2190,7 @@ scaffold, `scripts/build.sh`, `scripts/check.sh`.
 
 ## Theme index
 
-49 themes currently ship (have a `themes/<slug>/` folder built by
+54 themes currently ship (have a `themes/<slug>/` folder built by
 `scripts/build.sh`). `aperture`, `cue-lab`, `material`, `nerv`, `pipboy`,
 `steampunk` and `tron` were restored from the old pending-reference archive
 in v4; they have no `references/<slug>/` screenshots yet, so their fidelity

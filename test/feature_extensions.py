@@ -89,9 +89,14 @@ for needle in (
     ".job-list",
     ".worker-strip",
     ".timeline.is-alternate",
+    ".scroll.has-shadows",
+    ".tour-spotlight",
+    ".rating.is-half",
+    ".combobox.is-multi",
+    ".color-picker",
 ):
     assert needle in core_dist, f"missing {needle} in dist/core.css"
-for slug in ("fluent", "minimal", "catppuccin"):
+for slug in ("fluent", "minimal", "catppuccin", "xbox", "editorial", "neobrutalism", "adwaita", "gameboy"):
     assert slug in by_slug, f"missing theme {slug} in dist/themes.json"
 controls_js = (ROOT / "assets/js/controls.js").read_text()
 assert "window.ftlControls" in controls_js and "htmx:after:swap" in controls_js and "htmx:afterSwap" in controls_js

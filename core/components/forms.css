@@ -904,6 +904,62 @@ button.color-dot:focus-visible { outline: 2px solid var(--focus); outline-offset
   .transfer-actions { flex-direction: row; justify-content: center; }
 }
 
+/* --- .rating.is-half — Interactive half-star rating -------------------------
+ * Uses 10 radio+label pairs (values 5.0 down to 0.5 in RTL/row-reverse order);
+ * odd/even labels clip to left and right star halves. */
+.rating.is-half > label { inline-size: 0.65em; overflow: hidden; }
+.rating.is-half > label:nth-of-type(odd) { padding-inline-start: 0; }
+.rating.is-half > label:nth-of-type(even) { padding-inline-end: 0; }
+
+/* --- .combobox.is-multi & tree-select composition --------------------------- */
+.combobox.is-multi > .tag-input { inline-size: 100%; }
+.combobox > .listbox .tree { padding: var(--space-2xs); }
+
+/* --- .color-picker — 2D SV plane + hue/alpha sliders ------------------------
+ * Set --picker-hue (0..360) and --picker-x / --picker-y (0%..100%) on .color-picker. */
+.color-picker {
+  display: grid;
+  gap: var(--space-xs);
+  inline-size: min(100%, 16rem);
+  padding: var(--space-xs);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.color-plane {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border-radius: calc(var(--radius) * 0.75);
+  background:
+    linear-gradient(180deg, transparent, #000),
+    linear-gradient(90deg, #fff, hsl(var(--picker-hue, 210) 100% 50%));
+  border: 1px solid var(--hairline);
+  cursor: crosshair;
+}
+.color-plane::after {
+  content: "";
+  position: absolute;
+  left: var(--picker-x, 70%);
+  top: var(--picker-y, 30%);
+  inline-size: 0.85rem;
+  block-size: 0.85rem;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.6);
+  translate: -50% -50%;
+  pointer-events: none;
+}
+.color-hue {
+  inline-size: 100%;
+  background: linear-gradient(90deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+  border-radius: 999px;
+}
+.color-alpha {
+  inline-size: 100%;
+  background: linear-gradient(90deg, transparent, hsl(var(--picker-hue, 210) 100% 50%));
+  border-radius: 999px;
+}
+
 /* --- Motion ------------------------------------------------------------------ */
 @media (prefers-reduced-motion: no-preference) {
   html:not([data-motion="reduced"]) :is(.btn-split-toggle > .icon) { transition: rotate 0.15s ease; }
