@@ -806,6 +806,104 @@ button.color-dot:focus-visible { outline: 2px solid var(--focus); outline-offset
 }
 .file-list > li.is-error:dir(rtl) { box-shadow: inset -0.2rem 0 0 var(--danger); }
 
+/* --- .fab-dial — Speed Dial / expandable FAB menu ---------------------------
+ * Pure CSS via <details class="fab-dial"><summary class="fab">+</summary>
+ * <div class="fab-dial-actions">...</div></details>. Stacks upward by default;
+ * .is-horizontal fans out along the inline axis. */
+.fab-dial {
+  position: fixed;
+  inset-inline-end: var(--fab-inset, var(--space-l));
+  inset-block-end: calc(var(--fab-inset, var(--space-l)) + env(safe-area-inset-bottom, 0px));
+  z-index: var(--z-sticky);
+  display: inline-flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: var(--space-xs);
+}
+.fab-dial.is-horizontal { flex-direction: row-reverse; }
+.fab-dial > summary.fab {
+  position: static;
+  list-style: none;
+  cursor: var(--cursor-pointer, pointer);
+}
+.fab-dial > summary.fab::-webkit-details-marker { display: none; }
+.fab-dial-actions {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: var(--space-xs);
+}
+.fab-dial.is-horizontal > .fab-dial-actions { flex-direction: row-reverse; }
+.fab-dial:not([open]) > .fab-dial-actions { display: none; }
+
+/* --- .strength-meter — 4-segment password strength meter --------------------
+ * <div class="strength-meter" data-strength="1..4" role="meter" aria-valuemin="0"
+ *      aria-valuemax="4" aria-valuenow="3"><span></span><span></span><span></span><span></span></div> */
+.strength-meter {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3xs, 0.25rem);
+  margin-block-start: var(--space-3xs, 0.25rem);
+}
+.strength-meter > span {
+  block-size: var(--strength-meter-height, 0.3rem);
+  border-radius: var(--radius);
+  background: var(--strength-meter-track, var(--surface-2));
+  border: 1px solid var(--hairline);
+}
+.strength-meter[data-strength="1"] > span:nth-child(-n + 1) { background: var(--danger); border-color: var(--danger); }
+.strength-meter[data-strength="2"] > span:nth-child(-n + 2) { background: var(--warning); border-color: var(--warning); }
+.strength-meter[data-strength="3"] > span:nth-child(-n + 3) { background: var(--accent); border-color: var(--accent); }
+.strength-meter[data-strength="4"] > span:nth-child(-n + 4) { background: var(--success); border-color: var(--success); }
+
+/* --- .transfer — Dual-list shuttle (Transfer / PickList) --------------------
+ * Two .transfer-pane columns separated by .transfer-actions; stacks vertically
+ * below 640px so touch devices don't squeeze two lists side by side. */
+.transfer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: var(--space-s);
+  align-items: stretch;
+}
+.transfer-pane {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  min-block-size: var(--transfer-min-height, 14rem);
+  max-block-size: var(--transfer-max-height, 24rem);
+  background: var(--transfer-bg, var(--surface));
+  border: 1px solid var(--transfer-border, var(--border));
+  border-radius: var(--transfer-radius, var(--radius));
+  overflow: hidden;
+}
+.transfer-pane > .transfer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-s);
+  background: var(--surface-2);
+  border-block-end: 1px solid var(--hairline);
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+.transfer-pane > .list {
+  flex: 1 1 auto;
+  overflow: auto;
+  border: 0;
+  border-radius: 0;
+}
+.transfer-actions {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-2xs);
+}
+@media (max-width: 640px) {
+  .transfer { grid-template-columns: minmax(0, 1fr); }
+  .transfer-actions { flex-direction: row; justify-content: center; }
+}
+
 /* --- Motion ------------------------------------------------------------------ */
 @media (prefers-reduced-motion: no-preference) {
   html:not([data-motion="reduced"]) :is(.btn-split-toggle > .icon) { transition: rotate 0.15s ease; }

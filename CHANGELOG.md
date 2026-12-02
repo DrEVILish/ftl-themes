@@ -6,6 +6,22 @@ changes are called out explicitly here.
 ## Unreleased
 
 ### Added
+- Top-10 UI library parity & specialist components (CSS-first, Baseline 2024):
+  - Forms (`core/components/forms.css`): `.fab-dial` (Speed Dial expandable FAB), `.strength-meter`
+    (4-segment password strength meter), `.transfer` (dual-list shuttle).
+  - Surfaces (`core/components/surfaces.css`): `.hover-card`, `.compare` (before/after image
+    comparison slider synced by `controls.js`), `dialog.lightbox`, `.masonry`, `.watermark`,
+    `.spoiler` (pure-CSS expandable clamp), `.marquee`, `.scroll-progress` (scroll-driven), and
+    `.back-to-top`.
+  - Prose (`core/components/prose.css`): `.diff` / `.diff.is-split` (unified & side-by-side diff
+    viewer) and `.inspector` (collapsible JSON/object tree).
+  - Live & specialist (`core/components/live.css`): `.match-score` (confidence meter),
+    `.reconcile-row` (side-by-side entity reconciliation), `.job-list` / `.job` (async background
+    task cards), and `.worker-strip` / `.worker-pip` (queue/worker monitor).
+  - Instruments (`core/components/instruments.css`): `.timeline.is-alternate`.
+- Three new `design-system` themes (catalogue now 49 themes / 45 variants): `fluent` (Windows 11
+  Fluent 2 light + `dark`), `minimal` (modern neutral monochrome light + `dark`), and `catppuccin`
+  (Mocha default + `latte`, `frappe`, `macchiato`).
 - Multi-foldable & multi-screen layout support across both installed PWAs and regular browsers
   (dual-segment book/tabletop, tri-fold 3-segment `horizontal-viewport-segments: 3` /
   `vertical-viewport-segments: 3`, segment-aware `.master-detail`, `.columns`, `.modal-overlay`,

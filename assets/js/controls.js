@@ -30,8 +30,21 @@
     var min = +input.min || 0, max = input.max === "" ? 100 : +input.max;
     host.style.setProperty("--value", max > min ? ((input.value - min) / (max - min)).toFixed(4) : "0");
   }
-  document.addEventListener("input", function (e) { if (e.target.matches(SEL)) sync(e.target); });
-  window.ftlControls._reg(function (root) { window.ftlControls._all(root, SEL).forEach(sync); });
+  function syncCompare(input) {
+    var host = input.closest(".compare");
+    if (!host) return;
+    var min = +input.min || 0, max = input.max === "" ? 100 : +input.max;
+    var pct = max > min ? ((input.value - min) / (max - min)) * 100 : 50;
+    host.style.setProperty("--pos", pct.toFixed(2) + "%");
+  }
+  document.addEventListener("input", function (e) {
+    if (e.target.matches(SEL)) sync(e.target);
+    else if (e.target.matches(".compare > input.compare-range")) syncCompare(e.target);
+  });
+  window.ftlControls._reg(function (root) {
+    window.ftlControls._all(root, SEL).forEach(sync);
+    window.ftlControls._all(root, ".compare > input.compare-range").forEach(syncCompare);
+  });
 })();
 
 /* Knobs turn by dragging up and down, the way hardware-style rotaries are

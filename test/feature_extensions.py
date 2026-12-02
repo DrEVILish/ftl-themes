@@ -71,8 +71,28 @@ for needle in (
     ".table.is-stacked-md",
     ".app-bar .nav-collapse[open] > .nav",
     "(pointer: coarse)",
+    ".fab-dial",
+    ".strength-meter",
+    ".transfer",
+    ".hover-card",
+    ".compare",
+    "dialog.lightbox",
+    ".masonry",
+    ".watermark",
+    ".spoiler",
+    ".marquee",
+    ".scroll-progress",
+    ".diff.is-split",
+    ".inspector",
+    ".match-score",
+    ".reconcile-row",
+    ".job-list",
+    ".worker-strip",
+    ".timeline.is-alternate",
 ):
     assert needle in core_dist, f"missing {needle} in dist/core.css"
+for slug in ("fluent", "minimal", "catppuccin"):
+    assert slug in by_slug, f"missing theme {slug} in dist/themes.json"
 controls_js = (ROOT / "assets/js/controls.js").read_text()
 assert "window.ftlControls" in controls_js and "htmx:after:swap" in controls_js and "htmx:afterSwap" in controls_js
 print("feature extension checks passed (Windows and iOS theme families)")

@@ -294,3 +294,222 @@ html[data-motion="reduced"] .card.has-media > * { animation: none; }
 @media (forced-colors: active) {
   .btn-brand { border-color: ButtonText; }
 }
+
+/* --- .hover-card — Rich preview card on hover / focus-within ---------------- */
+.hover-card {
+  position: relative;
+  display: inline-block;
+}
+.hover-card-panel {
+  position: absolute;
+  inset-inline-start: 0;
+  top: 100%;
+  margin-block-start: var(--space-2xs);
+  z-index: var(--z-popover);
+  inline-size: var(--hover-card-width, 18rem);
+  max-inline-size: min(90vw, 24rem);
+  padding: var(--space-s);
+  background: var(--popover-bg, var(--surface));
+  color: var(--text);
+  border: 1px solid var(--popover-border, var(--border));
+  border-radius: var(--popover-radius, var(--radius));
+  box-shadow: var(--popover-shadow, var(--panel-shadow, 0 8px 24px rgb(0 0 0 / 0.2)));
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.hover-card:is(:hover, :focus-within) > .hover-card-panel {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="reduced"]) .hover-card-panel {
+    transition: opacity 0.15s ease 0.12s, visibility 0.15s ease 0.12s;
+  }
+}
+
+/* --- .compare — Before/after image comparison slider ------------------------
+ * Pure CSS via --pos (0%..100%, synced from <input type="range" class="compare-range">
+ * by controls.js or set inline). Full keyboard & touch support. */
+.compare {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  border-radius: var(--compare-radius, var(--radius));
+  border: 1px solid var(--border);
+  user-select: none;
+}
+.compare > :is(.compare-before, .compare-after) {
+  grid-area: 1 / 1;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  display: block;
+}
+.compare > .compare-after {
+  clip-path: inset(0 calc(100% - var(--pos, 50%)) 0 0);
+}
+.compare::after {
+  content: "";
+  grid-area: 1 / 1;
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: var(--pos, 50%);
+  inline-size: 2px;
+  background: var(--compare-divider, var(--accent));
+  pointer-events: none;
+}
+.compare-range {
+  grid-area: 1 / 1;
+  position: relative;
+  z-index: var(--z-raised);
+  margin: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  opacity: 0;
+  cursor: ew-resize;
+}
+
+/* --- dialog.lightbox — Native full-bleed image preview ---------------------- */
+dialog.lightbox {
+  max-inline-size: min(94vw, 72rem);
+  max-block-size: 92dvh;
+  padding: 0;
+  background: var(--modal-bg, var(--surface));
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+dialog.lightbox::backdrop { background: var(--overlay-bg, rgb(0 0 0 / 0.8)); }
+.lightbox-stage {
+  display: grid;
+  place-items: center;
+  max-block-size: calc(92dvh - 3.5rem);
+  overflow: auto;
+  background: var(--bg);
+}
+.lightbox-stage > img { max-inline-size: 100%; max-block-size: calc(92dvh - 3.5rem); object-fit: contain; display: block; }
+.lightbox-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s);
+  padding: var(--space-xs) var(--space-s);
+  border-block-start: 1px solid var(--hairline);
+  font-size: 0.85rem;
+}
+
+/* --- .masonry — Multi-column masonry layout --------------------------------- */
+.masonry {
+  columns: var(--masonry-min, 16rem);
+  column-gap: var(--masonry-gap, var(--space-m));
+}
+.masonry > * {
+  break-inside: avoid;
+  margin-block-end: var(--masonry-gap, var(--space-m));
+}
+
+/* --- .watermark — Non-interactive overlay text/pattern ---------------------- */
+.watermark {
+  position: relative;
+}
+.watermark::after {
+  content: attr(data-watermark);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: var(--watermark-size, 2rem);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--watermark-fg, var(--muted));
+  opacity: var(--watermark-opacity, 0.14);
+  rotate: var(--watermark-angle, -24deg);
+  pointer-events: none;
+  user-select: none;
+  overflow: hidden;
+}
+
+/* --- .spoiler — Pure-CSS expandable clamp -----------------------------------
+ * <div class="spoiler"><input type="checkbox" id="sp1" class="spoiler-check">
+ * <div class="spoiler-body">...</div><label for="sp1" class="spoiler-toggle"></label></div> */
+.spoiler { position: relative; }
+.spoiler-check { position: absolute; inline-size: 1px; block-size: 1px; opacity: 0; pointer-events: none; }
+.spoiler-body {
+  max-block-size: var(--spoiler-max, 6rem);
+  overflow: hidden;
+  mask-image: linear-gradient(180deg, #000 55%, transparent);
+}
+.spoiler-check:checked ~ .spoiler-body {
+  max-block-size: none;
+  mask-image: none;
+}
+.spoiler-toggle {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--tap-min, 24px);
+  margin-block-start: var(--space-2xs);
+  color: var(--link, var(--accent));
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: var(--cursor-pointer, pointer);
+}
+.spoiler-toggle::before { content: var(--spoiler-more, "Show more"); }
+.spoiler-check:checked ~ .spoiler-toggle::before { content: var(--spoiler-less, "Show less"); }
+
+/* --- .marquee — Seamless infinite ticker with reduced-motion fallback ------- */
+.marquee {
+  display: flex;
+  overflow: hidden;
+  gap: var(--marquee-gap, var(--space-l));
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+.marquee-track {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--marquee-gap, var(--space-l));
+  min-inline-size: 100%;
+}
+@keyframes marquee-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(calc(-100% - var(--marquee-gap, var(--space-l)))); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="reduced"], [data-motion="none"]) .marquee-track {
+    animation: marquee-scroll var(--marquee-duration, 24s) linear infinite;
+  }
+  .marquee:is(:hover, :focus-within) .marquee-track { animation-play-state: paused; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee { overflow-x: auto; mask-image: none; }
+}
+
+/* --- .scroll-progress & .back-to-top ---------------------------------------- */
+.scroll-progress {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: var(--z-sticky);
+  block-size: var(--scroll-progress-height, 3px);
+  background: var(--scroll-progress-fg, var(--accent));
+  transform-origin: 0 50%;
+  scale: 0 1;
+  pointer-events: none;
+}
+@keyframes scroll-progress-grow { from { scale: 0 1; } to { scale: 1 1; } }
+@supports (animation-timeline: scroll()) {
+  .scroll-progress {
+    animation: scroll-progress-grow linear both;
+    animation-timeline: scroll(root block);
+  }
+}
+.back-to-top {
+  position: fixed;
+  inset-inline-end: var(--space-l);
+  inset-block-end: calc(var(--space-l) + env(safe-area-inset-bottom, 0px));
+  z-index: var(--z-sticky);
+}

@@ -7743,6 +7743,104 @@ button.color-dot:focus-visible { outline: 2px solid var(--focus); outline-offset
 }
 .file-list > li.is-error:dir(rtl) { box-shadow: inset -0.2rem 0 0 var(--danger); }
 
+/* --- .fab-dial — Speed Dial / expandable FAB menu ---------------------------
+ * Pure CSS via <details class="fab-dial"><summary class="fab">+</summary>
+ * <div class="fab-dial-actions">...</div></details>. Stacks upward by default;
+ * .is-horizontal fans out along the inline axis. */
+.fab-dial {
+  position: fixed;
+  inset-inline-end: var(--fab-inset, var(--space-l));
+  inset-block-end: calc(var(--fab-inset, var(--space-l)) + env(safe-area-inset-bottom, 0px));
+  z-index: var(--z-sticky);
+  display: inline-flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: var(--space-xs);
+}
+.fab-dial.is-horizontal { flex-direction: row-reverse; }
+.fab-dial > summary.fab {
+  position: static;
+  list-style: none;
+  cursor: var(--cursor-pointer, pointer);
+}
+.fab-dial > summary.fab::-webkit-details-marker { display: none; }
+.fab-dial-actions {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: var(--space-xs);
+}
+.fab-dial.is-horizontal > .fab-dial-actions { flex-direction: row-reverse; }
+.fab-dial:not([open]) > .fab-dial-actions { display: none; }
+
+/* --- .strength-meter — 4-segment password strength meter --------------------
+ * <div class="strength-meter" data-strength="1..4" role="meter" aria-valuemin="0"
+ *      aria-valuemax="4" aria-valuenow="3"><span></span><span></span><span></span><span></span></div> */
+.strength-meter {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3xs, 0.25rem);
+  margin-block-start: var(--space-3xs, 0.25rem);
+}
+.strength-meter > span {
+  block-size: var(--strength-meter-height, 0.3rem);
+  border-radius: var(--radius);
+  background: var(--strength-meter-track, var(--surface-2));
+  border: 1px solid var(--hairline);
+}
+.strength-meter[data-strength="1"] > span:nth-child(-n + 1) { background: var(--danger); border-color: var(--danger); }
+.strength-meter[data-strength="2"] > span:nth-child(-n + 2) { background: var(--warning); border-color: var(--warning); }
+.strength-meter[data-strength="3"] > span:nth-child(-n + 3) { background: var(--accent); border-color: var(--accent); }
+.strength-meter[data-strength="4"] > span:nth-child(-n + 4) { background: var(--success); border-color: var(--success); }
+
+/* --- .transfer — Dual-list shuttle (Transfer / PickList) --------------------
+ * Two .transfer-pane columns separated by .transfer-actions; stacks vertically
+ * below 640px so touch devices don't squeeze two lists side by side. */
+.transfer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: var(--space-s);
+  align-items: stretch;
+}
+.transfer-pane {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  min-block-size: var(--transfer-min-height, 14rem);
+  max-block-size: var(--transfer-max-height, 24rem);
+  background: var(--transfer-bg, var(--surface));
+  border: 1px solid var(--transfer-border, var(--border));
+  border-radius: var(--transfer-radius, var(--radius));
+  overflow: hidden;
+}
+.transfer-pane > .transfer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-s);
+  background: var(--surface-2);
+  border-block-end: 1px solid var(--hairline);
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+.transfer-pane > .list {
+  flex: 1 1 auto;
+  overflow: auto;
+  border: 0;
+  border-radius: 0;
+}
+.transfer-actions {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-2xs);
+}
+@media (max-width: 640px) {
+  .transfer { grid-template-columns: minmax(0, 1fr); }
+  .transfer-actions { flex-direction: row; justify-content: center; }
+}
+
 /* --- Motion ------------------------------------------------------------------ */
 @media (prefers-reduced-motion: no-preference) {
   html:not([data-motion="reduced"]) :is(.btn-split-toggle > .icon) { transition: rotate 0.15s ease; }
@@ -9508,6 +9606,35 @@ kbd.hud-pad[data-button="north"] { --hud-pad-ring: var(--hud-pad-north, var(--wa
 .countdown.is-urgent { --countdown-fg: var(--danger-text, var(--danger)); }
 .countdown.is-done { --countdown-fg: var(--muted); --countdown-glow: none; }
 
+/* --- .timeline.is-alternate — Centered alternating left/right timeline ------ */
+@media (min-width: 641px) {
+  .timeline.is-alternate {
+    position: relative;
+    padding-inline-start: 0;
+  }
+  .timeline.is-alternate::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 50%;
+    inline-size: 2px;
+    background: var(--timeline-line, var(--hairline));
+    translate: -50% 0;
+  }
+  .timeline.is-alternate > li {
+    inline-size: calc(50% - var(--space-m));
+    padding-inline-start: 0;
+  }
+  .timeline.is-alternate > li:nth-child(odd) {
+    margin-inline-end: auto;
+    text-align: end;
+  }
+  .timeline.is-alternate > li:nth-child(even) {
+    margin-inline-start: auto;
+    text-align: start;
+  }
+}
+
 /* --- Forced colours: keep the instruments legible with system colours. */
 @media (forced-colors: active) {
   :is(.gauge-dial, .gauge-arc, .compass, .clock) { --gauge-fill: Highlight; --gauge-needle: CanvasText; --gauge-hub: CanvasText; --gauge-tick: CanvasText; --gauge-track: GrayText; forced-color-adjust: none; background: Canvas; color: CanvasText; }
@@ -9986,6 +10113,116 @@ time.updated::before { content: "\21BB" / ""; font-size: 1.05em; }
 
   :root[data-motion="always"][data-alert="red"]::after { animation: alert-pulse 2s ease-in-out infinite; }
 
+
+/* --- .match-score — Entity / track-matching confidence meter ----------------
+ * <span class="match-score" data-tier="high|mid|low" style="--score: 0.92">
+ *   <span class="match-score-bar"></span><span>92%</span>
+ * </span> */
+.match-score {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.85em;
+  --_score-fg: var(--accent);
+}
+.match-score[data-tier="high"] { --_score-fg: var(--success-text, var(--success)); }
+.match-score[data-tier="mid"] { --_score-fg: var(--warning-text, var(--warning)); }
+.match-score[data-tier="low"] { --_score-fg: var(--danger-text, var(--danger)); }
+.match-score-bar {
+  position: relative;
+  inline-size: var(--match-score-width, 3.5rem);
+  block-size: 0.4rem;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--hairline);
+  overflow: hidden;
+}
+.match-score-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  inline-size: calc(clamp(0, var(--score, 0), 1) * 100%);
+  background: var(--_score-fg);
+}
+
+/* --- .reconcile-row — Source ↔ candidate side-by-side match row ------------- */
+.reconcile-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-s);
+  padding: var(--space-xs) var(--space-s);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.reconcile-source,
+.reconcile-candidate { min-inline-size: 0; }
+.reconcile-actions { display: flex; flex-wrap: wrap; gap: var(--space-2xs); }
+@media (max-width: 720px) {
+  .reconcile-row { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* --- .job-list / .job & .worker-strip — Background task & SSE queue monitor - */
+.job-list {
+  display: grid;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.job {
+  display: grid;
+  gap: var(--space-2xs);
+  padding: var(--space-xs) var(--space-s);
+  background: var(--job-bg, var(--surface));
+  border: 1px solid var(--job-border, var(--border));
+  border-inline-start: 3px solid var(--_job-accent, var(--border));
+  border-radius: var(--radius);
+}
+.job[data-state="running"] { --_job-accent: var(--accent); }
+.job[data-state="retrying"] { --_job-accent: var(--warning); }
+.job[data-state="done"] { --_job-accent: var(--success); }
+.job[data-state="error"] { --_job-accent: var(--danger); }
+.job[data-state="cancelled"] { --_job-accent: var(--muted); opacity: 0.75; }
+.job-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+}
+.job-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.worker-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-2xs) var(--space-s);
+  background: var(--surface-2);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  font-size: 0.82rem;
+}
+.worker-pip {
+  display: inline-block;
+  inline-size: 0.55rem;
+  block-size: 0.55rem;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.worker-pip[data-state="busy"] { background: var(--accent); }
+.worker-pip[data-state="idle"] { background: var(--success); }
+.worker-pip[data-state="error"] { background: var(--danger); }
 /* --- v5 music and media kit (PLAN.md §19 "Music and media") -------------
  * Track rows, the playing equaliser glyph, media toggles (shuffle, repeat,
  * like, mute), the seek scrubber and volume, the now-playing bar and its
@@ -14623,6 +14860,82 @@ pre.line-numbers > code:has(> .line-numbers-rows) { position: relative; }
 .panel.is-danger { border-color: var(--panel-danger-border, var(--danger)); }
 .panel.is-danger > .panel-header { color: var(--danger-text, var(--danger)); }
 
+/* --- .diff — Structured unified & side-by-side diff viewer ------------------ */
+.diff {
+  border: 1px solid var(--diff-border, var(--border));
+  border-radius: var(--diff-radius, var(--radius));
+  background: var(--diff-bg, var(--surface));
+  font-family: var(--font-mono);
+  font-size: var(--diff-font-size, 0.82rem);
+  overflow: hidden;
+}
+.diff-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s);
+  padding: var(--space-2xs) var(--space-s);
+  background: var(--surface-2);
+  border-block-end: 1px solid var(--hairline);
+  font-family: var(--font);
+  font-weight: 600;
+}
+.diff-hunk {
+  padding: var(--space-3xs, 0.2rem) var(--space-s);
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface-2));
+  color: var(--muted);
+  border-block: 1px solid var(--hairline);
+}
+.diff-row {
+  display: grid;
+  grid-template-columns: 3.2em 3.2em minmax(0, 1fr);
+  line-height: 1.45;
+}
+.diff.is-split .diff-row {
+  grid-template-columns: 3.2em minmax(0, 1fr) 3.2em minmax(0, 1fr);
+}
+.diff-ln {
+  padding: 0 0.5em;
+  text-align: end;
+  color: var(--muted);
+  user-select: none;
+  border-inline-end: 1px solid var(--hairline);
+  font-variant-numeric: tabular-nums;
+}
+.diff-code {
+  padding: 0 0.65em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  min-inline-size: 0;
+}
+.diff-row.is-add,
+.diff-code.is-add { background: var(--code-inserted-bg, color-mix(in srgb, var(--success) 16%, transparent)); }
+.diff-row.is-del,
+.diff-code.is-del { background: var(--code-deleted-bg, color-mix(in srgb, var(--danger) 16%, transparent)); }
+.diff-code ins { text-decoration: none; background: color-mix(in srgb, var(--success) 28%, transparent); border-radius: 2px; }
+.diff-code del { text-decoration: none; background: color-mix(in srgb, var(--danger) 28%, transparent); border-radius: 2px; }
+@media (max-width: 640px) {
+  .diff.is-split .diff-row { grid-template-columns: 3em minmax(0, 1fr); }
+}
+
+/* --- .inspector — Collapsible JSON / object inspector tree ------------------ */
+.inspector {
+  font-family: var(--font-mono);
+  font-size: var(--inspector-font-size, 0.82rem);
+  line-height: 1.5;
+  color: var(--text);
+}
+.inspector details { padding-inline-start: 1.1em; }
+.inspector > details { padding-inline-start: 0; }
+.inspector summary { cursor: var(--cursor-pointer, pointer); list-style-position: outside; }
+.inspector-row { padding-inline-start: 1.1em; }
+.inspector-key { color: var(--accent-text, var(--accent)); }
+.inspector-str { color: var(--success-text, var(--success)); }
+.inspector-num { color: var(--warning-text, var(--warning)); font-variant-numeric: tabular-nums; }
+.inspector-bool { color: var(--accent-2, var(--accent)); font-weight: 600; }
+.inspector-null,
+.inspector-meta { color: var(--muted); font-style: italic; }
+
 /* --- Forced colours --------------------------------------------------------- */
 @media (forced-colors: active) {
   :is(.markdown-alert, [data-callout]) { border-inline-start-color: CanvasText; }
@@ -16573,6 +16886,236 @@ html[data-motion="reduced"] .card.has-media > * { animation: none; }
    allows; give them a visible border there. */
 @media (forced-colors: active) {
   .btn-brand { border-color: ButtonText; }
+}
+
+/* --- .hover-card — Rich preview card on hover / focus-within ---------------- */
+.hover-card {
+  position: relative;
+  display: inline-block;
+}
+.hover-card-panel {
+  position: absolute;
+  inset-inline-start: 0;
+  top: 100%;
+  margin-block-start: var(--space-2xs);
+  z-index: var(--z-popover);
+  inline-size: var(--hover-card-width, 18rem);
+  max-inline-size: min(90vw, 24rem);
+  padding: var(--space-s);
+  background: var(--popover-bg, var(--surface));
+  color: var(--text);
+  border: 1px solid var(--popover-border, var(--border));
+  border-radius: var(--popover-radius, var(--radius));
+  box-shadow: var(--popover-shadow, var(--panel-shadow, 0 8px 24px rgb(0 0 0 / 0.2)));
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.hover-card:is(:hover, :focus-within) > .hover-card-panel {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="reduced"]) .hover-card-panel {
+    transition: opacity 0.15s ease 0.12s, visibility 0.15s ease 0.12s;
+  }
+}
+
+  html[data-motion="always"]:not([data-motion="reduced"]) .hover-card-panel {
+    transition: opacity 0.15s ease 0.12s, visibility 0.15s ease 0.12s;
+  }
+
+
+/* --- .compare — Before/after image comparison slider ------------------------
+ * Pure CSS via --pos (0%..100%, synced from <input type="range" class="compare-range">
+ * by controls.js or set inline). Full keyboard & touch support. */
+.compare {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  border-radius: var(--compare-radius, var(--radius));
+  border: 1px solid var(--border);
+  user-select: none;
+}
+.compare > :is(.compare-before, .compare-after) {
+  grid-area: 1 / 1;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  display: block;
+}
+.compare > .compare-after {
+  clip-path: inset(0 calc(100% - var(--pos, 50%)) 0 0);
+}
+.compare::after {
+  content: "";
+  grid-area: 1 / 1;
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: var(--pos, 50%);
+  inline-size: 2px;
+  background: var(--compare-divider, var(--accent));
+  pointer-events: none;
+}
+.compare-range {
+  grid-area: 1 / 1;
+  position: relative;
+  z-index: var(--z-raised);
+  margin: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  opacity: 0;
+  cursor: ew-resize;
+}
+
+/* --- dialog.lightbox — Native full-bleed image preview ---------------------- */
+dialog.lightbox {
+  max-inline-size: min(94vw, 72rem);
+  max-block-size: 92dvh;
+  padding: 0;
+  background: var(--modal-bg, var(--surface));
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+dialog.lightbox::backdrop { background: var(--overlay-bg, rgb(0 0 0 / 0.8)); }
+.lightbox-stage {
+  display: grid;
+  place-items: center;
+  max-block-size: calc(92dvh - 3.5rem);
+  overflow: auto;
+  background: var(--bg);
+}
+.lightbox-stage > img { max-inline-size: 100%; max-block-size: calc(92dvh - 3.5rem); object-fit: contain; display: block; }
+.lightbox-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s);
+  padding: var(--space-xs) var(--space-s);
+  border-block-start: 1px solid var(--hairline);
+  font-size: 0.85rem;
+}
+
+/* --- .masonry — Multi-column masonry layout --------------------------------- */
+.masonry {
+  columns: var(--masonry-min, 16rem);
+  column-gap: var(--masonry-gap, var(--space-m));
+}
+.masonry > * {
+  break-inside: avoid;
+  margin-block-end: var(--masonry-gap, var(--space-m));
+}
+
+/* --- .watermark — Non-interactive overlay text/pattern ---------------------- */
+.watermark {
+  position: relative;
+}
+.watermark::after {
+  content: attr(data-watermark);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: var(--watermark-size, 2rem);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--watermark-fg, var(--muted));
+  opacity: var(--watermark-opacity, 0.14);
+  rotate: var(--watermark-angle, -24deg);
+  pointer-events: none;
+  user-select: none;
+  overflow: hidden;
+}
+
+/* --- .spoiler — Pure-CSS expandable clamp -----------------------------------
+ * <div class="spoiler"><input type="checkbox" id="sp1" class="spoiler-check">
+ * <div class="spoiler-body">...</div><label for="sp1" class="spoiler-toggle"></label></div> */
+.spoiler { position: relative; }
+.spoiler-check { position: absolute; inline-size: 1px; block-size: 1px; opacity: 0; pointer-events: none; }
+.spoiler-body {
+  max-block-size: var(--spoiler-max, 6rem);
+  overflow: hidden;
+  mask-image: linear-gradient(180deg, #000 55%, transparent);
+}
+.spoiler-check:checked ~ .spoiler-body {
+  max-block-size: none;
+  mask-image: none;
+}
+.spoiler-toggle {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--tap-min, 24px);
+  margin-block-start: var(--space-2xs);
+  color: var(--link, var(--accent));
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: var(--cursor-pointer, pointer);
+}
+.spoiler-toggle::before { content: var(--spoiler-more, "Show more"); }
+.spoiler-check:checked ~ .spoiler-toggle::before { content: var(--spoiler-less, "Show less"); }
+
+/* --- .marquee — Seamless infinite ticker with reduced-motion fallback ------- */
+.marquee {
+  display: flex;
+  overflow: hidden;
+  gap: var(--marquee-gap, var(--space-l));
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+.marquee-track {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--marquee-gap, var(--space-l));
+  min-inline-size: 100%;
+}
+@keyframes marquee-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(calc(-100% - var(--marquee-gap, var(--space-l)))); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="reduced"], [data-motion="none"]) .marquee-track {
+    animation: marquee-scroll var(--marquee-duration, 24s) linear infinite;
+  }
+  .marquee:is(:hover, :focus-within) .marquee-track { animation-play-state: paused; }
+}
+
+  html[data-motion="always"]:not([data-motion="reduced"], [data-motion="none"]) .marquee-track {
+    animation: marquee-scroll var(--marquee-duration, 24s) linear infinite;
+  }
+  :root[data-motion="always"] .marquee:is(:hover, :focus-within) .marquee-track { animation-play-state: paused; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="always"]) .marquee { overflow-x: auto; mask-image: none; }
+}
+
+/* --- .scroll-progress & .back-to-top ---------------------------------------- */
+.scroll-progress {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: var(--z-sticky);
+  block-size: var(--scroll-progress-height, 3px);
+  background: var(--scroll-progress-fg, var(--accent));
+  transform-origin: 0 50%;
+  scale: 0 1;
+  pointer-events: none;
+}
+@keyframes scroll-progress-grow { from { scale: 0 1; } to { scale: 1 1; } }
+@supports (animation-timeline: scroll()) {
+  .scroll-progress {
+    animation: scroll-progress-grow linear both;
+    animation-timeline: scroll(root block);
+  }
+}
+.back-to-top {
+  position: fixed;
+  inset-inline-end: var(--space-l);
+  inset-block-end: calc(var(--space-l) + env(safe-area-inset-bottom, 0px));
+  z-index: var(--z-sticky);
 }
 /* --- v5 tables (PLAN.md §7 editable tables and small screens, §18 advanced
  * tables, §9 #48 table in a modal) ------------------------------------------

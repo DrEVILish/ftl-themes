@@ -744,6 +744,82 @@ pre.line-numbers > code:has(> .line-numbers-rows) { position: relative; }
 .panel.is-danger { border-color: var(--panel-danger-border, var(--danger)); }
 .panel.is-danger > .panel-header { color: var(--danger-text, var(--danger)); }
 
+/* --- .diff — Structured unified & side-by-side diff viewer ------------------ */
+.diff {
+  border: 1px solid var(--diff-border, var(--border));
+  border-radius: var(--diff-radius, var(--radius));
+  background: var(--diff-bg, var(--surface));
+  font-family: var(--font-mono);
+  font-size: var(--diff-font-size, 0.82rem);
+  overflow: hidden;
+}
+.diff-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s);
+  padding: var(--space-2xs) var(--space-s);
+  background: var(--surface-2);
+  border-block-end: 1px solid var(--hairline);
+  font-family: var(--font);
+  font-weight: 600;
+}
+.diff-hunk {
+  padding: var(--space-3xs, 0.2rem) var(--space-s);
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface-2));
+  color: var(--muted);
+  border-block: 1px solid var(--hairline);
+}
+.diff-row {
+  display: grid;
+  grid-template-columns: 3.2em 3.2em minmax(0, 1fr);
+  line-height: 1.45;
+}
+.diff.is-split .diff-row {
+  grid-template-columns: 3.2em minmax(0, 1fr) 3.2em minmax(0, 1fr);
+}
+.diff-ln {
+  padding: 0 0.5em;
+  text-align: end;
+  color: var(--muted);
+  user-select: none;
+  border-inline-end: 1px solid var(--hairline);
+  font-variant-numeric: tabular-nums;
+}
+.diff-code {
+  padding: 0 0.65em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  min-inline-size: 0;
+}
+.diff-row.is-add,
+.diff-code.is-add { background: var(--code-inserted-bg, color-mix(in srgb, var(--success) 16%, transparent)); }
+.diff-row.is-del,
+.diff-code.is-del { background: var(--code-deleted-bg, color-mix(in srgb, var(--danger) 16%, transparent)); }
+.diff-code ins { text-decoration: none; background: color-mix(in srgb, var(--success) 28%, transparent); border-radius: 2px; }
+.diff-code del { text-decoration: none; background: color-mix(in srgb, var(--danger) 28%, transparent); border-radius: 2px; }
+@media (max-width: 640px) {
+  .diff.is-split .diff-row { grid-template-columns: 3em minmax(0, 1fr); }
+}
+
+/* --- .inspector — Collapsible JSON / object inspector tree ------------------ */
+.inspector {
+  font-family: var(--font-mono);
+  font-size: var(--inspector-font-size, 0.82rem);
+  line-height: 1.5;
+  color: var(--text);
+}
+.inspector details { padding-inline-start: 1.1em; }
+.inspector > details { padding-inline-start: 0; }
+.inspector summary { cursor: var(--cursor-pointer, pointer); list-style-position: outside; }
+.inspector-row { padding-inline-start: 1.1em; }
+.inspector-key { color: var(--accent-text, var(--accent)); }
+.inspector-str { color: var(--success-text, var(--success)); }
+.inspector-num { color: var(--warning-text, var(--warning)); font-variant-numeric: tabular-nums; }
+.inspector-bool { color: var(--accent-2, var(--accent)); font-weight: 600; }
+.inspector-null,
+.inspector-meta { color: var(--muted); font-style: italic; }
+
 /* --- Forced colours --------------------------------------------------------- */
 @media (forced-colors: active) {
   :is(.markdown-alert, [data-callout]) { border-inline-start-color: CanvasText; }
