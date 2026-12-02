@@ -720,7 +720,7 @@ button.switch:disabled { opacity: 0.5; cursor: var(--cursor-not-allowed, not-all
 .modal-header {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--modal-header-gap, 0.5rem);
   margin: calc(-1 * var(--surface-pad, 1.5rem)) calc(-1 * var(--surface-pad, 1.5rem)) var(--space-m);
   padding: var(--modal-header-pad, var(--space-xs) var(--surface-pad, var(--space-m)));
   background: var(--modal-header-bg, transparent);
@@ -738,8 +738,9 @@ button.switch:disabled { opacity: 0.5; cursor: var(--cursor-not-allowed, not-all
   margin-inline-start: var(--btn-close-push, auto);
 }
 /* A close button on a filled title bar follows the title's colour, not the
-   content-area --btn-close-fg (grey on a navy bar is invisible). */
-.modal-header > :is(.btn-close, .btn-min, .btn-max):not(:hover) {
+   content-area --btn-close-fg (grey on a navy bar is invisible). Matches both
+   direct children and buttons grouped inside a caption container. */
+.modal-header :is(.btn-close, .btn-min, .btn-max):not(:hover) {
   color: var(--modal-header-close-fg, var(--modal-header-fg, var(--btn-close-fg, var(--muted))));
 }
 /* A heading used as the title takes the header's own type, not the page's
@@ -4195,6 +4196,10 @@ input[type="color"] { min-block-size: var(--tap-min); min-inline-size: var(--tap
 .field-row > .slider { flex: 1 1 8rem; min-inline-size: 0; }
 /* Windows and inline modals never get wider than their box. */
 .modal { max-inline-size: 100%; }
+@media (max-width: 360px) {
+  .modal-overlay { padding: var(--space-xs); }
+  .modal { --surface-pad: var(--space-s); width: calc(100vw - 1rem); max-width: calc(100vw - 1rem); }
+}
 /* Indeterminate progress: a sweeping segment (static with reduced motion).
    Works on native <progress class="progress"> (no value attribute), on
    .progress.is-indeterminate, and on .progress-bar.is-indeterminate. */
@@ -5465,7 +5470,7 @@ progress.progress:indeterminate::-moz-progress-bar { background: transparent; }
 .desktop-window > .modal > .modal-header {
   flex: none;
   margin: calc(-1 * var(--surface-pad, 0px)) calc(-1 * var(--surface-pad, 0px)) 0;
-  gap: 0.35rem;
+  gap: var(--window-header-gap, var(--modal-header-gap, 0.35rem));
   padding: var(--window-header-pad, var(--modal-header-pad, 0.2rem 0.3rem));
 }
 .desktop-window .modal-header > .icon { flex: none; width: 1.1em; height: 1.1em; }
@@ -5484,8 +5489,7 @@ progress.progress:indeterminate::-moz-progress-bar { background: transparent; }
   padding: var(--window-body-pad, var(--space-s));
 }
 .desktop-window .tree :is(summary, li > a, li > button, li > span) { padding-block: 0.25rem; }
-.window-body.explorer,
-.window-body.notepad { padding: 0; }
+.window-body:is(.explorer, .notepad, :has(> .explorer), :has(> .notepad)) { padding: 0; }
 .window-status {
   flex: none;
   display: flex;
@@ -5506,7 +5510,7 @@ progress.progress:indeterminate::-moz-progress-bar { background: transparent; }
   white-space: nowrap;
 }
 .window-home { display: none; }
-.desktop-window .modal-footer { margin-block-start: var(--space-s); }
+.desktop-window .modal-footer { flex: none; margin-block-start: var(--space-s); }
 
 /* A pane inside a window body (an explorer's tree and file list): the
    theme's field look, as a list view is a field. */
@@ -5526,6 +5530,7 @@ progress.progress:indeterminate::-moz-progress-bar { background: transparent; }
   gap: var(--window-tasks-gap, var(--space-s, 0.75rem));
   padding: var(--window-tasks-padding, var(--space-s, 0.75rem));
   background: var(--window-tasks-bg, var(--surface-2));
+  border-inline-end: 1px solid var(--window-tasks-border, var(--hairline));
 }
 .window-task {
   border: 1px solid var(--window-task-border, var(--border));
@@ -5540,6 +5545,7 @@ progress.progress:indeterminate::-moz-progress-bar { background: transparent; }
   padding: var(--window-task-header-pad, 0.35rem 0.6rem);
   background: var(--window-task-header-bg, transparent);
   color: var(--window-task-header-fg, inherit);
+  border-block-end: 1px solid var(--window-task-header-border, transparent);
   font-size: var(--window-task-header-font-size, 0.85rem);
   font-weight: 700;
 }

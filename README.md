@@ -205,7 +205,10 @@ snippets, and you can render the same attributes server-side instead.
 | `assets/js/prefs.js` | `.prefs` display-settings panel, applied before first paint |
 | `assets/js/schedule.js` | Time and date theme scheduling |
 | `assets/js/window.js` | Draggable, maximisable `.modal[data-drag]` windows (touch and keyboard) |
-| `assets/js/controls.js` | Keeps `.knob` and `.fader` `--value` in step with their inputs |
+| `assets/js/controls.js` | Keeps `.knob`, `.fader`, `.slider.is-bipolar`, `.param`, and waveform controls synced; exposes `window.ftlControls.init(root)` and auto-hooks `htmx:after:swap` / `htmx:afterSwap` |
+| `assets/js/console.js` | Live-console PEQ/dynamics curve drawing, tap tempo, and patchbay undo/redo |
+| `assets/js/foldable.js` | Reflects CSS `--folding-mode` (`book`, `tabletop`, `trifold`, `trifold-vertical`) and `navigator.devicePosture` onto `<html>` |
+| `assets/js/boot.js` | Holds `[data-boot-screen]` until `window.ftlAppReady()` |
 | `assets/js/carousel.js` | Carousel arrows and dots without the page jump |
 
 ## Components and examples

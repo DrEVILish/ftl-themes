@@ -13,7 +13,7 @@
   for the full attribution, exact commit/version, and exactly what was
   mechanically normalized (symbol wrapper, stripped presentation
   attributes) versus left untouched (all path data).
-- All **45 themes** provide the 178-icon core set. Twenty-one have full
+- All **46 themes** provide the 178-icon core set (plus `proseries`'s console set). Twenty-one have full
   icon sets drawn in their own style; the other 24 have completed partial
   sets topped up to core coverage. See the changelog and each theme README.
 - `scripts/build_icons.py` merges generic + override by id into
@@ -123,7 +123,7 @@ removes an existing id (per-theme overrides and consumer apps' `<use
 href="...#icon-name">` references must never break), and gets verified
 with `scripts/check.py` before merging.
 
-### Phase 3 — Per-theme core coverage (COMPLETE for 45 themes)
+### Phase 3 — Per-theme core coverage (COMPLETE for 46 themes)
 
 The original plan identified each theme's recognizable icon categories,
 then drew or adapted enough theme-style icons to cover the 178-icon core

@@ -51,7 +51,7 @@ with tempfile.TemporaryDirectory(prefix="ftl-theme-pack-") as temp:
     assert invalid.returncode != 0 and "PACK-CSS" in invalid.stderr
 
 layout = (ROOT / "core/layout.css").read_text()
-assert "(display-mode: standalone)" in layout and "--folding-mode: book" in layout and "--folding-mode: tabletop" in layout
+assert "--folding-mode: book" in layout and "--folding-mode: tabletop" in layout and "--folding-mode: trifold" in layout and "--folding-mode: trifold-vertical" in layout
 assert "foldMode" in (ROOT / "assets/js/foldable.js").read_text()
 assert "getComputedStyle(html)" in (ROOT / "assets/js/foldable.js").read_text()
 assert "window.viewport" not in (ROOT / "assets/js/foldable.js").read_text()

@@ -22,20 +22,29 @@ CSS cannot provide. New JavaScript should not duplicate a CSS capability.
 When using newer CSS features, provide a tested fallback or treat them as
 progressive enhancement under the browser support policy in `PLAN.md`.
 
-## Foldable PWA enhancement
+## Foldable & multi-screen enhancement
 
-The shell detects segmented viewport geometry in CSS only when running as an
-installed PWA. Two side-by-side segments use `--folding-mode: book`; two
-stacked segments use `--folding-mode: tabletop`. The hinge is a grid gap,
-so shell regions do not paint over it. A PWA may also load
-`assets/js/foldable.js` to reflect the CSS mode in `data-fold-mode` and expose
-the optional OS posture as `data-fold-posture` on `<html>`. CSS remains the
-source of truth for segment detection and layout; JS only bridges metadata to
-apps. This is progressive
-enhancement: browsers without viewport-segment support, and ordinary
-browser windows, keep the normal Mobile/Tablet layout. Apps should place
-interactive controls inside a segment and should not infer posture from the
-device model.
+The shell detects segmented viewport geometry in CSS across both installed PWAs
+and regular browser windows:
+
+- Dual-segment side-by-side (`horizontal-viewport-segments: 2`): `--folding-mode: book`.
+  Keeps `.app-bar` across the top, splits `.app-rail` + `.app-main` when the rail is
+  visible and non-empty, aligns `.master-detail` and `.columns` to the two segments
+  with the hinge as `column-gap`, and confines modals/sheets/command palettes/drawers
+  to a single segment.
+- Dual-segment stacked (`vertical-viewport-segments: 2`): `--folding-mode: tabletop`.
+  Keeps `.app-bar` at `auto` height by default (opt in to split-screen vertical segments
+  with `.app.is-tabletop-split`), and confines overlays to the lower segment `(0, 1)`.
+- Tri-fold (`horizontal-viewport-segments: 3` / `vertical-viewport-segments: 3`):
+  `--folding-mode: trifold` / `trifold-vertical`. Reserves both hinge gaps via a 5-track
+  grid, maps 3-pane `.master-detail:has(> .nav-rail)` across all 3 segments, and
+  confines overlays to the center/bottom segment.
+
+Apps may also load `assets/js/foldable.js` to reflect the CSS mode in `data-fold-mode`
+and expose the optional OS posture as `data-fold-posture` on `<html>`. CSS remains the
+source of truth for segment detection and layout; JS only bridges metadata to apps.
+This is progressive enhancement: browsers without viewport-segment support keep the
+normal Mobile/Tablet/Desktop tiers. Apps should not infer posture from the device model.
 
 ## Cursor packs
 
@@ -210,7 +219,7 @@ For an app that keeps its own markup and only wants a theme's palette,
 `dist/tokens.css` holds every theme's tokens in one file: each theme's own
 `html[data-theme="slug"]` token blocks (palette variants included), its
 `@font-face` rules and its element-level rules (heading treatments and the
-like), scoped so 45 themes' worth of rules never collide. It contains **no
+like), scoped so 46 themes' worth of rules never collide. It contains **no
 component or app-shell rules**, so the whole file is still smaller
 than a handful of full bundles.
 
@@ -2181,7 +2190,7 @@ scaffold, `scripts/build.sh`, `scripts/check.sh`.
 
 ## Theme index
 
-32 themes currently ship (have a `themes/<slug>/` folder built by
+46 themes currently ship (have a `themes/<slug>/` folder built by
 `scripts/build.sh`). `aperture`, `cue-lab`, `material`, `nerv`, `pipboy`,
 `steampunk` and `tron` were restored from the old pending-reference archive
 in v4; they have no `references/<slug>/` screenshots yet, so their fidelity

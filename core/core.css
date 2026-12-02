@@ -653,7 +653,7 @@ button.switch:disabled { opacity: 0.5; cursor: var(--cursor-not-allowed, not-all
 .modal-header {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--modal-header-gap, 0.5rem);
   margin: calc(-1 * var(--surface-pad, 1.5rem)) calc(-1 * var(--surface-pad, 1.5rem)) var(--space-m);
   padding: var(--modal-header-pad, var(--space-xs) var(--surface-pad, var(--space-m)));
   background: var(--modal-header-bg, transparent);
@@ -671,8 +671,9 @@ button.switch:disabled { opacity: 0.5; cursor: var(--cursor-not-allowed, not-all
   margin-inline-start: var(--btn-close-push, auto);
 }
 /* A close button on a filled title bar follows the title's colour, not the
-   content-area --btn-close-fg (grey on a navy bar is invisible). */
-.modal-header > :is(.btn-close, .btn-min, .btn-max):not(:hover) {
+   content-area --btn-close-fg (grey on a navy bar is invisible). Matches both
+   direct children and buttons grouped inside a caption container. */
+.modal-header :is(.btn-close, .btn-min, .btn-max):not(:hover) {
   color: var(--modal-header-close-fg, var(--modal-header-fg, var(--btn-close-fg, var(--muted))));
 }
 /* A heading used as the title takes the header's own type, not the page's
@@ -4115,6 +4116,10 @@ input[type="color"] { min-block-size: var(--tap-min); min-inline-size: var(--tap
 .field-row > .slider { flex: 1 1 8rem; min-inline-size: 0; }
 /* Windows and inline modals never get wider than their box. */
 .modal { max-inline-size: 100%; }
+@media (max-width: 360px) {
+  .modal-overlay { padding: var(--space-xs); }
+  .modal { --surface-pad: var(--space-s); width: calc(100vw - 1rem); max-width: calc(100vw - 1rem); }
+}
 /* Indeterminate progress: a sweeping segment (static with reduced motion).
    Works on native <progress class="progress"> (no value attribute), on
    .progress.is-indeterminate, and on .progress-bar.is-indeterminate. */

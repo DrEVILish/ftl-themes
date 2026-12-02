@@ -86,8 +86,8 @@
 <div class="qa-shell">
   <aside class="qa-side">
     <div class="tabs qa-mode-tabs" id="mode-tabs">
-      <label class="tab"><input type="radio" name="qa-tabs-1" checked>Single theme</label>
-      <label class="tab"><input type="radio" name="qa-tabs-1">Compare two</label>
+      <label class="tab" data-mode="single"><input type="radio" name="qa-tabs-1" checked>Single theme</label>
+      <label class="tab" data-mode="compare"><input type="radio" name="qa-tabs-1">Compare two</label>
     </div>
 
     <div id="single-controls">
@@ -991,6 +991,12 @@
         o.value = t.slug;
         o.textContent = t.label;
         sel.appendChild(o);
+        (t.variants || []).forEach(function (v) {
+          var vo = document.createElement("option");
+          vo.value = t.slug + ":" + v.id;
+          vo.textContent = t.label + " — " + v.label;
+          sel.appendChild(vo);
+        });
       });
     });
 
@@ -1000,11 +1006,14 @@
     if (idxA < 0) idxA = 0;
     var defaultB = list[(idxA + 1) % list.length].slug;
 
-    function paneUpdate(slug, select, label, shellEl, sigEl, iframe) {
+    function paneUpdate(value, select, label, shellEl, sigEl, iframe) {
+      var parts = String(value).split(":");
+      var slug = parts[0], variant = parts[1] || "";
       var t = list.find(function (x) { return x.slug === slug; });
-      label.textContent = t ? t.label : slug;
+      var v = t && variant && (t.variants || []).find(function (x) { return x.id === variant; });
+      label.textContent = t ? (v ? t.label + " — " + v.label : t.label) : value;
       shellEl.textContent = t && t.shellAware ? "shellAware" : "palette-only";
-      iframe.src = "components.html?theme=" + encodeURIComponent(slug) + "&embed=1";
+      iframe.src = "components.html?theme=" + encodeURIComponent(slug) + (variant ? "&variant=" + encodeURIComponent(variant) : "") + "&embed=1";
       // Same out-of-order guard as loadReadme, per pane.
       var request = sigEl.dataset.request = String(+(sigEl.dataset.request || 0) + 1);
       fetch("themes/" + slug + "/README.md")

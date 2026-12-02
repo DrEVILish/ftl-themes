@@ -37,16 +37,23 @@ function runBridge(file, { standalone = true, mode = '', posture = null, appPres
   return { context, html, attrs, app, screen, listeners, documentListeners };
 }
 
-// Fold bridge: installed PWA only; unknown CSS mode clears stale state; posture
-// updates are forwarded, while browser resize re-reads CSS-owned layout state.
-const windowed = runBridge('foldable', { standalone: false, mode: 'book' });
-assert.equal(windowed.html.dataset.foldMode, undefined);
+// Fold bridge: works in both regular browser windows and installed PWAs;
+// unknown CSS mode clears stale state; supports dual-segment and tri-fold
+// modes; posture updates are forwarded and resize re-reads CSS-owned state.
+const browserFold = runBridge('foldable', { standalone: false, mode: 'book' });
+assert.equal(browserFold.html.dataset.foldMode, 'book');
 const fold = runBridge('foldable', { mode: 'book', posture: 'continuous' });
 assert.equal(fold.html.dataset.foldMode, 'book');
 assert.equal(fold.html.dataset.foldPosture, 'continuous');
 fold.context.getComputedStyle = () => ({ getPropertyValue: () => 'tabletop' });
 fold.listeners.get('resize')();
 assert.equal(fold.html.dataset.foldMode, 'tabletop');
+fold.context.getComputedStyle = () => ({ getPropertyValue: () => 'trifold' });
+fold.listeners.get('resize')();
+assert.equal(fold.html.dataset.foldMode, 'trifold');
+fold.context.getComputedStyle = () => ({ getPropertyValue: () => 'trifold-vertical' });
+fold.listeners.get('resize')();
+assert.equal(fold.html.dataset.foldMode, 'trifold-vertical');
 fold.context.navigator.devicePosture.type = 'folded';
 fold.listeners.get('posture:change')();
 assert.equal(fold.html.dataset.foldPosture, 'folded');
@@ -71,19 +78,22 @@ noApp.context.window.ftlAppReady();
 assert.equal(noApp.screen.hidden, true);
 console.log('browser bridge edge checks passed (foldable and boot readiness)');
 
-// CSS remains responsible for PWA-only segment layout and keeping the status
-// region inside a segment; this guards the CSS half without device hardware.
+// CSS remains responsible for dual- and tri-fold segment layout and keeping
+// overlays/status inside a segment; this guards the CSS half without hardware.
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const layout = fs.readFileSync(path.join(root, 'core/layout.css'), 'utf8');
-assert.match(layout, /display-mode:\s*standalone\).*horizontal-viewport-segments:\s*2/);
-assert.match(layout, /display-mode:\s*standalone\).*vertical-viewport-segments:\s*2/);
+assert.match(layout, /@media\s*\(horizontal-viewport-segments:\s*2\)/);
+assert.match(layout, /@media\s*\(vertical-viewport-segments:\s*2\)/);
+assert.match(layout, /@media\s*\(horizontal-viewport-segments:\s*3\)/);
+assert.match(layout, /@media\s*\(vertical-viewport-segments:\s*3\)/);
 assert.match(layout, /env\(viewport-segment-right 0 0\)/);
 assert.match(layout, /env\(viewport-segment-bottom 0 0\)/);
+assert.match(layout, /env\(viewport-segment-width 2 0\)/);
 assert.match(layout, /\.app-rail\s*\{\s*display:\s*none !important/);
 assert.match(layout, /"bar bar"\s+"rail main"/);
 assert.match(layout, /"bar bar"\s+"main main"/);
 assert.match(layout, /\.app\.is-tabletop-split/);
-console.log('foldable CSS guard checks passed (PWA segment layouts and hinge clearance)');
+console.log('foldable CSS guard checks passed (dual-fold, tri-fold, and hinge clearance)');
 
 // controls.js: window.ftlControls.init(root) and htmx:after:swap sync dynamically inserted controls.
 {

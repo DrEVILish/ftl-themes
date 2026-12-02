@@ -300,16 +300,6 @@ The boot animation is CSS-only and stops under reduced motion. If your page
 can render without the app's script, hide the splash for no-JS visitors:
 `<noscript><style>.splash { display: none }</style></noscript>`.
 
-## Foldable PWAs
-
-In standalone display mode only, `core/layout.css` uses the viewport-segment
-media features to reserve the hinge gap and keep shell regions within their
-segments. `assets/js/foldable.js` is optional and exposes `data-fold-mode`
-(`book` or `tabletop`) plus `data-fold-posture` for app decisions. Segment
-support is progressive enhancement; unsupported browsers and windowed apps
-use the ordinary responsive tiers. Load the detector only where the app
-needs the metadata.
-
 **Tokens:** `--splash-bg` (`--surface`), `--splash-fg` (`--text`),
 `--splash-font`, `--splash-gap` (`--space-m`), `--splash-art` (background
 layers), `--splash-art-size` (5rem), `--splash-art-radius` (50%),
@@ -320,6 +310,36 @@ layers), `--splash-art-size` (5rem), `--splash-art-radius` (50%),
 `--splash-message-fg` (`--muted`), `--splash-message-font`,
 `--splash-progress-width` (16rem). The progress bar reads core's
 `--progress-*` tokens.
+
+---
+
+## Foldable & multi-screen layouts
+
+`core/layout.css` uses the CSS Viewport Segments media features
+(`horizontal-viewport-segments` and `vertical-viewport-segments`, for both
+dual-segment and tri-fold 3-segment devices) in both installed PWAs and
+regular browser windows:
+
+- **Book (`horizontal-viewport-segments: 2`)**: `--folding-mode: book`. Keeps
+  `.app-bar` across the top, splits `.app-rail` + `.app-main` (when the rail
+  is visible and non-empty), aligns `.master-detail` and `.columns` to the two
+  segments with the hinge as the `column-gap`, and confines modals, sheets,
+  command palettes, and drawers to a single segment.
+- **Tabletop (`vertical-viewport-segments: 2`)**: `--folding-mode: tabletop`.
+  Keeps `.app-bar` at `auto` height by default, provides `.app.is-tabletop-split`
+  to opt into split-screen vertical segments, and confines overlays to the
+  lower interactive segment `(0, 1)`.
+- **Tri-fold (`horizontal-viewport-segments: 3` / `vertical-viewport-segments: 3`)**:
+  `--folding-mode: trifold` / `trifold-vertical`. Uses a 5-track grid for two
+  independent hinge gaps, maps 3-pane `.master-detail:has(> .nav-rail)` across
+  all three segments, and confines overlays to the center/bottom segment.
+- **Cover screens (`<= 360px`)**: Tightens `.app-bar`, `.modal`, and stacked
+  table `[data-label]` layout for narrow 280–344px outer displays.
+
+`assets/js/foldable.js` is optional and reflects `--folding-mode` into
+`data-fold-mode` plus `navigator.devicePosture.type` into `data-fold-posture`
+on `<html>`. Segment support is progressive enhancement; unsupported browsers
+use the ordinary responsive tiers.
 
 ---
 

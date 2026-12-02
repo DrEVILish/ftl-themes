@@ -138,10 +138,16 @@ label) so keyboard users can scroll it.
 
 At 480px and below (of the nearest `.modal`, `.drawer` or `.cq` container,
 or of the viewport when there is none), each row becomes a card and each
-cell shows its column name from `data-label` beside the value. The header
-stays in the accessibility tree (visually hidden). Editable cells keep every
-state; a selected row's labels follow `--row-selected-fg` (or the cell text colour). A stacked table is
-not frozen. Rows with `hidden` stay hidden.
+cell shows its column name from `data-label` beside the value. For wide tables
+on landscape phones, unfolded foldables, and portrait mini tablets, use
+`.table.is-stacked-md` to stack at `760px` and below. At `360px` and below
+(foldable cover screens), `[data-label]` stacks above the cell value so
+values and actions keep full width. Below `720px`, `.is-frozen-2` also
+unfreezes its second column so frozen columns do not consume most of the
+scroll width. The header stays in the accessibility tree (visually hidden).
+Editable cells keep every state; a selected row's labels follow
+`--row-selected-fg` (or the cell text colour). A stacked table is not frozen.
+Rows with `hidden` stay hidden.
 
 | Token | Default |
 |---|---|

@@ -6,6 +6,17 @@ changes are called out explicitly here.
 ## Unreleased
 
 ### Added
+- Multi-foldable & multi-screen layout support across both installed PWAs and regular browsers
+  (dual-segment book/tabletop, tri-fold 3-segment `horizontal-viewport-segments: 3` /
+  `vertical-viewport-segments: 3`, segment-aware `.master-detail`, `.columns`, `.modal-overlay`,
+  `.command`, `.sheet`, `.drawer`, and cover-screen `<= 360px` ergonomics).
+- Tokenized window/modal header gaps (`--modal-header-gap`, `--window-header-gap`) and
+  `.window-tasks` border/divider tokens (`--window-tasks-border`, `--window-task-header-border`),
+  with authentic `.window-tasks` styling added to `win7-aero`, `windows95`, `aqua`,
+  `windows-live`, `liquid-glass`, and `winxp-luna` (`is-special`, `olive`, `silver`), plus
+  fixed desktop-window caption button gaps/overlaps in `win7-aero`, `winxp-luna`, `alienware`,
+  and `windows-live`, `imac-g3` fruit variants exposed in `dist/themes.json`, `wmp11` modal
+  scrolling, and `components.html` Compare-mode tabs + variant pickers.
 - Multi-device UX utilities and responsive fixes:
   - `.table.is-stacked-md` (stacks tables into cards at `<= 760px` for landscape phones, unfolded
     foldables, and portrait mini tablets), unfreezing `.is-frozen-2`'s second column at `<= 720px`,

@@ -18,7 +18,7 @@ Shared conventions (as in [instruments](instruments.md)):
   text alternative).
 - Every colour is a `--<component>-*` token falling back to base tokens
   (`--accent`, `--warning`, `--danger`, `--success`, `--surface-2`, `--bg`,
-  `--text`), so all 45 themes paint them with zero theme edits. Themes may set
+  `--text`), so all 46 themes paint them with zero theme edits. Themes may set
   any token at root scope: `html[data-theme="x"] { --radar-fg: … }`.
 - State is never colour alone: blips differ by shape, lit captions by fill and
   glow, a closed guard by stripes and text.

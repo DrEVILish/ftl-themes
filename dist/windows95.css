@@ -716,7 +716,7 @@ button.switch:disabled { opacity: 0.5; cursor: var(--cursor-not-allowed, not-all
 .modal-header {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--modal-header-gap, 0.5rem);
   margin: calc(-1 * var(--surface-pad, 1.5rem)) calc(-1 * var(--surface-pad, 1.5rem)) var(--space-m);
   padding: var(--modal-header-pad, var(--space-xs) var(--surface-pad, var(--space-m)));
   background: var(--modal-header-bg, transparent);
@@ -734,8 +734,9 @@ button.switch:disabled { opacity: 0.5; cursor: var(--cursor-not-allowed, not-all
   margin-inline-start: var(--btn-close-push, auto);
 }
 /* A close button on a filled title bar follows the title's colour, not the
-   content-area --btn-close-fg (grey on a navy bar is invisible). */
-.modal-header > :is(.btn-close, .btn-min, .btn-max):not(:hover) {
+   content-area --btn-close-fg (grey on a navy bar is invisible). Matches both
+   direct children and buttons grouped inside a caption container. */
+.modal-header :is(.btn-close, .btn-min, .btn-max):not(:hover) {
   color: var(--modal-header-close-fg, var(--modal-header-fg, var(--btn-close-fg, var(--muted))));
 }
 /* A heading used as the title takes the header's own type, not the page's
@@ -4191,6 +4192,10 @@ input[type="color"] { min-block-size: var(--tap-min); min-inline-size: var(--tap
 .field-row > .slider { flex: 1 1 8rem; min-inline-size: 0; }
 /* Windows and inline modals never get wider than their box. */
 .modal { max-inline-size: 100%; }
+@media (max-width: 360px) {
+  .modal-overlay { padding: var(--space-xs); }
+  .modal { --surface-pad: var(--space-s); width: calc(100vw - 1rem); max-width: calc(100vw - 1rem); }
+}
 /* Indeterminate progress: a sweeping segment (static with reduced motion).
    Works on native <progress class="progress"> (no value attribute), on
    .progress.is-indeterminate, and on .progress-bar.is-indeterminate. */
@@ -5461,7 +5466,7 @@ progress.progress:indeterminate::-moz-progress-bar { background: transparent; }
 .desktop-window > .modal > .modal-header {
   flex: none;
   margin: calc(-1 * var(--surface-pad, 0px)) calc(-1 * var(--surface-pad, 0px)) 0;
-  gap: 0.35rem;
+  gap: var(--window-header-gap, var(--modal-header-gap, 0.35rem));
   padding: var(--window-header-pad, var(--modal-header-pad, 0.2rem 0.3rem));
 }
 .desktop-window .modal-header > .icon { flex: none; width: 1.1em; height: 1.1em; }
@@ -5480,8 +5485,7 @@ progress.progress:indeterminate::-moz-progress-bar { background: transparent; }
   padding: var(--window-body-pad, var(--space-s));
 }
 .desktop-window .tree :is(summary, li > a, li > button, li > span) { padding-block: 0.25rem; }
-.window-body.explorer,
-.window-body.notepad { padding: 0; }
+.window-body:is(.explorer, .notepad, :has(> .explorer), :has(> .notepad)) { padding: 0; }
 .window-status {
   flex: none;
   display: flex;
@@ -5502,7 +5506,7 @@ progress.progress:indeterminate::-moz-progress-bar { background: transparent; }
   white-space: nowrap;
 }
 .window-home { display: none; }
-.desktop-window .modal-footer { margin-block-start: var(--space-s); }
+.desktop-window .modal-footer { flex: none; margin-block-start: var(--space-s); }
 
 /* A pane inside a window body (an explorer's tree and file list): the
    theme's field look, as a list view is a field. */
@@ -5522,6 +5526,7 @@ progress.progress:indeterminate::-moz-progress-bar { background: transparent; }
   gap: var(--window-tasks-gap, var(--space-s, 0.75rem));
   padding: var(--window-tasks-padding, var(--space-s, 0.75rem));
   background: var(--window-tasks-bg, var(--surface-2));
+  border-inline-end: 1px solid var(--window-tasks-border, var(--hairline));
 }
 .window-task {
   border: 1px solid var(--window-task-border, var(--border));
@@ -5536,6 +5541,7 @@ progress.progress:indeterminate::-moz-progress-bar { background: transparent; }
   padding: var(--window-task-header-pad, 0.35rem 0.6rem);
   background: var(--window-task-header-bg, transparent);
   color: var(--window-task-header-fg, inherit);
+  border-block-end: 1px solid var(--window-task-header-border, transparent);
   font-size: var(--window-task-header-font-size, 0.85rem);
   font-weight: 700;
 }
@@ -18788,36 +18794,72 @@ html[data-motion="reduced"] :is(.table-wrap > .table, .table.is-frozen-1, .table
   }
 }
 
-/* Foldable enhancement: segment geometry is only applied to installed PWAs.
-   Unsupported browsers and ordinary windows retain the Mobile/Tablet shell.
-   The hinge remains an actual grid gap, so controls and panels cannot paint
-   across it. Themes may tune these layouts with --app-fold-* properties. */
-@media (display-mode: standalone) and (horizontal-viewport-segments: 2) {
-  :root { --folding-mode: book; }
+/* Cover screens (280–360px, e.g. Z Fold / Flip outer displays): keep the bar
+   compact and allow non-tabbar status strips to wrap instead of clipping. */
+@media (max-width: 360px) {
+  .app-bar { gap: 0.5rem; padding: 0.45rem 0.65rem; }
+  .app-status:not(.tabbar) { flex-wrap: wrap; gap: 0.35rem 0.6rem; padding: 0.35rem 0.65rem; }
+}
+
+/* Foldable & multi-screen enhancement: works in both installed PWAs and
+   regular browser windows on Chromium 138+ / WebKit preview. Unsupported
+   browsers ignore these blocks and keep the standard tier layout.
+   Hinges remain actual grid gaps, and overlays stay inside a single segment
+   so controls and dialogs never straddle a physical crease.
+   Themes may tune these layouts with --app-fold-* properties. */
+@media (horizontal-viewport-segments: 2) {
+  :root {
+    --folding-mode: book;
+    --fold-hinge-x: max(0px, calc(env(viewport-segment-left 1 0) - env(viewport-segment-right 0 0)));
+  }
   .app {
     grid-template-areas: var(--app-fold-book-areas, "bar bar" "rail main");
     grid-template-columns: env(viewport-segment-width 0 0) env(viewport-segment-width 1 0);
     grid-template-rows: auto minmax(0, 1fr);
-    column-gap: max(0px, calc(env(viewport-segment-left 1 0) - env(viewport-segment-right 0 0)));
+    column-gap: var(--fold-hinge-x);
   }
   .app-rail:not([hidden]):not(:empty) { display: flex; }
-  .app-status { position: fixed; inset-inline-start: env(viewport-segment-left 1 0); inset-block-end: 0; inline-size: env(viewport-segment-width 1 0); }
-  .app-main { padding-block-end: var(--app-fold-status-space, 3rem); }
+  /* Physical left/width matches physical env(viewport-segment-left) in both LTR and RTL. */
+  .app-status {
+    position: fixed;
+    left: env(viewport-segment-left 1 0);
+    inset-block-end: 0;
+    width: env(viewport-segment-width 1 0);
+  }
+  .app-main { padding-block-end: var(--app-fold-status-space, calc(3.25rem + env(safe-area-inset-bottom, 0px))); }
   /* Without a visible non-empty rail, let .app-main span both segments instead
      of leaving the left screen empty beneath a horizontal .app-bar. */
   .app:not(:has(> .app-rail:not([hidden]):not(:empty))) {
     grid-template-areas: var(--app-fold-book-areas-no-rail, "bar bar" "main main");
     grid-template-columns: env(viewport-segment-width 0 0) env(viewport-segment-width 1 0);
   }
-  .app:not(:has(> .app-rail:not([hidden]):not(:empty))) > .app-status {
-    inset-inline-start: 0;
-    inline-size: 100%;
+  /* Align two-pane content layouts to the physical segments and hinge gap. */
+  .master-detail:not(:has(> .nav-rail)) {
+    grid-template-columns: env(viewport-segment-width 0 0) env(viewport-segment-width 1 0);
+    column-gap: var(--fold-hinge-x);
   }
+  .columns:not(.is-stacked) {
+    grid-template-columns: env(viewport-segment-width 0 0) env(viewport-segment-width 1 0);
+    column-gap: var(--fold-hinge-x);
+  }
+  /* Confine overlays to segment (1, 0) so dialogs/palettes never straddle the hinge. */
+  .modal-overlay,
+  .command,
+  .sheet {
+    left: env(viewport-segment-left 1 0);
+    right: auto;
+    width: env(viewport-segment-width 1 0);
+  }
+  .drawer { max-inline-size: env(viewport-segment-width 1 0); }
+  .drawer.is-start { max-inline-size: env(viewport-segment-width 0 0); }
 }
-@media (display-mode: standalone) and (vertical-viewport-segments: 2) {
-  :root { --folding-mode: tabletop; }
-  .app {
+
+@media (vertical-viewport-segments: 2) {
+  :root {
+    --folding-mode: tabletop;
     --app-fold-hinge-y: max(0px, calc(env(viewport-segment-top 0 1) - env(viewport-segment-bottom 0 0)));
+  }
+  .app {
     grid-template-areas: var(--app-fold-tabletop-areas, "bar" "main");
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
@@ -18829,8 +18871,8 @@ html[data-motion="reduced"] :is(.table-wrap > .table, .table.is-frozen-1, .table
     row-gap: var(--app-fold-hinge-y);
   }
   .app-rail { display: none !important; }
-  .app-status { position: fixed; inset-inline-start: 0; inset-block-end: 0; inline-size: 100%; }
-  .app-main { padding-block-end: var(--app-fold-status-space, 3rem); }
+  .app-status { position: fixed; left: 0; inset-block-end: 0; width: 100%; }
+  .app-main { padding-block-end: var(--app-fold-status-space, calc(3.25rem + env(safe-area-inset-bottom, 0px))); }
   .app:not(:has(> .app-rail:not([hidden]))) {
     grid-template-areas: var(--app-fold-tabletop-areas, "bar" "main");
     grid-template-columns: minmax(0, 1fr);
@@ -18838,6 +18880,75 @@ html[data-motion="reduced"] :is(.table-wrap > .table, .table.is-frozen-1, .table
   }
   .app.is-tabletop-split:not(:has(> .app-rail:not([hidden]))) {
     grid-template-rows: env(viewport-segment-height 0 0) env(viewport-segment-height 0 1);
+  }
+  /* Confine overlays to the lower interactive segment (0, 1) so dialogs never cross the fold. */
+  .modal-overlay,
+  .command,
+  .sheet,
+  .drawer {
+    top: env(viewport-segment-top 0 1);
+    max-block-size: env(viewport-segment-height 0 1);
+  }
+}
+
+/* Tri-fold horizontal (e.g. Mate XT / Galaxy Z TriFold): 3 horizontal segments
+   with two independent hinge tracks. */
+@media (horizontal-viewport-segments: 3) {
+  :root {
+    --folding-mode: trifold;
+    --fold-hinge-x1: max(0px, calc(env(viewport-segment-left 1 0) - env(viewport-segment-right 0 0)));
+    --fold-hinge-x2: max(0px, calc(env(viewport-segment-left 2 0) - env(viewport-segment-right 1 0)));
+  }
+  .app {
+    grid-template-areas: var(--app-fold-trifold-areas, "bar bar bar bar bar" "rail . main main main");
+    grid-template-columns:
+      env(viewport-segment-width 0 0)
+      var(--fold-hinge-x1)
+      env(viewport-segment-width 1 0)
+      var(--fold-hinge-x2)
+      env(viewport-segment-width 2 0);
+    grid-template-rows: auto minmax(0, 1fr);
+    column-gap: 0;
+  }
+  .app-rail:not([hidden]):not(:empty) { display: flex; }
+  .app:not(:has(> .app-rail:not([hidden]):not(:empty))) {
+    grid-template-areas: var(--app-fold-trifold-areas-no-rail, "bar bar bar bar bar" "main main main main main");
+  }
+  /* 3-pane master-detail (rail + list + detail) maps cleanly across the 3 segments. */
+  .master-detail:has(> .nav-rail) {
+    grid-template-columns:
+      env(viewport-segment-width 0 0)
+      env(viewport-segment-width 1 0)
+      env(viewport-segment-width 2 0);
+    column-gap: max(var(--fold-hinge-x1), var(--fold-hinge-x2));
+  }
+  /* Confine overlays to the center segment (1, 0), clear of both hinges. */
+  .modal-overlay,
+  .command,
+  .sheet {
+    left: env(viewport-segment-left 1 0);
+    right: auto;
+    width: env(viewport-segment-width 1 0);
+  }
+  .drawer { max-inline-size: env(viewport-segment-width 2 0); }
+  .drawer.is-start { max-inline-size: env(viewport-segment-width 0 0); }
+}
+
+/* Tri-fold vertical: 3 vertical segments. Keep header compact and confine
+   overlays to the bottom interactive segment (0, 2). */
+@media (vertical-viewport-segments: 3) {
+  :root {
+    --folding-mode: trifold-vertical;
+    --fold-hinge-y1: max(0px, calc(env(viewport-segment-top 0 1) - env(viewport-segment-bottom 0 0)));
+    --fold-hinge-y2: max(0px, calc(env(viewport-segment-top 0 2) - env(viewport-segment-bottom 0 1)));
+  }
+  .app-rail { display: none !important; }
+  .modal-overlay,
+  .command,
+  .sheet,
+  .drawer {
+    top: env(viewport-segment-top 0 2);
+    max-block-size: env(viewport-segment-height 0 2);
   }
 }
 /* Optional theme cursor artwork. Every URL has a native CSS fallback. */
@@ -20190,5 +20301,16 @@ html[data-theme="windows95"] .app-bar > a.nav-brand {
 /* A bare select on the caption sizes to its text and stays on the caption
    line (core's full-width field wrapped it to a line of its own). */
 html[data-theme="windows95"] .app-bar > .select { inline-size: auto; flex: 0 1 auto; }
+
+/* Classic 95 Explorer sidebar for .window-tasks. */
+html[data-theme="windows95"] {
+  --window-tasks-bg: #c0c0c0;
+  --window-tasks-border: #808080;
+  --window-task-bg: #ffffff;
+  --window-task-border: #808080;
+  --window-task-radius: 0;
+  --window-task-header-bg: #000080;
+  --window-task-header-fg: #ffffff;
+}
 
 }

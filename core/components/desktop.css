@@ -185,7 +185,7 @@
 .desktop-window > .modal > .modal-header {
   flex: none;
   margin: calc(-1 * var(--surface-pad, 0px)) calc(-1 * var(--surface-pad, 0px)) 0;
-  gap: 0.35rem;
+  gap: var(--window-header-gap, var(--modal-header-gap, 0.35rem));
   padding: var(--window-header-pad, var(--modal-header-pad, 0.2rem 0.3rem));
 }
 .desktop-window .modal-header > .icon { flex: none; width: 1.1em; height: 1.1em; }
@@ -204,8 +204,7 @@
   padding: var(--window-body-pad, var(--space-s));
 }
 .desktop-window .tree :is(summary, li > a, li > button, li > span) { padding-block: 0.25rem; }
-.window-body.explorer,
-.window-body.notepad { padding: 0; }
+.window-body:is(.explorer, .notepad, :has(> .explorer), :has(> .notepad)) { padding: 0; }
 .window-status {
   flex: none;
   display: flex;
@@ -226,7 +225,7 @@
   white-space: nowrap;
 }
 .window-home { display: none; }
-.desktop-window .modal-footer { margin-block-start: var(--space-s); }
+.desktop-window .modal-footer { flex: none; margin-block-start: var(--space-s); }
 
 /* A pane inside a window body (an explorer's tree and file list): the
    theme's field look, as a list view is a field. */
@@ -246,6 +245,7 @@
   gap: var(--window-tasks-gap, var(--space-s, 0.75rem));
   padding: var(--window-tasks-padding, var(--space-s, 0.75rem));
   background: var(--window-tasks-bg, var(--surface-2));
+  border-inline-end: 1px solid var(--window-tasks-border, var(--hairline));
 }
 .window-task {
   border: 1px solid var(--window-task-border, var(--border));
@@ -260,6 +260,7 @@
   padding: var(--window-task-header-pad, 0.35rem 0.6rem);
   background: var(--window-task-header-bg, transparent);
   color: var(--window-task-header-fg, inherit);
+  border-block-end: 1px solid var(--window-task-header-border, transparent);
   font-size: var(--window-task-header-font-size, 0.85rem);
   font-weight: 700;
 }
