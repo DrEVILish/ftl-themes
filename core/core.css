@@ -894,7 +894,8 @@ dialog.modal:modal:not(:where(.is-maximized, .window-max:checked + .modal)) {
   min-width: 10rem;
 }
 .dropdown-item {
-  display: block;
+  display: flex;
+  align-items: center;
   width: 100%;
   padding: 0.45em 0.7em;
   border-radius: var(--dropdown-radius, var(--radius));
@@ -2499,8 +2500,8 @@ html[data-motion="reduced"] .scrollspy-body { scroll-behavior: auto; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2.2em;
-  height: 2.2em;
+  min-inline-size: max(2.2em, var(--tap-min, 24px));
+  min-block-size: max(2.2em, var(--tap-min, 24px));
   border: var(--input-border-width, 1px) solid var(--border);
   border-radius: var(--radius);
   color: var(--text);
@@ -2517,6 +2518,19 @@ html[data-motion="reduced"] .scrollspy-body { scroll-behavior: auto; }
     align-items: stretch;
     gap: 0.25rem;
     margin-block-start: 0.5rem;
+  }
+  /* Inside .app-bar, open the collapsed nav as an overlay dropdown below the
+     bar instead of reflowing the header inline and pushing page content down. */
+  .app-bar .nav-collapse[open] > .nav {
+    position: absolute;
+    inset-inline: 0;
+    top: 100%;
+    z-index: var(--z-dropdown);
+    margin-block-start: 0;
+    padding: var(--space-xs) var(--space-m);
+    background: var(--app-bar-bg, var(--nav-bg, var(--surface)));
+    border-bottom: var(--app-bar-rule-width, 1px) solid var(--app-bar-rule, var(--border));
+    box-shadow: var(--panel-shadow, 0 6px 18px rgb(0 0 0 / 0.2));
   }
 }
 @media (min-width: 901px) {
@@ -3637,6 +3651,12 @@ html[data-motion="reduced"] .typing::before { animation: none; }
   .columns { grid-template-columns: minmax(0, 1fr); }
 }
 :is(.select, .input).is-auto { width: auto; flex: none; }
+/* .form-measure — caps form-heavy views to a readable line length on wide
+   and ultrawide displays while tables keep the full shell width. */
+.form-measure {
+  max-inline-size: var(--form-max, 48rem);
+  inline-size: 100%;
+}
 
 /* --- Print baseline ------------------------------------------------------
  *
@@ -3739,7 +3759,7 @@ html[data-motion="reduced"] .typing::before { animation: none; }
  * (data-pointer="touch"). Controls grow to it with min sizes, so a theme's
  * look is kept and only the hit area is enforced. */
 :root { --tap-min: 24px; }
-@media (max-width: 900px), (any-pointer: coarse) {
+@media (max-width: 900px), (pointer: coarse), (any-pointer: coarse) {
   :root { --tap-min: 44px; }
 }
 html[data-pointer="touch"] { --tap-min: 44px; }

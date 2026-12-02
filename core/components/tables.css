@@ -299,11 +299,110 @@ html[data-motion="reduced"] :is(.table-wrap > .table, .table.is-frozen-1, .table
 }
 
 /* --- Tables on small screens: stacked cards (§7) -------------------------
- * Opt in with .table.is-stacked: below the Tablet tier (the nearest .modal,
- * .drawer or .cq container, or the viewport) each row becomes a card and each
- * cell shows its column name from data-label. The thead stays for screen
- * readers. The block is written twice: once for a container, once for the
- * viewport when there is no container. */
+ * Opt in with .table.is-stacked (<= 480px) or .table.is-stacked-md (<= 760px,
+ * for wide tables on landscape phones, unfolded foldables, and portrait mini
+ * tablets): each row becomes a card and each cell shows its column name from
+ * data-label. Below 720px, .is-frozen-2 also unfreezes column 2 so frozen
+ * columns don't consume >50% of the scroll width. At <= 360px (foldable cover
+ * screens), [data-label] stacks its label above the value. The thead stays for
+ * screen readers. Each block is written twice: once for a container, once for
+ * the viewport when there is no container. */
+@media (max-width: 720px) {
+  .table.is-frozen-2 > * > tr > :nth-child(2) {
+    position: static;
+    inset-inline-start: auto;
+    border-inline-end: 0;
+    filter: none;
+    animation: none;
+  }
+}
+@container (max-width: 720px) {
+  .table.is-frozen-2 > * > tr > :nth-child(2) {
+    position: static;
+    inset-inline-start: auto;
+    border-inline-end: 0;
+    filter: none;
+    animation: none;
+  }
+}
+@media (max-width: 760px) {
+  .table.is-stacked-md,
+  .table.is-stacked-md > :is(thead, tbody, tfoot),
+  .table.is-stacked-md > * > tr:not([hidden]),
+  .table.is-stacked-md > * > tr > :is(th, td):nth-child(n) { display: block; }
+  .table.is-stacked-md > thead {
+    position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  .table.is-stacked-md > * > tr {
+    margin-block-end: var(--space-xs);
+    border: 1px solid var(--table-card-border, var(--border));
+    border-radius: var(--table-card-radius, var(--radius));
+    background: var(--table-card-bg, transparent);
+    overflow: hidden;
+  }
+  .table.is-stacked-md > * > tr > :is(th, td):nth-child(n) {
+    padding: var(--space-2xs) var(--space-s);
+    text-align: start;
+    height: auto;
+  }
+  .table.is-stacked-md > * > tr > td:is(.is-editable, .is-editing, [tabindex]:not([tabindex="-1"])) { min-block-size: var(--tap-min); }
+  .table.is-stacked-md > * > tr > :last-child { border-bottom: 0; }
+  .table.is-stacked-md > * > tr > [data-label]:nth-child(n) {
+    display: grid;
+    grid-template-columns: minmax(0, var(--table-label-size, 38%)) minmax(0, 1fr) auto;
+    gap: var(--space-xs);
+    align-items: center;
+  }
+  .table.is-stacked-md > * > tr > [data-label]::before {
+    content: attr(data-label);
+    color: var(--table-label-fg, var(--muted));
+    font-size: 0.78em;
+    text-transform: var(--table-head-transform, uppercase);
+    letter-spacing: var(--table-head-tracking, 0.06em);
+  }
+  .table.is-stacked-md > * > tr > [data-label] > * { min-inline-size: 0; }
+  .table.is-stacked-md > * > tr > :first-child { inline-size: auto; }
+  .table.is-stacked-md > * > tr:is(.is-selected, [aria-selected="true"]) { --table-label-fg: var(--row-selected-fg, color-mix(in srgb, currentColor 75%, transparent)); }
+}
+@container (max-width: 760px) {
+  .table.is-stacked-md,
+  .table.is-stacked-md > :is(thead, tbody, tfoot),
+  .table.is-stacked-md > * > tr:not([hidden]),
+  .table.is-stacked-md > * > tr > :is(th, td):nth-child(n) { display: block; }
+  .table.is-stacked-md > thead {
+    position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  .table.is-stacked-md > * > tr {
+    margin-block-end: var(--space-xs);
+    border: 1px solid var(--table-card-border, var(--border));
+    border-radius: var(--table-card-radius, var(--radius));
+    background: var(--table-card-bg, transparent);
+    overflow: hidden;
+  }
+  .table.is-stacked-md > * > tr > :is(th, td):nth-child(n) {
+    padding: var(--space-2xs) var(--space-s);
+    text-align: start;
+    height: auto;
+  }
+  .table.is-stacked-md > * > tr > td:is(.is-editable, .is-editing, [tabindex]:not([tabindex="-1"])) { min-block-size: var(--tap-min); }
+  .table.is-stacked-md > * > tr > :last-child { border-bottom: 0; }
+  .table.is-stacked-md > * > tr > [data-label]:nth-child(n) {
+    display: grid;
+    grid-template-columns: minmax(0, var(--table-label-size, 38%)) minmax(0, 1fr) auto;
+    gap: var(--space-xs);
+    align-items: center;
+  }
+  .table.is-stacked-md > * > tr > [data-label]::before {
+    content: attr(data-label);
+    color: var(--table-label-fg, var(--muted));
+    font-size: 0.78em;
+    text-transform: var(--table-head-transform, uppercase);
+    letter-spacing: var(--table-head-tracking, 0.06em);
+  }
+  .table.is-stacked-md > * > tr > [data-label] > * { min-inline-size: 0; }
+  .table.is-stacked-md > * > tr > :first-child { inline-size: auto; }
+  .table.is-stacked-md > * > tr:is(.is-selected, [aria-selected="true"]) { --table-label-fg: var(--row-selected-fg, color-mix(in srgb, currentColor 75%, transparent)); }
+}
 @media (max-width: 480px) {
   .table.is-stacked,
   .table.is-stacked > :is(thead, tbody, tfoot),
@@ -381,6 +480,22 @@ html[data-motion="reduced"] :is(.table-wrap > .table, .table.is-frozen-1, .table
   .table.is-stacked > * > tr > [data-label] > * { min-inline-size: 0; }
   .table.is-stacked > * > tr > :first-child { inline-size: auto; }
   .table.is-stacked > * > tr:is(.is-selected, [aria-selected="true"]) { --table-label-fg: var(--row-selected-fg, color-mix(in srgb, currentColor 75%, transparent)); }
+}
+/* Cover screens (280–360px): stack data-label above the cell value so values
+   and action buttons aren't cramped into <175px. */
+@media (max-width: 360px) {
+  .table:is(.is-stacked, .is-stacked-md) > * > tr > [data-label]:nth-child(n) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3xs, 0.2rem);
+    align-items: start;
+  }
+}
+@container (max-width: 360px) {
+  .table:is(.is-stacked, .is-stacked-md) > * > tr > [data-label]:nth-child(n) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3xs, 0.2rem);
+    align-items: start;
+  }
 }
 
 /* --- Column resize and reorder (§18) ------------------------------------

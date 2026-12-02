@@ -6,6 +6,13 @@ changes are called out explicitly here.
 ## Unreleased
 
 ### Added
+- Multi-device UX utilities and responsive fixes:
+  - `.table.is-stacked-md` (stacks tables into cards at `<= 760px` for landscape phones, unfolded
+    foldables, and portrait mini tablets), unfreezing `.is-frozen-2`'s second column at `<= 720px`,
+    and stacking `[data-label]` above values at `<= 360px` for foldable cover screens.
+  - `.form-measure` (`--form-max`, default `48rem`) to keep form-heavy views readable on ultrawide
+    (`1801px+`) displays while tables keep the full shell width.
+  - `.app.is-tabletop-split` opt-in for split-screen vertical foldable layouts.
 - `.progress.is-indeterminate` and `.progress-bar.is-indeterminate` (animated sweeping bar for
   `div`-based progress indicators, matching native `progress.progress:indeterminate`), plus
   CSP-friendly layout/scroll presets `.columns.is-sidebar` (`--columns-sidebar`, default

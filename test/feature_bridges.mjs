@@ -80,6 +80,9 @@ assert.match(layout, /display-mode:\s*standalone\).*vertical-viewport-segments:\
 assert.match(layout, /env\(viewport-segment-right 0 0\)/);
 assert.match(layout, /env\(viewport-segment-bottom 0 0\)/);
 assert.match(layout, /\.app-rail\s*\{\s*display:\s*none !important/);
+assert.match(layout, /"bar bar"\s+"rail main"/);
+assert.match(layout, /"bar bar"\s+"main main"/);
+assert.match(layout, /\.app\.is-tabletop-split/);
 console.log('foldable CSS guard checks passed (PWA segment layouts and hinge clearance)');
 
 // controls.js: window.ftlControls.init(root) and htmx:after:swap sync dynamically inserted controls.

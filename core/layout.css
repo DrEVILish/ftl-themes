@@ -51,6 +51,7 @@
 
 .app-bar {
   grid-area: bar;
+  position: relative;
   display: flex;
   /* A bar that doesn't fit wraps its last items onto a second line rather
      than overflowing the screen. */
@@ -234,26 +235,38 @@
 @media (display-mode: standalone) and (horizontal-viewport-segments: 2) {
   :root { --folding-mode: book; }
   .app {
-    grid-template-areas: var(--app-fold-book-areas, "bar main");
+    grid-template-areas: var(--app-fold-book-areas, "bar bar" "rail main");
     grid-template-columns: env(viewport-segment-width 0 0) env(viewport-segment-width 1 0);
-    grid-template-rows: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
     column-gap: max(0px, calc(env(viewport-segment-left 1 0) - env(viewport-segment-right 0 0)));
   }
-  .app-rail { display: none !important; }
+  .app-rail:not([hidden]):not(:empty) { display: flex; }
   .app-status { position: fixed; inset-inline-start: env(viewport-segment-left 1 0); inset-block-end: 0; inline-size: env(viewport-segment-width 1 0); }
   .app-main { padding-block-end: var(--app-fold-status-space, 3rem); }
-  .app:not(:has(> .app-rail:not([hidden]))) {
-    grid-template-areas: var(--app-fold-book-areas, "bar main");
+  /* Without a visible non-empty rail, let .app-main span both segments instead
+     of leaving the left screen empty beneath a horizontal .app-bar. */
+  .app:not(:has(> .app-rail:not([hidden]):not(:empty))) {
+    grid-template-areas: var(--app-fold-book-areas-no-rail, "bar bar" "main main");
     grid-template-columns: env(viewport-segment-width 0 0) env(viewport-segment-width 1 0);
+  }
+  .app:not(:has(> .app-rail:not([hidden]):not(:empty))) > .app-status {
+    inset-inline-start: 0;
+    inline-size: 100%;
   }
 }
 @media (display-mode: standalone) and (vertical-viewport-segments: 2) {
   :root { --folding-mode: tabletop; }
   .app {
+    --app-fold-hinge-y: max(0px, calc(env(viewport-segment-top 0 1) - env(viewport-segment-bottom 0 0)));
     grid-template-areas: var(--app-fold-tabletop-areas, "bar" "main");
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    row-gap: 0;
+  }
+  /* Opt-in split-screen tabletop layout (e.g. media viewer top, controls bottom). */
+  .app.is-tabletop-split {
     grid-template-rows: env(viewport-segment-height 0 0) env(viewport-segment-height 0 1);
-    row-gap: max(0px, calc(env(viewport-segment-top 0 1) - env(viewport-segment-bottom 0 0)));
+    row-gap: var(--app-fold-hinge-y);
   }
   .app-rail { display: none !important; }
   .app-status { position: fixed; inset-inline-start: 0; inset-block-end: 0; inline-size: 100%; }
@@ -261,6 +274,9 @@
   .app:not(:has(> .app-rail:not([hidden]))) {
     grid-template-areas: var(--app-fold-tabletop-areas, "bar" "main");
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .app.is-tabletop-split:not(:has(> .app-rail:not([hidden]))) {
     grid-template-rows: env(viewport-segment-height 0 0) env(viewport-segment-height 0 1);
   }
 }
