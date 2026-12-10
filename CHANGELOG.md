@@ -6,6 +6,12 @@ changes are called out explicitly here.
 ## Unreleased
 
 ### Added
+- Modern CSS progressive enhancements & optimisations in core:
+  - `interpolate-size: allow-keywords` on `:root` with smooth `::details-content` +
+    `allow-discrete` transitions on `.accordion-item` (zero JS).
+  - `text-wrap: balance` on headings (`h1`–`h4`) and `text-wrap: pretty` on body copy (`p`, `li`, `dd`).
+  - `scrollbar-gutter: stable` on `.drawer` and `.scroll` to prevent layout shift.
+  - `.grid.is-subgrid` (`grid-template-rows: subgrid`, `--subgrid-rows: 3`) for cross-card row alignment.
 - Remaining top-10 UI library parity primitives (CSS-first): `.scroll.has-shadows` (scroll-driven
   overflow edge shadows), `.tour-spotlight` / `.tour-popover` / `.tour-footer` (guided tour /
   coachmark spotlight), `.rating.is-half` (interactive half-star rating), `.combobox.is-multi`
