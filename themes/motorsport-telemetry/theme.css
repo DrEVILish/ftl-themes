@@ -1,0 +1,889 @@
+/* ftl-themes: Motorsport Telemetry
+ * Theme-Name: Motorsport Telemetry
+ * Description: Pit-wall and broadcast timing graphics on carbon: a timing-tower rail, purple/green/yellow sector colours, tyre-compound chips, rev-light strips and tabular figures everywhere.
+ *
+ * Inspired by open-wheel racing's broadcast timing graphics, the pit-wall
+ * timing screens and a modern car's steering-wheel dash. Generic on
+ * purpose: no series, team, tyre-maker or broadcaster names, logos or
+ * marks, and no real driver codes anywhere (the rail's tower is abstract).
+ *
+ * The colour system is the sport's own:
+ *   - Sector colours: purple = fastest overall (the accent, selection,
+ *     focus), green = personal best (success), yellow = slower (warning).
+ *   - Tyre compounds: soft red (danger), medium yellow (warning), hard white
+ *     (the default badge ring), intermediate green (success), wet blue.
+ *     Badges are drawn as compound chips: a dark disc with a coloured ring.
+ *   - Rev lights: green, red, blue, left to right. Meters run that way;
+ *     the blue shift light is the --flare.
+ * Surfaces are carbon fibre: a near-black twill so faint it reads as
+ * material, never as pattern behind text. Every number is tabular.
+ *
+ * Fonts: Titillium Web (OFL, vendored in assets/fonts/, see NOTICE.md) is
+ * the UI and timing face; its figures are tabular by default. The
+ * broadcast graphics' own face is proprietary and is not named.
+ */
+
+@font-face {
+  font-family: "Titillium Web";
+  src: url("assets/fonts/TitilliumWeb-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  /* Titillium's own metrics give a 1.52em content area; these trim it to
+     the glyphs so tight chips and readouts keep their padding. */
+  ascent-override: 96%;
+  descent-override: 26%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Titillium Web";
+  src: url("assets/fonts/TitilliumWeb-Bold.woff2") format("woff2");
+  font-weight: 600 800;
+  font-style: normal;
+  font-display: swap;
+  /* Titillium's own metrics give a 1.52em content area; these trim it to
+     the glyphs so tight chips and readouts keep their padding. */
+  ascent-override: 96%;
+  descent-override: 26%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Titillium Web";
+  src: url("assets/fonts/TitilliumWeb-BoldItalic.woff2") format("woff2");
+  font-weight: 600 800;
+  font-style: italic;
+  font-display: swap;
+  /* Titillium's own metrics give a 1.52em content area; these trim it to
+     the glyphs so tight chips and readouts keep their padding. */
+  ascent-override: 96%;
+  descent-override: 26%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Share Tech Mono";
+  src: url("assets/fonts/ShareTechMono-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+html[data-theme="motorsport-telemetry"] {
+  --motion-leave: warp;
+  color-scheme: dark;
+  --bg: #07080a;
+  --surface: #111317;
+  --surface-2: #181b20;
+  --border: #2e333b;
+  --hairline: #1f2329;
+  --text: #f3f4f6;
+  --muted: #9ba3ae;
+  --accent: #8b3ff0;          /* purple sector: fastest overall */
+  --accent-2: #1fcf6b;        /* green sector: personal best */
+  --danger: #e8002d;          /* soft compound */
+  --success: #1fcf6b;         /* green sector / intermediate */
+  --warning: #ffd60a;         /* yellow sector / medium compound */
+  --on-accent: #ffffff;
+  --on-danger: #ffffff;
+  --on-success: #03140a;
+  --accent-text: #c18cff;
+  --success-text: #1fcf6b;
+  --warning-text: #ffd60a;
+  --danger-text: #ff4d5e;
+  --radius: 2px;
+  --font: "Titillium Web", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* Share Tech Mono: the square terminal face of the timing software (OFL, vendored). */
+  --font-mono: "Share Tech Mono", ui-monospace, "SF Mono", Consolas, monospace;
+  --flare: #2fa8ff;           /* the blue shift light */
+  --focus: #b57dff;
+  --focus-ring: 0 0 0 4px rgba(139, 63, 240, 0.35);
+  --link: #c18cff;
+  --label-tracking: 0.08em;
+  --label-transform: uppercase;
+  --selection-bg: rgba(139, 63, 240, 0.55);
+  --selection-fg: #ffffff;
+  --scrollbar-thumb: #2e333b;
+  --scrollbar-thumb-hover: #4a515c;
+  --scrollbar-track: #0b0c0f;
+  --input-caret: #c18cff;
+  --input-placeholder: #7d8692;
+
+  /* --- Materials -------------------------------------------------------- */
+  --mt-soft: #e8002d;
+  --mt-medium: #ffd60a;
+  --mt-hard: #eceae4;
+  --mt-inter: #1fcf6b;
+  --mt-wet: #2fa8ff;
+  --mt-purple: #8b3ff0;
+  /* Twill: both diagonals on a 6px period, drawn 8x8 to a 48px tile at a few percent of white, so it
+     shows as material only under a raking glance. One cached bitmap, not
+     fine-period gradients, keeps scrolling cheap. Only the frame (root, bar,
+     rail) is woven; panels and cards are flat so text never sits on it. */
+  --mt-twill: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cpattern id='t' width='6' height='6' patternUnits='userSpaceOnUse'%3E%3Cpath d='M-1 1L1-1M0 6L6 0M5 7L7 5' stroke='%23000' stroke-opacity='.35' stroke-width='2.12'/%3E%3Cpath d='M-1 5L1 7M0 0L6 6M5-1L7 1' stroke='%23fff' stroke-opacity='.022' stroke-width='2.12'/%3E%3C/pattern%3E%3Crect width='48' height='48' fill='url(%23t)'/%3E%3C/svg%3E") 0 0 / 48px 48px;
+  --mt-carbon: linear-gradient(180deg, #15181c, #0f1114);
+  --mt-carbon-deep: var(--mt-twill), #0b0c0f;
+  --mt-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.04), transparent 40%);
+
+  /* --- Buttons: steering-wheel keys on a carbon face ---------------------- */
+  --btn-bg: #1c1f25;
+  --btn-bg-hover: #262a31;
+  --btn-fg: var(--text);
+  --btn-border: #3a404a;
+  --btn-border-hover: #c18cff;
+  --btn-radius: 2px;
+  --btn-icon-radius: 2px;
+  --btn-icon-size: 2.25rem;
+  --btn-tracking: 0.06em;
+  --btn-transform: uppercase;
+  --btn-weight: 700;
+  --btn-shadow: 0 1px 0 #000;
+  --btn-shadow-hover: 0 0 0 1px rgba(193, 140, 255, 0.35);
+
+  --input-bg: #0b0c0f;
+  --input-fg: var(--text);
+  --input-border: #2e333b;
+  --input-radius: 2px;
+  --input-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.8);
+
+  /* --- Surfaces: carbon panels with a sector-coloured header tab ---------- */
+  --panel-bg: var(--mt-sheen), var(--mt-carbon);
+  --panel-border: #23272e;
+  --panel-border-width: 1px;
+  --panel-radius: 2px;
+  --panel-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 6px 18px rgba(0, 0, 0, 0.55);
+  --panel-header-bg: linear-gradient(100deg, var(--mt-purple) 0 5px, transparent 5px), #1a1d23;
+  --panel-header-fg: var(--text);
+  --card-bg: var(--mt-sheen), var(--mt-carbon);
+  --card-border: #23272e;
+  --card-radius: 2px;
+  --card-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+  --modal-bg: var(--mt-sheen), var(--mt-carbon);
+  --modal-border: #3a404a;
+  --modal-radius: 2px;
+  /* Modals and windows take a straight 3px purple top edge, not the slanted
+     panel tab, so nothing pokes past the frame corner. */
+  --modal-header-bg: linear-gradient(180deg, var(--mt-purple) 0 3px, #1a1d23 3px);
+  --modal-header-fg: var(--text);
+  --modal-shadow: inset 0 3px 0 var(--mt-purple), 0 24px 60px rgba(0, 0, 0, 0.8);
+  --drawer-bg: var(--mt-carbon);
+  --drawer-border: #3a404a;
+  --overlay-bg: rgba(3, 4, 6, 0.78);
+
+  /* Close: a square steering-wheel key with a cross; it lights soft-red. */
+  --btn-close-glyph: "\2715";
+  --btn-close-width: 1.9em;
+  --btn-close-height: 1.9em;
+  --btn-close-pad: 0;
+  --btn-close-glyph-size: 0.95em;
+  --btn-close-bg: #0b0c0f;
+  --btn-close-bg-hover: var(--mt-soft);
+  --btn-close-fg-hover: #ffffff;
+  --btn-close-border: #3a404a;
+  --btn-close-border-width: 1px;
+  --btn-close-radius: 2px;
+
+  /* --- Tables: the timing tower ------------------------------------------ */
+  --table-head-bg: #0b0c0f;
+  --table-head-fg: var(--muted);
+  --table-head-rule: var(--mt-purple);
+  --table-head-rule-width: 2px;
+  --table-head-tracking: 0.1em;
+  --table-head-transform: uppercase;
+  --table-rule: #1c2025;
+  --row-alt-bg: rgba(255, 255, 255, 0.022);
+  --row-hover-bg: rgba(193, 140, 255, 0.07);
+  --row-selected-bg: rgba(139, 63, 240, 0.26);
+  --row-selected-fg: #ffffff;
+  --row-active-marker: inset 4px 0 0 var(--mt-purple);
+  --table-group-bg: #1a1d23;
+  /* Unsaved edit: the yellow bar only, so it never muddies a purple selected row. */
+  --cell-dirty-bg: transparent;
+
+  /* --- Navigation: broadcast caps, purple underline ----------------------- */
+  --nav-bg: var(--mt-carbon-deep);
+  --nav-rule: #23272e;
+  --nav-brand-fg: #ffffff;
+  --nav-item-fg: #c9ced5;
+  --nav-item-fg-active: #ffffff;
+  --nav-item-bg-active: rgba(139, 63, 240, 0.22);
+  --nav-item-radius: 2px;
+  --tab-fg: #aab2bc;
+  --tab-fg-active: #ffffff;
+  --tab-fg-hover: #ffffff;
+  --tab-underline-active: var(--mt-purple);
+  --tab-bg-active: rgba(139, 63, 240, 0.12);
+  --tabbar-bg: #0b0c0f;
+  --tabbar-indicator: var(--mt-purple);
+  --nav-rail-bg: var(--mt-carbon-deep);
+  --nav-rail-marker: var(--mt-purple);
+
+  /* --- Badges: tyre-compound chips. Dark disc, coloured sidewall ring. ---- */
+  --badge-bg: #0b0c0f;
+  --badge-fg: var(--mt-hard);
+  --badge-border: var(--mt-hard);
+  --badge-radius: 2px;
+  --badge-bg-active: var(--mt-purple);
+  --badge-fg-active: #ffffff;
+
+  --alert-bg: var(--mt-carbon);
+  --alert-border: #3a404a;
+  --toast-bg: var(--mt-carbon);
+  --toast-border: #3a404a;
+  /* The leading edge follows the variant (set per toast below); never purple. */
+  --toast-shadow: inset 4px 0 0 #9ba3ae, 0 10px 28px rgba(0, 0, 0, 0.7);
+  /* Tooltips: the white lower-third caption box. */
+  --tooltip-bg: #f3f4f6;
+  --tooltip-fg: #0b0c0f;
+  --tooltip-border: #ffffff;
+  --dropdown-bg: #14171b;
+  --dropdown-border: #3a404a;
+  --dropdown-item-bg-hover: rgba(139, 63, 240, 0.3);
+  --dropdown-item-fg-hover: #ffffff;
+  --context-menu-bg: #14171b;
+  --context-menu-border: #3a404a;
+  --popover-bg: #14171b;
+  --popover-border: #3a404a;
+  --segmented-bg: #0b0c0f;
+  --segmented-border: #2e333b;
+  --segmented-item-fg: #c9ced5;
+  --segmented-item-bg-active: var(--mt-purple);
+  --segmented-item-fg-active: #ffffff;
+  --pagination-item-fg: var(--text);
+  --pagination-item-bg-active: var(--mt-purple);
+  --pagination-item-fg-active: #ffffff;
+  --kbd-bg: #1a1d23;
+  --kbd-border: #3a404a;
+  --kbd-fg: var(--text);
+  --log-bg: #0b0c0f;
+  --log-border: #23272e;
+  --skeleton-bg: linear-gradient(90deg, #15181c, #20242b, #15181c);
+
+  /* --- Instruments: the steering-wheel dash and the rev counter ----------- */
+  --readout-bg: #050607;
+  --readout-fg: #ffffff;
+  --readout-border: #2e333b;
+  --readout-border-width: 1px;
+  --readout-radius: 2px;
+  --readout-padding: calc(0.08em + 4px) 0.5em;
+  --readout-font: var(--font);
+  --readout-weight: 700;
+  --readout-tracking: 0;
+  --readout-glow: none;
+  --readout-unit-fg: var(--muted);
+  --meter-track: #0b0c0f;
+  --meter-border: #2e333b;
+  --meter-radius: 1px;
+  --meter-low: var(--mt-inter);
+  --meter-mid: var(--mt-medium);
+  --meter-high: var(--mt-soft);
+  --meter-peak-fg: var(--mt-wet);
+  --progress-bg: #0b0c0f;
+  --progress-fill: var(--mt-purple);
+  --progress-border: #2e333b;
+  --progress-border-width: 1px;
+  --progress-radius: 1px;
+  --progress-height: 0.5rem;
+  --progress-ring-fill: var(--mt-purple);
+  --progress-ring-track: #1f2329;
+  --slider-height: 4px;
+  --slider-radius: 1px;
+  --slider-bg: #2e333b;
+  --slider-border-width: 0;
+  --slider-range-fill: var(--mt-purple);
+  --slider-thumb-size: 16px;
+  --slider-thumb-radius: 2px;
+  --slider-thumb-bg: linear-gradient(90deg, #d9dce1, #ffffff 50%, #d9dce1);
+  --slider-thumb-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+  --switch-bg: #0b0c0f;
+  --switch-bg-on: var(--mt-inter);
+  --switch-border: #3a404a;
+  --switch-border-on: var(--mt-inter);
+  --switch-radius: 2px;
+  --switch-thumb-radius: 1px;
+  --switch-thumb-bg: #9ba3ae;
+  --switch-thumb-bg-on: #ffffff;
+  --lamp-radius: 50%;
+  --lamp-off: #1b1f25;
+  --lamp-on: var(--mt-inter);
+  --lamp-glow: 0 0 0.45rem rgba(31, 207, 107, 0.7);
+  --indicator-fg: var(--mt-purple);
+  --indicator-track: #1f2329;
+  --spinner-fg: #c18cff;
+  --spinner-track: #1f2329;
+
+  /* Rev counter: carbon face, white ticks, green working band that turns
+     yellow then red, a red redline sector, and a red needle. */
+  --gauge-face: radial-gradient(circle, #121418 0 55%, #08090b 100%);
+  --gauge-border: #2e333b;
+  --gauge-shadow: inset 0 0 0 3px #050607, 0 4px 14px rgba(0, 0, 0, 0.6);
+  --gauge-track: #1b1f25;
+  --gauge-fill: var(--mt-inter);
+  --gauge-fill-warn: var(--mt-medium);
+  --gauge-fill-error: var(--mt-soft);
+  --gauge-redline-color: var(--mt-soft);
+  --gauge-redline-fg: #ff4d5e;
+  --gauge-tick: #f3f4f6;
+  --gauge-tick-minor: #5c636d;
+  --gauge-needle: #ff3b4f;
+  --gauge-hub: #2e333b;
+  --gauge-label-fg: var(--text);
+  --gauge-readout-fg: #ffffff;
+  --countdown-fg: #ffffff;
+  --countdown-font: var(--font);
+  --countdown-unit-fg: var(--muted);
+  --clock-hand: #f3f4f6;
+  --clock-second-hand: #ff3b4f;
+  --compass-needle: #ff3b4f;
+  --compass-north: #ff4d5e;
+  --compass-strip-bg: #0b0c0f;
+  --compass-strip-border: #2e333b;
+  --compass-lubber: var(--mt-medium);
+  --sparkline-stroke: #c9ced5;  /* a neutral trace: purple is only "best" */
+  --donut-track: #1b1f25;
+  --donut-gap-color: var(--surface);
+  --heatmap-radius: 1px;
+  --timeline-line: #2e333b;
+  --timeline-done: var(--mt-inter);
+  --timeline-current: var(--mt-purple);
+  --timeline-dot-bg: #0b0c0f;
+  --timeline-dot-border: #3a404a;
+  --battery-border: #9ba3ae;
+  --battery-fill: var(--mt-inter);
+  --signal-on: var(--mt-inter);
+  --signal-off: #2e333b;
+  --map-bg: #0b0c0f;
+  --map-border: #2e333b;
+  --map-pin-bg: var(--mt-purple);
+  --props-key-fg: var(--muted);
+  --props-rule: #1c2025;
+
+  /* Charts: the data-analysis screen. Recessive grid, thin 2px traces, a
+     validated series order (dataviz validate_palette.js, dark mode against
+     --surface: lightness band, chroma, adjacent CVD and normal-vision
+     separation all PASS). Blue leads and purple comes fifth, so a one- or
+     two-series chart is never purple by default; red is never next to green
+     (cyclic CVD dE between neighbours >= 39). */
+  --chart-series-1: #2b93d9;
+  --chart-series-2: #169e74;
+  --chart-series-3: #b98a00;
+  --chart-series-4: #c95fb0;
+  --chart-series-5: #9a5cf5;
+  --chart-series-6: #df4a4a;
+  --chart-grid: #1c2025;
+  --chart-axis: #3a404a;
+  --chart-text: var(--muted);
+  --chart-font: var(--font);
+  --chart-line-width: 2;
+  --chart-crosshair: #c9ced5;
+  --chart-plot-bg: #0b0c0f;
+  --chart-highlight: #ffffff;
+  --chart-selection: rgba(139, 63, 240, 0.18);
+  --chart-annotation: var(--mt-medium);
+  /* Sequential scales ramp in personal-best green; purple stays for "best". */
+  --chart-seq-hue: var(--mt-inter);
+  --chart-div-neg: #df4a4a;
+  --chart-div-pos: #169e74;
+  --legend-swatch-radius: 1px;
+  --legend-size: max(0.8rem, 0.85em);
+  --chart-area-opacity: 0.05;
+  /* Plain data is grey; only the highlighted (best) bar goes purple. */
+  --bar-chart-bar: #9ba3ae;
+  --bar-chart-bar-alt: var(--mt-purple);
+  --bar-chart-axis: #3a404a;
+  --bar-chart-radius: 1px 1px 0 0;
+
+  /* --- Mixing console: steering-wheel rotaries and keys ------------------ */
+  --knob-color: #1d2027;
+  --knob-arc: var(--mt-purple);
+  --knob-track: #2e333b;
+  --knob-border: #3a404a;
+  --knob-pointer: #ffffff;
+  --key-bg: #181b20;
+  --key-fg: var(--text);
+  --key-border: #3a404a;
+  --key-radius: 2px;
+  /* Avatars are square position cells, like the tower's position boxes. */
+  --avatar-radius: 2px;
+  --key-sel: var(--mt-purple);
+  --key-sel-fg: #ffffff;
+  --key-mute: var(--mt-soft);
+  --key-solo: var(--mt-medium);
+  --key-solo-fg: #111317;
+  --key-on: var(--mt-inter);
+  --key-on-fg: #03140a;
+  --strip-bg: var(--mt-carbon);
+  --strip-border: #23272e;
+  --mixer-bg: var(--mt-carbon-deep);
+  --scribble-bg: #050607;
+  --scribble-fg: #ffffff;
+  --scribble-num-fg: var(--muted);
+  --scribble-radius: 1px;
+  --fader-cap-bg: linear-gradient(180deg, #3a404a, #f3f4f6 46% 54%, #3a404a);
+  --fader-cap-border: #050607;
+  --fader-track: #050607;
+  --eq-bg: #0b0c0f;
+  --eq-grid: #1c2025;
+  --eq-line: #c18cff;
+  --eq-fill: rgba(139, 63, 240, 0.15);
+  --eq-border: #2e333b;
+  --transport-bg: var(--mt-carbon);
+  --transport-border: #23272e;
+  --transport-radius: 2px;
+  --go-bg: var(--mt-inter);
+  --go-fg: #03140a;
+  --go-border: #0d6b36;
+
+  /* --- HUD: the on-board graphic ----------------------------------------- */
+  --hud-font: var(--font);
+  --hud-panel-bg: rgba(8, 9, 11, 0.86);
+  --hud-panel-border: #2e333b;
+  --hud-panel-radius: 2px;
+  --hud-health: var(--mt-inter);
+  --hud-mana: var(--mt-wet);
+  --hud-stamina: var(--mt-medium);
+  --hud-bar-track: #0b0c0f;
+  --hud-bar-border: #2e333b;
+  --hud-bar-radius: 1px;
+  --hud-slot-bg: #14171b;
+  --hud-slot-border: #3a404a;
+  --hud-slot-radius: 2px;
+  --hud-slot-selected: var(--mt-purple);
+  --hud-prompt-bg: #f3f4f6;
+  --hud-prompt-fg: #0b0c0f;
+  --rarity-common: #9ba3ae;
+  --rarity-uncommon: var(--mt-inter);
+  --rarity-rare: var(--mt-wet);
+  --rarity-epic: #b57dff;
+  --rarity-legendary: var(--mt-medium);
+
+  /* --- Planner: race weekend schedule ------------------------------------ */
+  --calendar-today-ring: var(--mt-purple);
+  --calendar-today-bg: rgba(139, 63, 240, 0.16);
+  --calendar-selected-bg: rgba(139, 63, 240, 0.3);
+  --calendar-now: var(--mt-soft);
+  --calendar-grid-line: #1c2025;
+  --calendar-event-bar: var(--mt-purple);
+  --calendar-weekend-bg: rgba(255, 255, 255, 0.02);
+  --gantt-bar: var(--mt-purple);
+  --gantt-critical: var(--mt-soft);
+  --gantt-today: var(--mt-medium);
+  --gantt-grid-line: #1c2025;
+  --gantt-header-bg: #0b0c0f;
+  --gantt-milestone: var(--mt-medium);
+  --gantt-today-fg: #111317;
+  --kanban-column-bg: #0d0f12;
+  --kanban-column-border: #23272e;
+  --kanban-column-accent: var(--mt-purple);
+  --kanban-card-bg: var(--mt-carbon);
+  --kanban-card-border: #2e333b;
+  --kanban-card-border-hover: #c18cff;
+  /* Text-tuned purple: --mt-purple is 3.9:1 on --bg at this size. */
+  --schedule-color: var(--accent-text);
+  --schedule-item-bg: #14171b;
+
+  /* --- Media: onboard audio ---------------------------------------------- */
+  --scrubber-track: #2e333b;
+  --scrubber-fill: var(--mt-purple);
+  --scrubber-thumb: #ffffff;
+  --waveform-bg: #0b0c0f;
+  --waveform-played: #9a5cf5;
+  --waveform-unplayed: #3a404a;
+  --waveform-head: #ffffff;
+  --now-playing-bg: var(--mt-carbon);
+  --track-playing-fg: #c18cff;
+  --equaliser-color: var(--mt-inter);
+
+  /* --- Prose and code: the engineer's notes ------------------------------ */
+  --prose-marker: var(--mt-purple);
+  --prose-quote-rule: var(--mt-purple);
+  --prose-rule: #2e333b;
+  --mark-bg: var(--mt-medium);
+  --mark-fg: #111317;
+  --callout-note: var(--mt-wet);
+  --callout-tip: var(--mt-inter);
+  --callout-important: #b57dff;
+  --callout-warning: var(--mt-medium);
+  --callout-caution: var(--mt-soft);
+  --callout-caution-text: #ff4d5e;
+  --code-bg: #0b0c0f;
+  --code-fg: #e7e9ec;
+  --code-block-bg: #0b0c0f;
+  --code-block-border: #23272e;
+  --code-block-header-bg: #1a1d23;
+  --code-block-header-fg: var(--muted);
+  --code-keyword: #c18cff;
+  --code-string: #4fe08c;
+  --code-number: #ffd60a;
+  --code-comment: #8a929d;
+  --code-function: #5cc0ff;
+  --code-type: #ff9e5c;
+  --code-variable: #e7e9ec;
+  --code-punctuation: #9ba3ae;
+  --code-tag: #ff6b7a;
+  --code-attr: #ffd60a;
+  --code-inserted: #4fe08c;
+  --code-deleted: #ff6b7a;
+  --code-line-number: #5c636d;
+  --code-highlight-bar: var(--mt-purple);
+  --code-highlight-bg: rgba(139, 63, 240, 0.12);
+  --steps-done-bg: var(--mt-inter);
+  --steps-done-fg: #03140a;
+  --steps-current: var(--mt-purple);
+  --steps-current-fg: #ffffff;
+  --message-bg: #14171b;
+  --message-border: #2e333b;
+  --message-own-bg: #2a1747;
+  --message-own-fg: #ffffff;
+  --message-own-meta-fg: #d8c2ff;
+  --message-own-border: var(--mt-purple);
+  --attachment-bg: #14171b;
+  --attachment-border: #2e333b;
+  /* Presence colours: light enough that core picks black text on them. */
+  --presence-color-1: #c18cff;
+  --presence-color-2: #ff7b88;
+  --presence-color-3: #6cc8ff;
+  --presence-color-4: #4fe08c;
+  --presence-color-5: #ffd60a;
+  --presence-color-6: #f39ad6;
+
+  /* --- The shell: pit wall --------------------------------------------- *
+   * A carbon bar with the rev-light strip along its lower edge; the timing
+   * tower down the left (the rail, painted, abstract: positions, neutral
+   * stripes, interval bars and tyre rings); the data on the right; a
+   * race-control strip along the bottom on a green track-clear rule. */
+  --app-padding: 0;
+  --app-gap: 0;
+  --app-columns: 4.75rem minmax(0, 1fr);
+  --app-areas: "bar bar" "rail main" "rail status";
+  --app-bg: transparent;
+  --app-bar-bg: #0e1013;
+  --app-bar-fg: #e7e9ec;
+  --app-bar-rule: #23272e;
+  --app-bar-rule-width: 1px;
+  --app-bar-pad-top: 0.55rem; --app-bar-pad-inline: 1.1rem; --app-bar-pad-bottom: 1.6rem;
+  --app-rail-display: flex;
+  --app-rail-empty-display: flex;
+  --mt-tower: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='76' height='552' viewBox='0 0 76 552'%3E%3Cdefs%3E%3Cpath id='L' d='M461 0H74V680H212V122H461Z'/%3E%3Cpath id='A' d='M17 0 170 680H432L585 0H447L420 123H182L155 0ZM277 566 208 243H394L325 566Z'/%3E%3Cpath id='P' d='M324 198H212V0H74V680H324Q566 680 566 444Q566 325 504 262Q443 198 324 198ZM212 316H323Q426 316 426 444Q426 507 401 534Q376 562 323 562H212Z'/%3E%3Cpath id='three' d='M62 636Q154 672 268 672Q381 672 433 628Q485 585 485 489Q485 393 408 342Q456 316 476 288Q497 260 497 199Q497 92 444 40Q390 -12 272 -12Q185 -12 89 14L57 22L64 127Q176 108 252 108Q355 108 355 196Q355 233 328 255Q302 277 259 277H126V391H259Q292 391 318 419Q343 447 343 481Q343 552 244 552Q175 552 97 538L71 534Z'/%3E%3Cpath id='four' d='M320 0V109H40V214L203 660H355L178 229H320V414H458V229H521V109H458V0Z'/%3E%3Cpath id='slash' d='M31 8 319 718 437 676 149 -34Z'/%3E%3Cpath id='five' d='M490 660V540H195L178 397Q240 421 296 421Q510 421 510 222Q510 110 451 49Q392 -12 284 -12Q238 -12 180 -3Q121 6 86 16L50 25L65 127Q186 108 267 108Q316 108 342 134Q368 160 368 208Q368 257 346 279Q324 301 284 301Q217 301 166 288L151 284L69 303L87 660Z'/%3E%3Cpath id='seven' d='M69 537V660H491V504L256 -12L128 24L353 505V537Z'/%3E%3Cpath id='one' d='M418 660V0H280V504L137 412L74 515L292 660Z'/%3E%3Cpath id='two' d='M493 0H65V117L206 260Q281 337 310 378Q340 419 340 466Q340 512 316 531Q291 550 246 550Q179 550 100 538L76 535L69 642Q167 672 272 672Q482 672 482 483Q482 409 450 355Q418 301 334 224L219 120H493Z'/%3E%3Cpath id='plus' d='M50 191V311H219V479H339V311H510V191H339V21H219V191Z'/%3E%3Cpath id='period' d='M56 0V166H200V0Z'/%3E%3Cpath id='zero' d='M88 590Q153 672 280 672Q407 672 472 590Q536 508 536 326Q536 145 472 66Q408 -12 280 -12Q152 -12 88 66Q24 145 24 326Q24 508 88 590ZM394 330Q394 453 368 502Q342 552 280 552Q219 552 192 502Q166 452 166 329Q166 206 193 157Q220 108 281 108Q342 108 368 157Q394 206 394 330Z'/%3E%3Cpath id='six' d='M496 537Q394 552 319 552Q177 552 177 398L198 404Q264 423 303 423Q416 423 473 371Q530 319 530 210Q530 100 466 44Q402 -12 280 -12Q159 -12 97 76Q35 165 35 337Q35 509 106 590Q177 672 310 672Q388 672 477 650L508 643ZM291 303Q244 303 193 286L176 281Q176 108 288 108Q336 108 362 134Q388 161 388 209Q388 303 291 303Z'/%3E%3Cpath id='eight' d='M521 491Q521 433 507 404Q493 375 449 340Q493 303 512 270Q531 237 531 179Q531 81 461 34Q391 -12 278 -12Q28 -12 28 168Q28 232 48 268Q67 303 111 340Q69 374 54 406Q39 439 39 492Q39 577 104 624Q169 672 278 672Q387 672 454 624Q521 576 521 491ZM176 200Q176 112 280 112Q383 112 383 200Q383 252 324 275H236Q176 252 176 200ZM280 548Q235 548 211 528Q187 508 187 467Q187 426 236 392H324Q373 426 373 470Q373 548 280 548Z'/%3E%3Cpath id='nine' d='M248 108Q381 108 381 270L360 263Q291 240 255 240Q146 240 87 293Q28 346 28 450Q28 555 93 614Q158 672 278 672Q397 672 460 584Q523 495 523 320Q523 146 453 67Q383 -12 248 -12Q170 -12 81 10L50 17L62 123Q164 108 248 108ZM267 360Q313 360 366 378L382 383Q382 552 270 552Q222 552 196 526Q170 499 170 451Q170 360 267 360Z'/%3E%3C/defs%3E %3Crect width='76' height='28' fill='%231a1d23'/%3E%3Crect width='76' height='2' y='26' fill='%238b3ff0'/%3E %3Cg fill='%23e7e9ec' transform='matrix(0.01 0 0 -0.01 11.05 18)'%3E%3Cuse href='%23L' x='0'/%3E%3Cuse href='%23A' x='572'/%3E%3Cuse href='%23P' x='1274'/%3E%3Cuse href='%23three' x='2283'/%3E%3Cuse href='%23four' x='2943'/%3E%3Cuse href='%23slash' x='3603'/%3E%3Cuse href='%23five' x='4169'/%3E%3Cuse href='%23seven' x='4829'/%3E%3C/g%3E %3Crect x='0' y='30' width='76' height='26' fill='%2314171b'/%3E%3Crect x='4' y='33' width='20' height='20' rx='1' fill='%23f3f4f6'/%3E%3Cg fill='%230b0c0f' transform='matrix(0.012 0 0 -0.012 10.64 47.5)'%3E%3Cuse href='%23one' x='0'/%3E%3C/g%3E%3Crect x='27' y='35' width='2' height='16' fill='%238a93a0'/%3E%3Crect x='35' y='41' width='16' height='4' fill='%233a404a'/%3E%3Ccircle cx='67' cy='43' r='5' fill='%230b0c0f' stroke='%23e8002d' stroke-width='2'/%3E%3Crect x='0' y='56' width='76' height='26' fill='%23101216'/%3E%3Crect x='4' y='59' width='20' height='20' rx='1' fill='%231d2027'/%3E%3Cg fill='%23e7e9ec' transform='matrix(0.012 0 0 -0.012 10.64 73.5)'%3E%3Cuse href='%23two' x='0'/%3E%3C/g%3E%3Crect x='27' y='61' width='2' height='16' fill='%234f6d8f'/%3E%3Cg fill='%238a93a0' transform='matrix(0.01 0 0 -0.01 31 72)'%3E%3Cuse href='%23plus' x='0'/%3E%3Cuse href='%23one' x='530'/%3E%3Cuse href='%23period' x='1060'/%3E%3Cuse href='%23zero' x='1286'/%3E%3C/g%3E%3Ccircle cx='67' cy='69' r='5' fill='%230b0c0f' stroke='%23ffd60a' stroke-width='2'/%3E%3Crect x='0' y='82' width='76' height='26' fill='%2314171b'/%3E%3Crect x='4' y='85' width='20' height='20' rx='1' fill='%231d2027'/%3E%3Cg fill='%23e7e9ec' transform='matrix(0.012 0 0 -0.012 10.64 99.5)'%3E%3Cuse href='%23three' x='0'/%3E%3C/g%3E%3Crect x='27' y='87' width='2' height='16' fill='%237b5ea7'/%3E%3Cg fill='%238a93a0' transform='matrix(0.01 0 0 -0.01 31 98)'%3E%3Cuse href='%23plus' x='0'/%3E%3Cuse href='%23zero' x='530'/%3E%3Cuse href='%23period' x='1060'/%3E%3Cuse href='%23six' x='1286'/%3E%3C/g%3E%3Ccircle cx='67' cy='95' r='5' fill='%230b0c0f' stroke='%23eceae4' stroke-width='2'/%3E%3Crect x='0' y='108' width='76' height='26' fill='%23101216'/%3E%3Crect x='4' y='111' width='20' height='20' rx='1' fill='%231d2027'/%3E%3Cg fill='%23e7e9ec' transform='matrix(0.012 0 0 -0.012 10.64 125.5)'%3E%3Cuse href='%23four' x='0'/%3E%3C/g%3E%3Crect x='27' y='113' width='2' height='16' fill='%234f8f7a'/%3E%3Cg fill='%23c18cff' transform='matrix(0.01 0 0 -0.01 31 124)'%3E%3Cuse href='%23plus' x='0'/%3E%3Cuse href='%23one' x='530'/%3E%3Cuse href='%23period' x='1060'/%3E%3Cuse href='%23seven' x='1286'/%3E%3C/g%3E%3Ccircle cx='67' cy='121' r='5' fill='%230b0c0f' stroke='%23e8002d' stroke-width='2'/%3E%3Crect x='0' y='134' width='76' height='26' fill='%2314171b'/%3E%3Crect x='4' y='137' width='20' height='20' rx='1' fill='%231d2027'/%3E%3Cg fill='%23e7e9ec' transform='matrix(0.012 0 0 -0.012 10.64 151.5)'%3E%3Cuse href='%23five' x='0'/%3E%3C/g%3E%3Crect x='27' y='139' width='2' height='16' fill='%23a0794f'/%3E%3Cg fill='%238a93a0' transform='matrix(0.01 0 0 -0.01 31 150)'%3E%3Cuse href='%23plus' x='0'/%3E%3Cuse href='%23zero' x='530'/%3E%3Cuse href='%23period' x='1060'/%3E%3Cuse href='%23five' x='1286'/%3E%3C/g%3E%3Ccircle cx='67' cy='147' r='5' fill='%230b0c0f' stroke='%23ffd60a' stroke-width='2'/%3E%3Crect x='0' y='160' width='76' height='26' fill='%23101216'/%3E%3Crect x='4' y='163' width='20' height='20' rx='1' fill='%231d2027'/%3E%3Cg fill='%23e7e9ec' transform='matrix(0.012 0 0 -0.012 10.64 177.5)'%3E%3Cuse href='%23six' x='0'/%3E%3C/g%3E%3Crect x='27' y='165' width='2' height='16' fill='%236b7682'/%3E%3Cg fill='%238a93a0' transform='matrix(0.01 0 0 -0.01 31 176)'%3E%3Cuse href='%23plus' x='0'/%3E%3Cuse href='%23one' x='530'/%3E%3Cuse href='%23period' x='1060'/%3E%3Cuse href='%23four' x='1286'/%3E%3C/g%3E%3Ccircle cx='67' cy='173' r='5' fill='%230b0c0f' stroke='%23eceae4' stroke-width='2'/%3E%3Crect x='0' y='186' width='76' height='26' fill='%2314171b'/%3E%3Crect x='4' y='189' width='20' height='20' rx='1' fill='%231d2027'/%3E%3Cg fill='%23e7e9ec' transform='matrix(0.012 0 0 -0.012 10.64 203.5)'%3E%3Cuse href='%23seven' x='0'/%3E%3C/g%3E%3Crect x='27' y='191' width='2' height='16' fill='%238f4f5c'/%3E%3Cg fill='%238a93a0' transform='matrix(0.01 0 0 -0.01 31 202)'%3E%3Cuse href='%23plus' x='0'/%3E%3Cuse href='%23one' x='530'/%3E%3Cuse href='%23period' x='1060'/%3E%3Cuse href='%23one' x='1286'/%3E%3C/g%3E%3Ccircle cx='67' cy='199' r='5' fill='%230b0c0f' stroke='%23e8002d' stroke-width='2'/%3E%3Crect x='0' y='212' width='76' height='26' fill='%23101216'/%3E%3Crect x='4' y='215' width='20' height='20' rx='1' fill='%231d2027'/%3E%3Cg fill='%23e7e9ec' transform='matrix(0.012 0 0 -0.012 10.64 229.5)'%3E%3Cuse href='%23eight' x='0'/%3E%3C/g%3E%3Crect x='27' y='217' width='2' height='16' fill='%235c7f9e'/%3E%3Cg fill='%238a93a0' transform='matrix(0.01 0 0 -0.01 31 228)'%3E%3Cuse href='%23plus' x='0'/%3E%3Cuse href='%23zero' x='530'/%3E%3Cuse href='%23period' x='1060'/%3E%3Cuse href='%23four' x='1286'/%3E%3C/g%3E%3Ccircle cx='67' cy='225' r='5' fill='%230b0c0f' stroke='%23ffd60a' stroke-width='2'/%3E%3Crect x='0' y='238' width='76' height='26' fill='%2314171b'/%3E%3Crect x='4' y='241' width='20' height='20' rx='1' fill='%231d2027'/%3E%3Cg fill='%23e7e9ec' transform='matrix(0.012 0 0 -0.012 10.64 255.5)'%3E%3Cuse href='%23nine' x='0'/%3E%3C/g%3E%3Crect x='27' y='243' width='2' height='16' fill='%239a8c5a'/%3E%3Cg fill='%238a93a0' transform='matrix(0.01 0 0 -0.01 31 254)'%3E%3Cuse href='%23plus' x='0'/%3E%3Cuse href='%23one' x='530'/%3E%3Cuse href='%23period' x='1060'/%3E%3Cuse href='%23four' x='1286'/%3E%3C/g%3E%3Ccircle cx='67' cy='251' r='5' fill='%230b0c0f' stroke='%23eceae4' stroke-width='2'/%3E%3Crect x='0' y='264' width='76' height='26' fill='%23101216'/%3E%3Crect x='4' y='267' width='20' height='20' rx='1' fill='%231d2027'/%3E%3Cg fill='%23e7e9ec' transform='matrix(0.012 0 0 -0.012 7.28 281.5)'%3E%3Cuse href='%23one' x='0'/%3E%3Cuse href='%23zero' x='560'/%3E%3C/g%3E%3Crect x='27' y='269' width='2' height='16' fill='%235f5f8f'/%3E%3Cg fill='%238a93a0' transform='matrix(0.01 0 0 -0.01 31 280)'%3E%3Cuse href='%23plus' x='0'/%3E%3Cuse href='%23zero' x='530'/%3E%3Cuse href='%23period' x='1060'/%3E%3Cuse href='%23four' x='1286'/%3E%3C/g%3E%3Ccircle cx='67' cy='277' r='5' fill='%230b0c0f' stroke='%23e8002d' stroke-width='2'/%3E%3Crect x='0' y='290' width='76' height='26' fill='%2314171b'/%3E%3Crect x='4' y='293' width='20' height='20' rx='1' fill='%231d2027'/%3E%3Cg fill='%23e7e9ec' transform='matrix(0.012 0 0 -0.012 7.28 307.5)'%3E%3Cuse href='%23one' x='0'/%3E%3Cuse href='%23one' x='560'/%3E%3C/g%3E%3Crect x='27' y='295' width='2' height='16' fill='%238a93a0'/%3E%3Cg fill='%238a93a0' transform='matrix(0.01 0 0 -0.01 31 306)'%3E%3Cuse href='%23plus' x='0'/%3E%3Cuse href='%23one' x='530'/%3E%3Cuse href='%23period' x='1060'/%3E%3Cuse href='%23two' x='1286'/%3E%3C/g%3E%3Ccircle cx='67' cy='303' r='5' fill='%230b0c0f' stroke='%23ffd60a' stroke-width='2'/%3E%3Crect x='0' y='316' width='76' height='26' fill='%23101216'/%3E%3Crect x='4' y='319' width='20' height='20' rx='1' fill='%231d2027'/%3E%3Cg fill='%23e7e9ec' transform='matrix(0.012 0 0 -0.012 7.28 333.5)'%3E%3Cuse href='%23one' x='0'/%3E%3Cuse href='%23two' x='560'/%3E%3C/g%3E%3Crect x='27' y='321' width='2' height='16' fill='%234f6d8f'/%3E%3Cg fill='%238a93a0' transform='matrix(0.01 0 0 -0.01 31 332)'%3E%3Cuse href='%23plus' x='0'/%3E%3Cuse href='%23zero' x='530'/%3E%3Cuse href='%23period' x='1060'/%3E%3Cuse href='%23four' x='1286'/%3E%3C/g%3E%3Ccircle cx='67' cy='329' r='5' fill='%230b0c0f' stroke='%23eceae4' stroke-width='2'/%3E%3Crect x='0' y='342' width='76' height='26' fill='%2314171b'/%3E%3Crect x='4' y='345' width='20' height='20' rx='1' fill='%231d2027'/%3E%3Cg fill='%23e7e9ec' transform='matrix(0.012 0 0 -0.012 7.28 359.5)'%3E%3Cuse href='%23one' x='0'/%3E%3Cuse href='%23three' x='560'/%3E%3C/g%3E%3Crect x='27' y='347' width='2' height='16' fill='%237b5ea7'/%3E%3Cg fill='%238a93a0' transform='matrix(0.01 0 0 -0.01 31 358)'%3E%3Cuse href='%23plus' x='0'/%3E%3Cuse href='%23zero' x='530'/%3E%3Cuse href='%23period' x='1060'/%3E%3Cuse href='%23five' x='1286'/%3E%3C/g%3E%3Ccircle cx='67' cy='355' r='5' fill='%230b0c0f' stroke='%23e8002d' stroke-width='2'/%3E%3Crect x='0' y='368' width='76' height='26' fill='%23101216'/%3E%3Crect x='4' y='371' width='20' height='20' rx='1' fill='%231d2027'/%3E%3Cg fill='%23e7e9ec' transform='matrix(0.012 0 0 -0.012 7.28 385.5)'%3E%3Cuse href='%23one' x='0'/%3E%3Cuse href='%23four' x='560'/%3E%3C/g%3E%3Crect x='27' y='373' width='2' height='16' fill='%234f8f7a'/%3E%3Cg fill='%238a93a0' transform='matrix(0.01 0 0 -0.01 31 384)'%3E%3Cuse href='%23plus' x='0'/%3E%3Cuse href='%23one' x='530'/%3E%3Cuse href='%23period' x='1060'/%3E%3Cuse href='%23two' x='1286'/%3E%3C/g%3E%3Ccircle cx='67' cy='381' r='5' fill='%230b0c0f' stroke='%23ffd60a' stroke-width='2'/%3E%3Crect x='0' y='394' width='76' height='26' fill='%2314171b'/%3E%3Crect x='4' y='397' width='20' height='20' rx='1' fill='%231d2027'/%3E%3Cg fill='%23e7e9ec' transform='matrix(0.012 0 0 -0.012 7.28 411.5)'%3E%3Cuse href='%23one' x='0'/%3E%3Cuse href='%23five' x='560'/%3E%3C/g%3E%3Crect x='27' y='399' width='2' height='16' fill='%23a0794f'/%3E%3Cg fill='%238a93a0' transform='matrix(0.01 0 0 -0.01 31 410)'%3E%3Cuse href='%23plus' x='0'/%3E%3Cuse href='%23two' x='530'/%3E%3Cuse href='%23period' x='1060'/%3E%3Cuse href='%23zero' x='1286'/%3E%3C/g%3E%3Ccircle cx='67' cy='407' r='5' fill='%230b0c0f' stroke='%23eceae4' stroke-width='2'/%3E%3Crect x='0' y='420' width='76' height='26' fill='%23101216'/%3E%3Crect x='4' y='423' width='20' height='20' rx='1' fill='%231d2027'/%3E%3Cg fill='%23e7e9ec' transform='matrix(0.012 0 0 -0.012 7.28 437.5)'%3E%3Cuse href='%23one' x='0'/%3E%3Cuse href='%23six' x='560'/%3E%3C/g%3E%3Crect x='27' y='425' width='2' height='16' fill='%236b7682'/%3E%3Cg fill='%238a93a0' transform='matrix(0.01 0 0 -0.01 31 436)'%3E%3Cuse href='%23plus' x='0'/%3E%3Cuse href='%23zero' x='530'/%3E%3Cuse href='%23period' x='1060'/%3E%3Cuse href='%23six' x='1286'/%3E%3C/g%3E%3Ccircle cx='67' cy='433' r='5' fill='%230b0c0f' stroke='%23e8002d' stroke-width='2'/%3E%3Crect x='0' y='446' width='76' height='26' fill='%2314171b'/%3E%3Crect x='4' y='449' width='20' height='20' rx='1' fill='%231d2027'/%3E%3Cg fill='%23e7e9ec' transform='matrix(0.012 0 0 -0.012 7.28 463.5)'%3E%3Cuse href='%23one' x='0'/%3E%3Cuse href='%23seven' x='560'/%3E%3C/g%3E%3Crect x='27' y='451' width='2' height='16' fill='%238f4f5c'/%3E%3Cg fill='%238a93a0' transform='matrix(0.01 0 0 -0.01 31 462)'%3E%3Cuse href='%23plus' x='0'/%3E%3Cuse href='%23zero' x='530'/%3E%3Cuse href='%23period' x='1060'/%3E%3Cuse href='%23eight' x='1286'/%3E%3C/g%3E%3Ccircle cx='67' cy='459' r='5' fill='%230b0c0f' stroke='%23ffd60a' stroke-width='2'/%3E%3Crect x='0' y='472' width='76' height='26' fill='%23101216'/%3E%3Crect x='4' y='475' width='20' height='20' rx='1' fill='%231d2027'/%3E%3Cg fill='%23e7e9ec' transform='matrix(0.012 0 0 -0.012 7.28 489.5)'%3E%3Cuse href='%23one' x='0'/%3E%3Cuse href='%23eight' x='560'/%3E%3C/g%3E%3Crect x='27' y='477' width='2' height='16' fill='%235c7f9e'/%3E%3Cg fill='%238a93a0' transform='matrix(0.01 0 0 -0.01 31 488)'%3E%3Cuse href='%23plus' x='0'/%3E%3Cuse href='%23one' x='530'/%3E%3Cuse href='%23period' x='1060'/%3E%3Cuse href='%23six' x='1286'/%3E%3C/g%3E%3Ccircle cx='67' cy='485' r='5' fill='%230b0c0f' stroke='%23eceae4' stroke-width='2'/%3E%3Crect x='0' y='498' width='76' height='26' fill='%2314171b'/%3E%3Crect x='4' y='501' width='20' height='20' rx='1' fill='%231d2027'/%3E%3Cg fill='%23e7e9ec' transform='matrix(0.012 0 0 -0.012 7.28 515.5)'%3E%3Cuse href='%23one' x='0'/%3E%3Cuse href='%23nine' x='560'/%3E%3C/g%3E%3Crect x='27' y='503' width='2' height='16' fill='%239a8c5a'/%3E%3Cg fill='%238a93a0' transform='matrix(0.01 0 0 -0.01 31 514)'%3E%3Cuse href='%23plus' x='0'/%3E%3Cuse href='%23two' x='530'/%3E%3Cuse href='%23period' x='1060'/%3E%3Cuse href='%23three' x='1286'/%3E%3C/g%3E%3Ccircle cx='67' cy='511' r='5' fill='%230b0c0f' stroke='%23e8002d' stroke-width='2'/%3E%3Crect x='0' y='524' width='76' height='26' fill='%23101216'/%3E%3Crect x='4' y='527' width='20' height='20' rx='1' fill='%231d2027'/%3E%3Cg fill='%23e7e9ec' transform='matrix(0.012 0 0 -0.012 7.28 541.5)'%3E%3Cuse href='%23two' x='0'/%3E%3Cuse href='%23zero' x='560'/%3E%3C/g%3E%3Crect x='27' y='529' width='2' height='16' fill='%235f5f8f'/%3E%3Cg fill='%238a93a0' transform='matrix(0.01 0 0 -0.01 31 540)'%3E%3Cuse href='%23plus' x='0'/%3E%3Cuse href='%23one' x='530'/%3E%3Cuse href='%23period' x='1060'/%3E%3Cuse href='%23five' x='1286'/%3E%3C/g%3E%3Ccircle cx='67' cy='537' r='5' fill='%230b0c0f' stroke='%23ffd60a' stroke-width='2'/%3E%3C/svg%3E");
+  --app-rail-bg: var(--mt-carbon-deep);
+  --app-main-bg: transparent;
+  --app-main-padding: 1.25rem 1.5rem;
+  --app-main-padding-tablet: 1rem 1.1rem;
+  --app-main-padding-mobile: 0.75rem;
+  --app-rail-display-tablet: none;
+  --app-rail-display-mobile: none;
+  --app-status-bg: #0b0c0f;
+  --app-status-fg: #c9ced5;
+  --app-status-rule: var(--mt-inter);
+  --app-status-pad-block: 0.4rem; --app-status-pad-inline: 1.1rem;
+  /* Launcher and window glyphs are chrome, not sector data. */
+  --desktop-icon-glyph: var(--text);
+  --window-icon-glyph: var(--muted);
+}
+
+/* L0 backdrop: deep carbon. */
+html[data-theme="motorsport-telemetry"] {
+  background: var(--mt-twill), var(--bg);
+  background-color: var(--bg);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Type: broadcast caps -------------------------------------------------- */
+html[data-theme="motorsport-telemetry"] :is(h1, h2, h3) {
+  font-weight: 700;
+  font-style: italic;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  line-height: 1.1;
+}
+html[data-theme="motorsport-telemetry"] h4 {
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+html[data-theme="motorsport-telemetry"] .nav-brand {
+  font-weight: 800;
+  font-style: italic;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+html[data-theme="motorsport-telemetry"] :is(.panel-header, .modal-header) {
+  padding-inline-start: calc(var(--surface-pad, 1rem) + 0.35rem);
+  font-weight: 700;
+  font-style: italic;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom-color: #23272e;
+}
+html[data-theme="motorsport-telemetry"] :is(.stat-value, .readout, .countdown, .price) {
+  font-family: var(--font);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+html[data-theme="motorsport-telemetry"] .stat-label {
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-weight: 600;
+}
+
+/* --- Buttons --------------------------------------------------------------- */
+html[data-theme="motorsport-telemetry"] .btn-primary {
+  --btn-bg: var(--mt-purple);
+  --btn-bg-hover: #9447f3;
+  --btn-border: #5d1fb8;
+  --btn-border-hover: #d8c2ff;
+  --btn-shadow: 0 1px 0 #000;
+}
+html[data-theme="motorsport-telemetry"] .btn-danger { --btn-border: #9b0020; --btn-border-hover: #ffb3bd; }
+html[data-theme="motorsport-telemetry"] .btn-success { --btn-border: #0d6b36; --btn-border-hover: #b9f5d2; }
+html[data-theme="motorsport-telemetry"] .btn-ghost { --btn-shadow: none; }
+/* Tracked caps make long tokens wider than core's break-word allows for. */
+html[data-theme="motorsport-telemetry"] .btn { overflow-wrap: anywhere; }
+html[data-theme="motorsport-telemetry"] .btn-secondary { --btn-fg: var(--text); --btn-shadow: none; }
+/* Purple is "best/selected" only: quiet actions and counts are white. */
+html[data-theme="motorsport-telemetry"] .btn-tertiary { --btn-fg: var(--text); }
+html[data-theme="motorsport-telemetry"] .btn-go { text-transform: uppercase; letter-spacing: 0.12em; font-style: italic; }
+
+/* Focus: a purple ring, never removed. */
+html[data-theme="motorsport-telemetry"] :focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* --- Badges: tyre chips. A square timing cell led by the compound marker,
+   a dark disc with a 2px ring in --badge-border; text keeps its tint. --- */
+html[data-theme="motorsport-telemetry"] .badge {
+  gap: 0.4em;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+html[data-theme="motorsport-telemetry"] .badge:not(.badge-solid, .badge-button.is-active, .badge-button[aria-pressed="true"])::before {
+  content: "";
+  flex: none;
+  inline-size: 0.85em;
+  block-size: 0.85em;
+  box-sizing: border-box;
+  border: 2px solid var(--badge-border);
+  border-radius: 50%;
+  background: #0b0c0f;
+}
+html[data-theme="motorsport-telemetry"] .badge-danger { --badge-border: var(--mt-soft); }
+html[data-theme="motorsport-telemetry"] .badge-warning { --badge-border: var(--mt-medium); }
+html[data-theme="motorsport-telemetry"] .badge-success { --badge-border: var(--mt-inter); }
+html[data-theme="motorsport-telemetry"] .badge-accent { --badge-border: var(--mt-purple); --badge-fg: var(--text); }
+/* Filter chips are tyre chips too: badge-sized caps in a hairline cell,
+   filled purple only while pressed. */
+html[data-theme="motorsport-telemetry"] .badge-button {
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  border: 1px solid #3a404a;
+}
+html[data-theme="motorsport-telemetry"] .badge-button:is(.is-active, [aria-pressed="true"]) { border-color: var(--mt-purple); }
+/* The italic title overhangs; give a trailing header chip room. */
+html[data-theme="motorsport-telemetry"] .panel-header > strong + .badge { margin-inline-start: 0.6em; }
+
+/* --- Tables: timing-screen rows ------------------------------------------- */
+html[data-theme="motorsport-telemetry"] .table th { font-size: 0.75em; font-weight: 700; }
+html[data-theme="motorsport-telemetry"] .table td:is([data-num], .num, .is-num),
+html[data-theme="motorsport-telemetry"] .table th:is([data-num], .num, .is-num) { text-align: end; }
+/* Status reads at row size in bold caps, as on a timing screen; figures
+   stay in Titillium (already tabular) so the table keeps one timing face. */
+html[data-theme="motorsport-telemetry"] .table .status { font-size: inherit; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+html[data-theme="motorsport-telemetry"] .table td.mono { font-family: var(--font); }
+/* Sector cells: in a table a status is a solid timing-screen cell (green,
+   yellow, red) with dark figures; the dot and the word still carry it. */
+html[data-theme="motorsport-telemetry"] .table :is(.status-ok, .status-warn, .status-error) {
+  padding: calc(0.1em + 4px) 0.55em;
+  border-radius: 1px;
+  background: var(--state-fg);
+  color: #0b0c0f;
+}
+/* Inline inputs keep a touch-sized floor in a narrow column. */
+html[data-theme="motorsport-telemetry"] td > .input { min-inline-size: var(--tap-min); }
+/* Legible small print: hints at 0.8rem at least. */
+html[data-theme="motorsport-telemetry"] .field-hint { font-size: max(0.8rem, 0.78em); }
+/* Line traces are bare like the telemetry screen; only the live point is marked. */
+html[data-theme="motorsport-telemetry"] .chart-point:not(.is-active, [aria-selected="true"], :focus-visible, :hover) { r: 2px; stroke-width: 0; }
+html[data-theme="motorsport-telemetry"] .table tr.is-selected td:first-child { box-shadow: inset 4px 0 0 var(--mt-purple); }
+
+/* --- Tabs and nav: the active item gets the purple sector bar ------------- */
+html[data-theme="motorsport-telemetry"] :is(.tab, .nav-item) { font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+html[data-theme="motorsport-telemetry"] .tabs > .tab { border-bottom-width: 3px; }
+/* In a window the strip steps down a size so a 29rem dialog keeps one row. */
+html[data-theme="motorsport-telemetry"] .desktop-window .tabs > .tab { font-size: 0.75rem; letter-spacing: 0.03em; padding-inline: 0.625rem; }
+/* Window field captions use the tracked-caps label register. */
+html[data-theme="motorsport-telemetry"] .desktop-window :is(.field > label:not(.check, .switch), fieldset > legend) {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+/* An app pane's title carries the panel header's slanted purple tab. */
+html[data-theme="motorsport-telemetry"] .master-detail-pane h2 {
+  padding-inline-start: 0.6rem;
+  padding-block: 0.15em;
+  background: linear-gradient(100deg, var(--mt-purple) 0 8px, transparent 8px) no-repeat;
+}
+/* Ghost icon keys are boxed keys too (close included), as in the modal. */
+html[data-theme="motorsport-telemetry"] .btn-ghost.btn-icon:not(.app-bar *) { --btn-border: #3a404a; }
+/* Vertical lists (folder rail, settings sections) share one register. */
+html[data-theme="motorsport-telemetry"] :is(.nav-rail > .nav-item, .master-detail-list .list-item) { font-size: 0.8125rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
+html[data-theme="motorsport-telemetry"] .app-bar .nav-item:is([aria-current], .is-active) { box-shadow: inset 0 -3px 0 var(--mt-purple); }
+/* The bar's menubar speaks the same tracked caps as the tabs. */
+html[data-theme="motorsport-telemetry"] .app-bar .menubar > li > [role="menuitem"] { font-size: 0.8125rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+/* Switches and section links are keys and nav too: the same tracked caps. */
+html[data-theme="motorsport-telemetry"] :is(.segmented-item, .toggle-btn, .scrollspy-link) { font-size: 0.8125rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; white-space: nowrap; }
+/* Carousel arrows are square steering-wheel keys; the dots are square lamps. */
+html[data-theme="motorsport-telemetry"] .carousel-nav > a { border-radius: 1px; }
+html[data-theme="motorsport-telemetry"] .carousel-nav > :is(.carousel-prev, .carousel-next) { border-radius: 2px; border: 1px solid #3a404a; font-size: 1.25rem; }
+/* The arrow keys are 2rem squares off touch (touch keeps core's 44px). */
+@media (min-width: 901px) and (not (any-pointer: coarse)) {
+  html[data-theme="motorsport-telemetry"]:not([data-pointer="touch"]) :is(.carousel, .carousel-nav) { --tap-min: 2rem; }
+}
+@supports selector(::scroll-marker) and selector(::scroll-button(*)) {
+  html[data-theme="motorsport-telemetry"] .carousel > .carousel-slide::scroll-marker { border-radius: 1px; }
+  html[data-theme="motorsport-telemetry"] .carousel::scroll-button(*) { border-radius: 2px; border: 1px solid #3a404a; font-size: 1.25rem; }
+}
+/* A disabled pager arrow stays readable: 0.6, not core's 0.4. */
+html[data-theme="motorsport-telemetry"] .pagination-item.is-disabled { opacity: 0.6; }
+/* Pager cells are 2rem square keys; prev/next are hairline keys with a bigger glyph. */
+html[data-theme="motorsport-telemetry"] .pagination-item { min-width: max(2rem, var(--tap-min)); height: max(2rem, var(--tap-min)); }
+html[data-theme="motorsport-telemetry"] .pagination > a.pagination-item:is(:first-child, :last-child) { font-size: 1rem; padding: 0; line-height: 1; border-color: #3a404a; }
+/* Timing data sits on true black inside the carbon panel chrome. */
+html[data-theme="motorsport-telemetry"] .panel .table {
+  --row-alt-bg: #0e1013;
+  background-color: #07080a;
+}
+
+/* --- Meters and progress: hard-edged bars, no gloss ----------------------- */
+html[data-theme="motorsport-telemetry"] :is(.meter, .progress) { box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.9); }
+/* The rev counter's readout sits in a dash window. */
+html[data-theme="motorsport-telemetry"] .gauge-readout { font-weight: 700; }
+
+/* --- Alerts and toasts: a sector-coloured edge ---------------------------- */
+html[data-theme="motorsport-telemetry"] .alert { box-shadow: inset 4px 0 0 var(--mt-alert-edge, #3a404a); }
+html[data-theme="motorsport-telemetry"] .alert-danger { --mt-alert-edge: var(--mt-soft); }
+html[data-theme="motorsport-telemetry"] .alert-warning { --mt-alert-edge: var(--mt-medium); }
+html[data-theme="motorsport-telemetry"] .alert-success { --mt-alert-edge: var(--mt-inter); }
+html[data-theme="motorsport-telemetry"] .alert-info { --mt-alert-edge: var(--mt-wet); }
+/* A toast carries one colour: its edge matches its variant border. */
+html[data-theme="motorsport-telemetry"] .toast { --toast-shadow: inset 4px 0 0 var(--mt-toast-edge, #9ba3ae), 0 10px 28px rgba(0, 0, 0, 0.7); }
+html[data-theme="motorsport-telemetry"] :is(.toast-warning, .toast.is-warning) { --mt-toast-edge: var(--mt-medium); }
+html[data-theme="motorsport-telemetry"] :is(.toast-danger, .toast.is-danger) { --mt-toast-edge: var(--mt-soft); }
+html[data-theme="motorsport-telemetry"] :is(.toast-success, .toast.is-success) { --mt-toast-edge: var(--mt-inter); }
+html[data-theme="motorsport-telemetry"] :is(.toast-info, .toast.is-info) { --mt-toast-edge: var(--mt-wet); }
+
+/* --- Hover only where there's a pointer to hover with --------------------- */
+@media (hover: hover) {
+  html[data-theme="motorsport-telemetry"] .card:hover { border-color: #3a404a; }
+}
+
+/* --- Nesting: a surface inside a surface steps down ----------------------- *
+ * No second carbon weave, header tab, sheen or drop shadow: a flat recessed
+ * box with a hairline, so three levels deep is still one graphic. */
+html[data-theme="motorsport-telemetry"] :is(.panel, .card, .modal, .drawer) :is(.panel, .card) {
+  --panel-bg: var(--surface-2);
+  --card-bg: var(--surface-2);
+  --panel-shadow: none;
+  --card-shadow: none;
+  --panel-border: #262a31;
+  --card-border: #262a31;
+  --panel-header-bg: transparent;
+}
+html[data-theme="motorsport-telemetry"] :is(.panel, .card, .modal, .drawer) .panel > .panel-header {
+  padding-inline-start: var(--surface-pad, 1rem);
+  font-style: normal;
+  font-size: 0.9em;
+  letter-spacing: 0.08em;
+}
+html[data-theme="motorsport-telemetry"] :is(.panel, .card, .modal, .drawer) .modal { --modal-shadow: 0 12px 30px rgba(0, 0, 0, 0.6); }
+
+/* --- The shell ------------------------------------------------------------- */
+/* The bar carries the rev-light strip (5 green, 5 red, 5 blue; 11 lit),
+   laid here rather than in --app-bar-bg so the bar-contrast lint reads a
+   flat colour. */
+html[data-theme="motorsport-telemetry"] .app-bar {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='382' height='18' viewBox='0 0 382 18'%3E%3Ccircle cx='9' cy='9' r='9' fill='%231fcf6b' fill-opacity='.2'/%3E%3Ccircle cx='9' cy='9' r='6.5' fill='%231fcf6b' stroke='%230f7a3e' stroke-width='1'/%3E%3Ccircle cx='35' cy='9' r='9' fill='%231fcf6b' fill-opacity='.2'/%3E%3Ccircle cx='35' cy='9' r='6.5' fill='%231fcf6b' stroke='%230f7a3e' stroke-width='1'/%3E%3Ccircle cx='61' cy='9' r='9' fill='%231fcf6b' fill-opacity='.2'/%3E%3Ccircle cx='61' cy='9' r='6.5' fill='%231fcf6b' stroke='%230f7a3e' stroke-width='1'/%3E%3Ccircle cx='87' cy='9' r='9' fill='%231fcf6b' fill-opacity='.2'/%3E%3Ccircle cx='87' cy='9' r='6.5' fill='%231fcf6b' stroke='%230f7a3e' stroke-width='1'/%3E%3Ccircle cx='113' cy='9' r='9' fill='%231fcf6b' fill-opacity='.2'/%3E%3Ccircle cx='113' cy='9' r='6.5' fill='%231fcf6b' stroke='%230f7a3e' stroke-width='1'/%3E%3Ccircle cx='139' cy='9' r='9' fill='%23e8002d' fill-opacity='.2'/%3E%3Ccircle cx='139' cy='9' r='6.5' fill='%23e8002d' stroke='%238a001b' stroke-width='1'/%3E%3Ccircle cx='165' cy='9' r='9' fill='%23e8002d' fill-opacity='.2'/%3E%3Ccircle cx='165' cy='9' r='6.5' fill='%23e8002d' stroke='%238a001b' stroke-width='1'/%3E%3Ccircle cx='191' cy='9' r='9' fill='%23e8002d' fill-opacity='.2'/%3E%3Ccircle cx='191' cy='9' r='6.5' fill='%23e8002d' stroke='%238a001b' stroke-width='1'/%3E%3Ccircle cx='217' cy='9' r='9' fill='%23e8002d' fill-opacity='.2'/%3E%3Ccircle cx='217' cy='9' r='6.5' fill='%23e8002d' stroke='%238a001b' stroke-width='1'/%3E%3Ccircle cx='243' cy='9' r='9' fill='%23e8002d' fill-opacity='.2'/%3E%3Ccircle cx='243' cy='9' r='6.5' fill='%23e8002d' stroke='%238a001b' stroke-width='1'/%3E%3Ccircle cx='269' cy='9' r='9' fill='%232fa8ff' fill-opacity='.2'/%3E%3Ccircle cx='269' cy='9' r='6.5' fill='%232fa8ff' stroke='%2314609a' stroke-width='1'/%3E%3Ccircle cx='295' cy='9' r='6.5' fill='%231b2430' stroke='%230b0f14' stroke-width='1'/%3E%3Ccircle cx='321' cy='9' r='6.5' fill='%231b2430' stroke='%230b0f14' stroke-width='1'/%3E%3Ccircle cx='347' cy='9' r='6.5' fill='%231b2430' stroke='%230b0f14' stroke-width='1'/%3E%3Ccircle cx='373' cy='9' r='6.5' fill='%231b2430' stroke='%230b0f14' stroke-width='1'/%3E%3C/svg%3E") center bottom 4px / min(382px, 100% - 1.5rem) auto no-repeat,
+    var(--mt-twill),
+    var(--app-bar-bg);
+}
+html[data-theme="motorsport-telemetry"] .app-rail { box-shadow: inset -1px 0 0 #23272e; }
+/* The tower rides down the page with the reader, so the rail never runs
+   out of timing column on a long page. */
+html[data-theme="motorsport-telemetry"] .app-rail::before {
+  content: "";
+  position: sticky;
+  top: 0;
+  flex: none;
+  aspect-ratio: 76 / 552;
+  background: var(--mt-tower) 0 0 / 100% auto no-repeat;
+}
+/* Pattern-nav pages paint the current link in --accent-text on --accent;
+   white keeps it readable there (5.2:1) where --accent-text is tuned for
+   carbon. Set as the token because the page's unlayered rule outranks ours. */
+html[data-theme="motorsport-telemetry"] .pattern-nav a[aria-current] { --accent-text: #ffffff; }
+/* Firefox can draw the purple fill left of the slider thumb. */
+html[data-theme="motorsport-telemetry"] .slider::-moz-range-progress { block-size: var(--slider-height); background: var(--slider-range-fill); }
+html[data-theme="motorsport-telemetry"] .app-status {
+  border-top-width: 2px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.8em;
+  font-weight: 600;
+}
+/* The tray readout keeps tight tracking so it fits a phone. */
+html[data-theme="motorsport-telemetry"] .app-status .taskbar-tray { letter-spacing: 0.02em; }
+html[data-theme="motorsport-telemetry"] .app-status .readout { --readout-size: 1em; --readout-bg: transparent; --readout-border-width: 0; }
+
+/* --- v5 tiers -------------------------------------------------------------- *
+ * Phone and tablet: the timing tower packs away (its tokens are per tier
+ * above), the bar keeps the rev-light strip under brand and actions with
+ * the nav scrolling on line two, and display type steps down. */
+@media (max-width: 480px) {
+  html[data-theme="motorsport-telemetry"] { --app-bar-pad-top: 0.45rem; --app-bar-pad-inline: 0.75rem; --app-bar-pad-bottom: 1.6rem; }
+  html[data-theme="motorsport-telemetry"] h1 { font-size: 1.5rem; }
+  html[data-theme="motorsport-telemetry"] h2 { font-size: 1.2rem; }
+  /* Brand, picker, search, bell and avatar fit two rows: no shortcut hint on a phone. */
+  html[data-theme="motorsport-telemetry"] .app-bar .nav-brand { font-size: 0.95rem; }
+  html[data-theme="motorsport-telemetry"] .app-bar .btn kbd { display: none; }
+  /* The search key goes icon-only (its text stays the accessible name). */
+  html[data-theme="motorsport-telemetry"] .app-bar .btn:has(> kbd) { font-size: 0; min-inline-size: var(--tap-min); min-block-size: var(--tap-min); justify-content: center; }
+  html[data-theme="motorsport-telemetry"] .app-bar .btn:has(> kbd) > .icon { inline-size: 1rem; block-size: 1rem; min-inline-size: 1rem; }
+  html[data-theme="motorsport-telemetry"] .app-bar :is(.cluster, .push) { gap: 0.5rem; }
+  html[data-theme="motorsport-telemetry"] .app-bar .menubar > li > [role="menuitem"] { font-size: 0.75rem; letter-spacing: 0.04em; }
+  /* The twill is near-invisible at phone size; a flat root scrolls cheaply. */
+  html[data-theme="motorsport-telemetry"] { background: var(--bg); }
+}
+
+/* --- XL gutters (v5) -------------------------------------------------------- *
+ * The data-analysis screen continues beside the pit wall: stacked channel
+ * strips (speed, throttle, brake) over a faint grid with dashed sector
+ * splits, a few points over --bg (about 1.2:1 at the brightest stroke).
+ * The traces scroll one tile every three minutes, only with motion
+ * allowed. */
+html[data-theme="motorsport-telemetry"] {
+  --app-gutter-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='380' height='600' viewBox='0 0 380 600'%3E%3Cpath d='M0 0H380' stroke='%23111419' stroke-width='1'/%3E%3Cpath d='M0 50H380' stroke='%23111419' stroke-width='1'/%3E%3Cpath d='M0 100H380' stroke='%23111419' stroke-width='1'/%3E%3Cpath d='M0 150H380' stroke='%23111419' stroke-width='1'/%3E%3Cpath d='M0 200H380' stroke='%23111419' stroke-width='1'/%3E%3Cpath d='M0 250H380' stroke='%23111419' stroke-width='1'/%3E%3Cpath d='M0 300H380' stroke='%23111419' stroke-width='1'/%3E%3Cpath d='M0 350H380' stroke='%23111419' stroke-width='1'/%3E%3Cpath d='M0 400H380' stroke='%23111419' stroke-width='1'/%3E%3Cpath d='M0 450H380' stroke='%23111419' stroke-width='1'/%3E%3Cpath d='M0 500H380' stroke='%23111419' stroke-width='1'/%3E%3Cpath d='M0 550H380' stroke='%23111419' stroke-width='1'/%3E%3Cpath d='M127 0V600' stroke='%2313161b' stroke-width='1' stroke-dasharray='2 6'/%3E%3Cpath d='M254 0V600' stroke='%2313161b' stroke-width='1' stroke-dasharray='2 6'/%3E %3Cpolyline points='0,93.0 4,90.1 8,87.1 12,84.0 16,80.8 20,77.7 24,74.6 28,71.6 32,68.6 36,65.8 40,63.2 44,60.8 48,58.6 52,56.7 56,55.0 60,53.7 64,52.8 68,52.2 72,52.0 76,52.1 80,52.7 84,53.7 88,55.1 92,56.9 96,59.1 100,61.6 104,64.5 108,67.8 112,71.3 116,75.1 120,79.1 124,83.4 128,87.8 132,92.3 136,96.8 140,101.4 144,106.0 148,110.5 152,114.8 156,119.0 160,123.0 164,126.7 168,130.1 172,133.2 176,136.0 180,138.3 184,140.2 188,141.7 192,142.7 196,143.3 200,143.3 204,143.0 208,142.1 212,140.8 216,139.0 220,136.8 224,134.3 228,131.3 232,128.0 236,124.4 240,120.6 244,116.5 248,112.3 252,107.9 256,103.4 260,98.9 264,94.4 268,90.0 272,85.7 276,81.5 280,77.5 284,73.7 288,70.2 292,66.9 296,64.0 300,61.4 304,59.2 308,57.3 312,55.8 316,54.8 320,54.1 324,53.8 328,53.8 332,54.3 336,55.1 340,56.2 344,57.7 348,59.4 352,61.5 356,63.7 360,66.1 364,68.7 368,71.5 372,74.3 376,77.2 380,80.2' fill='none' stroke='%23171b22' stroke-width='1.5'/%3E %3Cpolyline points='0,242.0 4,242.0 8,242.0 12,242.0 16,242.0 20,242.0 24,242.0 28,242.0 32,242.0 36,242.0 40,317.7 44,315.4 48,313.1 52,310.8 56,308.6 60,306.3 64,242.0 68,242.0 72,242.0 76,242.0 80,242.0 84,242.0 88,242.0 92,242.0 96,242.0 100,242.0 104,317.3 108,315.0 112,312.7 116,310.5 120,308.2 124,305.9 128,242.0 132,242.0 136,242.0 140,242.0 144,242.0 148,242.0 152,242.0 156,242.0 160,242.0 164,242.0 168,316.9 172,314.6 176,312.4 180,310.1 184,307.8 188,305.5 192,242.0 196,242.0 200,242.0 204,242.0 208,242.0 212,242.0 216,242.0 220,242.0 224,242.0 228,242.0 232,316.5 236,314.3 240,312.0 244,309.7 248,307.4 252,305.2 256,242.0 260,242.0 264,242.0 268,242.0 272,242.0 276,242.0 280,242.0 284,242.0 288,242.0 292,242.0 296,316.1 300,313.9 304,311.6 308,309.3 312,307.1 316,304.8 320,242.0 324,242.0 328,242.0 332,242.0 336,242.0 340,242.0 344,242.0 348,242.0 352,242.0 356,318.0 360,315.8 364,313.5 368,311.2 372,308.9 376,306.7 380,242.0' fill='none' stroke='%23141c17' stroke-width='1.5'/%3E %3Cpolyline points='0,530.0 4,530.0 8,530.0 12,530.0 16,530.0 20,530.0 24,530.0 28,530.0 32,530.0 36,530.0 40,490.8 44,432.8 48,481.1 52,530.0 56,530.0 60,530.0 64,530.0 68,530.0 72,530.0 76,530.0 80,530.0 84,530.0 88,530.0 92,530.0 96,530.0 100,530.0 104,481.1 108,432.8 112,490.8 116,530.0 120,530.0 124,530.0 128,530.0 132,530.0 136,530.0 140,530.0 144,530.0 148,530.0 152,530.0 156,530.0 160,530.0 164,529.5 168,471.5 172,442.5 176,500.5 180,530.0 184,530.0 188,530.0 192,530.0 196,530.0 200,530.0 204,530.0 208,530.0 212,530.0 216,530.0 220,530.0 224,530.0 228,519.8 232,461.8 236,452.2 240,510.1 244,530.0 248,530.0 252,530.0 256,530.0 260,530.0 264,530.0 268,530.0 272,530.0 276,530.0 280,530.0 284,530.0 288,530.0 292,510.1 296,452.2 300,461.8 304,519.8 308,530.0 312,530.0 316,530.0 320,530.0 324,530.0 328,530.0 332,530.0 336,530.0 340,530.0 344,530.0 348,530.0 352,530.0 356,500.5 360,442.5 364,471.5 368,529.5 372,530.0 376,530.0 380,530.0' fill='none' stroke='%231e1619' stroke-width='1.5'/%3E %3C/svg%3E") 0 0 / 380px 600px repeat, var(--bg);
+}
+@media (min-width: 1801px) and (prefers-reduced-motion: no-preference) {
+  html[data-theme="motorsport-telemetry"]:not([data-motion="reduced"])::before {
+    animation: motorsport-telemetry-trace 180s linear infinite;
+  }
+}
+@keyframes motorsport-telemetry-trace {
+  to { background-position: 0 600px, 0 0; }
+}
+
+/* --- Print ------------------------------------------------------------------ */
+@media print {
+  html[data-theme="motorsport-telemetry"] { background: #ffffff; }
+  html[data-theme="motorsport-telemetry"] {
+    --app-rail-bg: none;
+    --app-bar-bg: #ffffff;
+    --app-status-bg: #ffffff;
+    --panel-bg: #ffffff;
+    --panel-shadow: none;
+  }
+  html[data-theme="motorsport-telemetry"] .app-bar { background: #ffffff; }
+}

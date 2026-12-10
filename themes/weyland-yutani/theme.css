@@ -1,0 +1,821 @@
+/* ftl-themes: Weyland-Yutani
+ * Theme-Name: Weyland-Yutani
+ * Description: Alien-franchise corporate/industrial: warm near-black hardware, bone-beige label plates, amber phosphor readouts, and hazard yellow/black striping reserved for danger states.
+ * Variants: mother=MU/TH/UR (green), emergency=Emergency (red), earth=Alien: Earth (cyan)
+ *
+ * Note on fonts: the corporate wordmark is set in an extended Eurostile /
+ * Microgramma-style sans (see references/weyland-yutani/RESEARCH.md). The
+ * labels (headings, bar, panel titles, table heads, buttons, badges) use the
+ * vendored Michroma (SIL OFL, Vernon Adams), a free extended Microgramma-
+ * class face, under a theme-private family name so its weight mapping can't
+ * leak into other themes. Body copy keeps the narrower Eurostile / Bank
+ * Gothic / system stack for reading. Readouts use the vendored Share Tech
+ * Mono, a square terminal face close to the MU/TH/UR screens.
+ *
+ * Hazard rule: yellow/black 45deg striping appears ONLY on danger states
+ * (.btn-danger, .alert-danger, .badge-danger, .status-error, .toast-danger).
+ * It is never part of the palette, the shell, or a decorative background.
+ */
+
+/* Michroma ships one weight; claiming 400-700 stops the browser faking a
+   smeared bold on the 700-weight labels. */
+@font-face {
+  font-family: "WY Michroma";
+  src: url("assets/fonts/Michroma-Regular.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+/* Share Tech (SIL OFL, Carrois): a squared techno grotesque in the Eurostile
+   family's spirit, vendored so the body copy no longer falls through to a
+   wide humanist system sans (DejaVu) on Linux. One weight, so bold is
+   synthesised. */
+@font-face {
+  font-family: "WY Share Tech";
+  src: url("assets/fonts/ShareTech-Regular.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "WY Share Tech Mono";
+  src: url("assets/fonts/ShareTechMono-Regular.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+html[data-theme="weyland-yutani"] {
+  --motion-leave: power-off;
+  color-scheme: dark;
+  --bg: #0e0d0a;           /* warm near-black, not pure black: painted steel in a dim bay */
+  --surface: #17150f;
+  --surface-2: #201d15;
+  --border: #57503f;       /* 2.3:1 on surface: a structural line, not text */
+  --hairline: #2e2a20;
+  --text: #e4dcc8;         /* bone / aged-plastic off-white, the hardware colour */
+  --muted: #a89f88;
+  --accent: #ffb92e;       /* amber phosphor, leaning to the yellow CRT of terminal-amber-destination.jpg */
+  --accent-2: #ffe08f;     /* pale amber: hover, second series */
+  --danger: #ff5a3d;       /* safety red-orange; the hazard stripes ride on top of it */
+  --success: #8fd16a;      /* green phosphor, the other Nostromo terminal colour */
+  --warning: #ffe100;      /* hazard yellow, kept purer than the amber accent */
+  --danger-text: #ff7a5c;
+  --success-text: #8fd16a;
+  --warning-text: #ffe100;
+  --on-accent: #0e0d0a;
+  --on-danger: #0e0d0a;
+  --on-success: #0e0d0a;
+  --radius: 0;
+  --btn-icon-radius: 0;
+  --list-tone-tint: 6%;
+  --font: "WY Share Tech", Eurostile, "Bank Gothic", "Helvetica Neue", Arial, "Liberation Sans", sans-serif;
+  --font-label: "WY Michroma", Eurostile, "Bank Gothic", "Century Gothic", sans-serif;
+  --font-mono: "WY Share Tech Mono", "Lucida Console", "DejaVu Sans Mono", "Liberation Mono", Consolas, monospace;
+  --flare: #f5c400;        /* the hazard yellow used in stripes */
+
+  /* Screen palette hooks: the variants below recolour the whole theme by
+   * redefining these. */
+  --wy-deep: #0a0908;      /* glass black behind readouts, inputs, tracks */
+  --wy-line: #57503f;
+  --wy-line-dim: #3d382b;
+  --wy-line-hi: #6b634e;
+  --wy-plate: #d4cbb1;     /* the beige label plate */
+  --wy-plate-fg: #14120d;
+  --wy-bar-bg: var(--wy-plate);
+  --wy-bar-fg: var(--wy-plate-fg);
+  --wy-bar-brand: var(--wy-bar-fg);
+  --wy-bar-item: var(--wy-bar-fg);
+  --wy-bar-active-fg: var(--accent);
+  --wy-bar-active-bg: var(--wy-bar-fg);
+  --wy-tint: rgba(255, 185, 46, 0.16);
+  --wy-glow: rgba(255, 185, 46, 0.55);
+  --density: 0.95;
+  --icon-stroke-width: 2.2;
+
+  /* Stencil-label voice */
+  --label-transform: uppercase;
+  --label-tracking: 0.14em;
+
+  /* Buttons: chunky rocker-switch caps. Heavy 2px edge, dark underside lip. */
+  --btn-bg: var(--surface-2);
+  --btn-fg: var(--text);
+  --btn-border: var(--wy-line-hi);
+  --btn-border-width: 2px;
+  --btn-border-hover: var(--accent);
+  --btn-bg-hover: var(--surface-2);
+  --btn-transform: uppercase;
+  --btn-tracking: 0.12em;
+  --btn-weight: 700;
+  --btn-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.55);
+  --btn-shadow-hover: inset 0 -3px 0 rgba(0, 0, 0, 0.55);
+  --btn-padding: calc(0.5em * var(--density)) calc(1.2em * var(--density));
+
+  /* Inputs: recessed terminal fields with a heavy amber underline. */
+  --input-bg: var(--wy-deep);
+  --input-border: var(--wy-line);
+  --input-shadow: inset 0 -2px 0 var(--accent);
+  --input-placeholder: var(--muted);
+  --input-caret: var(--accent);
+  --focus: var(--accent-2);
+
+  /* Panels: thin, flat, bevel-less, with two registration corners. */
+  --panel-bg:
+    linear-gradient(var(--muted), var(--muted)) top left / 0.75rem 2px no-repeat,
+    linear-gradient(var(--muted), var(--muted)) top left / 2px 0.75rem no-repeat,
+    linear-gradient(var(--muted), var(--muted)) bottom right / 0.75rem 2px no-repeat,
+    linear-gradient(var(--muted), var(--muted)) bottom right / 2px 0.75rem no-repeat,
+    var(--surface);
+  --panel-border: var(--wy-line-dim);
+  --panel-shadow: none;
+  /* The header covers the panel's top-left corner, so it carries that mark. */
+  --panel-header-bg:
+    linear-gradient(var(--muted), var(--muted)) top left / 0.75rem 2px no-repeat,
+    linear-gradient(var(--muted), var(--muted)) top left / 2px 0.75rem no-repeat,
+    var(--surface-2);
+  --panel-header-fg: var(--text);
+  --card-bg: var(--surface);
+  --card-border: var(--wy-line-dim);
+  --card-radius: 0;
+  --card-shadow: none;
+
+  /* Modal: a beige equipment label plate for a title bar. */
+  --modal-bg: var(--surface);
+  --modal-border: var(--wy-line-hi);
+  --modal-header-bg: var(--wy-plate);
+  --modal-header-fg: var(--wy-plate-fg);
+  /* Caption buttons take the title bar's computed ink: dark on the beige
+     plate, muted on an inactive window's dark bar (the plate ink vanished there). */
+  --modal-header-close-fg: currentColor;
+  --modal-radius: 0;
+  --modal-shadow: 0 0 0 1px #000, 4px 4px 0 #000;   /* a hard machined drop, no blur */
+  --fab-radius: 0;
+  --fab-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.55);
+  --overlay-bg: rgba(6, 5, 3, 0.8);
+  --dropdown-bg: var(--surface-2);
+  --dropdown-radius: 0;
+  --context-menu-radius: 0;
+  --popover-radius: 0;
+
+  /* Tables: stencil column heads on a heavy rule. */
+  --table-head-bg: var(--surface-2);
+  --table-head-fg: var(--muted);
+  --table-head-transform: uppercase;
+  --table-head-tracking: 0.14em;
+  --table-head-rule: var(--accent);
+  --table-head-rule-width: 2px;
+  --table-rule: var(--hairline);
+  /* Selected and edited cells read as inverse-video amber, an opaque mix
+     rather than a translucent tint that went olive over the warm black. */
+  --row-selected-bg: color-mix(in srgb, var(--accent) 22%, var(--surface));
+  --cell-dirty-bg: color-mix(in srgb, var(--accent) 22%, var(--surface));
+  --cell-dirty-marker: var(--accent);
+  --row-selected-fg: var(--text);
+  --row-active-marker: inset 0.25rem 0 0 var(--accent);
+
+  --nav-bg: var(--surface);
+  --nav-brand-fg: var(--text);
+  --nav-item-fg: var(--muted);
+  --nav-item-fg-active: var(--accent);
+  --nav-item-radius: 0;
+  --nav-radius: 0;
+  --tab-fg: var(--muted);
+  --tab-fg-active: var(--accent);
+  --tab-radius: 0;
+  --segmented-radius: 0;
+  --segmented-item-radius: 0;
+  --segmented-item-bg-active: var(--accent);
+  --segmented-item-fg-active: var(--on-accent);
+
+  --badge-radius: 0;
+  --badge-border: var(--wy-line-hi);
+  --badge-bg: var(--surface-2);
+  --badge-fg: var(--text);
+  --status-dot-radius: 0;
+  --lamp-radius: 0;
+  --lamp-glow: 0 0 0.35rem currentColor;
+  --lamp-off: var(--wy-deep);
+  --lamp-border: var(--wy-line);
+
+  /* Switches are rocker caps; sliders have square blocks. */
+  --switch-radius: 0;
+  --switch-thumb-radius: 0;
+  --switch-bg: var(--wy-deep);
+  --switch-border: var(--wy-line-hi);
+  --switch-thumb-bg: var(--text);
+  --switch-bg-on: var(--accent);
+  --switch-border-on: var(--accent);
+  --switch-thumb-bg-on: var(--wy-plate-fg);
+  --slider-radius: 0;
+  --slider-thumb-radius: 0;
+  --slider-thumb-bg: var(--accent);
+  /* The track is drawn on the content box (core keeps the 24/44px hit area
+     as a transparent border); --wy-line-hi is ~3.2:1 on --bg (WCAG 1.4.11). */
+  --slider-bg: var(--wy-line-hi);
+  --progress-radius: 0;
+  --progress-fill: var(--accent);
+  --progress-bg: var(--wy-deep);
+  --indicator-fg: var(--accent);
+  --indicator-track: var(--wy-line-dim);
+  --avatar-radius: 0;
+  --pagination-item-radius: 0;
+  --pagination-item-bg-active: var(--accent);
+  --pagination-item-fg-active: var(--on-accent);
+  --skeleton-bg: var(--surface-2);
+  --dropzone-radius: 0;
+
+  --tooltip-bg: var(--wy-plate);
+  --tooltip-fg: var(--wy-plate-fg);
+  --tooltip-border: var(--wy-plate-fg);
+  --tooltip-radius: 0;
+  --kbd-bg: var(--surface-2);
+  --kbd-border: var(--wy-line-hi);
+  --kbd-radius: 0;
+  --kbd-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.55);
+  --selection-bg: var(--accent);
+  --selection-fg: #0e0d0a;
+  --scrollbar-thumb: var(--wy-line);
+  --scrollbar-thumb-hover: var(--muted);
+  --scrollbar-track: var(--wy-deep);
+
+  /* Toasts and alerts: flat plates. Danger variants get stripes below. */
+  --toast-bg: var(--surface);
+  --toast-fg: var(--text);
+  --toast-radius: 0;
+  --toast-shadow: 0 0 0 1px #000, 0 8px 22px rgba(0, 0, 0, 0.6);
+  --alert-bg: var(--surface);
+  --alert-fg: var(--text);
+  --alert-radius: 0;
+  --alert-border-width: 1px;
+
+  /* CRT instruments: amber on glass-black, phosphor glow, segmented bars. */
+  --readout-bg: var(--wy-deep);
+  --readout-fg: var(--accent);
+  --readout-font: var(--font-mono);
+  --readout-weight: 700;
+  --readout-tracking: 0.06em;
+  --readout-border-width: 1px;
+  --readout-border: var(--wy-line-dim);
+  --readout-padding: max(0.35em, 5px) 0.5em;
+  --readout-unit-fg: var(--muted);
+  --readout-glow: 0 0 4px var(--wy-glow);
+  --meter-track: var(--wy-deep);
+  --meter-border: var(--wy-line);
+  --meter-radius: 0;
+  --meter-thickness: 0.9rem;
+  --meter-low: var(--accent);
+  --meter-mid: var(--accent-2);
+  --meter-high: var(--danger);
+  --meter-peak-fg: var(--text);
+  --meter-peak-width: 3px;
+  --desktop-monitor-radius: 0;
+}
+
+/* Core's generic sprite strokes with round caps; the fallback glyphs the
+   theme sprite does not redraw take the machined square ends too (the
+   theme's own symbols already set them per <symbol>). */
+html[data-theme="weyland-yutani"] .icon { stroke-linecap: square; stroke-linejoin: miter; }
+
+/* Core pads the vertical slider with padding-inline, which a vertical
+   writing mode turns into top/bottom, so the visible track filled the whole
+   24/44px hit box once it had a colour. Pad it physically instead. */
+html[data-theme="weyland-yutani"] .slider.is-vertical:not(.is-range > .slider) {
+  padding: 0 calc((var(--tap-min) - var(--slider-height, 0.35rem)) / 2);
+}
+
+/* --- Voice --------------------------------------------------------------- */
+html[data-theme="weyland-yutani"] h1,
+html[data-theme="weyland-yutani"] h2,
+html[data-theme="weyland-yutani"] h3,
+html[data-theme="weyland-yutani"] h4 {
+  font-family: var(--font-label);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-weight: 700;
+}
+html[data-theme="weyland-yutani"] h1 { font-size: 1.5rem; }
+html[data-theme="weyland-yutani"] h2 { font-size: 1.15rem; }
+html[data-theme="weyland-yutani"] h3 { font-size: 0.95rem; letter-spacing: 0.12em; }
+/* Michroma has one thin weight; a stroke painted under the fill gives the
+   display caps the stamped weight of the Microgramma Bold Extended wordmark
+   without clogging the counters. */
+html[data-theme="weyland-yutani"] :is(h1, h2, .panel-header, .modal-header, .nav-brand) { -webkit-text-stroke: 0.07em currentColor; paint-order: stroke fill; }
+/* The wordmark is the most identity-bearing line and only 16px, so it takes
+   a heavier stroke to match the Bold Extended corporate mark. */
+html[data-theme="weyland-yutani"] .nav-brand { -webkit-text-stroke-width: 0.09em; }
+/* Phones: the stroke and glow cost a frame budget a scroll cannot spare;
+   wider tracking carries the stamped look instead. */
+@media (max-width: 480px) {
+  html[data-theme="weyland-yutani"] :is(h1, h2, .panel-header, .modal-header) { -webkit-text-stroke: 0; letter-spacing: 0.12em; }
+  html[data-theme="weyland-yutani"] { --readout-glow: none; }
+  html[data-theme="weyland-yutani"][data-variant] :is(h1, h2, .nav-brand, .readout) { text-shadow: none; }
+  /* The tray's tracked caps clipped against its own frame on a phone. */
+  html[data-theme="weyland-yutani"] .taskbar .taskbar-tray { letter-spacing: 0.02em; padding-inline: 0.5em; }
+}
+/* <strong> in a title asked for 900, outside the face's 400-700 range,
+   which pulled a stray glyph from elsewhere. */
+html[data-theme="weyland-yutani"] :is(.panel-header, .modal-header) :is(strong, b) { font-weight: inherit; }
+/* Small all-caps UI labels speak in the stencil face too. */
+html[data-theme="weyland-yutani"] :is(.tab, .stat-label) { font-family: var(--font-label); letter-spacing: 0.05em; }
+/* Michroma is one thin weight; the same under-painted stroke as the headings
+   keeps tabs and stat labels as heavy as the plate lettering beside them. */
+@media (min-width: 481px) {
+  html[data-theme="weyland-yutani"] :is(.tab, .stat-label) { -webkit-text-stroke: 0.04em currentColor; paint-order: stroke fill; }
+  html[data-theme="weyland-yutani"] .desktop-window .tab { -webkit-text-stroke: 0; }
+}
+/* Share Tech has one weight: body bold is a light stroke on the regular
+   cut, not the browser's smeared synthetic bold. */
+html[data-theme="weyland-yutani"] { --list-item-title-weight: 400; }
+html[data-theme="weyland-yutani"] :is(strong, b, .list-item-title):not(:is(h1, h2, h3, h4, .panel-header, .modal-header, .nav-brand) *) { font-weight: 400; -webkit-text-stroke: 0.03em currentColor; paint-order: stroke fill; }
+/* In a window, the extended face wrapped the tab row and pushed the dialog
+   keys out of the frame; there the tabs speak in the narrower Share Tech
+   (as they do on phones, below). */
+html[data-theme="weyland-yutani"] .desktop-window .tab { font-family: var(--font); letter-spacing: 0.06em; text-transform: uppercase; }
+/* The extended face carries the stencil-plate labels; it is already wide,
+   so it takes less tracking than the old fallback did. */
+html[data-theme="weyland-yutani"] :is(.panel-header, .table th, .modal-header, .nav-brand) {
+  font-family: var(--font-label);
+}
+/* Every label surface speaks in stencil caps, including the <button>s whose
+   UA style resets the bar's inherited text-transform. */
+html[data-theme="weyland-yutani"] .app-bar .menubar > li > :is(button, a),
+html[data-theme="weyland-yutani"] :is(.modal-header, .nav-item, .window-title, .taskbar-start, .bulk-bar-count, .master-detail-list .list-item) {
+  text-transform: uppercase;
+  letter-spacing: var(--label-tracking);
+}
+/* The caps are for short labels: a list item's subject is sentence-length,
+   so it reads in mixed case; its meta line keeps the tracked caps. */
+html[data-theme="weyland-yutani"] .master-detail-list .list-item-title { text-transform: none; letter-spacing: 0.02em; }
+html[data-theme="weyland-yutani"] .nav-brand { text-transform: uppercase; }
+/* Title plates are set in the extended face, which needs little tracking,
+   and small, as the real plates are, so a title fits one line in a narrow
+   dialog or window. */
+html[data-theme="weyland-yutani"] :is(.modal-header, .window-title) { letter-spacing: 0.02em; }
+html[data-theme="weyland-yutani"] .modal-header { font-size: 0.9rem; }
+/* Segment keys sit edge to edge in a fixed row, so they track tighter. */
+html[data-theme="weyland-yutani"] :is(.segmented-item, .toggle-btn) {
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+html[data-theme="weyland-yutani"] .input,
+html[data-theme="weyland-yutani"] .select,
+html[data-theme="weyland-yutani"] .textarea { font-family: var(--font-mono); }
+/* Table status labels are stencil caps too, a size up so the caps stay open. */
+html[data-theme="weyland-yutani"] .table td .status {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.8rem;
+}
+html[data-theme="weyland-yutani"] .badge {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+  font-size: 0.78rem;
+}
+html[data-theme="weyland-yutani"] :focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 2px;
+}
+html[data-theme="weyland-yutani"] .btn:active { transform: translateY(2px); box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.55); }
+
+/* Stencil panel titles: a solid amber square ahead of the tracked caps. */
+html[data-theme="weyland-yutani"] .panel-header::before {
+  content: "";
+  display: inline-block;
+  width: 0.55em;
+  height: 0.55em;
+  margin-right: 0.7em;
+  background: var(--accent);
+}
+html[data-theme="weyland-yutani"] .panel-header { letter-spacing: 0.06em; column-gap: 0.75rem; }
+/* A header badge sits inline in the title text, so the flex gap misses it.
+   It speaks in Share Tech: Michroma's "%" draws as "o/o". */
+html[data-theme="weyland-yutani"] .panel-header .badge {
+  margin-inline-start: 0.75em;
+  font-family: var(--font);
+  -webkit-text-stroke: 0;
+}
+/* A second header further down a panel titles a sub-section of the same
+   plate: no second header plate or registration mark over the body. */
+html[data-theme="weyland-yutani"] .panel > .panel-header:not(:first-child) { --panel-header-bg: transparent; }
+
+/* --- Hazard striping: danger states ONLY -------------------------------- *
+ * A yellow/black 45deg strap on the leading edge. Text always sits on the
+ * solid state fill beside it, never on the stripes. */
+html[data-theme="weyland-yutani"] {
+  --hazard: repeating-linear-gradient(45deg, #f5c400 0 0.28rem, #0e0d0a 0.28rem 0.56rem);
+}
+html[data-theme="weyland-yutani"] .btn-danger,
+html[data-theme="weyland-yutani"] .alert-danger,
+html[data-theme="weyland-yutani"] .toast-danger {
+  background-image: var(--hazard);
+  background-repeat: no-repeat;
+  background-position: left top;
+  background-size: 0.8rem 100%;
+  padding-inline-start: calc(0.8rem + 0.8em);
+}
+/* On a square icon button the full strap crowded the glyph off-centre. */
+html[data-theme="weyland-yutani"] .btn-danger.btn-icon {
+  background-size: 0.3rem 100%;
+  padding-inline-start: calc(0.3rem + 0.35em);
+}
+html[data-theme="weyland-yutani"] .badge-danger {
+  background-image: var(--hazard);
+  background-repeat: no-repeat;
+  background-position: left top;
+  background-size: 0.55rem 100%;
+  padding-inline-start: calc(0.55rem + 0.5em);
+}
+html[data-theme="weyland-yutani"] .status-error::before {
+  width: 0.85em;
+  height: 0.85em;
+  background: repeating-linear-gradient(45deg, #f5c400 0 2px, #0e0d0a 2px 4px);
+  outline: 1px solid #0e0d0a;
+}
+
+/* --- CRT: scanlines + segmented bars, subtle, static ---------------------- *
+ * No animation, so nothing to gate behind prefers-reduced-motion. The
+ * overlays are decoration only and are removed for print below. */
+html[data-theme="weyland-yutani"] .readout,
+html[data-theme="weyland-yutani"] .meter { position: relative; contain: paint; }
+html[data-theme="weyland-yutani"] .readout::after,
+html[data-theme="weyland-yutani"] .meter::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.3) 0 1px, transparent 1px 3px);
+}
+html[data-theme="weyland-yutani"] .meter::after {
+  background-image: repeating-linear-gradient(90deg, transparent 0 0.4rem, rgba(10, 9, 8, 0.92) 0.4rem 0.5rem);
+}
+html[data-theme="weyland-yutani"] .meter-v::after {
+  background-image: repeating-linear-gradient(0deg, transparent 0 0.4rem, rgba(10, 9, 8, 0.92) 0.4rem 0.5rem);
+}
+
+/* --- Layout -------------------------------------------------------------- *
+ * A control-room shell: slim ruled equipment rail on the left, a heavy
+ * beige label-plate bar across the top over a thick amber rule, and a
+ * stencil status strip. Square everywhere. */
+html[data-theme="weyland-yutani"] {
+  --app-bg: var(--bg);
+  --app-columns: 3rem minmax(0, 1fr);
+  --app-gap: 0;
+  --app-padding: 0;
+  --app-bar-bg: var(--wy-bar-bg);
+  --app-bar-fg: var(--wy-bar-fg);
+  --app-bar-rule: var(--accent);
+  --app-bar-rule-width: 6px;
+  --app-bar-height: 3.4rem;
+  --app-bar-pad-top: 0.5rem; --app-bar-pad-inline: 1.25rem; --app-bar-pad-bottom: 0.5rem;
+  --app-bar-font: var(--font);
+  --app-rail-display: flex;
+  --app-rail-empty-display: flex;
+  --app-rail-padding: 0;
+  /* The tick ruler is one 0.5rem tile repeated down, not a full-height
+     gradient, so scrolling does not repaint it. */
+  --wy-rail-base: var(--wy-deep);
+  --app-rail-bg:
+    linear-gradient(var(--accent), var(--accent)) center 0.75rem / 1.5rem 1.1rem no-repeat,
+    linear-gradient(var(--wy-line) 1px, transparent 1px) right top / 0.6rem 0.5rem repeat-y,
+    var(--wy-rail-base);
+  --app-main-bg: var(--bg);
+  --app-main-padding: 1.5rem;
+  --app-status-bg: var(--wy-deep);
+  --app-status-fg: var(--muted);
+  --app-status-rule: var(--wy-line);
+  --app-status-pad-block: 0.4rem; --app-status-pad-inline: 1.25rem;
+}
+/* The terminals frame the screen between heavy double rules (see
+   terminal-amber-destination.jpg): under the bar and over the status row. */
+html[data-theme="weyland-yutani"] .app-bar { border-bottom-style: double; }
+html[data-theme="weyland-yutani"] .app-status:not(.taskbar) { border-top: 4px double var(--accent); }
+html[data-theme="weyland-yutani"] .app-rail { border-right: 1px solid var(--wy-line-dim); contain: paint; }
+html[data-theme="weyland-yutani"] .app-bar {
+  --nav-brand-fg: var(--wy-bar-brand);
+  --nav-item-fg: var(--wy-bar-item);
+  --nav-item-fg-active: var(--wy-bar-active-fg);
+  --nav-item-bg-active: var(--wy-bar-active-bg);
+  --nav-bg: transparent;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-weight: 700;
+}
+html[data-theme="weyland-yutani"] .app-bar .menubar > li > :is(button, a) { letter-spacing: 0.1em; }
+html[data-theme="weyland-yutani"] .app-status:not(.taskbar) {
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 0.75rem;
+}
+
+/* Machined parts are square: carousel markers, the arrows and the spinner
+   ring have no radius token in core, so it is set here (shape only). */
+html[data-theme="weyland-yutani"] :is(.carousel-nav > a, .spinner, .indicator),
+html[data-theme="weyland-yutani"] .btn[aria-pressed][aria-busy="true"]::before,
+html[data-theme="weyland-yutani"] :is(.table tr > td, .editable):is(.is-saving, .htmx-request)::after { border-radius: 0; }
+html[data-theme="weyland-yutani"] :is(.has-badge, .avatar, .presence-status)::after { border-radius: 0; }
+/* A square fills the corner a round dot leaves free, so in the small bar
+   avatar it sits outside the corner to keep the initials clear. */
+html[data-theme="weyland-yutani"] .app-bar .avatar[data-status] { --presence-dot-size: 0.45rem; }
+html[data-theme="weyland-yutani"] .app-bar .avatar[data-status]::after { inset-block-end: -3px; inset-inline-end: -3px; }
+html[data-theme="weyland-yutani"] .carousel > .carousel-slide::scroll-marker,
+html[data-theme="weyland-yutani"] .carousel::scroll-button(*) { border-radius: 0; }
+
+/* Checkboxes and radios are machined square keys, not the UA's rounded grey
+   box: glass black in a lit frame, filled amber with a dark mark when on.
+   The radio's mark is a square block, not a dot. Core's size (hit area) stays. */
+html[data-theme="weyland-yutani"] :is(.checkbox, .radio) {
+  appearance: none;
+  -webkit-appearance: none;
+  box-sizing: border-box;
+  border: 2px solid var(--wy-line-hi);
+  border-radius: 0;
+  background: var(--wy-deep);
+}
+html[data-theme="weyland-yutani"] :is(.checkbox, .radio):hover { border-color: var(--accent); }
+html[data-theme="weyland-yutani"] .checkbox:is(:checked, :indeterminate) {
+  border-color: var(--accent);
+  background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3.2L13 4.8' fill='none' stroke='%230a0908' stroke-width='2.6' stroke-linecap='square'/%3E%3C/svg%3E") center / 90% no-repeat;
+}
+html[data-theme="weyland-yutani"] .checkbox:indeterminate { background: var(--accent) linear-gradient(var(--on-accent), var(--on-accent)) center / 60% 0.18rem no-repeat; }
+/* Core's radio box is taller than wide (a 24px target), so its frame is
+   drawn as a centred square, not with the border. */
+html[data-theme="weyland-yutani"] .radio {
+  --_box: calc(1.1em * var(--density));
+  border: 0;
+  background:
+    linear-gradient(var(--_mark, transparent), var(--_mark, transparent)) center / 0.5em 0.5em no-repeat,
+    linear-gradient(var(--wy-deep), var(--wy-deep)) center / calc(var(--_box) - 4px) calc(var(--_box) - 4px) no-repeat,
+    linear-gradient(var(--_frame, var(--wy-line-hi)), var(--_frame, var(--wy-line-hi))) center / var(--_box) var(--_box) no-repeat;
+}
+html[data-theme="weyland-yutani"] .radio:hover { --_frame: var(--accent); }
+html[data-theme="weyland-yutani"] .radio:checked { --_frame: var(--accent); --_mark: var(--accent); }
+html[data-theme="weyland-yutani"] :is(.checkbox, .radio):disabled { opacity: 0.45; }
+
+/* Ghost soft keys keep a lit lip so they still read as keys on surface-2. */
+html[data-theme="weyland-yutani"] .btn-ghost { --btn-shadow: inset 0 -3px 0 var(--wy-line-hi); --btn-shadow-hover: inset 0 -3px 0 var(--accent); }
+
+/* Stat tiles follow the terminals' header rows: label and value over one
+   long double rule, no box (terminal-amber-destination.jpg). */
+html[data-theme="weyland-yutani"] .card:has(> .stat-value, > .stat > .stat-value) {
+  --card-bg: transparent;
+  --card-border: transparent;
+  border-bottom: 3px double var(--wy-line-hi);
+}
+/* The header rows' values glow in the screen's phosphor; labels stay muted. */
+html[data-theme="weyland-yutani"] .stat-value { color: var(--accent); text-shadow: var(--readout-glow); }
+/* Label over value, as the header rows' label column sits over the figures. */
+html[data-theme="weyland-yutani"] .card:has(> .stat-value) > :is(.stat-label, .stat-value) { display: block; }
+html[data-theme="weyland-yutani"] .stat > .stat-label { order: -1; }
+
+/* The readout is a boxed counter cell (romulus-colony-work-contract.webp):
+   a lit inner outline 1px inside the glass frame. */
+html[data-theme="weyland-yutani"] .readout { outline: 1px solid var(--wy-line-hi); outline-offset: -3px; }
+
+/* Success is a lit outline (like the soft keys), not a solid green block:
+   the hardware palette is amber and beige, green is a terminal status. */
+html[data-theme="weyland-yutani"] .btn-success {
+  --btn-bg: var(--wy-deep);
+  --btn-fg: var(--success-text);
+  --btn-border: var(--success);
+  --btn-bg-hover: var(--wy-deep);
+  --btn-border-hover: var(--success-text);
+}
+
+/* A taskbar in the status slot keeps core's tight inline padding: the
+   strip's 1.25rem gutters pushed the tray clock past the edge on phones. */
+html[data-theme="weyland-yutani"] .app-status.taskbar { padding-inline: 0.6rem; }
+html[data-theme="weyland-yutani"] .taskbar-start { letter-spacing: 0.06em; }
+/* The taskbar is the soft-key row too: outlined keys in tracked micro-caps,
+   the focused window's key lit in the phosphor. An unfocused window's title
+   is an unlit plate rather than core's greyed-out beige. */
+html[data-theme="weyland-yutani"] {
+  --taskbar-start-border: var(--accent);
+  --taskbar-start-fg: var(--accent);
+  --taskbar-task-border: var(--wy-line-hi);
+  --taskbar-task-border-active: var(--accent);
+  --taskbar-task-bg-active: var(--wy-tint);
+  --taskbar-tray-border: var(--wy-line-hi);
+  --window-header-bg-inactive: var(--surface-2);
+  --window-header-fg-inactive: var(--muted);
+  --window-header-filter-inactive: none;
+}
+html[data-theme="weyland-yutani"] :is(.taskbar-task, .taskbar-tray) {
+  text-transform: uppercase;
+  letter-spacing: var(--label-tracking);
+  font-size: 0.75rem;
+}
+
+/* --- Soft-key row ---------------------------------------------------------- *
+ * The terminals put their commands in a row of outlined function-key boxes
+ * along the bottom of the screen ("F1 F2 F3 F4 F5 SELECT"); the status
+ * strip's items become those boxes. */
+html[data-theme="weyland-yutani"] .app-status:not(.taskbar) { gap: 0.4rem; }
+html[data-theme="weyland-yutani"] .app-status:not(.taskbar) > * {
+  border: 1px solid var(--wy-line-hi);
+  padding: 0.3rem 0.75rem;
+}
+html[data-theme="weyland-yutani"] .app-status:not(.taskbar) > :first-child { border-color: var(--accent); color: var(--accent); }
+
+/* --- Screen variants -------------------------------------------------------- *
+ * The default is the hardware: beige plates on the Nostromo's consoles.
+ * The variants are the screens themselves, one phosphor each: dark glass,
+ * thin phosphor outlines, glowing headings, and the label plate becomes an
+ * inverse-video phosphor band (modal titles, tooltips). The top bar is the
+ * screen's header row: phosphor text on black over a phosphor rule. See
+ * references/weyland-yutani/RESEARCH.md for the frames each one follows. */
+/* One phosphor per screen: chart series are shades of it, so only status
+   colours (success/warning/danger) step outside the screen's hue. */
+html[data-theme="weyland-yutani"][data-variant] {
+  /* A saved cell is a phosphor outline, not a green fill, so the screen
+     keeps one hue (the tick still marks it). */
+  --cell-saved-bg: transparent;
+  --chart-series-1: var(--accent);
+  --chart-series-2: var(--accent-2);
+  --chart-series-3: var(--muted);
+  --chart-series-4: var(--text);
+  --chart-series-5: var(--wy-line-hi);
+  --chart-series-6: var(--border);
+}
+html[data-theme="weyland-yutani"][data-variant] :is(h1, h2, .nav-brand, .readout) { text-shadow: 0 0 0.5rem var(--wy-glow); }
+/* The screens set every short line in tracked caps (mother-6000-query-
+   green.jpg); paragraphs and inputs stay mixed case for reading. */
+html[data-theme="weyland-yutani"][data-variant] :is(.table td, .text-muted, .list-item, .breadcrumbs) { text-transform: uppercase; letter-spacing: 0.04em; }
+
+/* MU/TH/UR 6000: the Nostromo's green phosphor. */
+html[data-theme="weyland-yutani"][data-variant="mother"] {
+  --wy-plate: var(--accent);
+  --wy-plate-fg: var(--bg);
+  --wy-bar-bg: var(--bg);
+  --wy-bar-fg: var(--accent);
+  --wy-bar-brand: var(--accent);
+  --wy-bar-item: var(--text);
+  --wy-bar-active-fg: var(--on-accent);
+  --wy-bar-active-bg: var(--accent);
+  --panel-border: var(--wy-line-dim);
+  --app-status-bg: var(--bg);
+  --wy-rail-base: var(--bg);
+  --bg: #020603;
+  --surface: #060d08;
+  --surface-2: #0b160e;
+  --border: #2f6a3c;
+  --hairline: #11301a;
+  --text: #a6f7b8;
+  --muted: #7fc18d;
+  --accent: #4dff7c;
+  --accent-2: #b6ffc8;
+  --success: #b6ff5a;
+  --success-text: #b6ff5a;
+  --on-accent: #020a05;
+  --on-success: #020a05;
+  --wy-deep: #010603;
+  --wy-line: #2f6a3c;
+  --wy-line-dim: #1b4224;
+  --wy-line-hi: #3f8a50;
+  --wy-tint: rgba(77, 255, 124, 0.14);
+  --wy-glow: rgba(77, 255, 124, 0.5);
+  --selection-fg: #020a05;
+}
+
+/* Emergency: the red terminals of the self-destruct sequence and the
+ * Hyperdyne consoles. Accent is the red; danger moves to hazard yellow so
+ * the two stay apart (the stripes already say "danger" in yellow). */
+html[data-theme="weyland-yutani"][data-variant="emergency"] {
+  --wy-plate: var(--accent);
+  --wy-plate-fg: var(--bg);
+  --wy-bar-bg: var(--bg);
+  --wy-bar-fg: var(--accent);
+  --wy-bar-brand: var(--accent);
+  --wy-bar-item: var(--text);
+  --wy-bar-active-fg: var(--on-accent);
+  --wy-bar-active-bg: var(--accent);
+  --panel-border: var(--wy-line-dim);
+  --app-status-bg: var(--bg);
+  --wy-rail-base: var(--bg);
+  --bg: #080202;
+  --surface: #110706;
+  --surface-2: #1a0b09;
+  --border: #7a2a1e;
+  --hairline: #3a120c;
+  --text: #ffbcaa;
+  --muted: #d48f80;
+  --accent: #ff5640;
+  --accent-2: #ffa18f;
+  --danger: #ffd21f;
+  --danger-text: #ffd21f;
+  --warning: #ff9a3d;
+  --warning-text: #ff9a3d;
+  --on-accent: #0c0302;
+  --on-danger: #0c0302;
+  --wy-deep: #070101;
+  --wy-line: #7a2a1e;
+  --wy-line-dim: #4a1810;
+  --wy-line-hi: #9a3a2a;
+  --wy-tint: rgba(255, 86, 64, 0.16);
+  --wy-glow: rgba(255, 86, 64, 0.5);
+  --selection-fg: #0c0302;
+}
+
+/* Alien: Earth (2025): Kirsh's cyan specimen monitors. */
+html[data-theme="weyland-yutani"][data-variant="earth"] {
+  --wy-plate: var(--accent);
+  --wy-plate-fg: var(--bg);
+  --wy-bar-bg: var(--bg);
+  --wy-bar-fg: var(--accent);
+  --wy-bar-brand: var(--accent);
+  --wy-bar-item: var(--text);
+  --wy-bar-active-fg: var(--on-accent);
+  --wy-bar-active-bg: var(--accent);
+  --panel-border: var(--wy-line-dim);
+  --app-status-bg: var(--bg);
+  --wy-rail-base: var(--bg);
+  --bg: #020608;
+  --surface: #060e11;
+  --surface-2: #0a171b;
+  --border: #23687a;
+  --hairline: #0f313b;
+  --text: #a4efff;
+  --muted: #80c3d2;
+  --accent: #4fe0ff;
+  --accent-2: #b4f2ff;
+  --on-accent: #02090c;
+  --wy-deep: #010507;
+  --wy-line: #23687a;
+  --wy-line-dim: #164452;
+  --wy-line-hi: #2f8aa0;
+  --wy-tint: rgba(79, 224, 255, 0.14);
+  --wy-glow: rgba(79, 224, 255, 0.45);
+  --selection-fg: #02090c;
+}
+
+
+
+/* --- v5 layout (PLAN.md §2–§3) ---------------------------------------------
+ * Phones and tablets: bar, main, status in one column. The equipment rail
+ * costs 3rem of a narrow screen, so it goes; core gives the shell a single
+ * track up to 900px, and the rail's --app-rail-empty-display opt-in
+ * outranks the per-tier rail token, so it is switched off here. */
+@media (max-width: 900px) {
+  html[data-theme="weyland-yutani"] { --app-rail-empty-display: none; }
+}
+/* Phone: a label plate, not a stack. Tighter plate padding and tracking so
+   the menubar fits one line under the brand row. */
+@media (max-width: 480px) {
+  html[data-theme="weyland-yutani"] { --app-bar-pad-top: 0.3rem; --app-bar-pad-inline: 0.75rem; --app-bar-pad-bottom: 0.05rem; }
+  html[data-theme="weyland-yutani"] .app-bar { letter-spacing: 0.06em; column-gap: 0.5rem; }
+  html[data-theme="weyland-yutani"] .app-bar .menubar { --menubar-font-size: 0.8em; --menubar-pad: 0; }
+  html[data-theme="weyland-yutani"] .app-bar .menubar > li > :is(button, a) { letter-spacing: 0.04em; padding-inline: 0.5em; }
+  /* The tool cluster fits one row: tighter gaps and keys, and no keyboard
+     shortcut hint on a touch screen. */
+  html[data-theme="weyland-yutani"] .app-bar { row-gap: 0; }
+  /* The brand shares its row with the menubar and gives way first (core's
+     ellipsis), so the plate is two rows, not three; it keeps a 24px row
+     since the bar no longer spaces its rows apart. */
+  html[data-theme="weyland-yutani"] .app-bar .nav-brand { letter-spacing: 0.04em; min-height: 1.5rem; }
+  html[data-theme="weyland-yutani"] .app-bar .cluster { --cluster-gap: 0.3rem; }
+  html[data-theme="weyland-yutani"] .app-bar .btn { letter-spacing: 0.04em; padding-inline: 0.6em; }
+  html[data-theme="weyland-yutani"] .app-bar .btn kbd { display: none; }
+  html[data-theme="weyland-yutani"] .app-bar .select { font-size: 0.85em; }
+  html[data-theme="weyland-yutani"] :is(.segmented-item, .toggle-btn) { letter-spacing: 0; font-size: 0.78em; }
+  html[data-theme="weyland-yutani"] .tab { font-family: var(--font); letter-spacing: var(--label-tracking); text-transform: uppercase; }
+}
+
+/* XL gutters: the bay wall either side of the console. A ruled plotting
+   grid in --hairline with the rail's tick-ruler marks down every second
+   line, all in the active screen's own line colours (so the phosphor
+   variants follow), within ~1.3:1 of --bg. Still. */
+html[data-theme="weyland-yutani"] {
+  --app-gutter-art:
+    conic-gradient(from 270deg at 10px 1px, var(--wy-line-dim) 25%, transparent 0) 0 0 / 128px 8px,
+    linear-gradient(var(--hairline) 1px, transparent 1px) 0 0 / 100% 64px,
+    linear-gradient(90deg, var(--hairline) 1px, transparent 1px) 0 0 / 64px 100%;
+}
+
+/* --- Print ---------------------------------------------------------------- *
+ * Scanlines, glow, corner marks and the amber rail marker are screen-only. */
+/* --- Conversation, file chips, bar chart (v4.1) --------------------------- *
+ * Messages are terminal blocks on glass black; yours are outlined in the
+ * phosphor. The chart is segmented phosphor columns on a heavy rule. */
+html[data-theme="weyland-yutani"] {
+  --message-bg: var(--wy-deep);
+  --message-border: var(--wy-line-dim);
+  --message-radius: 0;
+  --message-own-bg: var(--surface-2);
+  --message-own-border: var(--accent);
+  --attachment-bg: var(--wy-deep);
+  --attachment-border: var(--wy-line);
+  --attachment-radius: 0;
+  --bar-chart-bar: repeating-linear-gradient(0deg, var(--accent) 0 0.4rem, transparent 0.4rem 0.5rem);
+  --bar-chart-bar-alt: repeating-linear-gradient(0deg, var(--accent-2) 0 0.4rem, transparent 0.4rem 0.5rem);
+  --bar-chart-radius: 0;
+  --bar-chart-axis: var(--accent);
+  --bar-chart-axis-width: 2px;
+}
+
+@media print {
+  html[data-theme="weyland-yutani"] .readout::after,
+  html[data-theme="weyland-yutani"] .meter::after { content: none; }
+  html[data-theme="weyland-yutani"] {
+    --readout-glow: none;
+    --panel-bg: #ffffff;
+    --panel-header-bg: transparent;
+    --readout-bg: #ffffff;
+    --meter-track: #ffffff;
+  }
+}

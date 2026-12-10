@@ -1,0 +1,1031 @@
+/* ftl-themes: Windows 7 Aero
+ * Theme-Name: Windows 7 Aero
+ * Extends: winxp-luna
+ * Navigation-Patterns: start-menu
+ * Description: Real backdrop-filter glass blur over the Aero desktop gradient — translucent, not just a lighter opaque fill like Luna's gloss.
+ * Tint: --aero-tint #74b8fc Window Color
+ * Variants: twilight=Twilight, sea=Sea, leaf=Leaf, lime=Lime, sun=Sun, pumpkin=Pumpkin, ruby=Ruby, fuchsia=Fuchsia, blush=Blush, violet=Violet, lavender=Lavender, taupe=Taupe, chocolate=Chocolate, slate=Slate, frost=Frost
+ *
+ * Distinct from `winxp-luna`: Aero's gloss is glass (translucent, blurred),
+ * Luna's is plastic (opaque, hard-edged gradient). Where Luna's title bar is
+ * a flat glossy fill, Aero's is a semi-transparent blur over the desktop —
+ * the two shouldn't converge to the same look.
+ */
+
+/* Selawik (SIL OFL, Microsoft): the open, metric-compatible Segoe UI
+   stand-in, vendored unmodified (assets/fonts/NOTICE.md), so text off
+   Windows keeps Segoe's narrow humanist shapes instead of Noto's. */
+@font-face {
+  font-family: "Selawik";
+  src: url("assets/fonts/Selawik-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Selawik";
+  src: url("assets/fonts/Selawik-Semibold.woff2") format("woff2");
+  font-weight: 600 700;
+  font-display: swap;
+}
+
+html[data-theme="win7-aero"] {
+  color-scheme: light;
+  --bg: #a6c2e0;
+  --surface: #f2f6fb;
+  --surface-2: #dde8f5;
+  --border: #7fa8d9;
+  --hairline: #c3d7ee;
+  --text: #1a1a1a;
+  --muted: #55606b;
+  /* One step darker than the reference Aero blue (#1c6fd1 is a 2.7:1 fail
+     against --bg, the desktop backdrop this token's text uses appear
+     over) — still unmistakably Aero blue, just deep enough that it clears
+     the 3.0:1 soft floor for text-on-backdrop use. */
+  --accent: #1265c7;
+  --accent-2: #3f8ce8;
+  --danger: #c0392b;
+  --success: #2e7d32;
+  --warning: #b8860b;
+  /* Text-weight variants of the state colors, for .status, trends,
+     colored badges and danger menu items: same hue, adjusted to 4.5:1 on
+     this theme's surfaces. The fills above stay as-is for lamps/buttons. */
+  --success-text: #286a2b;
+  --warning-text: #795807;
+  --danger-text: #a63125;
+  /* Accent as small text (accent badges) on a tint of itself. */
+  --accent-text: #0b4a94;
+  --on-accent: #ffffff;
+  --on-danger: #ffffff;
+  --on-success: #ffffff;
+  --radius: 6px;
+  /* Segoe UI where installed; then the bundled Selawik (Microsoft's open,
+     metric-compatible stand-in) and the nearest humanist sans faces. */
+  --font: "Segoe UI", Selawik, "Noto Sans", "Open Sans", "Liberation Sans", Tahoma, sans-serif;
+  --font-mono: Consolas, "Lucida Console", "Liberation Mono", "DejaVu Sans Mono", monospace;
+  /* Window Color (Personalize): the glass tint. Win7's default "Sky";
+     the other fifteen presets are the variants at the end of this file.
+     Every glass surface mixes it into translucent white (or dark, for the
+     taskbar), so text contrast holds whatever the tint. */
+  --aero-tint: #74b8fc;
+  /* The frost the tint is mixed into: grey-blue, over half clear, so Sky glass
+     lands near the reference glass (#698fb5) and the blurred desktop
+     still carries the colour. Dark tints (see the variants) get a denser
+     frost, as Win7's colour-intensity slider would, so the black glowing
+     caption keeps its contrast. */
+  --w7-frost: rgb(214 226 238 / 0.46);
+  --w7-frost-low: rgb(214 226 238 / 0.4);
+  /* How much Window Color goes into the frost (the colour-intensity
+     slider): Sky 25%; the deep tints run it high (variants below). */
+  --w7-mix: 25%;
+  --w7-mix-low: 30%;
+  --flare: #7fd8ff;
+
+  /* Glass, not plastic: translucent fills over a blurred backdrop, not an
+     opaque gradient. backdrop-filter is the load-bearing difference from
+     winxp-luna's flat gloss — but a strict fidelity review confirmed the
+     first pass at this (a flat translucent fill, a 1px highlight line and
+     an 8px blur) still read as "plain pale blue," not glass: the fills
+     were too opaque for any backdrop color to actually show through, and
+     the blur radius was too shallow to visibly soften anything behind it.
+     This pass lowers every glass surface's opacity substantially (more of
+     the colorful backdrop — see --app-bg below — reads through) and
+     keeps the vertical gloss band only as a highlight accent, not the
+     dominant opaque fill it was. */
+  /* The Windows 7 push button: grey gloss split hard at 50%, #707070
+     frame, 3px corners; hover turns it pale Aero blue with a #3c7fb1
+     frame. Glass is for window chrome — Win7 never made its buttons glass. */
+  --btn-bg: linear-gradient(180deg, #f2f2f2 0%, #ebebeb 50%, #dddddd 51%, #cfcfcf 100%);
+  --btn-bg-hover: linear-gradient(180deg, #eaf6fd 0%, #d9f0fc 50%, #bee6fd 51%, #a7d9f5 100%);
+  --btn-fg: var(--text);
+  --btn-radius: 3px;
+  --btn-border: #707070;
+  --btn-border-hover: #3c7fb1;
+  --btn-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.75);
+  --btn-shadow-hover: inset 0 0 0 1px rgba(255, 255, 255, 0.75);
+  /* Tabs share the button gloss; the selected one is white and lifts. */
+  --tab-radius: 3px 3px 0 0;
+  --tab-bg: linear-gradient(180deg, #f2f2f2 0%, #ebebeb 50%, #dddddd 51%, #cfcfcf 100%);
+  --tab-fg: #1a1a1a;
+  --tab-bg-active: #ffffff;
+  --tab-fg-active: #1a1a1a;
+  --tab-border-active: #898c95;
+  --tab-underline-active: #ffffff;
+  /* Explorer's selection: pale blue fill in a #99d1ff frame, dark text. */
+  --row-selected-fg: #1a1a1a;
+  /* Every selected or pressed control takes the same Explorer selection:
+     pale-blue gradient, #7da2ce frame, black text. Solid blue is for links
+     and focus only. */
+  --w7-select-bg: linear-gradient(180deg, #e5f1fd, #c4dcf9);
+  --w7-select-frame: #7da2ce;
+  --segmented-item-bg-active: var(--w7-select-bg);
+  --segmented-item-fg-active: #000000;
+  --toggle-btn-bg-on: var(--w7-select-bg);
+  --toggle-btn-fg-on: #000000;
+  --toggle-btn-border-on: var(--w7-select-frame);
+  --pagination-item-bg-active: var(--w7-select-bg);
+  --pagination-item-fg-active: #000000;
+  /* Filter chips are command-bar toggles: 3px box, frame on hover/press. */
+  --badge-radius: 3px;
+  --badge-bg-active: var(--w7-select-bg);
+  --badge-fg-active: #000000;
+  /* Meters are progress grooves too (the disk bar in Computer). */
+  --meter-thickness: 12px;
+  --meter-track: linear-gradient(180deg, #e6e6e6, #f6f6f6);
+  --meter-border: #bcbcbc;
+  --meter-radius: 2px;
+  /* The glossy green progress bar. */
+  --progress-height: 15px;
+  --progress-bg: linear-gradient(180deg, #e6e6e6, #f6f6f6);
+  --progress-border: #bcbcbc;
+  --progress-border-width: 1px;
+  --progress-radius: 2px;
+  --progress-fill: linear-gradient(180deg, #c3f7b7 0%, #5fe050 40%, #16b90a 50%, #2fcf22 100%);
+  --focus: #1c6fd1;
+  --focus-ring: 0 0 0 3px rgba(28, 111, 209, 0.35);
+  --input-bg: rgba(255, 255, 255, 0.85);
+  --panel-bg: linear-gradient(180deg, rgba(255,255,255,0.48) 0%, rgba(255,255,255,0.16) 30%, rgba(255,255,255,0.24) 100%);
+  --panel-border: rgba(127, 168, 217, 0.6);
+  --panel-shadow: inset 0 1px 0 rgba(255,255,255,0.8), 0 8px 24px rgba(20, 50, 90, 0.25);
+  --modal-header-bg: rgba(190, 220, 250, 0.5);
+  --modal-radius: 8px;
+  --table-head-bg: rgba(255, 255, 255, 0.32);
+  --table-head-transform: none;
+  --table-head-tracking: normal;
+  --row-selected-bg: linear-gradient(180deg, #dcebfc, #c1dcfc);
+  /* Selection is framed, not barred: a 1px #7da2ce outline round the
+     pale fill, as in Explorer. No Fluent-style leading accent bar. */
+  --row-active-marker: inset 0 0 0 1px #7da2ce;
+  --nav-bg: transparent;
+  --nav-rule-width: 0;
+  --nav-item-bg-active: rgba(28, 111, 209, 0.16);
+  --nav-item-fg-active: var(--accent-text);
+  /* The rail's current item is an Explorer selection (rule below), not a
+     leading bar. */
+  --nav-rail-marker: transparent;
+  /* Win7 text boxes are grey at rest; blue only on hover and focus. */
+  --input-border: #abadb3;
+  --dropdown-bg: rgba(245, 249, 253, 0.88);
+  --overlay-bg: rgba(30, 50, 80, 0.35);
+  --overlay-blur: blur(2px);
+  /* Taskbar: the glowing orb Start button, glassy task buttons with a
+     top highlight, running tasks brighter with an accent light-bar. */
+  --taskbar-bg: color-mix(in srgb, var(--aero-tint) 22%, rgb(40 70 100 / 0.55));
+  --taskbar-start-size: max(2.4em, var(--tap-min));
+  --taskbar-start-padding: 0;
+  --taskbar-start-bg: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.9), rgba(160, 210, 255, 0.55) 45%, rgba(40, 110, 190, 0.75));
+  --taskbar-start-border: rgba(255, 255, 255, 0.55);
+  --taskbar-start-radius: 50%;
+  --taskbar-start-shadow: 0 0 12px rgba(140, 210, 255, 0.8), inset 0 1px 2px rgba(255, 255, 255, 0.8);
+  --taskbar-task-bg: rgba(255, 255, 255, 0.12);
+  --taskbar-task-fg: #ffffff;
+  --taskbar-task-border: rgba(255, 255, 255, 0.35);
+  --taskbar-task-radius: 3px;
+  --taskbar-task-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  --taskbar-task-bg-active: rgba(255, 255, 255, 0.28);
+  --taskbar-task-shadow-active: inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 -2px 0 rgba(127, 216, 255, 0.8), 0 0 10px rgba(127, 216, 255, 0.45);
+  --taskbar-tray-fg: #ffffff;
+  --indicator-fg: var(--accent);
+  --indicator-track: var(--border);
+}
+
+/* Outside the window (QA sidebars, gutters) the page is the light --bg the
+   text tokens are built for; the Harmony desktop lives on --app-bg. */
+html[data-theme="win7-aero"] {
+  background: color-mix(in srgb, var(--bg) 35%, #ffffff);
+  /* Segoe UI's x-height is half the em. A fallback face (DejaVu, Tahoma)
+     is scaled to the same x-height, so text keeps Win7's compact 9pt
+     proportions instead of reading wide and large. */
+  font-size-adjust: 0.5;
+}
+
+html[data-theme="win7-aero"] h1,
+html[data-theme="win7-aero"] h2,
+html[data-theme="win7-aero"] h3 { font-weight: 400; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6); }
+
+/* Glass surfaces get an actual blur, not just transparency — the one CSS
+   feature that separates "glass" from "washed-out plastic". A strict
+   fidelity review confirmed 8px was too shallow to visibly soften
+   anything behind it (paired with the old near-opaque fills, the effect
+   never registered at all) — 20px is a real frosted-glass blur, strong
+   enough that the colorful backdrop blobs behind a panel (see
+   --app-bg below) read as clearly out-of-focus color, not a crisp
+   background peeking through a tint. */
+/* Glass belongs to the frame: dialogs and menus blur what is behind them;
+   the client area (.app-main) is frosted once, without saturate, and the
+   buttons, panels and toolbars on it sit on near-white and skip the blur. */
+html[data-theme="win7-aero"] .modal,
+html[data-theme="win7-aero"] .dropdown {
+  backdrop-filter: blur(20px) saturate(0.8);
+  -webkit-backdrop-filter: blur(20px) saturate(0.8);
+}
+/* The client area is opaque white with only the thin side frame on the
+   glass, so it is not blurred: a full-height blurred scroller cost phones
+   most of their frames for a blur nobody could see. Isolated so a menu
+   that overflows it stays under the status strip. */
+html[data-theme="win7-aero"] .app-main { isolation: isolate; }
+
+/* The default button: the same gloss, marked by Win7's cyan-blue frame and
+   inner glow rather than a coloured fill. */
+html[data-theme="win7-aero"] .btn-primary {
+  --btn-bg: linear-gradient(180deg, #eaf6fd 0%, #d9f0fc 50%, #bee6fd 51%, #a7d9f5 100%);
+  --btn-fg: #1a1a1a;
+  --btn-border: #3c7fb1;
+  --btn-shadow: inset 0 0 0 1px #9ed7fb, 0 0 4px rgba(51, 153, 255, 0.6);
+}
+html[data-theme="win7-aero"] .tabs { border-bottom-color: #898c95; gap: 0; align-items: flex-end; }
+html[data-theme="win7-aero"] .tab { border: 1px solid #898c95; border-bottom: 0; margin-right: -1px; padding: 0.35em 0.8em; display: inline-flex; align-items: center; }
+html[data-theme="win7-aero"] .tab.is-active { position: relative; bottom: -1px; padding-top: 0.5em; padding-bottom: calc(0.35em + 1px); }
+/* A selected row is one framed band: top and bottom on every cell, the
+   sides on the end cells. */
+html[data-theme="win7-aero"] .table tr:is(.is-selected, .is-active, [aria-selected="true"]) td { box-shadow: inset 0 1px #7da2ce, inset 0 -1px #7da2ce; }
+html[data-theme="win7-aero"] .table tr:is(.is-selected, .is-active, [aria-selected="true"]) td:first-child { box-shadow: inset 1px 0 #7da2ce, inset 0 1px #7da2ce, inset 0 -1px #7da2ce; }
+html[data-theme="win7-aero"] .table tr:is(.is-selected, .is-active, [aria-selected="true"]) td:last-child { box-shadow: inset -1px 0 #7da2ce, inset 0 1px #7da2ce, inset 0 -1px #7da2ce; }
+html[data-theme="win7-aero"] .list-item.is-active { border-radius: 3px; }
+/* Stacked (card) rows: the card is the selection, not each cell in it. */
+@media (max-width: 480px) {
+  html[data-theme="win7-aero"] .table.is-stacked > * > tr:is(.is-selected, .is-active, [aria-selected="true"]) { background: var(--row-selected-bg); border-color: var(--w7-select-frame); }
+  html[data-theme="win7-aero"] .table.is-stacked > * > tr:is(.is-selected, .is-active, [aria-selected="true"]) > td:nth-child(n) { background: transparent; box-shadow: none; }
+}
+@container (max-width: 480px) {
+  html[data-theme="win7-aero"] .table.is-stacked > * > tr:is(.is-selected, .is-active, [aria-selected="true"]) { background: var(--row-selected-bg); border-color: var(--w7-select-frame); }
+  html[data-theme="win7-aero"] .table.is-stacked > * > tr:is(.is-selected, .is-active, [aria-selected="true"]) > td:nth-child(n) { background: transparent; box-shadow: none; }
+}
+/* The selection frame on segments, pages and chips (core gives them no
+   border of their own). */
+html[data-theme="win7-aero"] .segmented-item.is-active,
+html[data-theme="win7-aero"] .prefs .segmented-item:has(> input:checked) { box-shadow: inset 0 0 0 1px var(--w7-select-frame); }
+html[data-theme="win7-aero"] .pagination-item.is-active { border-color: var(--w7-select-frame); }
+html[data-theme="win7-aero"] .badge-button { border: 1px solid transparent; }
+html[data-theme="win7-aero"] .badge-button.is-active { border-color: var(--w7-select-frame); }
+@media (hover: hover) {
+  html[data-theme="win7-aero"] .badge-button:hover { border-color: var(--w7-select-frame); }
+}
+/* The progress trough is sunk into the surface. */
+html[data-theme="win7-aero"] :is(.progress, .meter) { box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.15); }
+
+/* Aero's second signature, beyond the glass gloss: the "glow" focus ring.
+   Real Aero focus/hover feedback is a soft blue bloom radiating outward from
+   the control, not a hard-edged outline — a diffuse multi-stop glow, wider
+   and softer than the thin accent ring other themes use. The outline itself
+   is kept (never removed, per the focus-visible contract); the glow layers
+   outside it. */
+html[data-theme="win7-aero"] :focus-visible {
+  outline-color: var(--focus);
+  box-shadow: 0 0 0 3px rgba(127, 216, 255, 0.55), 0 0 14px 4px rgba(28, 111, 209, 0.45);
+}
+
+/* Panel captions sit on the white client area, so they are not glass:
+   Explorer's pale command-bar strip with a navy heading. Tinted glass is
+   kept for the window frame, title bar and status strip. */
+html[data-theme="win7-aero"] .panel-header {
+  --panel-header-bg: linear-gradient(180deg, #f5faff, #dce8f6);
+  --panel-header-fg: #1e395b;
+  border-radius: var(--panel-radius, var(--radius)) var(--panel-radius, var(--radius)) 0 0;
+  box-shadow: inset 0 1px 0 #ffffff, inset 0 -1px 0 #c5d5e8;
+}
+
+/* Nested surfaces step down: a panel inside a panel, card, dialog, drawer
+   or flyout is a Win7 group box on the client area: a pale tinted label
+   strip, no shadow, no second blur (the client area behind it is
+   near-white, so blurring it again only costs paint). Buttons, toolbars
+   and navs inside a surface sit on that client area too and skip the blur. */
+html[data-theme="win7-aero"] :is(.panel, .card, .modal, .drawer, .popover) .panel,
+html[data-theme="win7-aero"] :is(.panel, .card, .modal, .drawer, .popover, .dropdown) :is(.btn, .toolbar, .nav) {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+html[data-theme="win7-aero"] :is(.panel, .card, .modal, .drawer, .popover) .panel {
+  --panel-shadow: none;
+  --panel-bg: rgba(255, 255, 255, 0.55);
+}
+html[data-theme="win7-aero"] :is(.panel, .card, .modal, .drawer, .popover) .panel > .panel-header {
+  --panel-header-bg: color-mix(in srgb, var(--aero-tint) 10%, rgb(255 255 255 / 0.85));
+  --panel-header-fg: #1e395b;
+  box-shadow: none;
+  font-weight: 400;
+}
+
+/* --- Layout ------------------------------------------------------------ *
+ * A floating glass window: a translucent blurred title bar with rounded
+ * corners, a frosted taskbar-style status strip, and the Aero blue desktop
+ * gradient showing through everywhere the glass doesn't cover. */
+html[data-theme="win7-aero"] {
+  --app-padding: 0.6rem;
+  --app-gap: 0;
+  /* Without this, .app has no background at all (core defaults to
+     transparent) — the glass bar/status strip had nothing detailed behind
+     them to refract, so backdrop-filter: blur() was declared but visually
+     inert. A single soft radial highlight over a smooth linear gradient
+     (the earlier version of this value) was STILL visually inert once
+     blurred — blur only reveals itself against real edges and color
+     contrast, and a smooth gradient looks nearly identical blurred or
+     not. Several saturated, sharp-edged color blobs give the blur behind
+     every glass panel something unmistakable to soften: a panel sitting
+     over one now visibly shows soft out-of-focus color bleeding through
+     the frost, not just a flat tint. */
+  /* Fixed pixel Y offsets, not percentages, for the blobs: this background
+     paints across the FULL .app grid box, which is often much taller
+     than one viewport once real content scrolls — percentage Y positions
+     pushed most blobs far below the fold, where a first pass never showed
+     them at all. Anchoring near the top keeps them inside the visible
+     area regardless of how tall the page's content ends up being. */
+  /* The Windows 7 "Harmony" desktop: deep-to-bright blue with glowing
+     light swooshes and a bright bloom where the flag logo sits. The
+     sharper cyan/white shapes are what the frosted glass visibly softens
+     — blur is inert over a smooth gradient. Fixed px Y offsets keep them
+     inside the first screen however tall the page grows. */
+  --app-bg:
+    radial-gradient(ellipse 22% 14% at 50% 430px, rgba(255, 255, 255, 0.55), transparent 70%),
+    radial-gradient(ellipse 30% 9% at 22% 150px, rgba(140, 225, 255, 0.85), transparent 70%),
+    radial-gradient(ellipse 34% 8% at 78% 260px, rgba(170, 235, 255, 0.7), transparent 70%),
+    radial-gradient(ellipse 45% 12% at 40% 620px, rgba(90, 200, 255, 0.6), transparent 72%),
+    radial-gradient(circle at 88% 90px, rgba(120, 230, 180, 0.45), transparent 18%),
+    radial-gradient(circle at 10% 560px, rgba(255, 190, 90, 0.35), transparent 16%),
+    linear-gradient(180deg, #0a5eb8 0%, #1a76d0 40%, #3796e6 65%, #0c5cb8 100%);
+  /* Title-bar glass with Aero's faint diagonal glare streaks. */
+  --app-bar-bg:
+    repeating-linear-gradient(115deg, transparent 0 60px, rgba(255, 255, 255, 0.1) 60px 95px, transparent 95px 190px),
+    linear-gradient(180deg, color-mix(in srgb, var(--aero-tint) var(--w7-mix), var(--w7-frost)), color-mix(in srgb, var(--aero-tint) var(--w7-mix-low), var(--w7-frost-low)));
+  --app-bar-fg: #000000;
+  --app-bar-rule-width: 0;
+  --app-bar-radius: 8px 8px 0 0;
+  --app-bar-height: 2.4rem;
+  /* The client area is opaque white, as in Explorer, inset
+     --w7-frame into a tinted glass border down both sides (the bar and
+     status strip are the top and bottom of the frame). */
+  --app-main-bg:
+    linear-gradient(#ffffff, #ffffff) var(--w7-side) 0 / calc(100% - 2 * var(--w7-side)) 100% no-repeat,
+    linear-gradient(180deg, color-mix(in srgb, var(--aero-tint) var(--w7-mix), var(--w7-frost)), color-mix(in srgb, var(--aero-tint) var(--w7-mix-low), var(--w7-frost-low)));
+  --w7-side: var(--w7-frame);
+  --app-main-padding: 1rem calc(1rem + var(--w7-side));
+  --app-main-padding-mobile: var(--space-s) calc(var(--space-s) + var(--w7-side));
+  --app-main-padding-tablet: var(--space-m) calc(var(--space-m) + var(--w7-side));
+  --app-status-bg: linear-gradient(180deg, color-mix(in srgb, var(--aero-tint) var(--w7-mix), var(--w7-frost)), color-mix(in srgb, var(--aero-tint) var(--w7-mix-low), var(--w7-frost-low)));
+  --app-status-fg: #000000;
+  --app-status-radius: 0 0 8px 8px;
+  --app-status-rule: transparent;
+}
+html[data-theme="win7-aero"] .app-bar,
+html[data-theme="win7-aero"] .app-status {
+  /* saturate(0.45): the desktop reads through as smoky blue-grey. */
+  backdrop-filter: blur(24px) saturate(0.45);
+  -webkit-backdrop-filter: blur(24px) saturate(0.45);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+/* Title text: black with the soft white glow Win7 set behind every
+   caption on glass, so it reads over whatever the desktop shows through. */
+html[data-theme="win7-aero"] .app-bar {
+  --nav-brand-fg: #000000;
+  --nav-item-fg: #000000;
+  --nav-item-fg-active: #000000;
+  --nav-item-bg-active: rgba(255, 255, 255, 0.45);
+  position: relative;
+  /* The bar's backdrop-filter makes it a stacking context, and so does
+     .app-main's, which comes later: without a z-index here, a menu or
+     notification popup opened from the bar paints under main's content. */
+  z-index: var(--z-sticky);
+  padding-right: calc(104px + 1rem);
+  border: 1px solid rgba(0, 0, 0, 0.45);
+  border-bottom: 0;
+}
+html[data-theme="win7-aero"] .app-status:not(.taskbar),
+html[data-theme="win7-aero"] .app-bar :is(.nav-brand, .nav-item, .menubar > li > :is(button, a)) {
+  text-shadow: 0 0 8px #ffffff, 0 0 2px #ffffff, 0 0 12px rgba(255, 255, 255, 0.8);
+}
+html[data-theme="win7-aero"] .app-bar .nav { padding: 0; backdrop-filter: none; -webkit-backdrop-filter: none; }
+html[data-theme="win7-aero"] .stat-value { font-family: var(--font); }
+html[data-theme="win7-aero"] .app-bar .nav-brand { font-weight: 400; }
+/* Luna's white outlined bar text gives way to the black-with-glow caption. */
+html[data-theme="win7-aero"] .app-bar .breadcrumbs {
+  --muted: #1a1a1a;
+  --breadcrumb-current-fg: #000000;
+  color: #000000;
+  text-shadow: 0 0 8px #ffffff, 0 0 2px #ffffff, 0 0 12px rgba(255, 255, 255, 0.8);
+}
+html[data-theme="win7-aero"] .app-bar .btn-ghost { color: #000000; }
+/* Minimize / maximize / close: the joined caption-button group tucked
+   under the top edge, glass with a red close. One inline SVG. */
+html[data-theme="win7-aero"] .app-bar::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  transform: none;
+  right: 0.5rem;
+  width: 104px;
+  height: 20px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='104' height='20'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='.55'/%3E%3Cstop offset='.5' stop-color='%23fff' stop-opacity='.25'/%3E%3Cstop offset='.51' stop-color='%238fb4dc' stop-opacity='.35'/%3E%3Cstop offset='1' stop-color='%23c9e3ff' stop-opacity='.55'/%3E%3C/linearGradient%3E%3ClinearGradient id='r' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23e8a493'/%3E%3Cstop offset='.5' stop-color='%23d0685a'/%3E%3Cstop offset='.51' stop-color='%23c0392b'/%3E%3Cstop offset='1' stop-color='%23d86b52'/%3E%3C/linearGradient%3E%3CclipPath id='c'%3E%3Cpath d='M0 0h104v15a5 5 0 0 1-5 5H5a5 5 0 0 1-5-5z'/%3E%3C/clipPath%3E%3C/defs%3E%3Cg clip-path='url(%23c)'%3E%3Crect width='57' height='20' fill='url(%23g)'/%3E%3Crect x='57' width='47' height='20' fill='url(%23r)'/%3E%3Cpath d='M28.5 0v20M57 0v20' stroke='%231d3a5c' stroke-opacity='.6'/%3E%3C/g%3E%3Cpath d='M.5 0v15a4.5 4.5 0 0 0 4.5 4.5h94a4.5 4.5 0 0 0 4.5-4.5V0' fill='none' stroke='%231d3a5c' stroke-opacity='.75'/%3E%3Cpath d='M1.5 0v14.5a3.5 3.5 0 0 0 3.5 3.5h94a3.5 3.5 0 0 0 3.5-3.5V0' fill='none' stroke='%23fff' stroke-opacity='.45'/%3E%3Crect x='9' y='11' width='10' height='3' fill='%23fff' stroke='%231d3a5c' stroke-width='.8'/%3E%3Crect x='37.5' y='5.5' width='11' height='8' fill='none' stroke='%231d3a5c' stroke-width='3'/%3E%3Crect x='37.5' y='5.5' width='11' height='8' fill='none' stroke='%23fff' stroke-width='1.6'/%3E%3Cpath d='M75 5l8 8M83 5l-8 8' stroke='%235a1a12' stroke-width='3.6'/%3E%3Cpath d='M75 5l8 8M83 5l-8 8' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E") no-repeat;
+  pointer-events: none;
+}
+html[data-theme="win7-aero"] .app-main,
+html[data-theme="win7-aero"] .app-status {
+  border: 1px solid rgba(0, 0, 0, 0.45);
+}
+html[data-theme="win7-aero"] .app-main { border-top: 0; border-bottom: 0; }
+html[data-theme="win7-aero"] .app-status { border-top: 0; }
+
+/* --- v5 layout (PLAN.md §2–§3) ---------------------------------------------
+ * Touch tiers: core puts brand and actions on the bar's first line and the
+ * nav on a second. The desktop bar keeps the caption group's width clear on the right for the
+ * caption buttons, which on a phone pushed the actions onto two extra
+ * lines; up to 900px the buttons get a 20px strip of their own along the
+ * top edge instead, as a maximised window's do. */
+@media (max-width: 900px) {
+  html[data-theme="win7-aero"] .app-bar { padding-right: max(1rem, env(safe-area-inset-right, 0px)); padding-top: calc(20px + 0.35rem + env(safe-area-inset-top, 0px)); }
+  /* The title takes the first line whole; the nav wraps below it. */
+  html[data-theme="win7-aero"] .app-bar > .nav-brand { flex: 1 0 100%; }
+}
+/* A phone's window is maximised, and a maximised Win7 window has no side
+   frame: the client area runs edge to edge between bar and status strip. */
+@media (max-width: 480px) {
+  html[data-theme="win7-aero"] { --w7-side: 0px; }
+}
+
+/* XL gutters: the Harmony desktop either side of the window. Two soft
+   light swooshes and Aero's faint diagonal glare over the blue desktop the
+   page already paints, within ~1.4:1 of it. Still. */
+html[data-theme="win7-aero"] {
+  --app-gutter-art:
+    repeating-linear-gradient(115deg, transparent 0 120px, rgba(255, 255, 255, 0.05) 120px 190px, transparent 190px 380px),
+    radial-gradient(ellipse 18% 10% at 8% 30%, rgba(140, 225, 255, 0.22), transparent 70%),
+    radial-gradient(ellipse 16% 12% at 93% 70%, rgba(170, 235, 255, 0.2), transparent 70%),
+    radial-gradient(ellipse 12% 8% at 12% 82%, rgba(120, 230, 180, 0.12), transparent 70%);
+}
+
+/* --- Print ----------------------------------------------------------------
+ * backdrop-filter blur is inert on paper (nothing behind an element to
+ * blur once core has stripped every background), but printing it anyway
+ * risks a slow/garbled render in engines that still attempt the filter
+ * against whatever's underneath — same story for the panel/modal-header's
+ * own gradient, which core's generic component list does not reach. */
+/* --- Conversation, file chips, bar chart (v4.1) --------------------------- *
+ * White message panes on the glass; yours get Explorer's selection blue.
+ * The chart is the Windows 7 progress-bar green, glossy across the bar. */
+html[data-theme="win7-aero"] {
+  --message-bg: #ffffff;
+  --message-border: #b9cde5;
+  --message-radius: 4px;
+  --message-own-bg: linear-gradient(180deg, #f5faff, #dcebfc);
+  --message-own-border: #7da2ce;
+  --attachment-bg: #ffffff;
+  --attachment-border: #b9cde5;
+  --bar-chart-bar: linear-gradient(90deg, #0b9a2a, #47d966 45%, #2fc04c 55%, #0b9a2a);
+  --bar-chart-bar-alt: linear-gradient(90deg, #1265c7, #6aaaf0 45%, #3f8ce8 55%, #1265c7);
+  --bar-chart-radius: 2px 2px 0 0;
+}
+
+@media print {
+  html[data-theme="win7-aero"] .btn,
+  html[data-theme="win7-aero"] .panel,
+  html[data-theme="win7-aero"] .modal,
+  html[data-theme="win7-aero"] .dropdown,
+  html[data-theme="win7-aero"] .nav,
+  html[data-theme="win7-aero"] .toolbar,
+  html[data-theme="win7-aero"] .app-main,
+  html[data-theme="win7-aero"] .app-bar,
+  html[data-theme="win7-aero"] .app-status {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  html[data-theme="win7-aero"] .panel-header,
+  html[data-theme="win7-aero"] .modal-header {
+    background: none !important;
+    color: #000 !important;
+  }
+}
+
+/* --- Window Color variants (Personalize → Window Color) --------------- *
+ * Win7's sixteen glass tints (approximate ColorizationColor values; see
+ * references/win7-aero/RESEARCH.md). Only the tint changes. */
+html[data-theme="win7-aero"][data-variant="twilight"] { --aero-tint: #0046ad; --w7-frost: rgb(236 241 248 / 0.4); --w7-frost-low: rgb(236 241 248 / 0.34); --w7-mix: 62%; --w7-mix-low: 68%; }
+html[data-theme="win7-aero"][data-variant="sea"] { --aero-tint: #32cdcd; }
+html[data-theme="win7-aero"][data-variant="leaf"] { --aero-tint: #14a600; }
+html[data-theme="win7-aero"][data-variant="lime"] { --aero-tint: #97d937; }
+html[data-theme="win7-aero"][data-variant="sun"] { --aero-tint: #fadc0e; }
+html[data-theme="win7-aero"][data-variant="pumpkin"] { --aero-tint: #ff9c00; }
+html[data-theme="win7-aero"][data-variant="ruby"] { --aero-tint: #ce0f0f; --w7-frost: rgb(236 241 248 / 0.72); --w7-frost-low: rgb(236 241 248 / 0.64); }
+html[data-theme="win7-aero"][data-variant="fuchsia"] { --aero-tint: #ff0099; }
+html[data-theme="win7-aero"][data-variant="blush"] { --aero-tint: #fcc7f8; }
+html[data-theme="win7-aero"][data-variant="violet"] { --aero-tint: #6e3ba1; --w7-frost: rgb(236 241 248 / 0.4); --w7-frost-low: rgb(236 241 248 / 0.34); --w7-mix: 62%; --w7-mix-low: 68%; }
+html[data-theme="win7-aero"][data-variant="lavender"] { --aero-tint: #b0a5d8; }
+html[data-theme="win7-aero"][data-variant="taupe"] { --aero-tint: #d1c79f; }
+/* Chocolate is the darkest hue: a little more frost keeps its bare glass
+   at 4.5:1 for the black caption even before the glow. */
+html[data-theme="win7-aero"][data-variant="chocolate"] { --aero-tint: #4e0000; --w7-frost: rgb(236 241 248 / 0.6); --w7-frost-low: rgb(236 241 248 / 0.54); --w7-mix: 48%; --w7-mix-low: 54%; }
+html[data-theme="win7-aero"][data-variant="slate"] { --aero-tint: #555555; --w7-frost: rgb(236 241 248 / 0.4); --w7-frost-low: rgb(236 241 248 / 0.34); --w7-mix: 62%; --w7-mix-low: 68%; }
+html[data-theme="win7-aero"][data-variant="frost"] { --aero-tint: #fcfcfc; }
+/* Deep glass: Win7 kept the black caption legible with a wider white glow
+   plate behind the text, not by paling the glass. */
+html[data-theme="win7-aero"]:is([data-variant="twilight"], [data-variant="violet"], [data-variant="chocolate"], [data-variant="slate"]) :is(.app-status:not(.taskbar), .app-bar :is(.nav-brand, .nav-item, .menubar > li > :is(button, a)), .app-bar .breadcrumbs, .modal-header) {
+  text-shadow: 0 0 14px rgba(255, 255, 255, 0.9), 0 0 8px #ffffff, 0 0 3px #ffffff, 0 0 1px #ffffff;
+}
+
+/* --- Dialogs ------------------------------------------------------------ *
+ * A Win7 dialog: a tinted glass frame (the Window Color, blurred desktop
+ * behind it) with the caption on the glass, a white client area inset in
+ * it, and a light-grey command strip along the bottom holding standard
+ * buttons. The client area is painted as a second background layer so
+ * the dialog needs no extra markup: glass everywhere, white from under
+ * the caption down to the frame edge. */
+html[data-theme="win7-aero"] {
+  --w7-frame: 7px;
+  --w7-caption: 2rem;
+  --modal-bg:
+    linear-gradient(#ffffff, #ffffff) var(--w7-frame) var(--w7-caption) / calc(100% - 2 * var(--w7-frame)) calc(100% - var(--w7-caption) - var(--w7-frame)) no-repeat,
+    linear-gradient(180deg, color-mix(in srgb, var(--aero-tint) var(--w7-mix), var(--w7-frost)), color-mix(in srgb, var(--aero-tint) var(--w7-mix-low), var(--w7-frost-low)));
+  --modal-border: rgba(0, 0, 0, 0.55);
+  --modal-shadow: 0 0 0 1px rgba(255, 255, 255, 0.55) inset, 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+/* XP's desktop windows restate --modal-shadow for their inactive frame; Aero
+   keeps its own glass edge. */
+html[data-theme="win7-aero"] .desktop-window { --modal-shadow: 0 0 0 1px rgba(255, 255, 255, 0.55) inset, 0 12px 32px rgba(0, 0, 0, 0.45); }
+html[data-theme="win7-aero"] .modal {
+  padding: 0 var(--w7-frame) var(--w7-frame);
+  --on-surface: #1a1a1a;
+}
+/* Caption: on the glass, normal weight, black with the white glow. */
+html[data-theme="win7-aero"] .modal-header {
+  --modal-header-bg: transparent;
+  --modal-header-fg: #000000;
+  height: var(--w7-caption);
+  margin: 0 calc(-1 * var(--w7-frame));
+  padding: 0 0.6rem;
+  display: flex;
+  align-items: center;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  font-weight: 400;
+  font-size: 0.95rem;
+  text-shadow: 0 0 8px #ffffff, 0 0 2px #ffffff, 0 0 12px rgba(255, 255, 255, 0.8);
+}
+html[data-theme="win7-aero"] .modal-header::before { content: none; }
+/* Minimise and maximise take the caption's black, as core already gives
+   the close button; the default muted grey faded out on darker tints. */
+html[data-theme="win7-aero"] .modal-header :is(.btn-min, .btn-max):not(:hover) { color: var(--modal-header-fg, inherit); }
+/* Client-area content sits in from the white edge (dialogs only, not desktop windows). */
+html[data-theme="win7-aero"] .modal:not(.desktop-window > .modal) > :not(.modal-header):not(.modal-footer) { margin-inline: 1rem; }
+html[data-theme="win7-aero"] .modal:not(.desktop-window > .modal) > .modal-header + * { margin-top: 1rem; }
+/* Command strip: #f0f0f0 with a #dfdfdf top rule, buttons right. */
+html[data-theme="win7-aero"] .modal-footer {
+  margin: 1.25rem 0 0;
+  padding: 0.6rem 1rem;
+  background: #f0f0f0;
+  border-top: 1px solid #dfdfdf;
+}
+/* Secondary buttons are ordinary Win7 push buttons, not outlined links. */
+html[data-theme="win7-aero"] .btn-secondary {
+  --btn-bg: linear-gradient(180deg, #f2f2f2 0%, #ebebeb 50%, #dddddd 51%, #cfcfcf 100%);
+  --btn-fg: #1a1a1a;
+  --btn-border: #707070;
+}
+html[data-theme="win7-aero"] .modal-footer .btn { min-width: 5.5rem; }
+/* A desktop window's client area meets the frame directly (menu bar and
+   tabs under the caption), so its children drop the dialog's 1rem inset and
+   the command strip sits closer: the fixed-height Display Properties keeps
+   its OK / Cancel / Apply row inside the frame. */
+html[data-theme="win7-aero"] .desktop-window .modal > .window-body { margin: 0; }
+html[data-theme="win7-aero"] .desktop-window .modal-footer { margin-top: var(--space-s); }
+
+/* Flyouts and balloons (tray overflow, notification balloons): white
+   body in a thin tinted-glass frame, soft shadow. */
+html[data-theme="win7-aero"] {
+  --popover-bg: #ffffff;
+  --popover-border: color-mix(in srgb, var(--aero-tint) 55%, #4a5a70);
+  --popover-shadow: 0 0 0 4px color-mix(in srgb, var(--aero-tint) 35%, rgb(255 255 255 / 0.55)), 0 0 0 5px rgba(0, 0, 0, 0.35), 0 8px 22px rgba(0, 0, 0, 0.3);
+  --tooltip-bg: linear-gradient(180deg, #ffffff, #e4e5f0);
+  --tooltip-border: #767676;
+  --tooltip-fg: #4c4c4c;
+  --tooltip-radius: 3px;
+}
+
+/* Close (v5): Aero's wide red glossy caption button, drawn as centred
+   layers so it keeps its 43x20 shape when the hit area grows to --tap-min. */
+html[data-theme="win7-aero"] .modal-header .btn-close {
+  --btn-close-bg: linear-gradient(#e8a493, #d0573c 45%, #c1301a 55%, #d7612f) 50% 0 / 41px 19px no-repeat, linear-gradient(#1d3a5c, #1d3a5c) 50% 0 / 43px 20px no-repeat;
+  --btn-close-bg-hover: linear-gradient(#f2b8a6, #e5684b 45%, #d63e22 55%, #ea7a43) 50% 0 / 41px 19px no-repeat, linear-gradient(#1d3a5c, #1d3a5c) 50% 0 / 43px 20px no-repeat;
+  --btn-close-radius: 0;
+  --btn-close-width: 43px;
+  --btn-close-height: 20px;
+  --btn-close-glyph-size: 1.1em;
+  --modal-header-close-fg: #fff;
+  --btn-close-fg: #fff;
+  --btn-close-fg-hover: #fff;
+  text-shadow: 0 0 2px rgba(0, 0, 0, 0.6);
+}
+
+/* Hover (v5): Windows 7 tabs light up pale blue with a blue edge. */
+html[data-theme="win7-aero"] .tab:not(.is-active) {
+  --tab-bg-hover: linear-gradient(#eaf6fd, #d9f0fc 50%, #bee6fd 50%, #a7d9f5);
+  --tab-border-hover: #3c7fb1;
+}
+
+/* --- Desktop shell (v5 §23) ----------------------------------------------- *
+ * core/components/desktop.css drawn as Windows 7: the blue Aero desktop,
+ * the dark glass taskbar running edge to edge with the round Start orb
+ * (the four-pane mark inside, no caption), and the two-column Start menu
+ * (white programs column, dark glass places column). */
+html[data-theme="win7-aero"] {
+  --desktop-shell: taskbar;
+  --desktop-bg:
+    radial-gradient(ellipse 70% 40% at 60% 55%, rgba(170, 225, 255, 0.55), transparent 70%),
+    radial-gradient(ellipse 120% 25% at 40% 62%, rgba(255, 255, 255, 0.35), transparent 60%),
+    linear-gradient(180deg, #0b4d9c 0%, #1a73c9 45%, #2a8ee0 60%, #0d4a96 100%);
+  --desktop-icon-fg: #ffffff;
+  --desktop-icon-text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+  --desktop-icon-glyph: #ffffff;
+  --desktop-icon-filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6));
+  --desktop-icon-label-bg-selected: transparent;
+  --desktop-icon-label-fg-selected: #ffffff;
+  --desktop-icon-label-radius: 3px;
+  /* Luna's tinted selected glyph faded into the wallpaper; Win7 keeps the
+     icon as drawn and frames the whole item instead (rule below). */
+  --desktop-icon-glyph-selected: #ffffff;
+  --desktop-icon-filter-selected: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.6));
+  --desktop-icon-size: 2.4rem;
+  --desktop-launchers-display: none;
+  --taskbar-height: 2.6rem;
+  --taskbar-task-max: 11rem;
+  --start-menu-layout: columns;
+  --start-menu-radius: 6px;
+  --start-menu-bg: rgba(30, 60, 100, 0.85);
+  --start-menu-border: rgba(0, 0, 0, 0.6);
+  --start-menu-programs-bg: #ffffff;
+  --start-menu-places-bg: transparent;
+  --start-menu-header-bg: transparent;
+  --start-menu-header-fg: #ffffff;
+  --start-menu-footer-bg: transparent;
+  --start-menu-footer-fg: #ffffff;
+  --start-menu-rule: rgba(255, 255, 255, 0.25);
+  --start-menu-icon-size: 1.5rem;
+}
+html[data-theme="win7-aero"]:has(.desktop-screen) {
+  --taskbar-start-size: max(2.4em, var(--tap-min));
+  --app-padding: 0;
+  --app-main-bg: transparent;
+  --app-main-padding: 0;
+  --app-main-padding-mobile: 0;
+  --app-main-padding-tablet: 0;
+  --app-bg: transparent;
+  --app-status-radius: 0;
+}
+html[data-theme="win7-aero"] .desktop-screen { border: 0; backdrop-filter: none; -webkit-backdrop-filter: none; }
+html[data-theme="win7-aero"] .desktop > .desktop-bar { border: 0; border-top: 1px solid rgba(0, 0, 0, 0.6); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35); color: #ffffff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8), 0 0 6px rgba(0, 0, 0, 0.5); padding-block: 0; }
+html[data-theme="win7-aero"] .desktop-bar > .taskbar-start { align-self: center; margin-inline: 0.3rem 0.5rem; }
+html[data-theme="win7-aero"] .desktop-bar > .taskbar-start > .taskbar-start-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+html[data-theme="win7-aero"] .taskbar-start > .icon {
+  width: 1rem;
+  height: 1rem;
+  background:
+    linear-gradient(#f65314, #f65314) 0 0 / 46% 46% no-repeat,
+    linear-gradient(#7cbb00, #7cbb00) 100% 0 / 46% 46% no-repeat,
+    linear-gradient(#00a1f1, #00a1f1) 0 100% / 46% 46% no-repeat,
+    linear-gradient(#ffbb00, #ffbb00) 100% 100% / 46% 46% no-repeat;
+  border-radius: 2px;
+}
+html[data-theme="win7-aero"] .taskbar-start > .icon > use { display: none; }
+html[data-theme="win7-aero"] .taskbar-tasks { padding-block: 0.2rem; }
+html[data-theme="win7-aero"] .desktop .start-menu > ul.start-menu-places { color: #ffffff; }
+html[data-theme="win7-aero"] .start-menu-places { --context-menu-item-fg: #ffffff; }
+html[data-theme="win7-aero"] .start-menu-places .icon { display: none; }
+html[data-theme="win7-aero"] .start-menu-header { border: 0; box-shadow: none; justify-content: flex-end; }
+html[data-theme="win7-aero"] .desktop-bar > .taskbar-tray { border-left-color: rgba(255, 255, 255, 0.25); }
+html[data-theme="win7-aero"] .start-menu[popover] { backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+html[data-theme="win7-aero"] .start-menu { --context-menu-bg: #f5f9fd; }
+html[data-theme="win7-aero"] .start-menu-places ul { --context-menu-item-fg: var(--text); }
+
+html[data-theme="win7-aero"] .desktop-screen > .desktop-icons .desktop-icon:has(input:checked) > label {
+  background: rgba(255, 255, 255, 0.25);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+  border-radius: 3px;
+}
+html[data-theme="win7-aero"] .desktop-screen > .desktop-icons .desktop-icon:has(input:checked) > label > span { text-shadow: var(--desktop-icon-text-shadow); }
+
+/* Icons inside a window (Explorer's file list) are not on the wallpaper:
+   Windows 7 draws them in black, no shadow, on its pale-blue selection. */
+html[data-theme="win7-aero"] .window-pane .desktop-icon {
+  --desktop-icon-fg: #000000;
+  --desktop-icon-text-shadow: none;
+  --desktop-icon-label-fg-selected: #000000;
+  --desktop-icon-glyph: #1e5aa8;
+  --desktop-icon-filter: none;
+}
+
+/* --- Win7 over Luna's leftovers ----------------------------------------- *
+ * Everything below replaces an XP detail the build inherits from
+ * winxp-luna with its Windows 7 counterpart. */
+html[data-theme="win7-aero"] {
+  /* Explorer's command bar: a pale-blue gradient strip with a soft rule. */
+  --toolbar-bg: linear-gradient(180deg, #f5faff, #dce8f6);
+  /* Details-view column header: white fading to pale blue-grey, one light
+     divider, no beige three-step edge. */
+  --table-head-bg: linear-gradient(180deg, #ffffff, #f1f5fb);
+  --table-head-rule: #d5dfe5;
+  --table-head-rule-width: 1px;
+  --skeleton-bg: #e3ebf5;
+  --avatar-bg: #dfe9f5;
+  --dropzone-bg-active: #e3ebf5;
+  /* The 13px desktop root (inherited from Luna's 8pt scale) made the
+     smallest spacing steps ~3px; text needs 4px+ clear of a box edge. */
+  --space-3xs: max(0.125rem, 2px);
+  --space-2xs: max(0.25rem, 5px);
+  /* Segmented toggles: Win7 command-button padding, so a five-way group
+     fits a phone row without the labels touching their edges. */
+  --toggle-btn-padding: calc(0.3em * var(--density)) calc(0.6em * var(--density));
+  /* Notification balloons: white to pale lavender-grey, thin grey frame,
+     a soft corner shadow; the state shows in the leading icon (below). */
+  --toast-bg: linear-gradient(180deg, #ffffff, #e4e5f0);
+  --toast-border: #767676;
+  --toast-radius: 3px;
+  --toast-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+  --alert-bg: linear-gradient(180deg, #ffffff, #e4e5f0);
+  --alert-border: #767676;
+  --alert-radius: 3px;
+  --card-border: #b9cde5;
+  --card-bg: #ffffff;
+  --scrollbar-track: #f0f0f0;
+  --luna-heading: #1e395b;
+  /* Inactive desktop windows keep the glass frame and black caption;
+     only the caption buttons fade, as in Win7. */
+  --window-header-bg-inactive: transparent;
+  --window-header-fg-inactive: #1a1a1a;
+  --window-header-filter-inactive: none;
+  /* The trackbar groove: a 4px light channel with a dark top edge, drawn
+     as a content-box background (core keeps the 24/44px hit area). */
+  --slider-height: 4px;
+}
+html[data-theme="win7-aero"] .toolbar { border-bottom-color: #c5d5e8; }
+@media (hover: hover) {
+  html[data-theme="win7-aero"] :is(.input, .select, .textarea):hover:not(:focus-visible, :disabled) { border-color: #7eb4ea; }
+}
+html[data-theme="win7-aero"] :is(.input, .select, .textarea):focus-visible { border-color: #569de5; }
+/* Explorer's selection on the rail's current item: pale fill, 1px frame.
+   Every item carries the frame width so labels do not shift. */
+html[data-theme="win7-aero"] .nav-rail > .nav-item { border: 1px solid transparent; border-radius: 3px; }
+html[data-theme="win7-aero"] .nav-rail > .nav-item:is(.is-active, [aria-current]:not([aria-current="false"])) {
+  --nav-item-bg-active: var(--w7-select-bg);
+  --nav-item-fg-active: #000000;
+  border-color: var(--w7-select-frame);
+}
+/* Balloons and info bars keep the grey frame whatever their state; the
+   state is the Win7 message icon leading the text. */
+html[data-theme="win7-aero"] :is(.toast, .alert):is(.toast-success, .toast-danger, .toast-warning, .alert-info, .alert-success, .alert-warning, .alert-danger) { --toast-border: #767676; --alert-border: #767676; border-inline-start-width: 1px; }
+html[data-theme="win7-aero"] :is(.toast, .alert):is(.toast-success, .toast-danger, .toast-warning, .alert-info, .alert-success, .alert-warning, .alert-danger):not(:has(> .icon))::before {
+  content: var(--w7-msg-glyph, "i") / "";
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 0.1em;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.6), transparent 60%), var(--w7-msg, #1265c7);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.3);
+  color: var(--w7-msg-fg, #ffffff);
+  font: 700 11px/16px var(--font);
+  text-align: center;
+}
+html[data-theme="win7-aero"] :is(.toast-success, .alert-success) { --w7-msg: var(--success); --w7-msg-glyph: "\2713"; }
+html[data-theme="win7-aero"] :is(.toast-warning, .alert-warning) { --w7-msg: #f2c200; --w7-msg-glyph: "!"; --w7-msg-fg: #000000; }
+html[data-theme="win7-aero"] :is(.toast-danger, .alert-danger) { --w7-msg: var(--danger); --w7-msg-glyph: "\00d7"; }
+html[data-theme="win7-aero"] .table th { padding-block: max(5px, var(--cell-pad-y, calc(0.5em * var(--density)))); }
+html[data-theme="win7-aero"] .table :is(td.is-editing, tr.is-editing > td) > .field-error { padding-block: 4px 5px; }
+/* An input squeezed into a narrow cell (a Qty column) keeps a full target. */
+html[data-theme="win7-aero"] .table td > :is(.input, .select) { min-inline-size: var(--tap-min); }
+
+/* Captions: a full-width glass strip across the top of each panel, text
+   padded in from its edges — not Luna's group-box label on the frame. */
+html[data-theme="win7-aero"] .panel { margin-top: 0; }
+html[data-theme="win7-aero"] .panel-header {
+  --luna-legend-bg: var(--panel-header-bg);
+  width: auto;
+  max-width: none;
+  margin: calc(-1 * var(--surface-pad, 1rem)) calc(-1 * var(--surface-pad, 1rem)) var(--space-s);
+  padding: 0.35rem 0.7rem;
+  font-size: 0.95em;
+}
+
+/* Status strip: frosted glass end to end. No XP "start" pill, no cyan
+   tray; the tray text is the strip's own dark text. */
+html[data-theme="win7-aero"] .app-status::before { content: none; }
+html[data-theme="win7-aero"] .app-status { padding-inline-start: max(0.6rem, env(safe-area-inset-left, 0px)); }
+html[data-theme="win7-aero"] .app-status:not(.taskbar) { --muted: #000000; }
+html[data-theme="win7-aero"] .app-status:not(.taskbar) .text-muted { color: #000000; text-shadow: 0 0 8px #ffffff, 0 0 2px #ffffff, 0 0 12px rgba(255, 255, 255, 0.8); }
+/* A strip marked .taskbar is the Win7 taskbar: dark glass, white text. */
+html[data-theme="win7-aero"] .app-status.taskbar { --app-status-bg: var(--taskbar-bg); --app-status-fg: #ffffff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8), 0 0 6px rgba(0, 0, 0, 0.5); }
+html[data-theme="win7-aero"] .app-status > :last-child:not(:first-child) {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+/* A text-only Start button in the strip becomes the orb: the four-pane
+   flag drawn over the orb glass, the word kept for assistive tech. */
+html[data-theme="win7-aero"] .app-status > .taskbar-start:not(:has(.icon)) {
+  --taskbar-start-bg:
+    linear-gradient(#f65314, #f65314) calc(50% - 0.27rem) calc(50% - 0.27rem) / 0.48rem 0.48rem no-repeat,
+    linear-gradient(#7cbb00, #7cbb00) calc(50% + 0.27rem) calc(50% - 0.27rem) / 0.48rem 0.48rem no-repeat,
+    linear-gradient(#00a1f1, #00a1f1) calc(50% - 0.27rem) calc(50% + 0.27rem) / 0.48rem 0.48rem no-repeat,
+    linear-gradient(#ffbb00, #ffbb00) calc(50% + 0.27rem) calc(50% + 0.27rem) / 0.48rem 0.48rem no-repeat,
+    radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.9), rgba(160, 210, 255, 0.55) 45%, rgba(40, 110, 190, 0.75));
+  overflow: hidden;
+  text-indent: 200%;
+  white-space: nowrap;
+}
+html[data-theme="win7-aero"] .app-status > .taskbar-start > .taskbar-start-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* Tabs: no Luna orange hot-track line; hover is the pale-blue fill. */
+html[data-theme="win7-aero"] .tab:is(:hover, .is-active):not(:focus-visible) { box-shadow: none; }
+
+/* Check boxes and radios: Win7's grey frame, dark blue-grey tick, blue dot. */
+html[data-theme="win7-aero"] :is(.checkbox, .radio) { border-color: #8f8f8f; }
+html[data-theme="win7-aero"] :is(.checkbox, .radio):hover:not(:focus-visible) { border-color: #3c7fb1; box-shadow: inset 0 0 0 1px #c6e9fd; }
+html[data-theme="win7-aero"] .checkbox:checked::before { border-color: #4a5f97; }
+html[data-theme="win7-aero"] .radio:checked::before { background: radial-gradient(circle at 35% 35%, #9fd8fb, #1d5ea8); }
+
+/* Trackbar: groove + Win7 thumb (11x18, grey gloss, #707070 edge). */
+html[data-theme="win7-aero"] .slider:not(.is-vertical) { margin-block: 0; }
+html[data-theme="win7-aero"] .slider {
+  --slider-radius: 1px;
+  /* Edge #6e6e6e: the groove reaches 3:1 against the white client area. */
+  --slider-bg: linear-gradient(180deg, #6e6e6e 0 1px, #d6d9dc 1px calc(100% - 1px), #ffffff calc(100% - 1px));
+  --slider-border: transparent;
+  /* No border: the 4px groove is the whole content box, and the gradient
+     is laid out on it, so the dark top and white bottom edges show. */
+  --slider-border-width: 0;
+  background-origin: content-box;
+  box-shadow: none;
+}
+html[data-theme="win7-aero"] .slider.is-vertical {
+  --slider-bg: linear-gradient(90deg, #6e6e6e 0 1px, #d6d9dc 1px calc(100% - 1px), #ffffff calc(100% - 1px));
+}
+/* Core pads a vertical fader on its inline axis, which writing-mode turns
+   vertical, so the groove filled the whole 24px target. Pad across it. */
+html[data-theme="win7-aero"] .slider.is-vertical:not(.is-range > .slider) {
+  padding-block: calc((var(--tap-min) - var(--slider-height)) / 2);
+  padding-inline: 0;
+}
+html[data-theme="win7-aero"] .slider::-webkit-slider-thumb {
+  height: 18px;
+  border-color: #707070;
+  background: linear-gradient(180deg, #f2f2f2, #ebebeb 50%, #dddddd 51%, #cfcfcf);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.75);
+}
+html[data-theme="win7-aero"] .slider::-moz-range-thumb {
+  height: 18px;
+  border-color: #707070;
+  background: linear-gradient(180deg, #f2f2f2, #ebebeb 50%, #dddddd 51%, #cfcfcf);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.75);
+}
+html[data-theme="win7-aero"] .slider.is-vertical::-webkit-slider-thumb { width: 18px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.75); }
+html[data-theme="win7-aero"] .slider.is-vertical::-moz-range-thumb { width: 18px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.75); }
+
+/* Caption buttons on dialogs and desktop windows: glass minimise and
+   maximise, the wide red close with its white x (Luna blanked the glyph). */
+/* Descendant selectors: a caption group wrapped in its own span gets the
+   same buttons (Luna's direct-child rules miss it). */
+html[data-theme="win7-aero"] .modal-header :is(.btn-min, .btn-max) { --btn-min-glyph: ""; --btn-max-glyph: ""; width: 27px; height: 20px; }
+html[data-theme="win7-aero"] .modal-header :is(.btn-min, .btn-max)::before { display: block; width: 27px; height: 20px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='27' height='20'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='.75'/%3E%3Cstop offset='.5' stop-color='%23fff' stop-opacity='.35'/%3E%3Cstop offset='.51' stop-color='%238fb4dc' stop-opacity='.45'/%3E%3Cstop offset='1' stop-color='%23c9e3ff' stop-opacity='.75'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 0h27v20H4a4 4 0 0 1-4-4z' fill='url%28%23g%29'/%3E%3Cpath d='M.5 0v15.5a4 4 0 0 0 4 4h22V0' fill='none' stroke='%231d3a5c' stroke-opacity='.75'/%3E%3Cpath d='M1.5 0v14.5a3.5 3.5 0 0 0 3.5 3.5h20.5V0' fill='none' stroke='%23fff' stroke-opacity='.5'/%3E%3Crect x='8.5' y='11' width='10' height='3' fill='%23fff' stroke='%231d3a5c' stroke-width='.8'/%3E%3C/svg%3E") no-repeat; }
+html[data-theme="win7-aero"] .modal-header .btn-max::before { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='27' height='20'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='.75'/%3E%3Cstop offset='.5' stop-color='%23fff' stop-opacity='.35'/%3E%3Cstop offset='.51' stop-color='%238fb4dc' stop-opacity='.45'/%3E%3Cstop offset='1' stop-color='%23c9e3ff' stop-opacity='.75'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='27' height='20' fill='url%28%23g%29'/%3E%3Cpath d='M.5 0v19.5h26V0' fill='none' stroke='%231d3a5c' stroke-opacity='.75'/%3E%3Cpath d='M1.5 0v17.5h24V0' fill='none' stroke='%23fff' stroke-opacity='.5'/%3E%3Crect x='8' y='5.5' width='11' height='8' fill='none' stroke='%231d3a5c' stroke-width='3'/%3E%3Crect x='8' y='5.5' width='11' height='8' fill='none' stroke='%23fff' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat; }
+/* One flush strip hanging from the top frame edge: neighbours share their
+   1px divider, the glyph boxes sit at the top of the (taller) hit areas,
+   and a wrapper span's own gap is cancelled. */
+html[data-theme="win7-aero"] .modal-header > :is(.btn-min, .btn-max) + :is(.btn-max, .btn-close) { margin-inline-start: calc(-1px - 0.5rem); }
+html[data-theme="win7-aero"] .modal-header > * > :is(.btn-min, .btn-max) + :is(.btn-max, .btn-close) { margin-inline-start: -1px; }
+html[data-theme="win7-aero"] .modal-header :is(.btn-min, .btn-max, .btn-close) { align-self: flex-start; align-items: flex-start; }
+html[data-theme="win7-aero"] .modal-header .btn-close::before { line-height: 20px; }
+html[data-theme="win7-aero"] .modal-header > :has(> :is(.btn-min, .btn-max, .btn-close)) { gap: 0 !important; align-self: flex-start; } /* beats a wrapper's inline gap */
+html[data-theme="win7-aero"] .modal-header > .btn-close { top: 0; right: 0.5rem; transform: none; width: 43px; height: 20px; }
+/* A real close button replaces the drawn one, wrapped or not. */
+html[data-theme="win7-aero"] .modal-header:has(.btn-close)::after { content: none; }
+html[data-theme="win7-aero"] :is(.modal-header, .drawer.drawer > .panel-header) .btn-close {
+  --btn-close-glyph: "\00d7";
+  font-weight: 700;
+}
+html[data-theme="win7-aero"] .drawer.drawer > .panel-header > .btn-close {
+  --btn-close-bg: linear-gradient(#e8a493, #d0573c 45%, #c1301a 55%, #d7612f) center / 41px 18px no-repeat, linear-gradient(#6b1c10, #6b1c10) center / 43px 20px no-repeat;
+  --btn-close-bg-hover: linear-gradient(#f2b8a6, #e5684b 45%, #d63e22 55%, #ea7a43) center / 41px 18px no-repeat, linear-gradient(#6b1c10, #6b1c10) center / 43px 20px no-repeat;
+  --btn-close-radius: 0;
+  --btn-close-width: 43px;
+  --btn-close-height: 20px;
+  --btn-close-glyph-size: 1.1em;
+  --btn-close-fg: #fff;
+  --btn-close-fg-hover: #fff;
+  text-shadow: 0 0 2px rgba(0, 0, 0, 0.6);
+}
+/* A dialog drawn without a close control still shows Win7's close, not XP's. */
+html[data-theme="win7-aero"] .modal-header::after {
+  top: 0;
+  right: 0.5rem;
+  width: 43px;
+  height: 20px;
+  transform: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='43' height='20'%3E%3Cdefs%3E%3ClinearGradient id='r' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23e8a493'/%3E%3Cstop offset='.45' stop-color='%23d0573c'/%3E%3Cstop offset='.55' stop-color='%23c1301a'/%3E%3Cstop offset='1' stop-color='%23d7612f'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='.5' y='.5' width='42' height='19' rx='3' fill='url%28%23r%29' stroke='%236b1c10'/%3E%3Cpath d='M17.5 6l8 8M25.5 6l-8 8' stroke='%235a1a12' stroke-width='3.6'/%3E%3Cpath d='M17.5 6l8 8M25.5 6l-8 8' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E") no-repeat;
+}
+
+@media (pointer: coarse) {
+  /* Touch: a tighter panel shadow (a 24px one repaints with every scrolled
+     panel) and a plain blur, no saturate pass, to keep scrolling cheap. */
+  html[data-theme="win7-aero"] { --panel-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 1px 4px rgba(20, 50, 90, 0.2); }
+  html[data-theme="win7-aero"] :is(.modal, .dropdown) {
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+  /* The window frame skips the blur on touch: it repainted on every
+     scrolled frame. The translucent tinted fill alone stays. */
+  html[data-theme="win7-aero"] :is(.app-bar, .app-status) {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+/* --- Round-2 polish ------------------------------------------------------ */
+/* Meters take the progress bar's glossy green: a pale top half split hard
+   from the saturated lower half (amber and red stay for the high bands). */
+html[data-theme="win7-aero"] { --meter-low: #22c018; }
+html[data-theme="win7-aero"] .meter-fill { box-shadow: inset 0 calc(var(--meter-thickness, 12px) / 2 - 1px) 0 rgb(255 255 255 / 0.38); }
+html[data-theme="win7-aero"] .meter-v .meter-fill { box-shadow: inset calc(var(--meter-thickness, 12px) / 2 - 1px) 0 0 rgb(255 255 255 / 0.38); }
+/* Details-view header: regular ink labels with a light divider between
+   columns, as in Explorer. */
+html[data-theme="win7-aero"] { --table-head-fg: #1e395b; }
+html[data-theme="win7-aero"] .table thead th { font-weight: 400; }
+/* Explorer's 9pt UI size (12px) for cells, headers, small buttons, chips
+   and the status strip; chips stay regular weight. */
+html[data-theme="win7-aero"] .table :is(th, td),
+html[data-theme="win7-aero"] :is(.btn-sm, .badge-button, .app-status:not(.taskbar)) { font-size: 0.923rem; }
+html[data-theme="win7-aero"] .badge-button { font-weight: 400; }
+html[data-theme="win7-aero"] .table thead th + th { border-inline-start: 1px solid #d5dfe5; }
+/* A navigation list (settings sections) is Explorer's navigation pane:
+   white, unboxed rows; only the current item carries the framed fill. */
+html[data-theme="win7-aero"] :is(nav, .master-detail-list) > .list { --list-border: transparent; --list-rule: transparent; --list-bg: transparent; }
+html[data-theme="win7-aero"] :is(nav, .master-detail-list) > .list .list-item { border: 1px solid transparent; border-radius: 3px; }
+html[data-theme="win7-aero"] :is(nav, .master-detail-list) > .list .list-item:is(.is-active, :has(> input:checked)) { border-color: var(--w7-select-frame); }
+/* The account picture on the glass: opaque pale-blue tile in a thin frame,
+   with a smaller presence dot on its corner so the initials stay clear. */
+html[data-theme="win7-aero"] .app-bar .avatar {
+  --avatar-bg: #dbe8f6;
+  --avatar-fg: #1e395b;
+  --presence-dot-size: 0.45rem;
+  --presence-dot-ring-width: 1px;
+  box-shadow: inset 0 0 0 1px #7da2ce;
+  text-shadow: none;
+}
+/* Phone: a maximised window's caption strip, with less padding round the
+   bar's rows (core stacks the rows; the controls keep their tap height). */
+@media (max-width: 480px) {
+  html[data-theme="win7-aero"] .app-bar { padding-top: calc(20px + env(safe-area-inset-top, 0px)); padding-bottom: 0.25rem; }
+  /* Phone desktop: the tray is the status bar along the top edge, so the
+     caption buttons hang under it instead of over the clock and icons. */
+  html[data-theme="win7-aero"] .desktop > .app-bar { padding-top: calc(var(--desktop-statusbar-height, 1.6rem) + 20px + 0.2rem + env(safe-area-inset-top, 0px)); }
+  html[data-theme="win7-aero"] .desktop > .app-bar::after { top: calc(var(--desktop-statusbar-height, 1.6rem) + env(safe-area-inset-top, 0px)); }
+}
+/* A drawer's caption is the same pale strip with the navy heading (Luna
+   points it at the dialog caption's white). */
+html[data-theme="win7-aero"] .drawer.drawer > .panel-header { --panel-header-fg: #1e395b; }
+/* Win7 taskbar buttons pad their label 6px from the frame. */
+html[data-theme="win7-aero"] .app-status.taskbar > .taskbar-task { padding-inline: 0.5em; }
+/* --- Round-3 polish ------------------------------------------------------ */
+html[data-theme="win7-aero"] {
+  /* Explorer's navigation pane is white; only the current item is framed. */
+  --nav-rail-bg: #ffffff;
+  /* Read-only edit boxes stay near-white inside the #abadb3 frame. */
+  --input-readonly-bg: #f4f4f4;
+  --input-mirror-bg: #f4f4f4;
+  /* A spotlit card: Explorer's selection fill in a 2px Win7 focus-blue
+     frame, not a heavy accent bar. */
+  --list-featured-border: #569de5;
+  --list-featured-border-width: 2px;
+  --ranked-spot: #569de5;
+  --ranked-spot-width: 2px;
+  /* Switch: a 3px-radius sunken track; on, Explorer's selection blue; the
+     thumb is the slider's grey-gloss button. */
+  --switch-radius: 3px;
+  --switch-thumb-radius: 2px;
+  --switch-bg: linear-gradient(180deg, #e3e3e3, #f7f7f7);
+  --switch-border: #8e8f8f;
+  --switch-bg-on: var(--w7-select-bg);
+  --switch-border-on: #3c7fb1;
+  --switch-thumb-bg: linear-gradient(180deg, #f2f2f2, #ebebeb 50%, #dddddd 51%, #cfcfcf);
+  --switch-thumb-bg-on: linear-gradient(180deg, #f2f2f2, #ebebeb 50%, #dddddd 51%, #cfcfcf);
+  /* Match .modal-header's 0.5rem gap so flush caption buttons don't overlap in desktop windows. */
+  --window-header-gap: 0.5rem;
+  /* Override inherited XP Luna blue task pane with Win7 Explorer's clean white/pale-blue pane. */
+  --window-tasks-bg: #f1f5fb;
+  --window-tasks-border: #d5dfe5;
+  --window-task-bg: #ffffff;
+  --window-task-border: #d5dfe5;
+  --window-task-radius: 3px;
+  --window-task-header-bg: linear-gradient(180deg, #fafcff, #eef4fb);
+  --window-task-header-fg: #1e395b;
+  --window-task-header-border: #dce6f2;
+  --window-task-special-header-bg: linear-gradient(180deg, #eaf3fc, #d8e9fa);
+  --window-task-special-header-fg: #1e395b;
+  --window-task-special-bg: #ffffff;
+  --window-task-link-fg: #1e395b;
+  --window-task-link-fg-hover: #0066cc;
+  --window-task-toggle: none;
+  --window-task-toggle-closed: none;
+  --window-task-toggle-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 10l4-4 4 4' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E");
+  --window-task-toggle-fg: #1e395b;
+  --window-task-toggle-rotate: 180deg;
+}
+html[data-theme="win7-aero"] .ranked-item.is-spotlight { --ranked-item-bg: var(--w7-select-bg); }
+html[data-theme="win7-aero"] .list-cards > .list-item.is-featured { --list-card-bg: var(--w7-select-bg); }
+html[data-theme="win7-aero"] .switch-thumb { box-shadow: inset 0 0 0 1px #707070, inset 0 0 0 2px rgba(255, 255, 255, 0.75); }

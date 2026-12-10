@@ -1,0 +1,766 @@
+/* ftl-themes: MS-DOS (Norton Commander)
+ * Theme-Name: MS-DOS
+ * Description: Blue-and-white text-mode Norton Commander: double-line box borders, bright cyan/yellow as the only two 'bright' VGA colours.
+ */
+
+/* The real IBM VGA text-mode glyphs, 9x16 cell (720x400 text mode): "Px437
+   IBM VGA 9x16" from VileR's Ultimate Oldschool PC Font Pack
+   (https://int10h.org/oldschool-pc-fonts/), CC BY-SA 4.0 — see
+   assets/fonts/NOTICE.md. Crisp at 16px and its multiples. url()
+   rewritten for dist/ by scripts/build.sh. */
+@font-face {
+  font-family: "Px437 IBM VGA 9x16";
+  src: url("assets/fonts/Web437_IBM_VGA_9x16.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+html[data-theme="msdos"] {
+  --motion-leave: power-off;
+  color-scheme: dark;
+  --bg: #0000aa;
+  --surface: #0000aa;
+  /* The raised field is VGA black, not an off-palette brighter blue:
+     hover cells, code chips, tracks. Alerts, menus and badges below take
+     the #0000aa field (or a solid VGA cell) and a double line instead. */
+  --surface-2: #000000;
+  --alert-bg: #0000aa;
+  --toast-bg: #0000aa;
+  --dropdown-bg: #0000aa;
+  --context-menu-bg: #0000aa;
+  --popover-bg: #0000aa;
+  /* Badges are reverse-video VGA cells; the variants are set below. */
+  --badge-bg: #aaaaaa;
+  --badge-fg: #000000;
+  /* Lamps are lit cells, never a glow. */
+  --lamp-glow: none;
+  --deck-lamp-glow: 0px;
+  --deck-lamp-rec-glow: 0px;
+  /* GO is the primary trigger: the yellow primary block with the button shadow. */
+  --go-bg: #ffff55;
+  --go-bg-hover: #ffffff;
+  --go-fg: #000000;
+  --go-border: #ffff55;
+  --go-shadow: 0.6ch 0.4em 0 #000000;
+  --go-size: 1rem;
+  /* Toggle buttons: off is a blue double-line cell, on is the lit block. */
+  --toggle-btn-bg: #0000aa;
+  --toggle-btn-fg: #ffffff;
+  --toggle-btn-border: #ffffff;
+  --toggle-btn-border-width: 3px;
+  --toggle-btn-padding: 0.25em 1ch;
+  --switch-border-width: 3px;
+  /* One text cell size: 16px everywhere (hierarchy is colour). */
+  --btn-font-size: 1rem;
+  --input-font-size-sm: 1rem;
+  --taskbar-font-size: 1rem;
+  --border: #ffffff;
+  --hairline: #5555ff;
+  --text: #ffffff;
+  --muted: #aaaaaa;
+  --accent: #00aaaa;
+  --accent-2: #55ffff;
+  --danger: #ff5555;
+  --success: #55ff55;
+  --warning: #ffff55;
+  /* Text-weight variants of the state colors, for .status, trends,
+     colored badges and danger menu items: same hue, adjusted to 4.5:1 on
+     this theme's surfaces. The fills above stay as-is for lamps/buttons. */
+  --danger-text: #ff7e7e;
+  /* Cyan as text (badges, links, keywords) is the bright VGA cyan: the
+     dim #00aaaa is under 4.5:1 on the blue. */
+  --accent-text: #55ffff;
+  --link: #55ffff;
+  --on-accent: #000000;
+  --on-danger: #000000;
+  --on-success: #000000;
+  --radius: 0;
+  --font: "Px437 IBM VGA 9x16", "Courier New", monospace;
+  --font-mono: "Px437 IBM VGA 9x16", "Courier New", monospace;
+  --flare: #ffff55;
+
+  /* Text-mode buttons: a solid block with a hard black shadow one cell
+     down-right, the way Norton and EDIT drew them; pressing drops the
+     shadow. */
+  --btn-bg: var(--accent);
+  --btn-bg-hover: var(--accent-2);
+  --btn-fg: #000000;
+  --btn-border-width: 0;
+  --btn-transform: uppercase;
+  --btn-shadow: 0.6ch 0.4em 0 #000000;
+  --btn-shadow-hover: 0.6ch 0.4em 0 #000000;
+  /* Dialogs: grey box, black text, hard black drop shadow. */
+  --modal-bg: #aaaaaa;
+  --modal-border: #ffffff;
+  --modal-shadow: 2ch 1em 0 #000000;
+  /* Floating boxes: never core's soft blur. Menus and popovers drop the
+     same hard one-cell black shadow as a dialog (Norton / Turbo Vision);
+     toasts, drawers, knobs and fader caps are flat. */
+  --panel-shadow: none;
+  --context-menu-shadow: 2ch 1em 0 #000000;
+  --popover-shadow: 2ch 1em 0 #000000;
+  --toast-shadow: none;
+  --drawer-shadow: none;
+  --knob-shadow: none;
+  --fader-cap-shadow: none;
+  /* The start menu is one cell size too. */
+  --start-menu-font-size: 1rem;
+  --modal-header-bg: transparent;
+  --modal-header-fg: #000000;
+  --input-bg: #0000aa;
+  --input-border: #ffffff;
+  --focus: #ffff55;
+  --panel-bg: #0000aa;
+  --panel-border-width: 3px;
+  --panel-border: #55ffff;
+  --card-border: #55ffff;
+  /* Norton's column heads: bright yellow on the panel blue, no fill. */
+  --table-head-bg: transparent;
+  --table-head-fg: #ffff55;
+  --table-head-rule: #55ffff;
+  --table-head-transform: uppercase;
+  --row-selected-bg: var(--accent);
+  --row-selected-fg: #000000;
+  --nav-bg: #aaaaaa;
+  --nav-brand-fg: #000000;
+  --nav-item-fg: #000000;
+  /* No translucency: the backdrop is a black 50% dither (the ░ shade),
+     the screen showing through every other pixel. */
+  --overlay-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2' height='2' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h1v1H0zM1 1h1v1H1z'/%3E%3C/svg%3E") 0 0 / 2px 2px;
+  /* State washes stay in the 16 colours: the border or glyph carries it. */
+  --bulk-bar-bg: #000000;
+  --input-error-bg: var(--input-bg);
+  --list-tone-tint: 0%;
+  --cell-saved-bg: transparent;
+  --cell-error-bg: transparent;
+  /* Chart text is the one 16px cell too. */
+  --chart-text-size: 16px;
+  --chart-font-size: 1rem;
+  /* Icon labels are 16px cells: a 12-letter name fits one 8rem cell. */
+  --desktop-icon-cell: 8rem;
+  --indicator-fg: var(--accent-2);
+  /* Text mode has no translucency: a dragged card stays solid. */
+  --kanban-drag-opacity: 1;
+  /* The VGA font has one weight: never smear it into a faux bold.
+     Emphasis is colour (white text over grey muted text, yellow headings). */
+  font-synthesis-weight: none;
+  /* Headings: bright yellow on the blue screen; dialogs reset it. */
+  --heading-fg: #ffff55;
+  /* In-window menubars are EDIT's grey bar too, the open menu inverted. */
+  --menubar-bg: #aaaaaa;
+  --menubar-fg: #000000;
+  --menubar-rule-width: 0;
+  --menubar-item-bg-active: #000000;
+  --menubar-item-fg-active: #ffffff;
+  /* Slider: a grey bar with a square cyan block for the thumb. Core keeps
+     the 24/44px hit area; only the drawn track and thumb change. */
+  --slider-bg: #aaaaaa;
+  --slider-height: 0.5rem;
+  --slider-thumb-bg: #55ffff;
+  --slider-thumb-radius: 0;
+  /* Text mode has no curves: every pill, dot and circle is a cell block. */
+  --switch-radius: 0;
+  --switch-thumb-radius: 0;
+  --badge-radius: 0;
+  --avatar-radius: 0;
+  --btn-icon-radius: 0;
+  --lamp-radius: 0;
+  --status-dot-radius: 0;
+  --presence-radius: 0;
+  --fab-radius: 0;
+  --steps-marker-radius: 0;
+  --calendar-date-radius: 0;
+  --scrubber-thumb-radius: 0;
+  --scrollbar-radius: 0;
+  --swatch-radius: 0;
+  /* Flat 16 colours: no translucent chart areas. */
+  --sparkline-area-opacity: 0;
+  --chart-area-opacity: 0;
+  /* Tables: no row hairlines (columns get box-drawing rules below);
+     edit states stay in the palette: the yellow mark and the check
+     glyph carry them, not a tinted wash. */
+  --table-rule: transparent;
+  --cell-dirty-bg: transparent;
+  --cell-saved-bg: transparent;
+  --cell-saved-flash: #000000;
+  /* Tabs: the active tab is reverse video, like a highlighted menu. */
+  --tab-bg-active: #00aaaa;
+  --tab-fg-active: #000000;
+  --tab-underline-active: #00aaaa;
+  /* The DOS setup progress bar: a yellow block run in a white box. Meters
+     keep their own green/yellow/red ramp. */
+  --progress-fill: #ffff55;
+  --progress-border: #ffffff;
+  /* Presence is a half-cell block standing off the avatar's corner, so it
+     never covers the initials. */
+  --presence-dot-size: 0.5rem;
+  /* Phone home screen and dock: flat reverse-video cells, no squircle,
+     gloss or shadow (a flat image layer hides core's gradient). */
+  --home-tile-radius: 0;
+  --home-tile-shadow: none;
+  --home-glyph: #000000;
+  --home-label-size: 1rem;
+  /* Three 7rem columns: a 12-letter name fits one 16px line. */
+  --home-cell-min: 6.5rem;
+  --home-dot: #aaaaaa;
+  --home-dot-active: #55ffff;
+  --dock-tile-radius: 0;
+  --dock-tile-shadow: none;
+  --dock-glyph: #000000;
+  --dock-radius: 0;
+  --dock-shadow: none;
+}
+/* Set on the tile itself so --_tile resolves per app, not at the root. */
+html[data-theme="msdos"] .desktop .icon {
+  --home-tile: linear-gradient(var(--_tile, var(--accent)), var(--_tile, var(--accent)));
+  --dock-tile: var(--home-tile);
+}
+html[data-theme="msdos"] .avatar[data-status]::after { inset-block-end: -0.35rem; inset-inline-end: -0.35rem; }
+/* An attached button sits flush in its group: no shadow over the next line. */
+html[data-theme="msdos"] .input-group > .btn { box-shadow: none; }
+/* Core hard-codes round page dots; a selected tile keeps its black glyph. */
+@container style(--_shell: home) {
+  html[data-theme="msdos"] .desktop-pages > span { border-radius: 0; }
+  html[data-theme="msdos"] .desktop-icon .icon { --desktop-icon-glyph-selected: #000000; }
+  /* Names wrap at words only: a 9px cell never splits "Neighborhood". */
+  html[data-theme="msdos"] .desktop-icon span { padding-inline: 0; overflow-wrap: normal; hyphens: manual; }
+}
+
+html[data-theme="msdos"] .input,
+html[data-theme="msdos"] .select,
+html[data-theme="msdos"] .textarea,
+html[data-theme="msdos"] .btn,
+html[data-theme="msdos"] .panel,
+html[data-theme="msdos"] .modal,
+html[data-theme="msdos"] .dropdown,
+html[data-theme="msdos"] .app-main,
+html[data-theme="msdos"] .transport,
+html[data-theme="msdos"] .card { border-style: double; border-width: 3px; border-color: #ffffff; }
+/* Menus, popovers, list boxes, alerts and toasts are double-line boxes too;
+   alerts and toasts keep their state colour as the line colour. */
+html[data-theme="msdos"] :is(.context-menu, .popover, .list, .alert, .toast, .switch-track, .log, .dropzone) { border-style: double; border-width: 3px; }
+/* A field group's title is underlined with the double rule too. */
+html[data-theme="msdos"] .field-group-title { border-bottom: 3px double var(--hairline); }
+html[data-theme="msdos"] .toggle-btn { border-style: double; }
+/* A lone toggle is a button: shadowed off, pressed in when on. Joined
+   toggles (a .toggle-group) stay flat; the lit cell marks the choice. */
+html[data-theme="msdos"] :not(.toggle-group) > .toggle-btn { box-shadow: var(--btn-shadow); }
+html[data-theme="msdos"] :not(.toggle-group) > .toggle-btn:has(input:checked) { box-shadow: none; transform: translate(0.6ch, 0.4em); }
+html[data-theme="msdos"] .toggle-group { flex-wrap: wrap; }
+html[data-theme="msdos"] .switch-thumb { inset-block-start: 0; inset-inline-start: 0; }
+/* Panels and the main well are Norton's cyan double-line boxes. */
+html[data-theme="msdos"] :is(.panel, .card, .app-main) { border-color: #55ffff; }
+html[data-theme="msdos"] .btn:active { box-shadow: none; transform: translate(0.6ch, 0.4em); }
+html[data-theme="msdos"] .btn-primary { --btn-bg: #ffff55; --btn-bg-hover: #ffffff; --btn-fg: #000000; }
+html[data-theme="msdos"] .btn-ghost { box-shadow: none; }
+/* Inside a dialog everything is black on grey, and the dialog carries a
+   second, inset white double line as EDIT's did. */
+html[data-theme="msdos"] .modal {
+  --on-surface: #000000;
+  --text: #000000;
+  --muted: #000000;
+  /* VGA red #aa0000 is 3.3:1 on the grey; one step darker clears 4.5:1. */
+  --danger-text: #800000;
+  /* State inks on the grey: VGA bright green/yellow are ~1.3:1 here. */
+  --success-text: #004400;
+  --warning-text: #553300;
+  /* Column heads on the grey: the screen's yellow is 1.3:1 here. */
+  --table-head-fg: #0000aa;
+  --table-head-rule: #000000;
+  outline: 3px double #ffffff;
+  outline-offset: -0.6em;
+  /* Code chips stay black (surface-2) inside the dialog: white ink. */
+  --code-fg: #ffffff;
+  --input-addon-fg: #aaaaaa;
+}
+/* Grey sheets, palettes and the bar: headings in blue, not yellow. */
+html[data-theme="msdos"] :is(.sheet, .command, .app-bar) { --heading-fg: #0000aa; }
+/* Sheets and the command palette are grey dialog boxes too: black ink. */
+html[data-theme="msdos"] :is(.sheet, .command) {
+  --on-surface: #000000;
+  --text: #000000;
+  --muted: #000000;
+  --input-fg: #000000;
+  --list-bg: transparent;
+}
+/* A nav rail sits on the blue, not on the grey bar. */
+html[data-theme="msdos"] .nav-rail { --nav-item-fg: #ffffff; }
+/* Outlined buttons letter in the bright cyan, like links. */
+html[data-theme="msdos"] :where(.btn-secondary) { --btn-fg: var(--accent-text); }  /* :where keeps the app bar's own button ink winning */
+html[data-theme="msdos"] .modal .btn:not(.btn-primary):not(.btn-danger) { --btn-bg: #ffffff; --btn-fg: #000000; }
+/* A blue box inside a dialog (panel, card, drawer) is the screen again,
+   not the grey dialog: it takes the screen's white-on-blue inks back.
+   Blue-filled controls straight on the dialog (inputs, alerts, file
+   chips) keep white ink; rows and menus sit on the grey in black. */
+html[data-theme="msdos"] .modal :is(.panel, .card, .drawer, .window-pane) {
+  --on-surface: #ffffff;
+  --text: #ffffff;
+  --muted: #aaaaaa;
+  --danger-text: #ff7e7e;
+  --success-text: var(--success);
+  --warning-text: var(--warning);
+  --table-head-fg: #ffff55;
+  --table-head-rule: #55ffff;
+  --dropdown-bg: #0000aa;
+  --heading-fg: #ffff55;
+}
+html[data-theme="msdos"] .modal {
+  --input-fg: #ffffff;
+  --alert-fg: #ffffff;
+  --attachment-fg: #ffffff;
+  --field-row-bg: transparent;
+  --field-row-border: #000000;
+  --dropdown-bg: #aaaaaa;
+  /* A grey badge would vanish on the grey: plain badges go blue. */
+  --badge-bg: #0000aa;
+  --badge-fg: #ffffff;
+  /* A list box on the dialog is blue: white ink. */
+  --list-item-fg: #ffffff;
+  /* Headings on the grey: the screen's yellow is 2.2:1 here. */
+  --heading-fg: #0000aa;
+}
+/* A file chip straight on the dialog is blue: its size reads in grey. */
+html[data-theme="msdos"] .modal > .attachment { --muted: #aaaaaa; }
+
+/* The F-key bar: <kbd> is how a status footer would mark up "1Help 2Menu
+   3View …" — Norton Commander's most recognizable single element after
+   the two panels themselves. Cyan number badge, black text, no radius. */
+html[data-theme="msdos"] kbd {
+  --kbd-bg: var(--accent);
+  --kbd-fg: #000000;
+  --kbd-border: var(--accent);
+  --kbd-radius: 0;
+  --kbd-shadow: none;
+}
+
+/* Disabled controls: period-accurate "greyed" DOS convention (dim grey
+   text, not just a faded copy of the active state, which read as nearly
+   invisible against the saturated blue background at 45% opacity). */
+html[data-theme="msdos"] .btn:disabled,
+html[data-theme="msdos"] .btn[aria-disabled="true"] {
+  opacity: 1;
+  /* VGA dark grey on black: disabled controls are exempt from AA. */
+  --btn-bg: #000000;
+  --btn-border: #555555;
+  --btn-fg: #555555;
+  box-shadow: none;
+}
+
+/* Hierarchy: flat before this — h1/h2/h3 differed only in font-size, all
+   the same bright-cyan text-mode color, which reads as "plain terminal
+   text" at every level. Norton Commander's own convention for emphasis is
+   reverse video (the two panels' title bars, the F-key bar), not weight or
+   size, since a 16-color VGA text-mode font has no true bold glyphs to
+   fall back on — so each level below gets progressively less of that
+   reverse-video treatment rather than a synthetic "font-weight: bold". */
+html[data-theme="msdos"] h1 {
+  /* Strongest: bright yellow, the one "important" colour text mode had —
+     the colour Norton used for its own headings. Reverse video is kept
+     for titles set into a box's frame (panel headers, below). */
+  color: var(--heading-fg);
+  text-transform: uppercase;
+}
+html[data-theme="msdos"] h2 {
+  /* Medium: the same yellow plus a double-line rule underneath, echoing
+     the theme's double-line box borders instead of introducing a new motif. */
+  color: var(--heading-fg);
+  text-transform: uppercase;
+  border-bottom: 3px double var(--accent-2);
+  padding-bottom: 0.3em;
+}
+html[data-theme="msdos"] h3 {
+  /* Mildest: yellow only, no rule and no fill — still a step above
+     plain body text, a step below h2. */
+  color: var(--heading-fg);
+  text-transform: uppercase;
+}
+/* A heading under h2's double rule starts on its own text row. */
+html[data-theme="msdos"] h2 + :is(h1, h2, h3, h4) { margin-block-start: 1lh; }
+
+/* .panel-header previously fell back to transparent/muted-grey — dimmer
+   than the panel's own white body text, the opposite of a header reading
+   as more prominent than its content. Reverse video (same accent-fill +
+   on-accent pairing as the table head and h1) makes it unmistakably a
+   title bar. Not a base component in BASE_COMPONENTS, so a literal
+   background/color here doesn't trip the cascade-safety lint. */
+/* The title sits in the box's top double line, centred, reverse video —
+   Norton's "C:\" drive tab. */
+html[data-theme="msdos"] .panel-header {
+  width: fit-content;
+  max-width: calc(100% - 2ch);
+  /* Half a cell of headroom above and below the title (4px floor), and
+     the pull-up centres the whole tab on the 3px top line. */
+  --_tab-pad: max(4px, 0.3em);
+  margin: calc(-1rem * var(--density) - 0.5em - var(--_tab-pad) - 1.5px) auto calc(0.75rem * var(--density));
+  padding: var(--_tab-pad) 1ch;
+  background: var(--accent);
+  color: var(--on-accent);
+  border: 0;
+  border-radius: 0;
+  text-transform: uppercase;
+  font-weight: 400;
+  line-height: 1;
+  /* Everything in the reverse-video tab is black on cyan (VGA greys and
+     brights are 1.2-2.2:1 here). */
+  --muted: #000000;
+  --success-text: #000000;
+  --warning-text: #000000;
+  --danger-text: #000000;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1ch;
+  align-items: center;
+}
+/* A badge or console key in the tab keeps its own chip and the screen's inks. */
+html[data-theme="msdos"] .panel-header :is(.badge, .key) {
+  --muted: #aaaaaa;
+  --success-text: var(--success);
+  --warning-text: var(--warning);
+  --danger-text: #ff7e7e;
+}
+/* A titled box nested in another box needs headroom for its title tab,
+   which stands half a line above its frame: without it the tab sat on the
+   parent's last line of text (tight phone spacing made it collide). */
+html[data-theme="msdos"] :is(.panel, .card, .modal, .drawer) .panel:has(> .panel-header):not(:first-child),
+html[data-theme="msdos"] :is(h1, h2, h3, h4, h5, h6, p) + .panel:has(> .panel-header) { margin-block-start: 1em; }
+/* Its title never breaks mid-word when controls share the tab. */
+html[data-theme="msdos"] .panel-header > :first-child { flex: none; max-width: 100%; }
+/* A drawer has no top frame line to set the title into, and a drawer or
+   a .scroll panel scrolls, so it would clip a title pulled up over its
+   edge: there the tab sits at the top of the content instead. */
+html[data-theme="msdos"] :is(.drawer, .scroll) > .panel-header {
+  margin-top: 0;
+  /* The tab's own padding already spaces it: keep the content below
+     where it sat before, so rows in a scroller fall as they did. */
+  margin-bottom: calc(0.75rem * var(--density) - 2 * var(--_tab-pad));
+}
+/* The header is only as wide as its title, so a close button goes to the
+   modal's top-right corner instead of the header row. */
+/* Close (v5): DOS dialogs closed with [■] at the left of the frame. */
+html[data-theme="msdos"] .modal-header > .btn-close {
+  --btn-close-glyph: "[\25A0]";
+  --btn-close-order: -1;
+  --btn-close-push: 0;
+  --btn-close-width: auto;
+  --btn-close-pad: 0 0.25ch;
+  --btn-close-glyph-size: 1em;
+  --btn-close-radius: 0;
+  position: absolute;
+  top: 0;
+  left: 0.5rem;
+}
+html[data-theme="msdos"] .modal-header {
+  width: fit-content;
+  margin-inline: auto;
+  background: transparent;
+  border: 0;
+  text-transform: uppercase;
+}
+
+/* The shell: EDIT/QBasic's grey menu bar on top (black text, the open
+   menu inverted), the blue work area, the F-key bar along the bottom. */
+html[data-theme="msdos"] {
+  --app-bar-bg: #aaaaaa;
+  --app-bar-fg: #000000;
+  --app-bar-radius: 0;
+  --app-bar-rule-width: 0;
+  --app-bar-pad-block: 0.15rem; --app-bar-pad-inline: 1ch;
+  --app-status-bg: #000000;
+  --app-status-fg: #aaaaaa;
+  --app-status-pad-block: 0.35rem; --app-status-pad-inline: 0.5rem;
+  /* The desktop taskbar is the status strip too: same 4px+ text inset. */
+  --taskbar-padding: 0.35rem 0.3rem;
+  --app-main-padding: 0.75rem;
+}
+/* The Norton Commander F-key row is the single most recognizable DOS/NC
+   status-bar convention — drawn directly on the status bar via
+   generated content so it's always present, not only when a page
+   happens to render a <kbd>. */
+html[data-theme="msdos"] .app-status {
+  /* The 9px cell is wide: on a phone the tray drops to a second row
+     instead of running past the strip's edge. */
+  flex-wrap: wrap;
+  font-family: var(--font-mono);
+  letter-spacing: 0;
+}
+html[data-theme="msdos"] .app-bar {
+  --nav-brand-fg: #000000;
+  --nav-item-fg: #000000;
+  --nav-item-bg-active: #000000;
+  --nav-item-fg-active: #aaaaaa;
+  --nav-item-radius: 0;
+  --breadcrumb-current-fg: #000000;
+}
+html[data-theme="msdos"] .app-bar .nav { padding: 0; }
+html[data-theme="msdos"] .app-bar .nav-item { padding: 0.1em 1ch; }
+/* The Norton F-key bar: key numbers light on black, labels black on cyan
+   blocks, 8 cells each. Two layers of the same monospaced string: ::before
+   paints the cyan blocks and the black labels, ::after only the numbers
+   (labels blanked with spaces) in grey on top, cell for cell. */
+html[data-theme="msdos"] .app-status { position: relative; }
+html[data-theme="msdos"] .app-status:not(.desktop-bar) { padding-top: 1.6rem; }
+html[data-theme="msdos"] .app-status::before,
+html[data-theme="msdos"] .app-status::after {
+  position: absolute;
+  top: 0.1rem;
+  left: 0.5rem;
+  white-space: pre;
+  line-height: 1.3;
+  font-family: var(--font-mono);
+  pointer-events: none;
+  overflow: hidden;
+  max-width: calc(100% - 1rem);
+}
+html[data-theme="msdos"] .app-status::before {
+  content: "1Help   2Menu   3View   4Edit   5Copy   6RenMov 7Mkdir  8Delete 9PullDn 10Quit " / "";
+  color: #000000;
+  background:
+    linear-gradient(90deg, #000 0 2ch, #00aaaa 2ch 7.5ch, #000 7.5ch) 72ch 0 / 8ch 100% no-repeat,
+    repeating-linear-gradient(90deg, #000 0 1ch, #00aaaa 1ch 7.5ch, #000 7.5ch 8ch) 0 0 / 72ch 100% no-repeat;
+}
+html[data-theme="msdos"] .app-status::after {
+  content: "1       2       3       4       5       6       7       8       9       10     " / "";
+  color: #aaaaaa;
+}
+/* From the desktop tier the ten keys share the strip's full width, as
+   Norton's spanned all 80 columns: each label ends in a tab, and the tab
+   stops sit every tenth of the strip, matching the cyan blocks drawn at
+   10% steps (a 1ch black gap closes each block before the next number). */
+@media (min-width: 901px) {
+  html[data-theme="msdos"] .app-status { container-type: inline-size; }
+  html[data-theme="msdos"] .app-status::before,
+  html[data-theme="msdos"] .app-status::after {
+    inset-inline: 0.5rem;
+    max-width: none;
+    tab-size: 10cqi;
+  }
+  html[data-theme="msdos"] .app-status::before {
+    content: "1Help\9 2Menu\9 3View\9 4Edit\9 5Copy\9 6RenMov\9 7Mkdir\9 8Delete\9 9PullDn\9 10Quit" / "";
+    background:
+      linear-gradient(90deg, #000 0 2ch, transparent 2ch) 100% 0 / 10% 100% no-repeat,
+      repeating-linear-gradient(90deg, #000 0 1ch, #00aaaa 1ch calc(10% - 1ch), #000 calc(10% - 1ch) 10%);
+  }
+  html[data-theme="msdos"] .app-status::after { content: "1\9 2\9 3\9 4\9 5\9 6\9 7\9 8\9 9\9 10" / ""; }
+}
+/* The desktop's Start taskbar is its own status strip: no Norton F-key
+   row stacked over it. */
+html[data-theme="msdos"] .desktop-bar::before,
+html[data-theme="msdos"] .desktop-bar::after { content: none; }
+
+/* XL gutters (v5, PLAN.md §3): the Turbo Vision desktop. Beyond the
+   capped shell the blue screen carries the CP437 light-shade fill (░)
+   that text-mode desktops drew behind their windows, in VGA bright blue so
+   it stays within about 1.4:1 of --bg. Still: text mode never scrolled
+   its wallpaper. */
+html[data-theme="msdos"] {
+  --app-gutter-art:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h1v1H0zM2 2h1v1H2z' fill='%233a3af0'/%3E%3C/svg%3E") 0 0 / 4px 4px,
+    #0000aa;
+}
+
+/* Mixing-console primitives in the VGA 16: knob caps in bright red, green
+   and blue with VGA brown for LF (the SSL order, in text-mode colours),
+   square keys, a grey fader cap. */
+html[data-theme="msdos"] {
+  --knob-hf: #ff5555;
+  --knob-hmf: #55ff55;
+  --knob-lmf: #5555ff;
+  --knob-lf: #aa5500;
+  --knob-band-pointer: #000000;
+  --knob-arc: #55ffff;
+  --key-radius: 0;
+  --key-shadow: none;
+  --key-mute: #ff5555;
+  --key-mute-fg: #000000;
+  --key-solo: #ffff55;
+  --key-sel: #55ffff;
+  --key-sel-fg: #000000;
+  --key-on: #55ff55;
+  --key-on-fg: #000000;
+  --strip-radius: 0;
+  --scribble-radius: 0;
+  --fader-cap: #aaaaaa;
+  --fader-cap-line: #000000;
+  --fader-cap-radius: 0;
+  --eq-line: #55ffff;
+}
+
+/* --- Conversation, file chips, bar chart (v4.1) --------------------------- *
+ * double-line box-drawn messages (yellow for yours) and solid text-mode block columns. */
+html[data-theme="msdos"] {
+  --message-bg: var(--surface);
+  --message-border: transparent;
+  --message-padding: 0.6rem 0.9rem;
+  --message-shadow: inset 0 0 0 1px #ffffff, inset 0 0 0 3px var(--surface), inset 0 0 0 4px #ffffff;
+  --message-own-bg: var(--surface);
+  --message-own-shadow: inset 0 0 0 1px #ffff55, inset 0 0 0 3px var(--surface), inset 0 0 0 4px #ffff55;
+  --bar-chart-bar: var(--accent);
+  --bar-chart-bar-alt: #ffff55;
+  --bar-chart-radius: 0;
+  --bar-chart-gap: 0.6rem;
+}
+
+/* Box-drawing column rules (│) instead of row hairlines, Norton-style. */
+html[data-theme="msdos"] .table :is(td, th) + :is(td, th) { border-inline-start: 1px solid #55ffff; }
+/* Checkboxes and radios as text-mode cells: [X] and (•). */
+html[data-theme="msdos"] :is(.checkbox, .radio) {
+  appearance: none;
+  width: 3ch;
+  border: 0;
+  border-radius: 0;
+  display: inline-grid;
+  place-content: center;
+  font: inherit;
+  line-height: 1;
+}
+html[data-theme="msdos"] .checkbox::before { content: "[ ]"; }
+html[data-theme="msdos"] .checkbox:checked::before { content: "[X]"; }
+html[data-theme="msdos"] .checkbox:indeterminate::before { content: "[-]"; }
+html[data-theme="msdos"] .radio::before { content: "( )"; }
+html[data-theme="msdos"] .radio:checked::before { content: "(\2022)"; }
+/* The current link in an accent-filled nav: the cursor bar, black on cyan. */
+html[data-theme="msdos"] .pattern-nav [aria-current="page"] { --accent-text: #000000; }
+/* Loading placeholders: a still ░ shade block, no shimmer gradient. */
+html[data-theme="msdos"] .skeleton {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h1v1H0zM2 2h1v1H2z' fill='%235555ff'/%3E%3C/svg%3E");
+  background-size: 4px 4px;
+  background-repeat: repeat;
+  border-radius: 0;
+  animation: none;
+}
+
+/* Badges: solid reverse-video VGA cells, black ink (no tinted washes). */
+html[data-theme="msdos"] .badge-accent { --badge-bg: #00aaaa; --badge-fg: #000000; }
+html[data-theme="msdos"] .badge-danger { --badge-bg: #ff5555; --badge-fg: #000000; }
+html[data-theme="msdos"] .badge-success { --badge-bg: #55ff55; --badge-fg: #000000; }
+html[data-theme="msdos"] .badge-warning { --badge-bg: #ffff55; --badge-fg: #000000; }
+/* An outline badge is a ring on the field: no fill, its state colour as ink. */
+html[data-theme="msdos"] .badge.badge-outline { --badge-bg: transparent; --badge-fg: currentColor; }
+html[data-theme="msdos"] .badge-outline.badge-accent { --badge-fg: var(--accent-text); }
+html[data-theme="msdos"] .badge-outline.badge-danger { --badge-fg: var(--danger-text); }
+html[data-theme="msdos"] .badge-outline.badge-success { --badge-fg: var(--success-text, var(--success)); }
+html[data-theme="msdos"] .badge-outline.badge-warning { --badge-fg: var(--warning-text, var(--warning)); }
+/* The cursor bar is black on cyan for every glyph, the [X] included. */
+/* Only the rows that really take the cyan fill: a bare [aria-selected]
+   would also match any label holding a checked box (the build widens it). */
+html[data-theme="msdos"] :is(tr.is-selected, tr[aria-selected="true"], .list-item[aria-selected="true"], .list-item.is-selected) :is(.checkbox, .radio)::before { color: #000000; }
+/* No curves anywhere: core hard-codes 50% on these. */
+html[data-theme="msdos"] :is(.spinner, .indicator, .carousel-nav > a, .desktop-monitor) { border-radius: 0; }
+html[data-theme="msdos"] :is(.has-badge, :is(.table tr > td, .editable):is(.is-saving, .htmx-request))::after,
+html[data-theme="msdos"] .carousel::scroll-button(*) { border-radius: 0; }
+html[data-theme="msdos"] .avatar[data-status]::after,
+html[data-theme="msdos"] .presence-status::after,
+html[data-theme="msdos"] .carousel > .carousel-slide::scroll-marker { border-radius: 0; }
+/* Spinners are the text-mode | / - \ cursor, stepped, not a ring. */
+html[data-theme="msdos"] :is(.spinner:not(.is-grow), .indicator) {
+  border: 0;
+  animation: none;
+  inline-size: 1ch;
+  block-size: auto;
+  line-height: 1;
+  text-align: center;
+}
+html[data-theme="msdos"] :is(.spinner:not(.is-grow), .indicator)::before { content: "|"; display: inline-block; color: var(--spinner-fg, var(--indicator-fg, var(--accent-2))); }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-theme="msdos"]:not([data-motion="reduced"], [data-motion="none"]) :is(.spinner:not(.is-grow), .indicator)::before { animation: msdos-spin 0.6s steps(4) infinite; }
+}
+/* A "|" turned in four 45-degree steps reads | / - \ ; a transform, not
+   swapped content, so it never forces a relayout. */
+@keyframes msdos-spin { to { transform: rotate(180deg); } }
+/* A table cell's input keeps a whole tap target when wide glyphs squeeze the column. */
+html[data-theme="msdos"] td > .input { min-inline-size: var(--tap-min); }
+/* Text-mode windows had no title icon: the close box sits at the left. */
+html[data-theme="msdos"] .desktop-window .modal-header > .icon { display: none; }
+html[data-theme="msdos"] .desktop-window .modal-header { padding-inline-start: calc(0.5rem + 4ch); width: auto; margin-inline: 0; }
+/* Turbo Vision: the title centred in the top line, [■] at the far left,
+   the _ and □ boxes at the far right edge. */
+html[data-theme="msdos"] .desktop-window .modal-header > .window-title { flex: 1; text-align: center; }
+/* One cell size: the 9x16 glyphs are drawn at 16px (h1 and stat figures
+   at 32px), never at a fractional size that smears the pixels. */
+html[data-theme="msdos"] :is(small, th, .input, .select, .textarea, td, label, .label, .btn, .btn-sm, .badge, .tab, .nav-item, .breadcrumb-item,
+  .stat-label, .stat-trend, .status, .field-hint, .field-error, .field-valid, .switch-label, .toggle-btn, .alert, .toast,
+  .pagination-item, .list-item-meta, .figure-caption, figcaption, .log-time, .command-hint, .chart-tooltip, .input-addon,
+  .avatar, .message-meta > *, .attachment-size, .window-status, .empty-state-hint, .panel-header, .app-status, h2, h3, h4, h5, h6,
+  .menubar, .menubar *, .log, .log *, .connection, .legend, .chart-legend, .accordion-trigger, .segmented-item, .typing, .scrollspy-link,
+  .field-group-title, .thread-divider, .desktop-icon span, .tree *, .donut, .price-period, .readout-unit,
+  .carousel-nav, .carousel-nav *, .schedule, .schedule *, .sticky-top, .meter-bank span,
+  .start-menu *, .command *, .prefs-hint, .prefs-accents *, .demo-heat-days li) { font-size: 1rem; }
+/* Core's command-palette hint rule is more specific than the list above. */
+html[data-theme="msdos"] .command-list :is([role="option"] > .command-hint, [role="group"] > [role="presentation"]) { font-size: 1rem; }
+html[data-theme="msdos"] :is(.stat-value, .price) { font-size: 2rem; }
+html[data-theme="msdos"] .donut :is(strong, .donut-value) { font-size: 1em; }
+html[data-theme="msdos"] .readout { --readout-size: 1rem; }
+html[data-theme="msdos"] .readout-lg { --readout-size: 2rem; }
+/* Inline code and keys run at the surrounding text's size. */
+html[data-theme="msdos"] :is(code, kbd) { font-size: 1em; }
+/* Full-size code wraps at the box edge, as text mode wrapped at column 80. */
+html[data-theme="msdos"] pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+/* A tab is its label with one blank cell either side, like a menu title. */
+html[data-theme="msdos"] .tab { padding: 0.25em 1ch; }
+/* Phone: the brand keeps its full name on the menu bar's first line
+   instead of ellipsizing to "N..". */
+@media (max-width: 480px) {
+  html[data-theme="msdos"] .app-bar > .nav-brand { flex: 1 0 100%; min-inline-size: max-content; padding-block: 0.25rem; }
+  /* A bar button with a shortcut hint folds to its icon (the text stays
+     its accessible name), so the controls fit one line. */
+  html[data-theme="msdos"] .app-bar .btn:has(> kbd) { font-size: 0; padding: 0; min-inline-size: var(--tap-min); justify-content: center; }
+  html[data-theme="msdos"] .app-bar .btn:has(> kbd) > .icon { font-size: 1rem; }
+  /* Its folded hint would still paint a speck of border and padding. */
+  html[data-theme="msdos"] .app-bar .btn:has(> kbd) > kbd { display: none; }
+}
+/* EDIT's menu bar: each title is its name with one blank cell either side,
+   so the demo menus fit one line of a phone. */
+html[data-theme="msdos"] .app-bar .menubar { --menubar-pad: 0; }
+html[data-theme="msdos"] .app-bar .menubar > li > :is(button, a) { padding-inline: 1ch; }
+/* The cyan cursor bar is black ink throughout: a trailing chevron too. */
+html[data-theme="msdos"] .list-item:is(.is-active, .is-selected, [aria-selected="true"]) { --muted: var(--row-selected-fg); }
+
+/* --- Polish round 3 ------------------------------------------------------ */
+/* Chart strokes are hard pixel steps, never anti-aliased slopes. */
+html[data-theme="msdos"] :is(.sparkline, .chart) :is(path, line, polyline, polygon, rect, circle) { shape-rendering: crispEdges; }
+/* The inbox folder rail's current folder is the cyan cursor bar too. */
+html[data-theme="msdos"] .nav-rail {
+  --nav-item-bg-active: #00aaaa;
+  --nav-item-fg-active: #000000;
+  --nav-rail-marker: transparent;
+}
+/* A badge on the cyan bar is a black cell, not cyan on cyan. */
+html[data-theme="msdos"] .nav-rail > .nav-item:is(.is-active, [aria-current]:not([aria-current="false"])) .badge { --badge-bg: #000000; --badge-fg: #ffffff; }
+/* A dialog's title is cut into its inner double line, centred, as DOS
+   and Norton drew it: the inner line drops to the title cell's middle.
+   It is drawn as inset shadows, not the outline, because an outline
+   paints over the title's grey patch and would strike through it. */
+html[data-theme="msdos"] .modal:not(.desktop-window, .desktop-window *) {
+  outline: 0;
+  --modal-shadow: inset 0 0 0 11px #aaaaaa, inset 0 0 0 12px #ffffff, inset 0 0 0 13px #aaaaaa, inset 0 0 0 14px #ffffff, 2ch 1em 0 #000000;
+}
+html[data-theme="msdos"] .modal:not(.desktop-window, .desktop-window *) > .modal-header {
+  /* Half a cell clear of the dialog's top edge (the 4px text inset). */
+  margin-block-start: calc(4px - var(--surface-pad));
+  padding: 0 1ch;
+  line-height: 1;
+  background: #aaaaaa;
+}
+/* The [■] close box sits on the same line, clear of the corner. */
+html[data-theme="msdos"] .modal:not(.desktop-window, .desktop-window *) > .modal-header > .btn-close { --btn-close-bg: #aaaaaa; left: 2ch; }
+/* Desktop dialogs: the tab row stays one line so the body never clips
+   the OK / CANCEL row. */
+html[data-theme="msdos"] .desktop-window .tabs { flex-wrap: nowrap; gap: 0; overflow-x: auto; }
+/* A text-mode tab label never wraps. */
+html[data-theme="msdos"] .desktop-window .tab { white-space: nowrap; }
+/* A plain dialog with _ / □ boxes: the grey patch sits behind the title
+   only, and the boxes cut their own gap in the double line at the far
+   right edge, as on a desktop window. */
+html[data-theme="msdos"] .modal:not(.desktop-window, .desktop-window *) > .modal-header:has(> .btn-min, > .btn-max) { background: transparent; width: auto; margin-inline: 0; padding-inline: 5ch 1ch; }
+html[data-theme="msdos"] .modal:not(.desktop-window, .desktop-window *) > .modal-header:has(> .btn-min, > .btn-max) > span:first-of-type { background: #aaaaaa; padding-inline: 1ch; margin-inline-start: auto; }
+html[data-theme="msdos"] .modal:not(.desktop-window, .desktop-window *) > .modal-header > :is(.btn-min, .btn-max) { background: #aaaaaa; }
+html[data-theme="msdos"] .modal:not(.desktop-window, .desktop-window *) > .modal-header > :is(.btn-min, .btn-max:not(.btn-min ~ *)) { margin-inline-start: auto; }
+/* A lamp is lit or dark, never a smooth fade (core's lamp-pulse); :root
+   outranks core's motion-gated rule. */
+html:root[data-theme="msdos"] :is(.connection[data-state="live"], .status-rec)::before,
+html:root[data-theme="msdos"] .lamp.is-active { animation: none; }
+/* A user-coloured avatar is a solid VGA cell with a black glyph, not a
+   tint mixed into the blue. */
+html[data-theme="msdos"] .avatar[data-color] { --avatar-bg: var(--user-color); --avatar-fg: #000000; }
+/* Blank text row after a heading, as the DOS setup screens spaced blocks. */
+html[data-theme="msdos"] :is(h1, h2, h3) + :is(p, ul, ol, dl, h2, h3, h4, pre, blockquote) { margin-block-start: 1rem; }

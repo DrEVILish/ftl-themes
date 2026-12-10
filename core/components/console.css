@@ -1,0 +1,576 @@
+/* --- v5 console: the parts of a digital mixing desk core didn't have ------
+ * Aux send blocks, dynamics transfer curves, colour name tags, an effects
+ * rack of faceplates with the assignable-controls panel, a graphic EQ and
+ * a patchbay. Builds on core's mixer primitives (.mixer, .strip, .knob,
+ * .fader, .key, .meter, .scribble) and metering.css's .eq-graph.
+ * assets/js/console.js redraws transfer curves and EQ responses from their
+ * controls and shows control values in <output>s; everything else is
+ * radios and checkboxes. Every look reads a --<component>-* token that
+ * falls back to the base palette. See docs/components/console.md. */
+
+/* --- Name tags: a scribble strip filled with the channel colour ----------
+ *   <div class="scribble" data-color="3"><span class="scribble-name">Mic3</span></div>
+ * With data-color the whole tag takes the per-user colour and dark text, as
+ * console channel names do. */
+.scribble[data-color] {
+  background: var(--user-color);
+  color: var(--scribble-tag-fg, #111111);
+  border-top-color: transparent;
+  text-align: center;
+}
+.scribble[data-color] .scribble-num { color: inherit; opacity: 0.75; }
+
+/* --- .sends — a channel's aux send levels --------------------------------
+ *   <div class="sends" role="group" aria-label="Mic1 aux sends">
+ *     <p class="sends-title">Auxes 1-8</p>
+ *     <ol><li style="--send:.6"><span>1</span></li>…<li class="is-active" style="--send:.4">…</li></ol>
+ *   </div>
+ * Each row is a wedge as long as its --send (0–1). .is-active marks the aux
+ * being edited; .is-pre a pre-fader send. Put a range input in a row to
+ * make it adjustable (controls.js keeps --value; use style="--send: var(--value)"). */
+.sends {
+  display: grid;
+  gap: 1px;
+  padding: 0.2rem;
+  background: var(--sends-bg, var(--input-bg, var(--surface)));
+  border: 1px solid var(--sends-border, var(--border));
+  color: var(--sends-fg, var(--input-fg, var(--text)));
+  font-size: 0.6rem;
+  line-height: 1.25;
+}
+.sends-title { margin: 0 0 0.1rem; text-align: center; font-weight: 700; }
+.sends ol { display: grid; gap: 1px; margin: 0; padding: 0; list-style: none; }
+.sends li { display: grid; grid-template-columns: 0.9rem 1fr; align-items: center; gap: 0.2rem; }
+.sends li::after {
+  content: "";
+  block-size: 0.45rem;
+  inline-size: calc(var(--send, 0) * 100%);
+  background: var(--sends-bar, var(--muted));
+  clip-path: polygon(0 100%, 100% 0, 100% 100%);
+}
+.sends li.is-pre::after { background: var(--sends-bar-pre, var(--accent-2)); }
+.sends li.is-active { color: var(--sends-active, var(--accent)); }
+.sends li.is-active::after { background: var(--sends-active, var(--accent)); }
+
+/* --- .dyn-graph — a dynamics transfer curve -------------------------------
+ *   <svg class="dyn-graph" viewBox="0 0 100 100" role="img" aria-label="Compressor curve">
+ *     <path class="dyn-graph-line" d="M0 100 L60 40 L100 25"/>
+ *   </svg>
+ * Input level across, output up; a 1:1 diagonal under the curve. console.js
+ * redraws the path from the controls in the same [data-dyn] group (see the
+ * docs). Small as a strip thumbnail, large on a detail page. */
+.dyn-graph {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 1;
+  background:
+    linear-gradient(to top right, transparent calc(50% - 0.5px), var(--dyn-graph-unity, var(--eq-zero, var(--border))) 0 calc(50% + 0.5px), transparent 0),
+    repeating-linear-gradient(0deg, transparent 0 calc(25% - 1px), var(--dyn-graph-grid, var(--eq-grid, var(--hairline))) 0 25%),
+    repeating-linear-gradient(90deg, transparent 0 calc(25% - 1px), var(--dyn-graph-grid, var(--eq-grid, var(--hairline))) 0 25%),
+    var(--dyn-graph-bg, var(--eq-bg, var(--bg)));
+  border: 1px solid var(--dyn-graph-border, var(--eq-border, var(--hairline)));
+  overflow: visible;
+}
+.dyn-graph-line {
+  fill: none;
+  stroke: var(--dyn-graph-line, var(--eq-line, var(--accent)));
+  stroke-width: var(--dyn-graph-line-width, 2px);
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+}
+.dyn-graph-threshold { stroke: var(--dyn-graph-threshold, var(--accent-2)); stroke-width: 1px; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
+[data-dyn]:has(.dyn-bypass:not(:checked)) .dyn-graph-line { stroke: var(--dyn-graph-line-off, var(--muted)); }
+
+/* --- .rack — an equipment rack of .rack-units ------------------------------
+ *   <div class="rack" aria-label="Effects rack">
+ *     <label class="rack-unit" data-finish="teal" style="--u: 2">
+ *       <input type="radio" name="fx" value="reverb"><span class="rack-unit-name">Chamber Reverb</span>…
+ *     </label>
+ *   </div>
+ * A flight case with rails; each unit is --u rack units high (1–4) on a
+ * finish: data-finish="silver|black|blue|teal|red|purple|green|grey". A unit
+ * holding a radio is selectable (outlined when chosen); a .rack-unit.is-empty
+ * is a blank panel. */
+.rack {
+  --_u: var(--rack-u, 2.1rem);
+  display: grid;
+  gap: 2px;
+  padding: 0.6rem 1.4rem;
+  background:
+    radial-gradient(circle at 0.7rem 0.55rem, #000 0 2px, transparent 2.5px) 0 0 / 100% var(--_u) repeat-y,
+    radial-gradient(circle at calc(100% - 0.7rem) 0.55rem, #000 0 2px, transparent 2.5px) 0 0 / 100% var(--_u) repeat-y,
+    linear-gradient(90deg, var(--rack-rail, #b08a50) 0 1.4rem, transparent 1.4rem calc(100% - 1.4rem), var(--rack-rail, #b08a50) calc(100% - 1.4rem)),
+    var(--rack-bg, radial-gradient(80% 60% at 50% 40%, #1d1d1d, #050505));
+  border: var(--rack-frame-width, 0.9rem) solid var(--rack-frame, #121212);
+  border-radius: var(--rack-radius, 6px);
+  box-shadow: 0 0 0 2px var(--rack-trim, #9a9a9a), 0 8px 24px rgba(0, 0, 0, 0.55);
+}
+.rack-unit {
+  --_finish: var(--rack-finish, #2a2a2a);
+  --_finish-fg: #ffffff;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-block-size: calc(var(--_u) * var(--u, 1) + 2px * (var(--u, 1) - 1));
+  padding: 0.25rem 1.6rem;
+  background:
+    radial-gradient(circle at 0.65rem 0.55rem, #000 0 2.5px, #888 3px 4px, transparent 4.5px),
+    radial-gradient(circle at calc(100% - 0.65rem) 0.55rem, #000 0 2.5px, #888 3px 4px, transparent 4.5px),
+    radial-gradient(circle at 0.65rem calc(100% - 0.55rem), #000 0 2.5px, #888 3px 4px, transparent 4.5px),
+    radial-gradient(circle at calc(100% - 0.65rem) calc(100% - 0.55rem), #000 0 2.5px, #888 3px 4px, transparent 4.5px),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.18), transparent 35%, rgba(0, 0, 0, 0.25)),
+    var(--_finish);
+  color: var(--_finish-fg);
+  border: 1px solid rgba(0, 0, 0, 0.6);
+  border-radius: 2px;
+  font-size: 0.68rem;
+  overflow: hidden;
+}
+.rack-unit[data-finish="silver"] { --_finish: linear-gradient(180deg, #e9e9e9, #bdbdbd); --_finish-fg: #111111; }
+.rack-unit[data-finish="black"] { --_finish: #161616; }
+.rack-unit[data-finish="grey"] { --_finish: linear-gradient(180deg, #4a4a4a, #2b2b2b); }
+.rack-unit[data-finish="blue"] { --_finish: linear-gradient(180deg, #34428d, #1d2860); }
+.rack-unit[data-finish="teal"] { --_finish: linear-gradient(180deg, #2f6a74, #163c44); }
+.rack-unit[data-finish="red"] { --_finish: linear-gradient(180deg, #8e2a1e, #5c140c); }
+.rack-unit[data-finish="purple"] { --_finish: linear-gradient(180deg, #6a2f8c, #3b1150); }
+.rack-unit[data-finish="green"] { --_finish: linear-gradient(180deg, #2f8a2f, #145214); }
+.rack-unit > input[type="radio"] { position: absolute; inset: 0; margin: 0; opacity: 0; }
+.rack-unit:has(> input:checked) { outline: 2px solid var(--rack-selected, var(--accent)); outline-offset: -2px; }
+.rack-unit:has(> input:focus-visible) { outline: 2px solid var(--focus); outline-offset: -2px; }
+.rack-unit.is-empty { --_finish: linear-gradient(180deg, #2b2b2b, #151515); justify-content: center; color: #8a8a8a; }
+.rack-unit-name {
+  font: 800 1.05rem/1 var(--font);
+  letter-spacing: -0.01em;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5);
+  white-space: nowrap;
+}
+.rack-unit[data-finish="silver"] .rack-unit-name { text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6); }
+.rack-unit-body { display: flex; flex: 1; flex-wrap: wrap; align-items: center; justify-content: space-around; gap: 0.3rem 0.6rem; min-inline-size: 0; }
+/* The thin "Change device / Store / Load preset" strip at the top of the rack. */
+.rack-head { display: flex; justify-content: center; gap: 0.6rem; padding: 0.4rem; background: var(--rack-head-bg, var(--surface-2)); border-radius: 2px; }
+
+/* A unit's faceplate seen up close: a bigger .rack-unit inside .faceplate,
+   above its .assignable panel. */
+.faceplate {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.5rem;
+  background: var(--faceplate-bg, var(--surface-2));
+  border: 1px solid var(--faceplate-border, var(--border));
+  border-radius: 4px;
+}
+.faceplate > .rack-unit { --_u: 2.6rem; align-items: stretch; padding-block: 0.8rem; font-size: 0.75rem; }
+.faceplate-group {
+  display: grid;
+  gap: 0.35rem;
+  justify-items: center;
+  padding: 0.4rem 0.5rem;
+  border: 1px solid var(--faceplate-group-border, rgba(255, 255, 255, 0.35));
+  border-radius: 6px;
+}
+.faceplate-group.is-active { border-color: var(--faceplate-group-active, #ffffff); box-shadow: 0 0 0 1px var(--faceplate-group-active, #ffffff); }
+.faceplate-title { margin: 0; font-weight: 800; }
+.faceplate-knobs { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem 0.8rem; }
+.faceplate-display {
+  min-inline-size: 7rem;
+  padding: 0.4rem 0.6rem;
+  background: var(--faceplate-display-bg, var(--input-bg, var(--surface)));
+  color: var(--faceplate-display-fg, var(--input-fg, var(--text)));
+  border-radius: 4px;
+  font: 800 1.2rem/1.1 var(--font);
+  text-align: center;
+}
+
+/* --- .assignable — the blue soft-key panel under every unit -------------
+ *   <div class="assignable" role="group" aria-label="Assignable controls">
+ *     <div class="assignable-col"><span>faders 1</span>
+ *       <label class="assignable-key"><input type="checkbox"><span class="visually-hidden">…</span></label>
+ *       <label class="knob">…</label><span>dB 20Hz</span></div>…
+ *     <p class="assignable-caption">assignable controls</p>
+ *   </div>
+ * Eight columns: a caption, a square soft key (lit when on), a knob, and
+ * its unit and name. */
+.assignable {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(5.2rem, 1fr));
+  gap: 0.4rem 0.3rem;
+  padding: 0.5rem 0.6rem 0.3rem;
+  background: var(--assignable-bg, var(--surface));
+  color: var(--assignable-fg, var(--text));
+  border: 1px solid var(--assignable-border, var(--border));
+  border-radius: 3px;
+  box-shadow: var(--assignable-shadow, none);
+  font-size: 0.68rem;
+  text-align: center;
+}
+.assignable-col { display: grid; justify-items: center; align-content: start; gap: 0.25rem; }
+.assignable-key {
+  position: relative;
+  display: block;
+  inline-size: 2.6rem;
+  block-size: 2.4rem;
+  background: var(--assignable-key-bg, var(--key-bg, var(--surface-2)));
+  border: 2px solid var(--assignable-key-border, var(--key-border, var(--border)));
+  box-shadow: var(--assignable-key-shadow, inset 0 0 0 2px rgba(0, 0, 0, 0.25));
+}
+.assignable-key > input { position: absolute; inset: 0; margin: 0; opacity: 0; }
+.assignable-key:has(> input:checked) { background: var(--assignable-key-on, var(--accent)); }
+.assignable-key:has(> input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+.assignable-caption { grid-column: 1 / -1; margin: 0; font-weight: 700; opacity: 0.9; }
+
+/* --- .geq — a graphic EQ faceplate -----------------------------------------
+ *   <div class="geq" role="group" aria-label="GEQ A">
+ *     <div class="geq-scale" aria-hidden="true"><span>+12</span><span>0</span><span>-12</span></div>
+ *     <div class="geq-group is-active"><label class="geq-band"><input type="range" min="-12" max="12" step="0.5" value="0" aria-label="20 Hz"><span>20</span></label>…</div>…
+ *   </div>
+ * Bands in groups (the console's eight fader groups). Each band is a native
+ * vertical range input; a group marked .is-active is the one on the
+ * assignable controls. */
+.geq {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  padding: 0.5rem;
+  background: var(--geq-bg, var(--surface));
+  border-radius: 3px;
+  color: var(--geq-fg, var(--text));
+  font-size: 0.6rem;
+  font-weight: 700;
+}
+.geq-scale { display: flex; flex-direction: column; justify-content: space-between; padding-block: 0.2rem 1.1rem; text-align: end; }
+.geq-group {
+  display: flex;
+  flex: 1;
+  gap: 1px;
+  padding: 0.15rem;
+  background:
+    linear-gradient(transparent calc(50% - 0.6rem), var(--geq-zero, var(--border)) 0 calc(50% - 0.6rem + 1px), transparent 0),
+    var(--geq-group-bg, var(--surface-2));
+  border: 1px solid var(--geq-group-border, var(--hairline));
+}
+.geq-group.is-active { --geq-group-bg: var(--geq-group-active, color-mix(in srgb, var(--accent) 22%, var(--surface-2))); }
+.geq-band { display: grid; flex: 1; justify-items: center; gap: 0.15rem; min-inline-size: 0; }
+.geq-band > input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  writing-mode: vertical-lr;
+  direction: rtl;
+  /* Physical sizes: in vertical writing mode the logical axes swap. */
+  width: 100%;
+  min-width: 0.9rem;
+  height: var(--geq-height, 7rem);
+  margin: 0;
+  background: linear-gradient(90deg, transparent calc(50% - 3px), var(--geq-slot, var(--fader-slot, var(--border))) 0 calc(50% + 3px), transparent 0);
+}
+.geq-band > input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  inline-size: 0.9rem;
+  block-size: 0.55rem;
+  background: var(--geq-cap, linear-gradient(180deg, #ffffff, #b0b0b0));
+  border: 1px solid #000000;
+  border-radius: 1px;
+}
+.geq-band > input::-moz-range-thumb {
+  inline-size: 0.9rem;
+  block-size: 0.55rem;
+  background: var(--geq-cap, linear-gradient(180deg, #ffffff, #b0b0b0));
+  border: 1px solid #000000;
+  border-radius: 1px;
+}
+.geq-band > input:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.geq-band > span { white-space: nowrap; }
+
+/* --- .patchbay — device blocks of patch points ------------------------------
+ *   <section class="patch-device" aria-labelledby="dl251a">
+ *     <header><span class="patch-id">ID 1</span><span class="patch-name" id="dl251a">DL251A 1</span></header>
+ *     <div class="patch-grid"><label class="patch-point"><input type="checkbox" checked><span class="visually-hidden">A1</span></label>…</div>
+ *   </section>
+ * A checked point is patched (green, or data-kind="aes" yellow); grey is
+ * free. .patch-grid takes --patch-cols (default 8). */
+.patchbay { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 0.6rem; }
+.patch-device {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.5rem;
+  background: var(--patch-device-bg, var(--surface));
+  border: 1px solid var(--patch-device-border, var(--border));
+  border-radius: 8px;
+  color: var(--patch-device-fg, var(--text));
+}
+.patch-device > header { display: flex; align-items: center; gap: 0.4rem; font-weight: 800; }
+.patch-name { flex: 1; padding: 0.15rem 0.4rem; background: var(--patch-name-bg, var(--input-bg, var(--surface))); color: var(--patch-name-fg, var(--input-fg, var(--text))); border-radius: 2px; }
+.patch-group-label { grid-column: 1 / -1; margin: 0.2rem 0 0; font-size: 0.75rem; font-weight: 800; text-align: center; }
+.patch-grid { display: grid; grid-template-columns: repeat(var(--patch-cols, 8), minmax(1.4rem, 1fr)); gap: 3px; }
+.patch-point {
+  position: relative;
+  aspect-ratio: 1;
+  background: var(--patch-free, var(--surface-2));
+  border: 1px solid var(--patch-point-border, var(--border));
+  border-radius: 2px;
+}
+/* The jack: a small ring in the middle of each point. */
+.patch-point::after {
+  content: "";
+  position: absolute;
+  inset: 28%;
+  border: 2px solid var(--patch-jack, color-mix(in srgb, currentColor 45%, transparent));
+  border-radius: 50%;
+}
+.patch-point > input { position: absolute; inset: 0; margin: 0; opacity: 0; }
+.patch-point:has(> input:checked) { background: var(--patch-on, var(--success)); }
+.patch-point[data-kind="aes"]:has(> input:checked) { background: var(--patch-aes, var(--warning)); }
+.patch-point:has(> input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 1px; }
+@media (forced-colors: active) {
+  .patch-point:has(> input:checked), .assignable-key:has(> input:checked) { background: Highlight; }
+  .rack-unit:has(> input:checked) { outline-color: Highlight; }
+}
+/* Light faceplates take dark knob captions. */
+.rack-unit[data-finish="silver"] { --knob-label-fg: #111111; --scale-fg: #111111; }
+
+/* --- Key tones beyond core's four -------------------------------------------
+ *   <label class="key" data-tone="cyan"><input type="checkbox">ø</label>
+ * data-tone="cyan|blue|orange|brown|mauve|grey|white" picks a key's lit
+ * colour, for consoles that code more functions than on/mute/solo/select. */
+.key[data-tone="cyan"] { --key-lit: var(--key-cyan, #19c6ff); --key-lit-fg: var(--key-cyan-fg, #000000); }
+.key[data-tone="blue"] { --key-lit: var(--key-blue, #2f7dff); --key-lit-fg: var(--key-blue-fg, #ffffff); }
+.key[data-tone="orange"] { --key-lit: var(--key-orange, #ff8a1a); --key-lit-fg: var(--key-orange-fg, #000000); }
+.key[data-tone="brown"] { --key-lit: var(--key-brown, #b8862a); --key-lit-fg: var(--key-brown-fg, #000000); }
+.key[data-tone="mauve"] { --key-lit: var(--key-mauve, #c27ad6); --key-lit-fg: var(--key-mauve-fg, #000000); }
+.key[data-tone="grey"] { --key-lit: var(--key-grey, #a0a0a8); --key-lit-fg: var(--key-grey-fg, #000000); }
+.key[data-tone="white"] { --key-lit: var(--key-white, #f4f4f4); --key-lit-fg: var(--key-white-fg, #000000); }
+
+/* --- .knob.is-led — a gain pot inside a ring of LED segments ----------------
+ *   <label class="knob is-led" style="--value:.6"><input type="range" …><span class="knob-dial"></span></label>
+ * The segments light up to --value: the first two warn in yellow and red
+ * (too little gain), the rest green; unlit segments stay dim. */
+.knob.is-led .knob-dial { --knob-arc-width: var(--knob-led-width, 0.32rem); }
+.knob.is-led .knob-dial::before {
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--knob-arc-width)), #000 calc(100% - var(--knob-arc-width) + 0.5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - var(--knob-arc-width)), #000 calc(100% - var(--knob-arc-width) + 0.5px));
+  background:
+    repeating-conic-gradient(from 225deg, transparent 0 11deg, #000 11deg 13.5deg),
+    conic-gradient(from 225deg,
+      var(--knob-led-low, #ff2a1a) 0 calc(min(var(--value, 0.5), 0.06) * 270deg),
+      var(--knob-led-warn, #ffe01a) 0 calc(min(var(--value, 0.5), 0.12) * 270deg),
+      var(--knob-led-on, #2cff3a) 0 calc(var(--value, 0.5) * 270deg),
+      var(--knob-led-off, #0c3a2a) 0 270deg,
+      transparent 0);
+  box-shadow: 0 0 0 1px #000;
+  clip-path: none;
+}
+.knob.is-led .knob-dial::after { inset: calc(var(--knob-arc-width) + 3px); }
+
+/* --- Pointer styles: .knob[data-pointer] ------------------------------------
+ *   <label class="knob" data-pointer="chicken" style="--value:.3">…</label>
+ * The cap shapes a large-format console draws its knobs with. Colours come
+ * from --knob-color (cap), --knob-pointer (line or blade), --knob-hi
+ * (highlight), --knob-rim / --knob-rim-dark (ribs):
+ *   ribbed    black dome in a ribbed rim, long pointer line (the default look)
+ *   mini      the same, small, for dense panels
+ *   lobed     glossy seven-lobed cap (yellow line on the console's EQ pots)
+ *   clock     white fluted dome with a coloured hand
+ *   flat      an outline ring and line, no cap
+ *   sculpted  a silver disc with a raised bar and a coloured dot at its tip
+ *   chicken   a chicken-head blade over a round skirt (brass; .is-black: black
+ *             with a white tip)
+ *   ring      no cap: the value is a lit arc in a dark ring
+ *   dots      a flat pointerless disc; the value lights one dot of its scale */
+/* Each style's own colours, at zero specificity so a page class still wins
+   and a theme's --knob-color for plain knobs doesn't paint over them. */
+:where(.knob[data-pointer="lobed"]) { --knob-color: #2a2a2e; --knob-pointer: #f2e21a; --knob-hi: rgba(255, 255, 255, 0.6); }
+:where(.knob[data-pointer="clock"]) { --knob-color: #ececf0; --knob-pointer: #4b1a8a; }
+:where(.knob[data-pointer="flat"]) { --knob-pointer: #d9cfb2; }
+:where(.knob[data-pointer="sculpted"]) { --knob-color: #b4b4b8; --knob-pointer: #3b5bd6; }
+:where(.knob[data-pointer="chicken"]) { --knob-color: #a87224; --knob-hi: #f6d08a; --knob-blade: #f2d9a4; --knob-pointer: transparent; }
+:where(.knob[data-pointer="chicken"].is-black) { --knob-color: #151515; --knob-hi: #555555; --knob-blade: #2a2a2a; --knob-pointer: #ffffff; }
+:where(.knob[data-pointer="dots"]) { --knob-color: #bcbcbc; }
+:is(.knob[data-pointer="ribbed"], .knob[data-pointer="mini"]) .knob-dial::after {
+  background:
+    linear-gradient(var(--knob-pointer, #ffffff), var(--knob-pointer, #ffffff)) 50% 4% / 3px 42% no-repeat,
+    radial-gradient(circle at 40% 34%, var(--knob-hi, rgba(255, 255, 255, 0.4)) 0, transparent 34%),
+    radial-gradient(circle, transparent 0 50%, rgba(0, 0, 0, 0.45) 58%, transparent 61%),
+    radial-gradient(circle, var(--knob-color, #1b1b1f) 0 58%, transparent 60%),
+    repeating-conic-gradient(var(--knob-rim, #4a4a50) 0 7deg, var(--knob-rim-dark, #121214) 7deg 15deg);
+  border: 1px solid #000000;
+}
+.knob[data-pointer="mini"] { --knob-size: 1.15rem; --knob-arc-width: 2px; }
+.knob[data-pointer="mini"] .knob-dial::after { background-size: 2px 42%, auto, auto, auto, auto; }
+.knob[data-pointer="lobed"] .knob-dial::after {
+  inset: calc(var(--knob-arc-width, 3px) + 1px);
+  background:
+    linear-gradient(var(--knob-pointer, #f2e21a), var(--knob-pointer, #f2e21a)) 50% 6% / 3px 40% no-repeat,
+    radial-gradient(circle at 36% 28%, var(--knob-hi, rgba(255, 255, 255, 0.6)) 0, transparent 30%),
+    radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--knob-color, #2a2a2e) 80%, #fff) 0, var(--knob-color, #2a2a2e) 45%, #050505 85%);
+  border: 0;
+  border-radius: 0;
+  clip-path: polygon(50.0% 0.0%, 55.5% 1.6%, 60.1% 5.6%, 64.0% 10.1%, 67.8% 13.1%, 72.5% 14.2%, 78.4% 14.4%, 84.4% 15.6%, 89.1% 18.8%, 91.2% 24.1%, 91.0% 30.3%, 89.9% 36.0%, 90.0% 40.9%, 92.1% 45.3%, 95.5% 50.0%, 98.4% 55.5%, 98.7% 61.1%, 96.0% 66.1%, 91.0% 69.7%, 85.8% 72.5%, 82.1% 75.6%, 79.9% 79.9%, 78.4% 85.6%, 75.9% 91.2%, 71.7% 95.0%, 66.1% 96.0%, 60.1% 94.4%, 54.7% 92.1%, 50.0% 91.0%, 45.3% 92.1%, 39.9% 94.4%, 33.9% 96.0%, 28.3% 95.0%, 24.1% 91.2%, 21.6% 85.6%, 20.1% 79.9%, 17.9% 75.6%, 14.2% 72.5%, 9.0% 69.7%, 4.0% 66.1%, 1.3% 61.1%, 1.6% 55.5%, 4.5% 50.0%, 7.9% 45.3%, 10.0% 40.9%, 10.1% 36.0%, 9.0% 30.3%, 8.8% 24.1%, 10.9% 18.8%, 15.6% 15.6%, 21.6% 14.4%, 27.5% 14.2%, 32.2% 13.1%, 36.0% 10.1%, 39.9% 5.6%, 44.5% 1.6%);
+}
+.knob[data-pointer="clock"] .knob-dial::after {
+  background:
+    linear-gradient(var(--knob-pointer, #4b1a8a), var(--knob-pointer, #4b1a8a)) 50% 2% / 3px 48% no-repeat,
+    radial-gradient(circle at 40% 32%, #ffffff 0, transparent 42%),
+    radial-gradient(circle, transparent 0 66%, rgba(0, 0, 0, 0.18) 70%, transparent 74%),
+    radial-gradient(circle, var(--knob-color, #ececf0) 0 68%, transparent 70%),
+    repeating-conic-gradient(#f4f4f6 0 6deg, #a8a8b0 6deg 15deg);
+  border: 1px solid #6a6a72;
+}
+.knob[data-pointer="flat"] .knob-dial::after {
+  background: linear-gradient(var(--knob-pointer, #d9cfb2), var(--knob-pointer, #d9cfb2)) 50% 0 / 3px 46% no-repeat;
+  border: 3px solid var(--knob-pointer, #d9cfb2);
+  box-shadow: none;
+}
+.knob[data-pointer="sculpted"] .knob-dial::after {
+  background:
+    radial-gradient(circle at 50% 20%, var(--knob-pointer, #3b5bd6) 0 9%, #10205a 10% 12%, transparent 13%),
+    linear-gradient(90deg, transparent 36%, rgba(0, 0, 0, 0.4) 36% 38%, #fbfbfb 38%, #d4d4d4 50%, #a4a4a4 62%, rgba(0, 0, 0, 0.45) 62% 64%, transparent 64%),
+    radial-gradient(circle at 38% 30%, #fafafa, var(--knob-color, #b4b4b8) 55%, #7a7a80);
+  border: 1px solid #4a4a50;
+}
+.knob[data-pointer="chicken"] .knob-dial::after {
+  inset: 0;
+  background:
+    linear-gradient(var(--knob-pointer, transparent), var(--knob-pointer, transparent)) 50% 0 / 2px 16% no-repeat,
+    conic-gradient(from 171deg at 50% -4%, color-mix(in srgb, var(--knob-blade, #f2d9a4) 65%, #fff) 0 5deg, var(--knob-blade, #f2d9a4) 0 12deg, color-mix(in srgb, var(--knob-blade, #f2d9a4) 60%, #000) 0 18deg, transparent 0),
+    radial-gradient(circle at 42% 38%, var(--knob-hi, #f6d08a), var(--knob-color, #a87224) 42%, color-mix(in srgb, var(--knob-color, #a87224) 45%, #000) 66%, transparent 67%);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  -webkit-mask: conic-gradient(from 171deg at 50% -4%, #000 0 18deg, transparent 0), radial-gradient(circle, #000 66%, transparent 67%);
+  mask: conic-gradient(from 171deg at 50% -4%, #000 0 18deg, transparent 0), radial-gradient(circle, #000 66%, transparent 67%);
+}
+.knob[data-pointer="ring"] .knob-dial { --knob-arc-width: var(--knob-ring-width, 26%); }
+.knob[data-pointer="ring"] .knob-dial::before {
+  background: conic-gradient(from 225deg, var(--knob-ring-on, #22d322) 0 calc(var(--value, 0.5) * 270deg), var(--knob-ring-off, #050505) 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--knob-arc-width)), #000 calc(100% - var(--knob-arc-width) + 0.5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - var(--knob-arc-width)), #000 calc(100% - var(--knob-arc-width) + 0.5px));
+  clip-path: none;
+}
+.knob[data-pointer="ring"] .knob-dial::after { background: none; border: 0; box-shadow: none; }
+.knob[data-pointer="dots"] .knob-dial { --knob-arc-width: 4px; }
+.knob[data-pointer="dots"] .knob-dial::before {
+  background:
+    conic-gradient(from calc(219deg + round(var(--value, 0.5) * 10, 1) * 27deg), var(--knob-dot-on, #ff3b2f) 0 12deg, transparent 0),
+    repeating-conic-gradient(from 219deg, var(--knob-dot, rgba(255, 255, 255, 0.85)) 0 12deg, transparent 0 27deg);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--knob-arc-width)), #000 calc(100% - var(--knob-arc-width) + 0.5px)), conic-gradient(from 219deg, #000 0 282deg, transparent 0);
+  -webkit-mask-composite: source-in;
+  mask: radial-gradient(farthest-side, transparent calc(100% - var(--knob-arc-width)), #000 calc(100% - var(--knob-arc-width) + 0.5px)), conic-gradient(from 219deg, #000 0 282deg, transparent 0);
+  mask-composite: intersect;
+  clip-path: none;
+  filter: drop-shadow(0 0 2px var(--knob-dot-on, #ff3b2f));
+}
+.knob[data-pointer="dots"] .knob-dial::after {
+  inset: calc(var(--knob-arc-width) + 4px);
+  background: radial-gradient(circle at 44% 34%, color-mix(in srgb, var(--knob-color, #bcbcbc) 60%, #fff), var(--knob-color, #bcbcbc) 55%, color-mix(in srgb, var(--knob-color, #bcbcbc) 60%, #000));
+  border: 1px solid #000000;
+}
+
+/* --- Finishes: data-finish="brushed|steel|leather" --------------------------
+ * On a .rack-unit, or on any element with .finish. Brushed metal is fine
+ * horizontal scratches (three repeating gradients at co-prime periods, so
+ * they never line up) over a metallic gradient; --brushed-hi / --brushed-lo
+ * set the metal. Leather is a generated grain (an SVG noise lit from the top
+ * left, no image file) over --leather. .engraved presses text into it. */
+.finish { background: var(--_finish); color: var(--_finish-fg, inherit); }
+[data-finish="brushed"], [data-finish="steel"] {
+  --_finish:
+    repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 2px),
+    repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.07) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px 5px),
+    repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.06) 0 1px, transparent 1px 7px),
+    repeating-linear-gradient(180deg, transparent 0 9px, rgba(255, 255, 255, 0.06) 9px 10px, transparent 10px 13px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0) 0, rgba(255, 255, 255, 0.1) 22%, rgba(255, 255, 255, 0) 45%, rgba(255, 255, 255, 0.07) 70%, rgba(255, 255, 255, 0) 92%),
+    linear-gradient(180deg, var(--brushed-hi, #5e5e62), var(--brushed-lo, #2a2a2d));
+}
+[data-finish="steel"] { --brushed-hi: #e2e2e4; --brushed-lo: #a2a2a8; --_finish-fg: #111111; --knob-label-fg: #111111; --scale-fg: #111111; }
+[data-finish="leather"] {
+  --_finish:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='m' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.011' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 2 0 0 0 -.9'/%3E%3C/filter%3E%3Cfilter id='g' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.42' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeDiffuseLighting surfaceScale='2.4' lighting-color='%23fff'%3E%3CfeDistantLight azimuth='225' elevation='48'/%3E%3C/feDiffuseLighting%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.3 0 0 0 1.05'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23m)' opacity='.4'/%3E%3Crect width='100%' height='100%' filter='url(%23g)' opacity='.6'/%3E%3C/svg%3E") 0 0 / 220px 220px,
+    radial-gradient(130% 160% at 30% 15%, color-mix(in srgb, var(--leather, #8c1d16) 88%, #fff), var(--leather, #8c1d16) 45%, color-mix(in srgb, var(--leather, #8c1d16) 50%, #000));
+}
+.engraved {
+  color: var(--engraved-fg, rgba(205, 205, 205, 0.82));
+  text-shadow: -1px -1px 1px rgba(0, 0, 0, 0.75), 1px 1px 1px rgba(255, 255, 255, 0.28);
+}
+
+/* The area under a dynamics curve, filled (console.js closes the path). */
+.dyn-graph-fill { fill: var(--dyn-graph-fill, color-mix(in srgb, var(--eq-line, var(--accent)) 30%, transparent)); stroke: none; }
+[data-dyn]:has(.dyn-bypass:not(:checked)) .dyn-graph-fill { fill: var(--dyn-graph-fill-off, color-mix(in srgb, var(--muted) 15%, transparent)); }
+
+/* --- .led-list — options chosen by a lit LED -------------------------------
+ *   <ul class="led-list" role="radiogroup" aria-label="Program">
+ *     <li><label><input type="radio" name="prog" checked>Hall</label></li>…
+ *   </ul>
+ * Each option has a small round LED that lights (red, or green with
+ * .is-green) when its radio is checked: program lists, detector modes,
+ * display modes. */
+.led-list { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; font-size: 0.62rem; font-weight: 700; }
+.led-list label { position: relative; display: flex; align-items: center; gap: 0.35rem; min-block-size: 0.95rem; white-space: nowrap; }
+.led-list input { position: absolute; inset: 0; margin: 0; opacity: 0; }
+.led-list label::before {
+  content: "";
+  flex: none;
+  inline-size: 0.55rem;
+  block-size: 0.55rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, var(--led-off-hi, #9a9a9a), var(--led-off, #333333) 70%);
+  box-shadow: 0 0 0 1px #000000;
+}
+.led-list label:has(input:checked)::before {
+  background: radial-gradient(circle at 40% 35%, #ffffff 0 15%, var(--led-on, #ff3b2f) 50%, color-mix(in srgb, var(--led-on, #ff3b2f) 50%, #000));
+  box-shadow: 0 0 0 1px #000000, 0 0 5px var(--led-on, #ff3b2f);
+}
+.led-list label:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 1px; }
+.led-list.is-green { --led-on: #3df05a; }
+@media (forced-colors: active) { .led-list label:has(input:checked)::before { background: Highlight; } }
+
+/* --- Channel tag colours: data-tag on a .scribble ---------------------------
+ * The sixteen name-tag colours a large console offers. Each reads a
+ * --tag-<name> token, so a theme can retune them. */
+.scribble[data-tag] { background: var(--_tag); color: var(--_tag-fg, #111111); border-top-color: transparent; text-align: center; }
+.scribble[data-tag] .scribble-num { color: inherit; opacity: 0.75; }
+.scribble[data-tag="black"] { --_tag: var(--tag-black, #111111); --_tag-fg: #ffffff; }
+.scribble[data-tag="dblue"] { --_tag: var(--tag-dblue, #1f3fd0); --_tag-fg: #ffffff; }
+.scribble[data-tag="dgreen"] { --_tag: var(--tag-dgreen, #1e7a2a); --_tag-fg: #ffffff; }
+.scribble[data-tag="flesh"] { --_tag: var(--tag-flesh, #e8b48a); }
+.scribble[data-tag="lblue"] { --_tag: var(--tag-lblue, #4ab4ff); }
+.scribble[data-tag="lgreen"] { --_tag: var(--tag-lgreen, #6be06b); }
+.scribble[data-tag="lpurple"] { --_tag: var(--tag-lpurple, #a99cf0); }
+.scribble[data-tag="lyellow"] { --_tag: var(--tag-lyellow, #f4f0a0); }
+.scribble[data-tag="mint"] { --_tag: var(--tag-mint, #5ad6b8); }
+.scribble[data-tag="orange"] { --_tag: var(--tag-orange, #ff9a2a); }
+.scribble[data-tag="pink"] { --_tag: var(--tag-pink, #ff6ad6); }
+.scribble[data-tag="purple"] { --_tag: var(--tag-purple, #8a2ab8); --_tag-fg: #ffffff; }
+.scribble[data-tag="red"] { --_tag: var(--tag-red, #e0201a); --_tag-fg: #ffffff; }
+.scribble[data-tag="teal"] { --_tag: var(--tag-teal, #108a8a); --_tag-fg: #ffffff; }
+.scribble[data-tag="white"] { --_tag: var(--tag-white, #f2f2f2); }
+.scribble[data-tag="yellow"] { --_tag: var(--tag-yellow, #f2d22e); }
+
+/* --- Assignable panel: page counter, unassigned columns, navigation -------- */
+.assignable-page { position: absolute; inset-block-start: 0.3rem; inset-inline-start: 0.5rem; font-weight: 800; }
+.assignable { position: relative; }
+.assignable:has(> .assignable-page) { padding-inline-start: 2.2rem; }
+.assignable-col.is-off { opacity: 0.35; }
+.assignable-col.is-off :is(input, label) { pointer-events: none; }
+.assignable-nav {
+  display: grid;
+  grid-template-columns: repeat(3, 1.6rem);
+  grid-template-rows: repeat(4, 0.9rem);
+  gap: 0.3rem 0.2rem;
+  align-self: center;
+  justify-self: center;
+}
+.assignable-nav > button {
+  min-inline-size: 0;
+  padding: 0;
+  background: var(--assignable-key-bg, var(--key-bg, var(--surface-2)));
+  border: 1px solid var(--assignable-key-border, var(--key-border, var(--border)));
+  border-radius: 2px;
+}
+.assignable-nav > button:active { background: var(--assignable-key-on, var(--accent)); }
+.assignable-nav > :nth-child(1) { grid-area: 1 / 1 / 2 / 3; inline-size: 1.6rem; }
+.assignable-nav > :nth-child(2) { grid-area: 1 / 2 / 2 / 4; inline-size: 1.6rem; justify-self: end; }
+.assignable-nav > :nth-child(3) { grid-area: 2 / 2; }
+.assignable-nav > :nth-child(4) { grid-area: 3 / 1; }
+.assignable-nav > :nth-child(5) { grid-area: 3 / 3; }
+.assignable-nav > :nth-child(6) { grid-area: 4 / 2; }

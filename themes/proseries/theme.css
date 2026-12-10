@@ -1,0 +1,701 @@
+/* ftl-themes: ProSeries
+ * Theme-Name: ProSeries
+ * Description: A Pro Series live-console touch screen: navy-violet desk, bright blue channel strips, bevelled grey keys and a black title bar with the scene name in yellow.
+ *
+ * Drawn entirely in CSS from references/proseries/ (three owner-supplied
+ * captures). Note on fonts: the console's face is Bitstream Vera Sans Bold;
+ * the stack names it and its free successor DejaVu Sans, then Verdana, and
+ * vendors nothing.
+ *
+ * Everything is bold, small and tight, as on a 15-inch touch screen at
+ * 1024x768: bevelled grey keys with dark text, coloured function keys that
+ * light in their own colour (mute orange-red, solo olive, monitor yellow),
+ * black knobs inside a ring of white ticks, long black fader slots. */
+
+html[data-theme="proseries"] {
+  --motion-leave: power-off;
+  color-scheme: dark;
+  /* --- Palette (sampled, see RESEARCH.md) -------------------------------- */
+  --bg: #2f3868;
+  --surface: #2c4fa8;
+  --surface-2: #232a52;
+  --border: #1a1f3d;
+  --hairline: #3b4782;
+  --text: #ffffff;
+  --muted: #dde2fb;
+  --accent: #f8e88c;
+  --accent-2: #8fb4ff;
+  --danger: #ff6a3d;
+  --success: #57d37a;
+  --warning: #f1c232;
+  --danger-text: #ffe4dc;
+  --success-text: #b4fac6;
+  --warning-text: #fff0b0;
+  --on-accent: #111111;
+  --on-danger: #111111;
+  --on-success: #0b1a10;
+  --radius: 3px;
+  --font: "Bitstream Vera Sans", "DejaVu Sans", Verdana, sans-serif;
+  --font-mono: "Bitstream Vera Sans Mono", "DejaVu Sans Mono", Consolas, monospace;
+  --flare: #f1eb5b;
+  --link: #ffe46b;
+  --focus: #f1eb5b;
+  --focus-ring: 0 0 0 2px #f1eb5b;
+  --ps-scene: #f1eb5b;
+  --mark-bg: #f6e27a;
+  --mark-fg: #111111;
+
+  /* --- Buttons: grey bevels with dark bold text --------------------------- */
+  /* The grey soft-key face, shared by every grey key (flat on touch). */
+  --ps-key-face: linear-gradient(180deg, #ececec, #c4c4c4 48%, #a9a9a9 52%, #bdbdbd);
+  --ps-key-face-hover: linear-gradient(180deg, #ffffff, #d6d6d6 48%, #bcbcbc 52%, #cdcdcd);
+  --btn-bg: var(--ps-key-face);
+  --btn-bg-hover: var(--ps-key-face-hover);
+  --btn-fg: #111111;
+  --btn-border: #2a2a2a;
+  --btn-radius: 3px;
+  --btn-weight: 700;
+  --btn-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 1px 1px rgba(0, 0, 0, 0.5);
+  --btn-padding: 0.35em 0.8em;
+  /* Primary: the blue "store preset / load preset" key, white text, lit a
+     step above the desk so it never sinks into it. */
+  --ps-primary-bg: linear-gradient(180deg, #8399e0, #4a63c0 50%, #3550ae 52%, #4059b6);
+  --ps-primary-fg: #ffffff;
+  --ps-primary-border: #101632;
+  --go-bg: linear-gradient(180deg, #8fe39e, #3faa58 50%, #2a8a43 52%, #349a4d);
+  --go-fg: #06140a;
+  --go-border: #0c3518;
+
+  /* --- Fields: black wells with white text (the scene-name box) ---------- */
+  --input-bg: #07080f;
+  --input-fg: #ffffff;
+  --input-border: #6b77aa;
+  --input-radius: 2px;
+  --label-fg: #dfe4ff;
+  /* Labels are bold mixed case, never uppercase tracked. */
+  --label-transform: none;
+  --label-tracking: 0;
+  --table-head-transform: none;
+  --table-head-tracking: 0;
+
+  /* --- Surfaces: royal-blue panels, navy title bars ---------------------- */
+  /* Panels are the input screen's channel-strip blue (sampled #4379cf
+     to #6290ce, the theme's strip band #3a62b4), graded to a darker foot.
+     The sidebar's #6b77aa lavender is a mid-tone that neither white nor
+     navy text clears 4.5:1 on, so only the header band takes it. */
+  --panel-bg: linear-gradient(180deg, #4a76c6, #3a62b4 0.6rem, #3560ad 4rem, #3157a6);
+  --panel-border: #1a1f3d;
+  --panel-radius: 4px;
+  --panel-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 -1px 0 rgba(0, 0, 0, 0.35), 0 1px 0 rgba(0, 0, 0, 0.5);
+  /* The effects-page sidebar's light lavender section band, flat. */
+  --panel-header-bg: #a4aacb;
+  --panel-header-fg: #14193a;
+  /* Cards are a blue channel-strip block: graded with a light top edge
+     and a dark foot (flat on touch, see the coarse block); muted text in a
+     card lifts to near-white instead of darkening the blue. */
+  --card-bg: linear-gradient(180deg, #5682d2, #3a62b4 0.6rem, #3560ad 4rem, #3157a6);
+  --card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 -1px 0 rgba(0, 0, 0, 0.35), 0 1px 0 rgba(0, 0, 0, 0.5);
+  --card-border: #1d2a5e;
+  /* Tinted list and ranked cards mix a tone into one fill (a gradient
+     cannot be mixed), so they take the strip's flat band. */
+  --list-card-bg: #3a62b4;
+  --ranked-item-bg: #3a62b4;
+  --modal-bg: #3a62b4;
+  --modal-header-bg: linear-gradient(180deg, #4e63b3 0, #2c3d8e 55%, #23327a 100%);
+  --modal-header-fg: #ffffff;
+  --overlay-bg: rgba(8, 10, 26, 0.7);
+  --dropdown-bg: #2a335f;
+  --context-menu-bg: #2a335f;
+  --popover-bg: #2a335f;
+  --tooltip-bg: #000000;
+  --toast-bg: linear-gradient(180deg, #4e63b3, #2c3d8e);
+  /* Alerts are the same blue panel as toasts; only the start bar is lit. */
+  --alert-bg: var(--toast-bg);
+  --alert-fg: #ffffff;
+  /* Toolbars and tinted bands are the strip band, not a deeper royal blue. */
+  --toolbar-bg: #3a62b4;
+  --band-tint-bg: #3a62b4;
+  --toast-fg: #ffffff;
+
+  /* --- Tabs: the patching screen's dark bevelled tabs; the current one is
+     lifted to the panel blue and joins the page below (no underline). */
+  --tab-bg: #0d0f1c;
+  --tab-fg: #c4c8dc;
+  --tab-bg-hover: #1d2448;
+  --tab-bg-active: #3a62b4;
+  --tab-fg-active: #ffffff;
+  --tab-border-active: #6b77aa;
+  --tab-underline-active: #3a62b4;
+  --tab-radius: 5px 5px 0 0;
+
+  /* --- Tables and lists --------------------------------------------------- */
+  --table-head-bg: #1d2448;
+  --table-head-fg: #ffffff;
+  --row-alt-bg: rgba(255, 255, 255, 0.03);
+  --row-selected-bg: #213f94;
+  --row-selected-fg: #ffffff;
+
+  /* --- Console primitives -------------------------------------------------- */
+  --mixer-bg: #1d2448;
+  --mixer-border: #0e1230;
+  --mixer-radius: 0;
+  --mixer-gap: 2px;
+  --strip-bg: linear-gradient(180deg, #2f4fae 0, #3a62b4 30%, #5a82d0 70%, #3256ac 100%);
+  --strip-border: #1d2a5e;
+  --strip-radius: 0;
+  --strip-rule: #2e3c7a;
+  --strip-label-fg: #ffffff;
+  --strip-selected: #f1eb5b;
+  --scribble-bg: #000000;
+  --scribble-fg: #ffffff;
+  --scribble-radius: 2px;
+  /* Keys: a dark face tinted with the key's own colour and an LED
+     segment at the right end; lighting a key lights the LED and makes it
+     glow (see the key rules below). */
+  --key-fg: #ffffff;
+  --key-border: #0b0b10;
+  --key-radius: 3px;
+  --key-mute: #ff2a1a;
+  --key-mute-fg: #111111;
+  --key-solo: #f2d21a;
+  --key-solo-fg: #111111;
+  --key-sel: #ffe82a;
+  --key-sel-fg: #111111;
+  --key-on: #3df05a;
+  --key-on-fg: #111111;
+  /* Knobs: a ribbed black cap with a white pointer and a ring of white
+     scale dots (no value arc; the console has none). */
+  --knob-color: #1b1b1f;
+  --knob-pointer: #ffffff;
+  --knob-border: #000000;
+  --knob-track: rgba(255, 255, 255, 0.85);
+  --knob-arc-width: 4px;
+  --knob-label-fg: #e6eaff;
+  --knob-shadow: 0 3px 4px rgba(0, 0, 0, 0.55);
+  /* Fader: a thin black slot; the cap is the console's black hourglass
+     cap with a grey disc and a centre line (--fader-cap-dot recolours it). */
+  --fader-slot: #050505;
+  --fader-slot-width: 4px;
+  --fader-cap-width: 1.35rem;
+  --fader-cap-height: 2.1rem;
+  --fader-cap-border: #000000;
+  --fader-cap-radius: 46% 46% 46% 46% / 22% 22% 22% 22%;
+  --fader-cap-shadow: 0 3px 4px rgba(0, 0, 0, 0.65);
+  --fader-cap-bg:
+    linear-gradient(#1a1a1a, #1a1a1a) 50% 50% / 86% 2px no-repeat,
+    radial-gradient(circle at 50% 50%, var(--fader-cap-dot, #b4b4b4) 0 27%, #2a2a2a 28% 31%, transparent 32%),
+    radial-gradient(ellipse 60% 10% at 50% 92%, rgba(255, 255, 255, 0.55), transparent 70%),
+    radial-gradient(ellipse 60% 10% at 50% 6%, rgba(255, 255, 255, 0.45), transparent 70%),
+    linear-gradient(90deg, #000 0, #2b2b2b 18%, #0c0c0c 50%, #2b2b2b 82%, #000 100%);
+  --scale-fg: #e6eaff;
+  --meter-track: #050508;
+  --meter-unlit: #10230f;
+  --meter-low: #36d33a;
+  --meter-mid: #e7e32b;
+  --meter-high: #ff2b1c;
+  --meter-border: #000000;
+  --meter-radius: 0;
+  --readout-fg: #f1eb5b;
+  --lamp-on: #ff3b2f;
+  --eq-bg: linear-gradient(180deg, #2f62c6, #1b3f95);
+  --eq-grid: rgba(255, 255, 255, 0.18);
+  --eq-zero: rgba(255, 255, 255, 0.55);
+  --eq-line: #ffffff;
+  --eq-fill: rgba(255, 255, 255, 0.18);
+  --eq-border: #0e1230;
+  --dyn-graph-bg: linear-gradient(180deg, #2244b0, #172f8a);
+  --dyn-graph-grid: rgba(120, 165, 255, 0.55);
+  --dyn-graph-line: #a8c8ff;
+  --dyn-graph-fill: rgba(130, 175, 255, 0.55);
+  --dyn-graph-border: #0d1a55;
+  --dyn-graph-unity: rgba(255, 255, 255, 0);
+  --dyn-graph-threshold: #f6e27a;
+  --dyn-graph-line-off: rgba(255, 255, 255, 0.45);
+  --dyn-graph-fill-off: rgba(140, 190, 255, 0.18);
+
+  /* --- Console group: aux sends, assignable panel, GEQ, patchbay, rack --- */
+  --sends-bg: #0c0c12;
+  --sends-fg: #ffffff;
+  --sends-bar: #d8dde8;
+  --assignable-bg: linear-gradient(180deg, #5560ab, #434d98);
+  --assignable-fg: #ffffff;
+  --assignable-border: #2a3274;
+  --assignable-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+  --assignable-key-bg: linear-gradient(180deg, #4a54a0, #3a438b);
+  --assignable-key-border: #6a74c0;
+  --assignable-key-shadow: inset 0 0 0 2px #2b3274;
+  --assignable-key-on: linear-gradient(180deg, #e9ecff, #b5bce8);
+  --geq-bg: linear-gradient(180deg, #a9a9a9, #8a8a8a);
+  --geq-fg: #111111;
+  --geq-zero: #111111;
+  --geq-group-bg: #9a9a9a;
+  --geq-group-border: #1f2a8a;
+  --geq-group-active: #e6e6e6;
+  --geq-slot: #000000;
+  --patch-device-bg: linear-gradient(180deg, #4f8ad0, #2f62ae);
+  --patch-device-border: #12285e;
+  --patch-device-fg: #ffffff;
+  --patch-name-bg: #000000;
+  --patch-name-fg: #ffffff;
+  --patch-free: linear-gradient(180deg, #f0f0f0, #c8c8c8);
+  --patch-point-border: #333333;
+  --patch-jack: rgba(0, 0, 0, 0.45);
+  --patch-on: linear-gradient(180deg, #8ad35a, #4e9a2a);
+  --patch-aes: linear-gradient(180deg, #ffe46b, #d6b21a);
+  --faceplate-bg: #050505;
+  --faceplate-border: #2a2a2a;
+  --faceplate-display-bg: #000000;
+  --faceplate-display-fg: #e0e0e0;
+  --rack-head-bg: linear-gradient(180deg, #f2f2f2, #c9c9c9);
+  --rack-selected: #ffe33b;
+  --log-bg: #000000;
+  --progress-fill: linear-gradient(180deg, #8fb4ff, #3a62b4);
+  /* Switches are the console's square ON key: a grey key cap in a black
+     slot that lights as the green LED bar when on. */
+  --switch-bg: #07080f;
+  --switch-bg-on: #07080f;
+  --switch-border: #6b77aa;
+  --switch-border-on: #3df05a;
+  --switch-thumb-bg: #c4c4c4;
+  --switch-thumb-bg-on: #3df05a;
+  --switch-thumb-radius: 2px;
+  /* Square and bevelled: tiles and toggles, not pills. */
+  --badge-radius: 2px;
+  --switch-radius: 2px;
+  /* The slider track is the console's black fader slot. */
+  --slider-bg: linear-gradient(180deg, #050505 0 calc(100% - 1px), rgba(255, 255, 255, 0.4) 0);
+  --slider-height: 6px;
+  /* The thumb is the fader cap turned on its side: black hourglass body,
+     grey disc, the centre line across the travel. */
+  --slider-thumb-bg:
+    linear-gradient(#1a1a1a, #1a1a1a) 50% 50% / 2px 86% no-repeat,
+    radial-gradient(circle at 50% 50%, #b4b4b4 0 27%, #2a2a2a 28% 31%, transparent 32%),
+    radial-gradient(ellipse 10% 60% at 92% 50%, rgba(255, 255, 255, 0.55), transparent 70%),
+    radial-gradient(ellipse 10% 60% at 6% 50%, rgba(255, 255, 255, 0.45), transparent 70%),
+    linear-gradient(180deg, #000 0, #2b2b2b 18%, #0c0c0c 50%, #2b2b2b 82%, #000 100%);
+  --slider-thumb-radius: 22% 22% 22% 22% / 46% 46% 46% 46%;
+  --slider-thumb-shadow: var(--fader-cap-shadow);
+  /* Yellow tints over the bright royal-blue panel wash out small text:
+     tinted rows, callouts and chips sit darker than the panel instead. */
+  --notification-unread-bg: rgba(0, 0, 0, 0.2);
+  --callout-bg: rgba(0, 0, 0, 0.22);
+  --btn-clear-bg-hover: rgba(0, 0, 0, 0.25);
+  --btn-clear-bg-active: #2c4fa8;
+  --comment-anchor-bg-active: color-mix(in srgb, #f1c232 30%, #1d2448);
+  --mention-self-bg: color-mix(in srgb, #f1c232 30%, #1d2448);
+  /* Icon keys are square bevels like every other soft key. */
+  --btn-icon-radius: var(--btn-radius);
+  --carousel-arrow-bg: var(--ps-key-face);
+  --carousel-arrow-fg: #111111;
+  /* Chart ticks: small bold labels, not display type (SVG text scales). */
+  --chart-text-size: 8px;
+  /* A saving cell dims less, so its text keeps 4.5:1 on the strip blue. */
+  --pending-opacity: 0.9;
+
+  /* --- Layout: black home bar over the desk, no rail, no status strip ---- */
+  --app-bar-bg: linear-gradient(180deg, #111111, #000000);
+  --app-bar-fg: #ffffff;
+  --app-bar-height: 2.75rem;
+  --app-bar-rule: #6b77aa;
+  --app-bar-rule-width: 2px;
+  --app-bg: #191d36;
+  /* Flat desk behind the scroller (a radial here repaints on scroll). */
+  --app-main-bg: #3d4778;
+  --app-main-padding: 0.6rem;
+  --app-padding: 0;
+  --app-gap: 0;
+  --app-rail-display: none;
+  --app-status-bg: #000000;
+  --app-status-fg: #d3d8f3;
+  --nav-item-fg: #d3d8f3;
+  /* The bar's current item is the two-tone "home" tab: a fixed light grey
+     cap band above the label, white bold text wholly on the navy below.
+     Side and section navs light their current item flat navy. */
+  --nav-item-fg-active: #ffffff;
+  --nav-item-bg-active: #2c3d8e;
+  --ps-tab-cap: 0.4rem;
+  --menubar-item-bg-active: linear-gradient(180deg, #d9dce6 0 var(--ps-tab-cap), #2c3d8e var(--ps-tab-cap));
+  --menubar-item-fg-active: #ffffff;
+  --nav-brand-fg: #ffffff;
+  --app-gutter-art:
+    radial-gradient(1px 1px at 25% 35%, rgba(255, 255, 255, 0.35) 50%, transparent 51%) 0 0 / 9rem 9rem,
+    linear-gradient(180deg, #1d2244, #12152c);
+
+  /* Boot screen: deep-blue sky and a gold wordmark (no logos). */
+  --splash-bg: radial-gradient(60% 50% at 30% 10%, rgba(255, 255, 255, 0.35), transparent 60%), radial-gradient(120% 80% at 50% 120%, #8a8fa6 0 30%, transparent 31%), linear-gradient(180deg, #0b1040, #262c6c 70%, #3a4180);
+  --splash-fg: #ffffff;
+  --splash-title-fg: #ffb11f;
+  --splash-title-size: 2.6rem;
+  --splash-title-weight: 900;
+  --splash-message-fg: #e6e8f5;
+  --splash-art-size: 4rem;
+  --splash-art: conic-gradient(#ffb11f 0 70%, rgba(255, 177, 31, 0.2) 0);
+}
+
+/* Bold everywhere: the console sets every label in the bold face. */
+html[data-theme="proseries"] body { font-weight: 700; font-size: 0.9rem; }
+html[data-theme="proseries"] :is(h1, h2, h3, h4) { font-weight: 700; letter-spacing: -0.01em; line-height: 1.2; }
+html[data-theme="proseries"] :is(h1, h2, h3, h4) + :is(h1, h2, h3, h4) { margin-block-start: 0.4em; }
+
+/* Disclosures are the effects sidebar's section headers: a lavender band
+   with a bold dark heading over a strip-blue body. */
+html[data-theme="proseries"] .accordion-item { border-block-end: 1px solid #1b2550; }
+html[data-theme="proseries"] .accordion-trigger {
+  background: var(--panel-header-bg);
+  color: var(--panel-header-fg);
+  font-weight: 700;
+  padding: 0.45em 0.7em;
+  border-block-end: 1px solid #1b2550;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+html[data-theme="proseries"] .accordion-trigger::after { color: var(--panel-header-fg); }
+html[data-theme="proseries"] .accordion-item[open] > .accordion-panel { background: #3a62b4; padding: 0.6em 0.7em; }
+
+/* A disabled key is the unlit darker grey key (as pagination end stops). */
+html[data-theme="proseries"] :is(.btn:disabled, .btn[aria-disabled="true"]) { opacity: 1; --btn-bg: #7a7a80; --btn-bg-hover: #7a7a80; --btn-fg: #1a1a1a; --btn-border: #2a2a2a; --btn-border-hover: #2a2a2a; --btn-shadow: none; --btn-shadow-hover: none; }
+/* Running text is the one exception: the console has no paragraphs, and
+   long bold lines in a wide face tire the eye. Labels stay bold. */
+html[data-theme="proseries"] :is(.prose, textarea) { font-weight: 400; line-height: 1.5; }
+
+/* Knobs: scale dots outside the cap (white, every 27°), then the cap:
+   a ribbed rim, a domed centre in --knob-color and the pointer line. A
+   page recolours the dome with --knob-color and the rim with
+   --knob-rim; --knob-pointer recolours the line. */
+html[data-theme="proseries"] .knob-dial::before {
+  background: repeating-conic-gradient(from 222deg, var(--knob-track) 0 6deg, transparent 6deg 27deg);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+  clip-path: polygon(0 0, 100% 0, 100% 78%, 50% 50%, 0 78%);
+}
+html[data-theme="proseries"] .knob.is-bipolar .knob-dial::before {
+  background: repeating-conic-gradient(from 222deg, var(--knob-track) 0 6deg, transparent 6deg 27deg);
+}
+html[data-theme="proseries"] .knob-dial::after {
+  background:
+    linear-gradient(var(--knob-pointer), var(--knob-pointer)) 50% 4% / 3px 42% no-repeat,
+    radial-gradient(circle at 40% 34%, var(--knob-hi, rgba(255, 255, 255, 0.4)) 0, transparent 34%),
+    radial-gradient(circle, transparent 0 50%, rgba(0, 0, 0, 0.45) 58%, transparent 61%),
+    radial-gradient(circle, var(--knob-color) 0 58%, transparent 60%),
+    repeating-conic-gradient(var(--knob-rim, #4a4a50) 0 7deg, var(--knob-rim-dark, #121214) 7deg 15deg);
+  border: 1px solid #000000;
+}
+html[data-theme="proseries"] .knob-label { text-transform: none; letter-spacing: 0; font-weight: 700; }
+
+/* Bold mixed-case labels everywhere (core uppercases a few directly). */
+html[data-theme="proseries"] :is(.stat-label, .field-group-title, .table th, .strip-label, .readout-unit) { text-transform: none; letter-spacing: 0; font-weight: 700; }
+html[data-theme="proseries"] :is(.label, .radio-group > legend, .field-hint, .switch-label, .badge) { font-weight: 700; }
+html[data-theme="proseries"] .label { letter-spacing: -0.01em; }
+/* Mixed-case heads are narrower than core's uppercase ones; keep a field
+   in a table cell a full touch target wide. */
+html[data-theme="proseries"] .table td > :is(.input, .select) { min-inline-size: var(--tap-min); }
+
+/* Keys: tinted dark face with the LED at the right end; the label sits
+   left of it. Lit: the LED and a glow in the key's colour. */
+html[data-theme="proseries"] :is(.key, .btn) { text-transform: none; letter-spacing: 0; }
+html[data-theme="proseries"] .key {
+  --_tone: var(--key-lit, #8e8e98);
+  --key-bg: linear-gradient(180deg, color-mix(in srgb, var(--_tone) 45%, #3a3a44) 0, color-mix(in srgb, var(--_tone) 36%, #141418) 55%, color-mix(in srgb, var(--_tone) 28%, #0a0a0c) 100%);
+  --key-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 -1px 0 rgba(0, 0, 0, 0.6), 0 1px 2px rgba(0, 0, 0, 0.6);
+  --key-glow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 0 7px color-mix(in srgb, var(--_tone) 80%, transparent), 0 1px 2px rgba(0, 0, 0, 0.6);
+  justify-content: flex-start;
+  padding-inline: 0.35em 0.95rem;
+  font-size: 0.66rem;
+  font-weight: 800;
+  text-shadow: 0 1px 1px #000000;
+  min-inline-size: 2.4rem;
+}
+html[data-theme="proseries"] .key::after {
+  content: "";
+  position: absolute;
+  inset-block: 3px;
+  inset-inline-end: 3px;
+  inline-size: 0.5rem;
+  border-radius: 2px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--_tone) 40%, #000), color-mix(in srgb, var(--_tone) 22%, #000));
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.6);
+}
+html[data-theme="proseries"] :is(.key:has(input:checked), .key[aria-pressed="true"], .key.is-on) {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--_tone) 70%, #ffffff) 0, color-mix(in srgb, var(--_tone) 62%, #2a2a2a) 50%, color-mix(in srgb, var(--_tone) 48%, #000) 100%);
+  border-color: color-mix(in srgb, var(--_tone) 55%, #000);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+html[data-theme="proseries"] :is(.key:has(input:checked), .key[aria-pressed="true"], .key.is-on)::after {
+  background: radial-gradient(ellipse at 50% 40%, #ffffff 0 18%, var(--_tone) 55%, color-mix(in srgb, var(--_tone) 70%, #000));
+  box-shadow: 0 0 6px var(--_tone), 0 0 2px #ffffff;
+}
+
+/* The home bar: a "home" tab, page title, black scene field. */
+html[data-theme="proseries"] .app-bar { font-size: 1rem; }
+html[data-theme="proseries"] .nav-brand { font-size: 1.35rem; font-weight: 800; display: inline-flex; align-items: center; gap: 0.45rem; }
+/* The round back key before the page title (proseries.html draws its own). */
+html[data-theme="proseries"] .app-bar:not(.ps-bar) .nav-brand::before {
+  content: "\25C0";
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.6rem;
+  block-size: 1.6rem;
+  border-radius: 50%;
+  border: 1px solid #000000;
+  background: radial-gradient(circle at 40% 30%, #8fa4d8, #2c3d8e 70%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  color: #ffffff;
+  font-size: 0.6rem;
+  text-indent: -0.1em;
+  flex: none;
+}
+/* The current section in the bar is the two-tone grey "home" tab. */
+/* Every bar item leaves room for the cap, so hover and current never
+   put the label across the grey band. */
+html[data-theme="proseries"] .app-bar .menubar > li > :is(button, a) {
+  padding-block: calc(var(--ps-tab-cap) + 0.15em) 0.35rem;
+}
+html[data-theme="proseries"] .app-bar .menubar > li > .is-active {
+  background: var(--menubar-item-bg-active);
+  color: #ffffff;
+  border: 1px solid #000000;
+  border-radius: 2px;
+  text-shadow: 0 1px 1px #000000, 0 0 2px #000000;
+}
+/* Fields in the bar are the black scene field with the name in yellow. */
+html[data-theme="proseries"] .app-bar {
+  --input-bg: #000000;
+  --input-fg: var(--ps-scene);
+  --input-border: #3a3a3a;
+  --select-arrow-fg: var(--ps-scene);
+}
+
+/* Modal and window titles: navy bars, bold white, the round close. */
+html[data-theme="proseries"] .modal-header { font-weight: 800; }
+html[data-theme="proseries"] {
+  --btn-close-bg: radial-gradient(circle at 40% 35%, #ffffff, #c8cde6 55%, #6d76a8);
+  --btn-close-glyph: "✕";
+  --btn-close-width: 1.25rem;
+  --btn-close-height: 1.25rem;
+  --btn-close-radius: 50%;
+  /* Dark glyph on the white disc (hover falls back to navy + white). */
+  --btn-close-fg: #14193a;
+  --modal-header-close-fg: #14193a;
+}
+/* Minimise and maximise are square grey soft keys; only close is round. */
+html[data-theme="proseries"] :is(.btn-min, .btn-max) {
+  --btn-close-radius: 2px;
+  --btn-close-bg: var(--ps-key-face);
+  --btn-close-bg-hover: var(--ps-key-face-hover);
+  --btn-close-border-width: 1px;
+  --btn-close-border: #2a2a2a;
+  --btn-close-fg: #111111;
+  --btn-close-fg-hover: #111111;
+  --modal-header-close-fg: #111111;
+}
+html[data-theme="proseries"] .btn-close.is-danger { --btn-close-fg: #9a1e0a; }
+html[data-theme="proseries"] .card { --muted: #eef1ff; }
+/* Text tones on the light lavender header band go dark (the band is the
+   effects sidebar's section head, dark bold text on light). */
+html[data-theme="proseries"] .panel-header {
+  --muted: #262c55;
+  --link: #14193a;
+  --success-text: #0a3a16;
+  --warning-text: #4a3500;
+  --danger-text: #6a1404;
+}
+/* Title, badges and spinners in a header sit apart, never touching. */
+html[data-theme="proseries"] .panel-header { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; }
+
+/* Slider caps: wider along the travel than across it, black rim. */
+html[data-theme="proseries"] .slider::-webkit-slider-thumb { width: 1.4rem; height: 0.95rem; border-color: #000000; }
+html[data-theme="proseries"] .slider::-moz-range-thumb { width: 1.4rem; height: 0.95rem; border-color: #000000; }
+/* A vertical slider is the upright fader: the full cap and a 6px slot
+   centred in the touch-sized box (the slot is drawn, not the box). */
+html[data-theme="proseries"] .slider.is-vertical {
+  --slider-bg: linear-gradient(90deg, transparent calc(50% - 3px), #050505 0 calc(50% + 3px), transparent 0);
+  --slider-thumb-bg: var(--fader-cap-bg);
+  --slider-thumb-radius: var(--fader-cap-radius);
+}
+html[data-theme="proseries"] .slider.is-vertical::-webkit-slider-thumb { width: 0.95rem; height: 1.4rem; }
+html[data-theme="proseries"] .slider.is-vertical::-moz-range-thumb { width: 0.95rem; height: 1.4rem; }
+
+/* Switch thumb: a narrow upright key cap; on, it slides to the far end. */
+html[data-theme="proseries"] .switch-thumb { width: calc((1.4em * var(--density) - 6px) * 0.6); }
+html[data-theme="proseries"] :is(.switch input:checked ~ .switch-track, .switch[aria-checked="true"]) .switch-thumb {
+  margin-inline-start: calc((1.4em * var(--density) - 6px) * 0.4);
+  box-shadow: 0 0 5px #3df05a;
+}
+/* Carousel arrows are square soft keys like every icon key. */
+html[data-theme="proseries"] .carousel-nav > :is(.carousel-prev, .carousel-next) { border-radius: 2px; border: 1px solid #2a2a2a; box-shadow: var(--btn-shadow); }
+html[data-theme="proseries"] .carousel::scroll-button(*) { min-inline-size: 2rem; min-block-size: 2rem; border-radius: 2px; border: 1px solid #2a2a2a; box-shadow: var(--btn-shadow); }
+@media (pointer: fine) { html[data-theme="proseries"] .carousel-nav > :is(.carousel-prev, .carousel-next) { min-width: 2rem; height: 2rem; line-height: 2rem; } }
+/* An end-stop arrow is an unlit key: a darker grey face, not a faded one. */
+html[data-theme="proseries"] .carousel-nav > :is(.carousel-prev, .carousel-next):is(.is-disabled, [aria-disabled="true"]),
+html[data-theme="proseries"] .carousel::scroll-button(*):disabled { opacity: 1; background: #7a7a80; color: #333333; box-shadow: none; }
+
+/* Pagination: every page is a grey soft key; the current one the lit
+   yellow key, an end stop an unlit darker key. */
+html[data-theme="proseries"] { --pagination-item-radius: 2px; --pagination-item-fg-hover: #111111; --pagination-item-bg-hover: var(--ps-key-face-hover); }
+html[data-theme="proseries"] .pagination-item { border-color: #2a2a2a; box-shadow: var(--btn-shadow); }
+@media (pointer: fine) { html[data-theme="proseries"] .pagination-item { min-width: 1.8rem; height: 1.8rem; } }
+html[data-theme="proseries"] .pagination-item:not(.is-active, :has(> input:checked)) { background: var(--ps-key-face); color: #111111; }
+html[data-theme="proseries"] .pagination-item.is-disabled { opacity: 1; background: #7a7a80; color: #333333; box-shadow: none; }
+
+/* Status toasts and alerts keep the blue body and light a thick bar in
+   their colour at the start edge, like a lamp beside the message. */
+html[data-theme="proseries"] :is(.toast-success, .toast-warning, .toast-danger, .alert-info, .alert-success, .alert-warning, .alert-danger) { border-inline-start-width: 0.35rem; }
+html[data-theme="proseries"] :is(.alert-info, .alert-success, .alert-warning, .alert-danger) { border-block-color: #1b2550; border-inline-end-color: #1b2550; }
+
+/* Checkboxes are square grey keys that light yellow with a dark tick. */
+html[data-theme="proseries"] .checkbox[type="checkbox"] {
+  appearance: none;
+  display: inline-grid;
+  border: 1px solid #000000;
+  border-radius: 1px;
+  background: var(--ps-key-face);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+html[data-theme="proseries"] .checkbox[type="checkbox"]:is(:checked, :indeterminate) {
+  background: #f1eb5b no-repeat center / 80% url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3L13 4.5' fill='none' stroke='%23111' stroke-width='2.6'/%3E%3C/svg%3E");
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 0 4px rgba(241, 235, 91, 0.7);
+}
+html[data-theme="proseries"] .checkbox[type="checkbox"]:indeterminate {
+  background-image: linear-gradient(#111111, #111111);
+  background-size: 60% 2px;
+}
+html[data-theme="proseries"] .checkbox[type="checkbox"]:disabled { background: #7a7a80; }
+
+/* The bar's icon keys are the status key: a grey key with a red lamp. */
+html[data-theme="proseries"] .app-bar .btn-icon:not(.is-clear) { position: relative; }
+html[data-theme="proseries"] .app-bar .btn-icon:not(.is-clear)::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 3px;
+  inset-inline-start: 3px;
+  inline-size: 0.4rem;
+  block-size: 0.4rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #ffd0c8 0, var(--lamp-on) 45%, #7a0e06 100%);
+  box-shadow: 0 0 3px var(--lamp-on);
+}
+
+/* Desktop icon labels: a wider cell so the wide bold face breaks between
+   words, not inside them. */
+html[data-theme="proseries"] { --desktop-icon-cell: 7rem; --desktop-icon-font-size: 0.75rem; }
+
+/* Headings stay console-sized: the largest type on the screen is the
+   page title in the black bar. */
+html[data-theme="proseries"] h1 { font-size: 1.5rem; }
+html[data-theme="proseries"] h2 { font-size: 1.2rem; }
+/* Values are small bold sans like the console's readouts; mono stays for
+   timecode and meter figures. */
+html[data-theme="proseries"] .stat-value { font-family: var(--font); font-size: 1.3rem; }
+/* The current tab's top edge catches the light like a strip block. */
+html[data-theme="proseries"] .tab { border-color: #3b4782; border-block-end-color: transparent; }
+html[data-theme="proseries"] .tab.is-active { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4); }
+
+/* Strips keep their dark dividers and the black send block. */
+html[data-theme="proseries"] .strip { border-inline: 1px solid #1a2350; box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.25); }
+
+@container style(--tier: mobile) {
+  html[data-theme="proseries"] .nav-brand { font-size: 1.1rem; flex: none; }
+  html[data-theme="proseries"] .nav-brand { gap: 0.3rem; }
+  html[data-theme="proseries"] .app-bar:not(.ps-bar) .nav-brand::before { inline-size: 1.3rem; block-size: 1.3rem; font-size: 0.5rem; }
+  /* Keep the black bar short on a phone: tighter gaps and smaller nav. */
+  html[data-theme="proseries"] .app-bar { font-size: 0.85rem; gap: 0.25rem 0.5rem; --app-bar-pad-block: 0.3rem; --app-bar-pad-inline: 0.6rem; }
+  html[data-theme="proseries"] .app-bar .menubar > li > :is(button, a) { padding-inline: 0.45em; }
+  /* Two rows at most: brand + a nav that scrolls on one line, then the
+     scene field, search, bell and avatar. */
+  html[data-theme="proseries"] .app-bar { flex-wrap: wrap; row-gap: 0.25rem; }
+  html[data-theme="proseries"] .app-bar > nav { flex: 1 1 0; min-inline-size: 0; overflow-x: auto; scrollbar-width: none; }
+  html[data-theme="proseries"] .app-bar .menubar { flex-wrap: nowrap; }
+  /* The nav fades at its end so a cut-off item reads as "scroll for more". */
+  html[data-theme="proseries"] .app-bar > nav { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 3.5rem), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 3.5rem), transparent); }
+  html[data-theme="proseries"] .app-bar :is(.select, .input) { font-size: 0.8rem; min-block-size: var(--tap-min); padding-block: 0; max-inline-size: 8.5rem; }
+  html[data-theme="proseries"] .app-bar .cluster { flex-wrap: nowrap; gap: 0.35rem; }
+  /* The tools always take row two, so the nav keeps the whole first row. */
+  html[data-theme="proseries"] .app-bar > .cluster.push { flex-basis: 100%; justify-content: flex-end; }
+  html[data-theme="proseries"] .app-bar kbd { display: none; }
+}
+
+/* Primary keys are the navy "store preset / load preset" kind, not the
+   yellow accent. */
+/* Secondary is the grey copy/paste key; tertiary a flat grey key; ghost a
+   key outline. No button is bare text on the desk. */
+html[data-theme="proseries"] .btn-secondary {
+  --btn-bg: var(--ps-key-face);
+  --btn-bg-hover: var(--ps-key-face-hover);
+  --btn-fg: #111111;
+  --btn-border: #2a2a2a;
+  --btn-border-hover: #2a2a2a;
+}
+html[data-theme="proseries"] .btn-tertiary {
+  --btn-bg: #9a9a9a;
+  --btn-bg-hover: #b4b4b4;
+  --btn-fg: #111111;
+  --btn-border: #2a2a2a;
+  --btn-border-hover: #2a2a2a;
+}
+html[data-theme="proseries"] .btn-ghost {
+  --btn-border: #6b77aa;
+  --btn-bg-hover: #6b77aa;
+  --btn-border-hover: #a2a8ca;
+}
+/* A ghost icon button is a grey soft key, not a ring on the desk. */
+html[data-theme="proseries"] .btn-icon.btn-ghost {
+  --btn-bg: var(--ps-key-face);
+  --btn-bg-hover: var(--ps-key-face-hover);
+  --btn-fg: #111111;
+  --btn-border: #2a2a2a;
+  --btn-border-hover: #2a2a2a;
+}
+html[data-theme="proseries"] .btn-primary { --btn-bg: var(--ps-primary-bg); --btn-fg: var(--ps-primary-fg); --btn-border: var(--ps-primary-border); }
+
+/* Channel name colours (data-color on a .scribble): the console's tag
+   palette in place of the six presence colours. */
+html[data-theme="proseries"] {
+  --presence-color-1: #f2d22e;
+  --presence-color-2: #e07ae6;
+  --presence-color-3: #ff7a3d;
+  --presence-color-4: #4a90ff;
+  --presence-color-5: #5fd35f;
+  --presence-color-6: #a0a0a0;
+}
+
+/* Badges are solid lit tiles with dark text, like the console's status
+   flags, not tints mixed into the blue; the neutral one is the grey name
+   tag. */
+html[data-theme="proseries"] { --badge-bg: #c4c4c4; --badge-fg: #111111; }
+html[data-theme="proseries"] .badge-accent { --badge-bg: var(--accent); --badge-fg: #111111; }
+html[data-theme="proseries"] .badge-success { --badge-bg: var(--success); --badge-fg: #0b1a10; }
+html[data-theme="proseries"] .badge-warning { --badge-bg: var(--warning); --badge-fg: #111111; }
+html[data-theme="proseries"] .badge-danger { --badge-bg: var(--danger); --badge-fg: #111111; }
+
+/* Touch screens: one flat fill per key and band, so phone scrolling stays
+   inside the frame budget (the bevel survives as a single inset line). */
+@media (pointer: coarse) {
+  /* Blurred glows and drop shadows go flat (each one repaints per frame). */
+  html[data-theme="proseries"] { --slider-thumb-shadow: 0 1px 0 #000000; --fader-cap-shadow: 0 1px 0 #000000; --knob-shadow: 0 1px 0 #000000; }
+  html[data-theme="proseries"] .app-bar .btn-icon:not(.is-clear)::before,
+  html[data-theme="proseries"] .checkbox[type="checkbox"]:is(:checked, :indeterminate) { box-shadow: none; }
+  html[data-theme="proseries"] .app-bar .menubar > li > .is-active { text-shadow: 0 1px 0 #000000; }
+  html[data-theme="proseries"] {
+    --ps-key-face: #c4c4c4;
+    --ps-key-face-hover: #d6d6d6;
+    --ps-primary-bg: #3b55b8;
+    --go-bg: #3faa58;
+    --btn-shadow: none;
+    --panel-shadow: 0 1px 0 rgba(0, 0, 0, 0.5);
+    --panel-bg: #3a62b4;
+    --card-bg: #3a62b4;
+    --card-shadow: 0 1px 0 rgba(0, 0, 0, 0.5);
+    --modal-header-bg: #2c3d8e;
+    --toast-bg: #2c3d8e;
+    --app-bar-bg: #000000;
+    --progress-fill: #5a86d8;
+  }
+  html[data-theme="proseries"] :is(.tab.is-active, .strip, .accordion-trigger) { box-shadow: none; }
+  html[data-theme="proseries"] .accordion-item[open] > .accordion-panel { background: #3a62b4; }
+  html[data-theme="proseries"] :is(.knob, .fader) { contain: paint; }
+  /* Small bold heads stay legible at phone size. */
+  html[data-theme="proseries"] .table th { font-size: max(0.75rem, 0.78em); }
+  html[data-theme="proseries"] .key {
+    --key-bg: color-mix(in srgb, var(--_tone) 36%, #141418);
+    --key-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  }
+}

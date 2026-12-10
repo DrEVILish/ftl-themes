@@ -1,0 +1,843 @@
+/* --- v5 music and media kit (PLAN.md §19 "Music and media") -------------
+ * Track rows, the playing equaliser glyph, media toggles (shuffle, repeat,
+ * like, mute), the seek scrubber and volume, the now-playing bar and its
+ * mini variant, the waveform scrubber, the album grid and lyrics.
+ * Built on core's .btn/.btn-icon/.btn-ghost, .transport + .btn-go, .badge,
+ * .knob and surfaces.css's .card.has-media. Playlist Lab is the first user.
+ * Docs: docs/components/media.md. Demo: player.html. */
+
+/* ---- Equaliser glyph -----------------------------------------------------
+ * <span class="equaliser" aria-hidden="true"></span>: three bars drawn as
+ * background layers (no child markup). A playing track row draws the same
+ * glyph in its play button. Bars bounce only for users who allow motion;
+ * .is-paused (on the glyph or the row) holds them still. */
+.equaliser,
+.track:is(.is-playing, [aria-current="true"]) > .track-play::before {
+  content: "";
+  display: inline-block;
+  flex: none;
+  inline-size: var(--equaliser-size, 0.9em);
+  block-size: var(--equaliser-size, 0.9em);
+  color: var(--equaliser-color, var(--accent-text, var(--accent)));
+  background:
+    linear-gradient(currentColor 0 0) 0 100% / 24% 45% no-repeat,
+    linear-gradient(currentColor 0 0) 50% 100% / 24% 90% no-repeat,
+    linear-gradient(currentColor 0 0) 100% 100% / 24% 65% no-repeat;
+}
+@keyframes equaliser {
+  0%, 100% { background-size: 24% 45%, 24% 90%, 24% 65%; }
+  25% { background-size: 24% 85%, 24% 40%, 24% 95%; }
+  50% { background-size: 24% 25%, 24% 70%, 24% 35%; }
+  75% { background-size: 24% 70%, 24% 55%, 24% 80%; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .equaliser:not(.is-paused),
+  .track:is(.is-playing, [aria-current="true"]):not(.is-paused) > .track-play::before {
+    animation: equaliser var(--equaliser-speed, 0.9s) ease-in-out infinite;
+  }
+}
+html[data-motion="reduced"] .equaliser,
+html[data-motion="reduced"] .track > .track-play::before { animation: none; }
+
+/* ---- Track rows ------------------------------------------------------------
+ * <ol class="tracklist">
+ *   <li class="track">
+ *     <button class="track-play" aria-label="Play track 1, Night Drive"><span class="track-num">1</span><svg class="icon">…#icon-play</svg></button>
+ *     <img src="art.jpg" alt="">
+ *     <span class="track-main"><span class="track-title">Night Drive</span><span class="track-artist">Lumen Coast</span></span>
+ *     <span class="track-album">Harbour Lights</span>
+ *     <label class="btn btn-ghost btn-icon media-toggle is-like">…</label>
+ *     <time class="track-time" datetime="PT4M3S">4:03</time>
+ *   </li>
+ * </ol>
+ * Every cell but .track-main is optional; rows in one list should carry the
+ * same cells so the columns line up. The play button shows the number at
+ * rest and the play icon on row hover or keyboard focus; on touch the
+ * number is the visible button. */
+.tracklist {
+  container-type: inline-size;
+  display: grid;
+  gap: var(--tracklist-gap, 0);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.track {
+  display: flex;
+  align-items: center;
+  gap: var(--track-gap, var(--space-s));
+  min-inline-size: 0;
+  padding: var(--track-pad, var(--space-2xs) var(--space-xs));
+  border-radius: var(--track-radius, var(--radius));
+  color: var(--track-fg, var(--text));
+}
+@media (hover: hover) {
+  .track:hover { background: var(--track-bg-hover, var(--row-hover-bg, color-mix(in srgb, var(--text) 6%, transparent))); }
+}
+.track:focus-within { background: var(--track-bg-hover, var(--row-hover-bg, color-mix(in srgb, var(--text) 6%, transparent))); }
+.track:is(.is-active, [aria-selected="true"]) {
+  background: var(--track-bg-selected, var(--row-selected-bg, color-mix(in srgb, var(--text) 14%, transparent)));
+  box-shadow: var(--track-selected-marker, var(--row-active-marker, inset 0.25rem 0 0 var(--accent)));
+  color: var(--row-selected-fg, var(--track-fg, var(--text)));
+  /* Secondary text follows the selected foreground, or it can vanish on a
+     strong selection fill (windows95's navy). */
+  --track-meta-fg: var(--row-selected-fg, var(--muted));
+  --track-num-fg: var(--row-selected-fg, var(--muted));
+}
+.track:is(.is-playing, [aria-current="true"]) .track-title {
+  color: var(--track-playing-fg, var(--accent-text, var(--accent)));
+}
+
+.track-play {
+  appearance: none;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--track-num-size, 2em);
+  min-inline-size: var(--tap-min);
+  min-block-size: var(--tap-min);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--track-num-fg, var(--muted));
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  touch-action: manipulation;
+}
+.track-play > *,
+.track-play::before { grid-area: 1 / 1; }
+.track-play > .icon { visibility: hidden; color: var(--track-fg, var(--text)); }
+.track:not(.is-playing, [aria-current="true"]) > .track-play:not(:has(> .track-num)) > .icon { visibility: visible; }
+.track:is(.is-playing, [aria-current="true"]) > .track-play > .track-num { visibility: hidden; }
+.track-play:focus-visible > .icon { visibility: visible; }
+.track-play:focus-visible > .track-num,
+.track-play:focus-visible::before { visibility: hidden; }
+@media (hover: hover) {
+  .track:hover > .track-play > .icon { visibility: visible; }
+  .track:hover > .track-play > .track-num,
+  .track:hover > .track-play::before { visibility: hidden; }
+}
+
+.track > img {
+  flex: none;
+  inline-size: var(--track-art-size, 2.5rem);
+  block-size: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: var(--track-art-radius, var(--radius));
+  background: var(--surface-2);
+}
+.track-main {
+  display: grid;
+  flex: 2 1 0;
+  min-inline-size: 0;
+}
+:is(.track-title, .track-artist, .track-album) {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:is(.track-artist, .track-album, .track-time) { color: var(--track-meta-fg, var(--muted)); }
+/* On a selected row's fill, muted can drop under 4.5:1: follow the row ink. */
+.track:is(.is-active, [aria-selected="true"]) :is(.track-artist, .track-album, .track-time) { color: var(--track-meta-fg-active, var(--row-selected-fg, var(--text))); }
+.track-artist { font-size: 0.875em; }
+.track-album { flex: 1 1 0; font-size: 0.875em; }
+.track-time {
+  flex: none;
+  min-inline-size: 5ch;
+  font-size: 0.875em;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+/* Explicit-content marker: <span class="badge is-explicit" role="img" aria-label="Explicit">E</span> */
+.badge.is-explicit {
+  margin-inline-end: 0.35em;
+  padding: 0 0.3em;
+  font-size: 0.7em;
+  font-weight: 700;
+  line-height: 1.5;
+  vertical-align: 0.1em;
+}
+
+/* Row actions (.btn-ghost: like, more, remove) appear on row hover or
+   focus; a pressed toggle (a liked track) stays. Touch devices can't hover,
+   so they always show. */
+@media (hover: hover) {
+  .track:not(:hover, :focus-within) > .btn-ghost:not([aria-pressed="true"], :has(> input:checked)) { opacity: 0; }
+}
+
+/* Queue rows: a drag handle (the app does the dragging) and the drag and
+   drop states. The dots are the visual; padding makes up the touch target. */
+.track-handle {
+  flex: none;
+  inline-size: 0.75rem;
+  /* Border-box, as apps' resets usually make it: the box is the target, the
+     content box is the 2 x 3 dots. */
+  box-sizing: border-box;
+  block-size: max(var(--tap-min), 1.125rem);
+  padding-block: max(0px, calc((var(--tap-min) - 1.125rem) / 2));
+  background: radial-gradient(circle, currentColor 1.5px, transparent 2px) 0 0 / 0.375rem 0.375rem;
+  background-origin: content-box;
+  background-clip: content-box;
+  color: var(--track-handle-fg, var(--muted));
+  cursor: var(--cursor-grab, grab);
+  touch-action: none;
+}
+.track.is-dragging {
+  background: var(--track-drag-bg, var(--surface-2));
+  box-shadow: var(--track-drag-shadow, 0 0.5rem 1.5rem rgba(0, 0, 0, 0.35));
+  cursor: var(--cursor-grabbing, grabbing);
+}
+.track.is-drop-target { box-shadow: inset 0 var(--track-drop-width, 2px) 0 var(--track-drop-color, var(--accent)); }
+
+@container (max-width: 480px) {
+  .track-album,
+  .track-time { display: none; }
+  .track { gap: var(--track-gap, var(--space-xs)); }
+}
+
+/* ---- Media toggles: shuffle, repeat, like, mute ---------------------------
+ * A state layer on an icon button, so it matches the theme's .btn-ghost:
+ *   <label class="btn btn-ghost btn-icon media-toggle"><input type="checkbox" aria-label="Shuffle"><svg class="icon">…</svg></label>
+ *   <button class="btn btn-ghost btn-icon media-toggle" aria-pressed="true">…</button>
+ * On: accent plus a dot under the icon (never colour alone). .is-like fills
+ * the heart instead. Two icons swap (volume / muted). Repeat off/all/one with
+ * no JS: three radios in a <span>; a click hits the next one (below). The
+ * box never changes width with its state. */
+.media-toggle {
+  position: relative;
+  --btn-fg: var(--media-toggle-fg, var(--muted));
+}
+.media-toggle > input {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  opacity: 0;
+  appearance: none;
+}
+.media-toggle:has(> input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+.media-toggle:is([aria-pressed="true"], :has(> input[type="checkbox"]:checked), :has(> input[type="radio"]:not(:first-of-type):checked)) {
+  --btn-fg: var(--media-toggle-on, var(--accent-text, var(--accent)));
+}
+.media-toggle:is([aria-pressed="true"], :has(> input[type="checkbox"]:checked), :has(> input[type="radio"]:not(:first-of-type):checked))::after {
+  content: var(--_dot, "");
+  position: absolute;
+  inset-block-start: calc(50% + 0.7em);
+  inset-inline-start: 50%;
+  inline-size: 0.25rem;
+  block-size: 0.25rem;
+  margin-inline-start: -0.125rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+.media-toggle > .icon + .icon { display: none; }
+.media-toggle:is([aria-pressed="true"], :has(> input[type="checkbox"]:checked), :has(> input[type="radio"]:not(:first-of-type):checked)) > .icon:has(+ .icon) { display: none; }
+.media-toggle:is([aria-pressed="true"], :has(> input[type="checkbox"]:checked), :has(> input[type="radio"]:not(:first-of-type):checked)) > .icon + .icon { display: inline-block; }
+/* Like: a filled heart in --media-like-on. */
+.media-toggle.is-like:is([aria-pressed="true"], :has(> input:checked)) {
+  --btn-fg: var(--media-like-on, var(--media-toggle-on, var(--accent-text, var(--accent))));
+  --icon-fill: currentColor;
+}
+.media-toggle.is-like { --_dot: none; }
+/* Repeat one: a small "1" at the icon's top-right corner (a theme's own
+   repeat icon may fill the middle). */
+.media-toggle:is(.is-one, :has(> input[type="radio"]:nth-of-type(3):checked))::before {
+  content: var(--media-repeat-one-glyph, "1");
+  position: absolute;
+  inset-block-start: calc(50% - 1.75em);
+  inset-inline-start: calc(50% + 0.55em);
+  font-size: 0.6em;
+  font-weight: 700;
+  line-height: 1;
+}
+/* The no-JS cycle: only the radio after the checked one takes clicks (the
+   first after the last), so each click steps off, all, one, off. Arrow
+   keys move through the group as usual. */
+.media-toggle > input[type="radio"] { pointer-events: none; }
+.media-toggle > input[type="radio"]:checked + input[type="radio"],
+.media-toggle:has(> input[type="radio"]:last-of-type:checked) > input[type="radio"]:first-of-type { pointer-events: auto; }
+
+/* ---- Scrubber and volume ---------------------------------------------------
+ * <div class="scrubber"><time>1:02</time><input type="range" …><time>-3:01</time></div>
+ * <div class="volume"><label class="btn btn-ghost btn-icon media-toggle">…</label><input type="range" …></div>
+ * Real range inputs. The played fill needs no script: the thumb's
+ * border-image paints the track out to both sides (fill before it, track
+ * after it) and the input clips the overflow. */
+:is(.scrubber, .volume) {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-inline-size: 0;
+}
+.volume { gap: var(--space-2xs); }
+.scrubber > time {
+  flex: none;
+  min-inline-size: 4.5ch;
+  color: var(--scrubber-time-fg, var(--muted));
+  font-size: 0.78em;
+  font-variant-numeric: tabular-nums;
+}
+.scrubber > time:first-child { text-align: end; }
+:is(.scrubber, .volume) > input[type="range"] {
+  --_track: var(--scrubber-height, 0.25rem);
+  --_thumb: var(--scrubber-thumb-size, 0.75rem);
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1 1 0;
+  min-inline-size: 0;
+  inline-size: 100%;
+  block-size: max(var(--tap-min), var(--_thumb));
+  margin: 0;
+  background: none;
+  overflow: hidden;
+  touch-action: none;
+}
+.volume > input[type="range"] { flex: 0 1 var(--volume-size, 6rem); }
+:is(.scrubber, .volume) > input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  inline-size: var(--_thumb);
+  block-size: var(--_thumb);
+  border: 0;
+  border-radius: var(--scrubber-thumb-radius, 50%);
+  background: var(--scrubber-thumb, var(--text));
+  border-image: linear-gradient(90deg, var(--scrubber-fill, var(--accent)) 50%, var(--scrubber-track, color-mix(in srgb, var(--text) 25%, transparent)) 0) 0 1 / calc(50% - var(--_track) / 2) 100vw / 0 100vw;
+}
+:is(.scrubber, .volume, .waveform) > input[type="range"]::-moz-range-track { background: none; }
+:is(.scrubber, .volume) > input[type="range"]::-moz-range-thumb {
+  inline-size: var(--_thumb);
+  block-size: var(--_thumb);
+  border: 0;
+  border-radius: var(--scrubber-thumb-radius, 50%);
+  background: var(--scrubber-thumb, var(--text));
+  border-image: linear-gradient(90deg, var(--scrubber-fill, var(--accent)) 50%, var(--scrubber-track, color-mix(in srgb, var(--text) 25%, transparent)) 0) 0 1 / calc(50% - var(--_track) / 2) 100vw / 0 100vw;
+}
+:is(.scrubber, .volume) > input[type="range"]:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+/* The waveform clips its input, so the ring goes on the waveform. */
+.waveform:has(> input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* ---- Waveform scrubber -----------------------------------------------------
+ * <div class="waveform">
+ *   <input type="range" min="0" max="243" value="88" aria-label="Seek" aria-valuetext="1:28 of 4:03">
+ *   <span class="waveform-bars" aria-hidden="true"><i style="--level:.4"></i>…</span>
+ * </div>
+ * The range input underneath paints played and unplayed (the same thumb
+ * trick as .scrubber, full height); the bars on top are windows cut into a
+ * --waveform-bg mask, one <i> per bar with its --level (0–1). The app may
+ * set --hover (0–1, the pointer position) for the hover preview. */
+.waveform {
+  --_h: var(--waveform-height, 3rem);
+  display: grid;
+  min-inline-size: 0;
+  block-size: var(--_h);
+  overflow: hidden;
+  background: var(--waveform-bg, var(--surface-2));
+  border-radius: var(--waveform-radius, var(--radius));
+}
+.scrubber > .waveform { flex: 1 1 0; }
+.waveform > *,
+.waveform::before { grid-area: 1 / 1; }
+.waveform > input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  background: none;
+  overflow: hidden;
+  touch-action: none;
+}
+.waveform > input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  inline-size: var(--waveform-head-width, 2px);
+  block-size: var(--_h);
+  border: 0;
+  background: var(--waveform-head, var(--waveform-played, var(--accent)));
+  /* The paint reaches past both ends however far the waveform is zoomed. */
+  border-image: linear-gradient(90deg, var(--waveform-played, var(--accent)) 50%, var(--waveform-unplayed, var(--muted)) 0) 0 1 / 0 calc(100vw / (var(--zoom-to, 1) - var(--zoom-from, 0))) / 0 calc(100vw / (var(--zoom-to, 1) - var(--zoom-from, 0)));
+}
+.waveform > input[type="range"]::-moz-range-thumb {
+  inline-size: var(--waveform-head-width, 2px);
+  block-size: var(--_h);
+  border: 0;
+  border-radius: 0;
+  background: var(--waveform-head, var(--waveform-played, var(--accent)));
+  border-image: linear-gradient(90deg, var(--waveform-played, var(--accent)) 50%, var(--waveform-unplayed, var(--muted)) 0) 0 1 / 0 calc(100vw / (var(--zoom-to, 1) - var(--zoom-from, 0))) / 0 calc(100vw / (var(--zoom-to, 1) - var(--zoom-from, 0)));
+}
+/* Hover preview: a tint from the start to --hover, under the bar mask. */
+.waveform::before {
+  content: "";
+  order: 1;
+  justify-self: start;
+  inline-size: calc(var(--hover, 0) * 100%);
+  background: var(--waveform-preview, color-mix(in srgb, var(--waveform-played, var(--accent)) 45%, transparent));
+  pointer-events: none;
+}
+.waveform-bars {
+  order: 2;
+  display: flex;
+  pointer-events: none;
+}
+.waveform-bars > * {
+  flex: 1 1 0;
+  box-sizing: border-box;
+  border-block: calc((1 - var(--_l, var(--level, 0.5))) * var(--_h) / 2) solid var(--waveform-bg, var(--surface-2));
+  border-inline-end: var(--waveform-gap, 2px) solid var(--waveform-bg, var(--surface-2));
+}
+/* Variants: bars rising from the bottom edge, or a solid envelope. */
+.waveform.is-bottom .waveform-bars > * {
+  border-block-start-width: calc((1 - var(--_l, var(--level, 0.5))) * var(--_h));
+  border-block-end-width: 0;
+}
+.waveform.is-envelope { --waveform-gap: 0px; }
+/* Loading: a shimmer where the bars will be; disabled: dimmed. */
+.waveform.is-loading .waveform-bars { visibility: hidden; }
+.waveform.is-loading::before {
+  inline-size: 100%;
+  background: linear-gradient(90deg, transparent 30%, color-mix(in srgb, var(--text) 10%, transparent) 50%, transparent 70%) 0 0 / 200% 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .waveform.is-loading::before { animation: waveform-shimmer 1.4s linear infinite; }
+}
+@keyframes waveform-shimmer { to { background-position: -200% 0; } }
+.waveform:has(> input:disabled) { opacity: 0.5; }
+/* .waveform.is-static — display only: the input still paints played and
+   unplayed and the head (hide it with --waveform-head: transparent), but
+   it doesn't seek, so no hover preview and no pointer. */
+.waveform.is-static::before { content: none; }
+.waveform.is-static > input[type="range"] { pointer-events: none; }
+
+/* ---- Waveform regions, markers and hover time -------------------------------
+ * <div class="waveform" data-hover-time="0:41" style="--hover: .68">
+ *   <input type="range" …seek…>
+ *   <span class="waveform-bars" aria-hidden="true">…</span>
+ *   <div class="waveform-region" role="group" aria-label="Chorus" style="--start: .15; --end: .37">
+ *     <input type="range" min="0" max="60" step="0.1" value="9" aria-label="Chorus start">
+ *     <input type="range" min="0" max="60" step="0.1" value="22" aria-label="Chorus end">
+ *     <span class="waveform-region-label">Chorus</span>
+ *   </div>
+ *   <button class="waveform-marker" type="button" style="--at: .66">Intro ends</button>
+ * </div>
+ * A region's two inputs are its edges: both span the whole clip (same min
+ * and max as the seek input, in seconds) so each thumb lines up with the
+ * waveform; --start/--end are the same values as 0–1 fractions (controls.js
+ * keeps them in step and the edges in order). Drag the region's body to
+ * move it (controls.js), unless it is .is-static. A region without inputs is
+ * a fixed highlight. Markers are buttons when they seek, spans otherwise;
+ * .is-end puts the label on the left. data-color="1..6" picks a per-user
+ * colour for a region or marker. --hover and data-hover-time are the
+ * app's (the pointer position as 0–1 and its time as text). */
+.waveform { position: relative; isolation: isolate; }
+.waveform-bars { position: relative; z-index: var(--z-raised); }
+.waveform-region {
+  --_c: var(--user-color, var(--waveform-region, var(--accent)));
+  --_hw: var(--waveform-handle-width, 0.5rem);
+  position: relative;
+  z-index: calc(var(--z-raised) + 1);
+  display: grid;
+  pointer-events: none;
+}
+/* The tint: from the start thumb's centre to the end thumb's centre. */
+.waveform-region::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(var(--_hw) / 2 + var(--start, 0) * (100% - var(--_hw)));
+  inline-size: calc((var(--end, 1) - var(--start, 0)) * (100% - var(--_hw)));
+  background: color-mix(in srgb, var(--_c) var(--waveform-region-alpha, 22%), transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--_c) 55%, transparent);
+  pointer-events: auto;
+  cursor: var(--cursor-grab, grab);
+}
+.waveform-region.is-static::before,
+.waveform-region:not(:has(> input))::before { pointer-events: none; cursor: auto; }
+.waveform-region.is-dragging::before { cursor: var(--cursor-grabbing, grabbing); }
+.waveform-region > input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  grid-area: 1 / 1;
+  position: relative;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  background: none;
+  pointer-events: none;
+  touch-action: none;
+}
+.waveform-region > input[type="range"]::-webkit-slider-runnable-track { background: none; }
+.waveform-region > input[type="range"]::-moz-range-track { background: none; }
+.waveform-region > input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  inline-size: var(--_hw);
+  block-size: var(--_h);
+  border: 0;
+  border-radius: var(--waveform-handle-radius, 2px);
+  background: var(--_c);
+  pointer-events: auto;
+  cursor: var(--cursor-resize-x, ew-resize);
+}
+.waveform-region > input[type="range"]::-moz-range-thumb {
+  inline-size: var(--_hw);
+  block-size: var(--_h);
+  border: 0;
+  border-radius: var(--waveform-handle-radius, 2px);
+  background: var(--_c);
+  pointer-events: auto;
+  cursor: var(--cursor-resize-x, ew-resize);
+}
+.waveform-region > input[type="range"]:focus-visible { outline: none; z-index: var(--z-raised); }
+.waveform-region > input[type="range"]:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--focus); outline-offset: 1px; }
+.waveform-region > input[type="range"]:focus-visible::-moz-range-thumb { outline: 2px solid var(--focus); outline-offset: 1px; }
+@media (any-pointer: coarse) {
+  .waveform-region { --_hw: var(--waveform-handle-width-touch, 1.25rem); }
+}
+.waveform-region-label {
+  position: absolute;
+  inset-block-start: 0.15rem;
+  inset-inline-start: max(calc(var(--_hw) + var(--start, 0) * (100% - var(--_hw)) + 0.15rem), calc(var(--zoom-from, 0) * 100% + 0.15rem));
+  max-inline-size: calc((var(--end, 1) - var(--start, 0)) * (100% - var(--_hw)) - var(--_hw) - 0.3rem);
+  overflow: hidden;
+  padding-inline: 0.25rem;
+  border-radius: var(--radius-sm, 2px);
+  background: var(--_c);
+  color: var(--waveform-region-fg, var(--on-accent));
+  font-size: 0.7rem;
+  line-height: 1.4;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+/* A marker is a chip at the top with its line running down from it. */
+.waveform-marker {
+  --_c: var(--user-color, var(--waveform-marker, var(--warning)));
+  position: absolute;
+  z-index: calc(var(--z-raised) + 1);
+  inset-block-start: 0;
+  inset-inline-start: calc((var(--at, 0) - var(--zoom-from, 0)) / (var(--zoom-to, 1) - var(--zoom-from, 0)) * 100%);
+  margin: 0;
+  padding: 0 0.3rem;
+  border: 0;
+  border-radius: 0 var(--radius-sm, 2px) var(--radius-sm, 2px) 0;
+  background: color-mix(in srgb, var(--_c) 30%, var(--waveform-bg, var(--surface-2)));
+  color: var(--waveform-marker-fg, var(--text));
+  font: 600 0.7rem/1.4 var(--font);
+  white-space: nowrap;
+}
+.waveform-marker::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  block-size: var(--_h);
+  border-inline-start: var(--waveform-marker-width, 2px) solid var(--_c);
+  pointer-events: none;
+}
+.waveform-marker:empty { padding: 0; }
+.waveform-marker.is-end { translate: -100%; border-radius: var(--radius-sm, 2px) 0 0 var(--radius-sm, 2px); }
+.waveform-marker.is-end::before { inset-inline: auto 0; }
+span.waveform-marker { pointer-events: none; }
+/* A seeking marker is a target: at least 24px tall (WCAG 2.5.8). */
+button.waveform-marker:not(:empty) { min-block-size: 24px; }
+button.waveform-marker:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+/* ---- Gain, ghost and fades (#69) -------------------------------------------
+ * --gain (0–1) on a bar scales it: the visible height is --level × --gain,
+ * so the waveform shows what will be heard (a fade's gain at that bar).
+ * .waveform.has-ghost keeps each bar's full --level as a faint ghost behind
+ * the gained bar: the gap between them is what the fade removes.
+ * A .waveform-region.is-fade-in / .is-fade-out draws its tint in the shape
+ * of the fade: data-curve="linear" (default) | "smooth" | "log" | "exp",
+ * the curves smooth = t²(3−2t), log = log10(1+9t), exp = (e^3t−1)/(e^3−1).
+ * A fade region with one input is a draggable fade length: on .is-fade-in
+ * the input is the end (the start stays where the app put it), on
+ * .is-fade-out the start. Markers take data-row="2" (or "3") to sit on a
+ * lower row, so fade chips don't cover time chips. */
+.waveform-bars > * { --_l: calc(var(--level, 0.5) * var(--gain, 1)); }
+.waveform.has-ghost .waveform-bars > * {
+  --_l: var(--level, 0.5);
+  --_ghost: var(--waveform-ghost, color-mix(in srgb, var(--waveform-bg, var(--surface-2)) 72%, transparent));
+  background: linear-gradient(var(--_ghost) 0 calc((1 - var(--gain, 1)) * 50%), transparent 0 calc((1 + var(--gain, 1)) * 50%), var(--_ghost) 0);
+}
+.waveform.is-bottom.has-ghost .waveform-bars > * { background: linear-gradient(var(--_ghost) 0 calc((1 - var(--gain, 1)) * 100%), transparent 0); }
+.waveform-region:is(.is-fade-in, .is-fade-out) {
+  --_c: var(--user-color, var(--waveform-fade, var(--waveform-region, var(--accent))));
+}
+.waveform-region:is(.is-fade-in, .is-fade-out)::before {
+  background: color-mix(in srgb, var(--_c) var(--waveform-fade-alpha, 38%), transparent);
+  box-shadow: none;
+  pointer-events: none;
+}
+.waveform-region.is-fade-in::before { clip-path: polygon(0.00% 50.00%, 6.25% 46.88%, 12.50% 43.75%, 18.75% 40.62%, 25.00% 37.50%, 31.25% 34.38%, 37.50% 31.25%, 43.75% 28.12%, 50.00% 25.00%, 56.25% 21.88%, 62.50% 18.75%, 68.75% 15.62%, 75.00% 12.50%, 81.25% 9.38%, 87.50% 6.25%, 93.75% 3.12%, 100.00% 0.00%, 100.00% 100.00%, 93.75% 96.88%, 87.50% 93.75%, 81.25% 90.62%, 75.00% 87.50%, 68.75% 84.38%, 62.50% 81.25%, 56.25% 78.12%, 50.00% 75.00%, 43.75% 71.88%, 37.50% 68.75%, 31.25% 65.62%, 25.00% 62.50%, 18.75% 59.38%, 12.50% 56.25%, 6.25% 53.12%, 0.00% 50.00%); }
+.waveform.is-bottom > .waveform-region.is-fade-in::before { clip-path: polygon(0.00% 100.00%, 6.25% 93.75%, 12.50% 87.50%, 18.75% 81.25%, 25.00% 75.00%, 31.25% 68.75%, 37.50% 62.50%, 43.75% 56.25%, 50.00% 50.00%, 56.25% 43.75%, 62.50% 37.50%, 68.75% 31.25%, 75.00% 25.00%, 81.25% 18.75%, 87.50% 12.50%, 93.75% 6.25%, 100.00% 0.00%, 100% 100%, 0% 100%); }
+.waveform-region.is-fade-out::before { clip-path: polygon(0.00% 0.00%, 6.25% 3.12%, 12.50% 6.25%, 18.75% 9.38%, 25.00% 12.50%, 31.25% 15.62%, 37.50% 18.75%, 43.75% 21.88%, 50.00% 25.00%, 56.25% 28.12%, 62.50% 31.25%, 68.75% 34.38%, 75.00% 37.50%, 81.25% 40.62%, 87.50% 43.75%, 93.75% 46.88%, 100.00% 50.00%, 100.00% 50.00%, 93.75% 53.12%, 87.50% 56.25%, 81.25% 59.38%, 75.00% 62.50%, 68.75% 65.62%, 62.50% 68.75%, 56.25% 71.88%, 50.00% 75.00%, 43.75% 78.12%, 37.50% 81.25%, 31.25% 84.38%, 25.00% 87.50%, 18.75% 90.62%, 12.50% 93.75%, 6.25% 96.88%, 0.00% 100.00%); }
+.waveform.is-bottom > .waveform-region.is-fade-out::before { clip-path: polygon(0.00% 0.00%, 6.25% 6.25%, 12.50% 12.50%, 18.75% 18.75%, 25.00% 25.00%, 31.25% 31.25%, 37.50% 37.50%, 43.75% 43.75%, 50.00% 50.00%, 56.25% 56.25%, 62.50% 62.50%, 68.75% 68.75%, 75.00% 75.00%, 81.25% 81.25%, 87.50% 87.50%, 93.75% 93.75%, 100.00% 100.00%, 100% 100%, 0% 100%); }
+.waveform-region.is-fade-in[data-curve="smooth"]::before { clip-path: polygon(0.00% 50.00%, 6.25% 49.44%, 12.50% 47.85%, 18.75% 45.39%, 25.00% 42.19%, 31.25% 38.40%, 37.50% 34.18%, 43.75% 29.66%, 50.00% 25.00%, 56.25% 20.34%, 62.50% 15.82%, 68.75% 11.60%, 75.00% 7.81%, 81.25% 4.61%, 87.50% 2.15%, 93.75% 0.56%, 100.00% 0.00%, 100.00% 100.00%, 93.75% 99.44%, 87.50% 97.85%, 81.25% 95.39%, 75.00% 92.19%, 68.75% 88.40%, 62.50% 84.18%, 56.25% 79.66%, 50.00% 75.00%, 43.75% 70.34%, 37.50% 65.82%, 31.25% 61.60%, 25.00% 57.81%, 18.75% 54.61%, 12.50% 52.15%, 6.25% 50.56%, 0.00% 50.00%); }
+.waveform.is-bottom > .waveform-region.is-fade-in[data-curve="smooth"]::before { clip-path: polygon(0.00% 100.00%, 6.25% 98.88%, 12.50% 95.70%, 18.75% 90.77%, 25.00% 84.38%, 31.25% 76.81%, 37.50% 68.36%, 43.75% 59.33%, 50.00% 50.00%, 56.25% 40.67%, 62.50% 31.64%, 68.75% 23.19%, 75.00% 15.62%, 81.25% 9.23%, 87.50% 4.30%, 93.75% 1.12%, 100.00% 0.00%, 100% 100%, 0% 100%); }
+.waveform-region.is-fade-out[data-curve="smooth"]::before { clip-path: polygon(0.00% 0.00%, 6.25% 0.56%, 12.50% 2.15%, 18.75% 4.61%, 25.00% 7.81%, 31.25% 11.60%, 37.50% 15.82%, 43.75% 20.34%, 50.00% 25.00%, 56.25% 29.66%, 62.50% 34.18%, 68.75% 38.40%, 75.00% 42.19%, 81.25% 45.39%, 87.50% 47.85%, 93.75% 49.44%, 100.00% 50.00%, 100.00% 50.00%, 93.75% 50.56%, 87.50% 52.15%, 81.25% 54.61%, 75.00% 57.81%, 68.75% 61.60%, 62.50% 65.82%, 56.25% 70.34%, 50.00% 75.00%, 43.75% 79.66%, 37.50% 84.18%, 31.25% 88.40%, 25.00% 92.19%, 18.75% 95.39%, 12.50% 97.85%, 6.25% 99.44%, 0.00% 100.00%); }
+.waveform.is-bottom > .waveform-region.is-fade-out[data-curve="smooth"]::before { clip-path: polygon(0.00% 0.00%, 6.25% 1.12%, 12.50% 4.30%, 18.75% 9.23%, 25.00% 15.62%, 31.25% 23.19%, 37.50% 31.64%, 43.75% 40.67%, 50.00% 50.00%, 56.25% 59.33%, 62.50% 68.36%, 68.75% 76.81%, 75.00% 84.38%, 81.25% 90.77%, 87.50% 95.70%, 93.75% 98.88%, 100.00% 100.00%, 100% 100%, 0% 100%); }
+.waveform-region.is-fade-in[data-curve="log"]::before { clip-path: polygon(0.00% 50.00%, 6.25% 40.31%, 12.50% 33.63%, 18.75% 28.53%, 25.00% 24.41%, 31.25% 20.94%, 37.50% 17.95%, 43.75% 15.32%, 50.00% 12.98%, 56.25% 10.87%, 62.50% 8.94%, 68.75% 7.17%, 75.00% 5.53%, 81.25% 4.01%, 87.50% 2.59%, 93.75% 1.26%, 100.00% 0.00%, 100.00% 100.00%, 93.75% 98.74%, 87.50% 97.41%, 81.25% 95.99%, 75.00% 94.47%, 68.75% 92.83%, 62.50% 91.06%, 56.25% 89.13%, 50.00% 87.02%, 43.75% 84.68%, 37.50% 82.05%, 31.25% 79.06%, 25.00% 75.59%, 18.75% 71.47%, 12.50% 66.37%, 6.25% 59.69%, 0.00% 50.00%); }
+.waveform.is-bottom > .waveform-region.is-fade-in[data-curve="log"]::before { clip-path: polygon(0.00% 100.00%, 6.25% 80.62%, 12.50% 67.26%, 18.75% 57.07%, 25.00% 48.81%, 31.25% 41.88%, 37.50% 35.90%, 43.75% 30.65%, 50.00% 25.96%, 56.25% 21.73%, 62.50% 17.88%, 68.75% 14.34%, 75.00% 11.07%, 81.25% 8.03%, 87.50% 5.18%, 93.75% 2.51%, 100.00% 0.00%, 100% 100%, 0% 100%); }
+.waveform-region.is-fade-out[data-curve="log"]::before { clip-path: polygon(0.00% 0.00%, 6.25% 1.26%, 12.50% 2.59%, 18.75% 4.01%, 25.00% 5.53%, 31.25% 7.17%, 37.50% 8.94%, 43.75% 10.87%, 50.00% 12.98%, 56.25% 15.32%, 62.50% 17.95%, 68.75% 20.94%, 75.00% 24.41%, 81.25% 28.53%, 87.50% 33.63%, 93.75% 40.31%, 100.00% 50.00%, 100.00% 50.00%, 93.75% 59.69%, 87.50% 66.37%, 81.25% 71.47%, 75.00% 75.59%, 68.75% 79.06%, 62.50% 82.05%, 56.25% 84.68%, 50.00% 87.02%, 43.75% 89.13%, 37.50% 91.06%, 31.25% 92.83%, 25.00% 94.47%, 18.75% 95.99%, 12.50% 97.41%, 6.25% 98.74%, 0.00% 100.00%); }
+.waveform.is-bottom > .waveform-region.is-fade-out[data-curve="log"]::before { clip-path: polygon(0.00% 0.00%, 6.25% 2.51%, 12.50% 5.18%, 18.75% 8.03%, 25.00% 11.07%, 31.25% 14.34%, 37.50% 17.88%, 43.75% 21.73%, 50.00% 25.96%, 56.25% 30.65%, 62.50% 35.90%, 68.75% 41.88%, 75.00% 48.81%, 81.25% 57.07%, 87.50% 67.26%, 93.75% 80.62%, 100.00% 100.00%, 100% 100%, 0% 100%); }
+.waveform-region.is-fade-in[data-curve="exp"]::before { clip-path: polygon(0.00% 50.00%, 6.25% 49.46%, 12.50% 48.81%, 18.75% 48.02%, 25.00% 47.07%, 31.25% 45.93%, 37.50% 44.55%, 43.75% 42.89%, 50.00% 40.88%, 56.25% 38.46%, 62.50% 35.54%, 68.75% 32.01%, 75.00% 27.76%, 81.25% 22.64%, 87.50% 16.45%, 93.75% 9.00%, 100.00% 0.00%, 100.00% 100.00%, 93.75% 91.00%, 87.50% 83.55%, 81.25% 77.36%, 75.00% 72.24%, 68.75% 67.99%, 62.50% 64.46%, 56.25% 61.54%, 50.00% 59.12%, 43.75% 57.11%, 37.50% 55.45%, 31.25% 54.07%, 25.00% 52.93%, 18.75% 51.98%, 12.50% 51.19%, 6.25% 50.54%, 0.00% 50.00%); }
+.waveform.is-bottom > .waveform-region.is-fade-in[data-curve="exp"]::before { clip-path: polygon(0.00% 100.00%, 6.25% 98.92%, 12.50% 97.62%, 18.75% 96.04%, 25.00% 94.15%, 31.25% 91.86%, 37.50% 89.10%, 43.75% 85.77%, 50.00% 81.76%, 56.25% 76.91%, 62.50% 71.07%, 68.75% 64.03%, 75.00% 55.53%, 81.25% 45.28%, 87.50% 32.91%, 93.75% 17.99%, 100.00% 0.00%, 100% 100%, 0% 100%); }
+.waveform-region.is-fade-out[data-curve="exp"]::before { clip-path: polygon(0.00% 0.00%, 6.25% 9.00%, 12.50% 16.45%, 18.75% 22.64%, 25.00% 27.76%, 31.25% 32.01%, 37.50% 35.54%, 43.75% 38.46%, 50.00% 40.88%, 56.25% 42.89%, 62.50% 44.55%, 68.75% 45.93%, 75.00% 47.07%, 81.25% 48.02%, 87.50% 48.81%, 93.75% 49.46%, 100.00% 50.00%, 100.00% 50.00%, 93.75% 50.54%, 87.50% 51.19%, 81.25% 51.98%, 75.00% 52.93%, 68.75% 54.07%, 62.50% 55.45%, 56.25% 57.11%, 50.00% 59.12%, 43.75% 61.54%, 37.50% 64.46%, 31.25% 67.99%, 25.00% 72.24%, 18.75% 77.36%, 12.50% 83.55%, 6.25% 91.00%, 0.00% 100.00%); }
+.waveform.is-bottom > .waveform-region.is-fade-out[data-curve="exp"]::before { clip-path: polygon(0.00% 0.00%, 6.25% 17.99%, 12.50% 32.91%, 18.75% 45.28%, 25.00% 55.53%, 31.25% 64.03%, 37.50% 71.07%, 43.75% 76.91%, 50.00% 81.76%, 56.25% 85.77%, 62.50% 89.10%, 68.75% 91.86%, 75.00% 94.15%, 81.25% 96.04%, 87.50% 97.62%, 93.75% 98.92%, 100.00% 100.00%, 100% 100%, 0% 100%); }
+.waveform-marker[data-row="2"] { --_row: 1; }
+.waveform-marker[data-row="3"] { --_row: 2; }
+.waveform-marker[data-row] { inset-block-start: calc(var(--_row) * var(--waveform-marker-row, 1.1rem)); }
+.waveform-marker[data-row]::before { inset-block-start: calc(var(--_row) * var(--waveform-marker-row, 1.1rem) * -1); }
+/* ---- Zoom: a window onto part of the clip (#70) -----------------------------
+ * <div class="waveform" id="wf" style="--zoom-from:.2; --zoom-to:.35">…</div>
+ * <div class="waveform-ruler" data-for="wf"></div>
+ * <div class="waveform-zoom btn-group" data-for="wf"><button data-zoom="in">…
+ * --zoom-from / --zoom-to are the visible part as 0–1 of the clip. The seek
+ * input, the regions and the bars are stretched to the whole clip at that
+ * scale and slid left, so every input keeps its full min, max and value
+ * (the browser never clamps one) and region dragging still works. Markers
+ * map --at into the window. controls.js drives the window (buttons, wheel
+ * pan, box zoom, the overview), marks regions running out of view
+ * (.is-before / .is-after: an arrow at that side) and fills the ruler.
+ * Bars swapped for finer data covering only the window take .is-window. */
+@property --zoom-from { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --zoom-to { syntax: "<number>"; inherits: true; initial-value: 1; }
+.waveform > :is(input[type="range"], .waveform-region, .waveform-bars:not(.is-window)) {
+  justify-self: start;
+  inline-size: calc(100% / (var(--zoom-to) - var(--zoom-from)));
+  margin-inline-start: calc(-100% * var(--zoom-from) / (var(--zoom-to) - var(--zoom-from)));
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="reduced"], [data-motion="none"]) .waveform { transition: --zoom-from 0.2s ease, --zoom-to 0.2s ease; }
+}
+.waveform-region.is-before { --_arrow-start: var(--_c); }
+.waveform-region.is-after { --_arrow-end: var(--_c); }
+.waveform-region:is(.is-before, .is-after)::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(var(--zoom-from) * 100%);
+  inline-size: calc((var(--zoom-to) - var(--zoom-from)) * 100%);
+  background:
+    conic-gradient(from 45deg at 0 50%, var(--_arrow-start, transparent) 0 90deg, transparent 0) 0 50% / 0.55rem 1.1rem no-repeat,
+    conic-gradient(from 225deg at 100% 50%, var(--_arrow-end, transparent) 0 90deg, transparent 0) 100% 50% / 0.55rem 1.1rem no-repeat;
+  pointer-events: none;
+}
+.waveform.is-zoom-select { cursor: crosshair; }
+.waveform.is-zoom-select > * { pointer-events: none; }
+.waveform.is-zoom-select::before {
+  position: relative;
+  z-index: calc(var(--z-raised) + 3);
+  margin-inline-start: calc(var(--select-a, 0) * 100%);
+  inline-size: calc((var(--select-b, 0) - var(--select-a, 0)) * 100%);
+  background: color-mix(in srgb, var(--waveform-select, var(--accent)) 30%, transparent);
+  box-shadow: inset 0 0 0 1px var(--waveform-select, var(--accent));
+}
+.waveform-ruler {
+  position: relative;
+  block-size: 1.3em;
+  overflow: hidden;
+  border-block-start: 1px solid var(--waveform-ruler-rule, var(--hairline));
+  color: var(--waveform-ruler-fg, var(--muted));
+  font: 0.7rem/1 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.waveform-ruler > span { position: absolute; inset-block-start: 0; inset-inline-start: calc(var(--at, 0) * 100%); padding-block-start: 0.35em; translate: calc(var(--at, 0) * -100%) 0; white-space: nowrap; }
+.waveform-ruler > span::before { content: ""; position: absolute; inset-block-start: 0; inset-inline-start: calc(var(--at, 0) * 100%); block-size: 0.25em; border-inline-start: 1px solid currentColor; }
+/* The overview: the whole clip, small, with the window as a draggable region. */
+/* No seek input underneath, so the bars show the unplayed colour. */
+.waveform-overview { --waveform-height: var(--waveform-overview-height, max(1.6rem, 24px)); background: var(--waveform-unplayed, var(--muted)); }
+.waveform-overview .waveform-window { --waveform-region-alpha: 30%; --_hw: var(--waveform-handle-width, 0.4rem); }
+/* Hover time: a chip at the pointer, text from the app. */
+.waveform[data-hover-time]::after {
+  content: attr(data-hover-time);
+  position: absolute;
+  z-index: calc(var(--z-raised) + 2);
+  inset-block-end: 0.15rem;
+  inset-inline-start: clamp(0px, calc(var(--hover, 0) * 100% - 1.5rem), calc(100% - 3rem));
+  padding: 0 0.3rem;
+  border-radius: var(--radius-sm, 2px);
+  background: var(--text);
+  color: var(--bg);
+  font: 0.7rem/1.4 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+/* Forced colours drop the painted track: fall back to the native slider. */
+@media (forced-colors: active) {
+  :is(.scrubber, .volume, .waveform) > input[type="range"] { appearance: auto; overflow: visible; }
+  .waveform-region::before { background: none; box-shadow: inset 0 0 0 2px Highlight; }
+  .waveform-region > input[type="range"]::-webkit-slider-thumb { forced-color-adjust: none; background: Highlight; }
+  .waveform-region > input[type="range"]::-moz-range-thumb { forced-color-adjust: none; background: Highlight; }
+  .waveform-marker::before { border-color: CanvasText; }
+}
+
+/* ---- Now-playing bar ---------------------------------------------------------
+ * <footer class="now-playing" aria-label="Now playing">
+ *   <img src="art.jpg" alt="">
+ *   <span class="track-main"><span class="track-title">…</span><span class="track-artist">…</span></span>
+ *   <label class="btn btn-ghost btn-icon media-toggle is-like">…</label>
+ *   <div class="transport" role="group" aria-label="Playback">shuffle, previous, .btn-go play, next, repeat</div>
+ *   <div class="scrubber">…</div>
+ *   <div class="now-playing-extras">queue, lyrics, <div class="volume">…</div></div>
+ * </footer>
+ * Desktop: art and title | transport over the scrubber | extras. Tablet: the
+ * scrubber takes its own row and the extras (volume, queue…) hide. Mobile and .is-mini: art, title, like and play/next only. As a
+ * direct child of .app it takes the shell's status slot and sticks to the
+ * bottom of the screen, clear of the home indicator; on a phone .app-main
+ * scrolls above it instead. */
+.now-playing {
+  --_areas: "art meta like transport extras" "art meta like progress extras";
+  --_cols: auto minmax(0, 1fr) auto minmax(0, 2fr) minmax(0, 1fr);
+  display: grid;
+  grid-template-areas: var(--_areas);
+  grid-template-columns: var(--_cols);
+  align-items: center;
+  gap: 0 var(--now-playing-gap, var(--space-s));
+  min-inline-size: 0;
+  padding: var(--now-playing-pad-block, var(--space-xs)) var(--now-playing-pad-inline, var(--space-m));
+  background: var(--now-playing-bg, var(--surface));
+  color: var(--now-playing-fg, var(--text));
+  border-block-start: var(--now-playing-rule-width, 1px) solid var(--now-playing-rule, var(--border));
+  box-shadow: var(--now-playing-shadow, none);
+}
+.now-playing > img {
+  grid-area: art;
+  inline-size: var(--now-playing-art-size, 3.5rem);
+  block-size: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: var(--now-playing-art-radius, var(--radius));
+  background: var(--surface-2);
+}
+.now-playing > .track-main { grid-area: meta; }
+.now-playing > .media-toggle { grid-area: like; }
+.now-playing > .transport {
+  grid-area: transport;
+  justify-content: center;
+  gap: var(--space-2xs);
+  --transport-bg: transparent;
+  --transport-border: transparent;
+  --transport-edge: transparent;
+  --transport-shadow: none;
+  --transport-padding: 0;
+}
+.now-playing > .transport > :not(.btn-go, .btn-go + *) { display: var(--_np-secondary, inline-flex); }
+.now-playing > .scrubber { grid-area: progress; }
+.now-playing-extras {
+  grid-area: extras;
+  display: var(--_np-extras, flex);
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2xs);
+  min-inline-size: 0;
+}
+.app > .now-playing {
+  grid-area: status;
+  position: sticky;
+  inset-block-end: 0;
+  z-index: var(--z-sticky);
+  padding-block-end: calc(var(--now-playing-pad-block, var(--space-xs)) + env(safe-area-inset-bottom, 0px));
+  padding-inline: max(var(--now-playing-pad-inline, var(--space-m)), env(safe-area-inset-left, 0px)) max(var(--now-playing-pad-inline, var(--space-m)), env(safe-area-inset-right, 0px));
+}
+@media (max-width: 900px) {
+  /* Tablets have hardware volume keys: the extras go, so the full
+     transport and a readable title fit down to 481px. */
+  .now-playing {
+    --_areas: "art meta like transport" "progress progress progress progress";
+    --_cols: auto minmax(0, 1fr) auto auto;
+    --_np-extras: none;
+  }
+}
+@media (max-width: 480px) {
+  .now-playing {
+    --_areas: "art meta like transport" "progress progress progress progress";
+    --_cols: auto minmax(0, 1fr) auto auto;
+    --_np-secondary: none;
+    --_np-extras: none;
+  }
+  /* On a phone the docked bar is a big share of the screen, so the shell
+     holds the screen height and .app-main scrolls above the bar: no row
+     ever sits under it. */
+  .app:has(> .now-playing) { block-size: 100dvh; }
+  .app:has(> .now-playing) > .app-main { overflow-y: auto; overscroll-behavior: contain; }
+}
+/* Mini player: the mobile layout at any width, as a card. */
+.now-playing.is-mini {
+  --_areas: "art meta like transport" "progress progress progress progress";
+  --_cols: auto minmax(0, 1fr) auto auto;
+  --_np-secondary: none;
+  --_np-extras: none;
+  max-inline-size: var(--now-playing-mini-max, 24rem);
+  border: var(--now-playing-rule-width, 1px) solid var(--now-playing-rule, var(--border));
+  border-radius: var(--now-playing-mini-radius, var(--radius));
+  box-shadow: var(--now-playing-mini-shadow, var(--panel-shadow, none));
+  --now-playing-art-size: 2.75rem;
+}
+
+/* ---- Album grid ------------------------------------------------------------
+ * <ul class="album-grid"><li><article class="card has-media">
+ *   <div class="card-media"><img src="…" alt=""><button class="btn btn-go btn-icon card-play" aria-label="Play Harbour Lights">…</button></div>
+ *   <div class="card-body"><a class="stretched-link" href="…">Harbour Lights</a><span class="text-muted">Lumen Coast · 2024</span></div>
+ * </article></li></ul>
+ * Square art (surfaces.css's image card). .card-play sits on the art, above
+ * the stretched link; it shows on hover or focus, always on touch and on a
+ * playing album (.is-playing). */
+.album-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--album-min, 9.5rem)), 1fr));
+  gap: var(--album-gap, var(--space-m));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.album-grid > li { display: grid; min-inline-size: 0; }
+.album-grid .card.has-media { --card-media-ratio: 1; }
+.card-media:has(> .card-play) { position: relative; }
+.card-play {
+  position: absolute;
+  inset-block-end: var(--space-xs);
+  inset-inline-end: var(--space-xs);
+  z-index: var(--z-raised);
+  --btn-bg: var(--card-play-bg, var(--accent));
+  --btn-fg: var(--card-play-fg, var(--on-accent));
+  --btn-bg-hover: var(--card-play-bg, var(--accent));
+  --btn-shadow: var(--card-play-shadow, 0 0.25rem 0.75rem rgba(0, 0, 0, 0.4));
+}
+@media (hover: hover) {
+  .card:not(:hover, :focus-within, .is-playing) .card-play { opacity: 0; }
+}
+
+/* ---- Lyrics ----------------------------------------------------------------
+ * <ol class="lyrics"><li>…</li><li aria-current="true">…</li><li></li>…</ol>
+ * The current line (aria-current) is full strength with a marker; an empty
+ * <li> is an instrumental gap. The app scrolls the current line into view;
+ * scroll-margin keeps it off the edge. */
+.lyrics {
+  display: grid;
+  gap: var(--lyrics-gap, var(--space-2xs));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--lyrics-fg, var(--muted));
+  font-size: var(--lyrics-size, 1.375rem);
+  font-weight: var(--lyrics-weight, 700);
+  line-height: 1.3;
+}
+.lyrics > li {
+  padding: var(--space-2xs) var(--space-s);
+  border-radius: var(--radius);
+  scroll-margin-block: var(--lyrics-scroll-margin, 35%);
+  overflow-wrap: anywhere;
+}
+.lyrics > li:empty::before { content: var(--lyrics-gap-glyph, "\266A  \266A  \266A"); white-space: pre; }
+.lyrics > [aria-current="true"] {
+  color: var(--lyrics-current-fg, var(--text));
+  box-shadow: var(--lyrics-current-marker, inset 0.25rem 0 0 var(--accent));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lyrics > li { transition: color 0.3s ease, box-shadow 0.3s ease; }
+}

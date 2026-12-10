@@ -1,0 +1,996 @@
+/* ftl-themes: Cassette Futurism
+ * Theme-Name: Cassette Futurism
+ * Description: The 1970s-80s imagined future as chunky hardware: beige moulded-plastic housings, dark recessed windows with seven-segment and vacuum-fluorescent numerals, colour-coded square keycaps, bat-handle toggle switches, yellow/orange/red/brown racing stripes, ribbed vents and Dymo-tape labels.
+ *
+ * Fonts: the readout numerals use DSEG7 Classic Bold Italic (keshikan, SIL
+ * OFL 1.1, vendored in assets/fonts/ with its licence),
+ * restricted by unicode-range to digits and clock punctuation so letters in
+ * a readout fall through to the mono stack instead of rendering as
+ * garbled segments. The mono stack uses the repo's already-vendored Share
+ * Tech Mono (assets/fonts/, OFL). The UI face is the Helvetica/Univers
+ * silk-screen voice from the system, with the metric-compatible Arimo /
+ * Liberation Sans and Arial as fallbacks (every platform has one of them).
+ *
+ * Signature rules: beige is the housing, dark glass is only ever a
+ * recessed window (readouts, inputs, meters, status strip). The four-colour
+ * stripe (yellow, orange, red, brown) is trim on the shell and h1 only.
+ * .switch is a chrome bat-handle toggle on a slotted plate, never a pill.
+ */
+
+@font-face {
+  font-family: "CF Seg7";
+  src: url("assets/fonts/DSEG7Classic-BoldItalic.woff2") format("woff2");
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0030-0039, U+002D, U+002E, U+003A, U+0020;
+}
+@font-face {
+  font-family: "Share Tech Mono";
+  src: url("assets/fonts/ShareTechMono-Regular.woff2") format("woff2");
+  font-display: swap;
+}
+
+html[data-theme="cassette-futurism"] {
+  --motion-leave: power-off;
+  /* Core VFD panels glow the same teal as every readout window here;
+     .is-amber stays available as the explicit modifier. */
+  --vfd-ink: var(--cf-vfd);
+  color-scheme: light;
+  --bg: #d3c9b3;           /* beige ABS housing (PET 2001 / TEAC side panels) */
+  --surface: #efe9dc;      /* off-white front panel */
+  --surface-2: #e3dbc9;    /* moulded recess */
+  --border: #7d725e;
+  --hairline: #c8bea9;
+  --text: #221c15;
+  --muted: #574d3f;
+  --accent: #cc5a0a;       /* TR-808 orange keycap, one step darker so it reads as a line on beige */
+  --accent-2: #7a3f1d;     /* chocolate brown trim */
+  --danger: #c0200d;       /* TR-808 red keycap, darkened for white legend */
+  --success: #2c7a30;      /* green "power" LED */
+  --warning: #e8b500;      /* TR-808 yellow keycap */
+  --accent-text: #8a3a00;
+  --danger-text: #a51a0a;
+  --success-text: #1f5c25;
+  --warning-text: #6b4b00;
+  --link: #8f3b00;
+  --on-accent: #000000;
+  --on-danger: #ffffff;
+  --on-success: #ffffff;
+  --radius: 3px;
+  --font: "Helvetica Neue", Helvetica, "Nimbus Sans", Univers, Arimo, "Liberation Sans", Arial, sans-serif;
+  --font-mono: "Share Tech Mono", "IBM Plex Mono", "DejaVu Sans Mono", Consolas, monospace;
+  --flare: #6fe8d6;        /* vacuum-fluorescent cyan: only inside dark windows */
+  --focus: #1f6fd1;        /* a cool blue ring reads on beige, orange and the dark glass */
+  --focus-ring: 0 0 0 4px rgba(31, 111, 209, 0.25);
+
+  /* Hardware palette hooks */
+  --cf-window: #17140f;    /* smoked acrylic / CRT glass */
+  --cf-window-edge: #4a4034;
+  --cf-vfd: #6fe8d6;
+  --cf-vfd-glow: rgba(111, 232, 214, 0.55);
+  --cf-led: #ff3b24;
+  --cf-led-green: #62e05a;
+  --cf-led-amber: #ffb21a;
+  --cf-yellow: #e8b500;
+  --cf-orange: #e2670f;
+  --cf-red: #c0200d;
+  --cf-brown: #6b3a1e;
+  --cf-choc: #2a221c;      /* dark top deck (TR-808, Atari 2600) */
+  --cf-tape: #1c1a19;      /* black Dymo tape */
+  --cf-chrome: radial-gradient(circle at 35% 30%, #ffffff 0, #d7d7d2 30%, #8a8a84 70%, #4c4c48 100%);
+  --cf-stripes: linear-gradient(90deg,
+      var(--cf-yellow) 0 25%, var(--cf-orange) 25% 50%,
+      var(--cf-red) 50% 75%, var(--cf-brown) 75% 100%);
+  --cf-stripes-h: linear-gradient(180deg,
+      var(--cf-yellow) 0 25%, var(--cf-orange) 25% 50%,
+      var(--cf-red) 50% 75%, var(--cf-brown) 75% 100%);
+  --cf-vent: repeating-linear-gradient(90deg, var(--cf-choc) 0 3px, #fffdf7 3px 4px, transparent 4px 7px);
+
+  --density: 1.05;
+  --icon-stroke-width: 2.1;
+  --label-transform: uppercase;
+  --label-tracking: 0.09em;
+
+  /* Buttons: sculpted square keycaps with a moulded skirt. */
+  --btn-bg: linear-gradient(180deg, #f8f4ea 0%, #e9e1d0 60%, #d9d0bc 100%);
+  --btn-bg-hover: linear-gradient(180deg, #fffaf0 0%, #efe7d6 60%, #e0d7c3 100%);
+  --btn-fg: var(--text);
+  --btn-border: #4f4538;
+  --btn-border-hover: #2a221c;
+  --btn-border-width: 1px;
+  --btn-radius: 3px;
+  --btn-weight: 700;
+  --btn-transform: uppercase;
+  --btn-tracking: 0.08em;
+  --btn-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), inset 0 -4px 0 rgba(0, 0, 0, 0.16), 0 2px 0 #4f4538;
+  --btn-shadow-hover: inset 0 1px 0 rgba(255, 255, 255, 0.7), inset 0 -4px 0 rgba(0, 0, 0, 0.16), 0 2px 0 #2a221c;
+  --btn-padding: calc(0.55em * var(--density)) calc(1.15em * var(--density));
+
+  /* GO: the big yellow START/STOP key. */
+  --go-bg: var(--cf-yellow);
+  --go-bg-hover: #f2c418;
+  --go-fg: #1a1408;
+  --go-border: #4f4538;
+  --go-border-width: 2px;
+  --go-radius: 4px;
+  --go-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45), inset 0 -6px 0 rgba(0, 0, 0, 0.16), 0 3px 0 #4f4538;
+  --go-shadow-hover: inset 0 2px 0 rgba(255, 255, 255, 0.55), inset 0 -6px 0 rgba(0, 0, 0, 0.16), 0 3px 0 #2a221c;
+
+  /* Inputs: recessed dark windows with VFD-cyan entry. */
+  --input-bg: var(--cf-window);
+  --input-fg: #bff6ec;
+  --input-border: var(--cf-window-edge);
+  --input-border-width: 2px;
+  --input-radius: 2px;
+  --input-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.7);
+  --input-placeholder: #7fa8a1;
+  --input-caret: var(--cf-vfd);
+  --input-readonly-bg: #2a2620;
+  --input-readonly-fg: #c9c1b1;
+  --input-addon-bg: var(--surface-2);
+  --input-addon-fg: var(--muted);
+  --input-error-bg: #2a110c;
+  --select-arrow-fg: var(--cf-vfd);
+  --input-mirror-bg: var(--cf-window);
+  --input-mirror-fg: var(--cf-vfd);
+
+  /* Panels: moulded plastic, top highlight, bottom ledge. */
+  --panel-bg: var(--surface);
+  --panel-border: #a99d86;
+  --panel-border-width: 1px;
+  --panel-radius: 6px;
+  --panel-shadow: inset 0 1px 0 #ffffff, 0 3px 0 #b6aa93, 0 4px 8px rgba(60, 45, 25, 0.18);
+  --panel-header-bg: var(--surface-2);
+  --panel-header-fg: var(--text);
+  --card-bg: var(--surface);
+  --card-border: #a99d86;
+  --card-radius: 6px;
+  --card-shadow: inset 0 1px 0 #ffffff, 0 3px 0 #b6aa93;
+
+  --modal-bg: var(--surface);
+  --modal-border: #4f4538;
+  --modal-header-bg: var(--cf-choc);
+  --modal-header-fg: #f3ecdc;
+  --modal-radius: 6px;
+  --modal-shadow: 0 4px 0 #4f4538, 0 18px 40px rgba(30, 20, 10, 0.45);
+  --overlay-bg: rgba(42, 34, 28, 0.6);
+  --drawer-bg: var(--surface);
+  --dropdown-bg: var(--surface);
+  --dropdown-border: #4f4538;
+  --dropdown-radius: 3px;
+  --dropdown-item-bg-hover: var(--accent);
+  --dropdown-item-fg-hover: var(--on-accent);
+  --context-menu-bg: var(--surface);
+  --context-menu-border: #4f4538;
+  --context-menu-radius: 3px;
+  --context-menu-item-bg-hover: var(--accent);
+  --context-menu-item-fg-hover: var(--on-accent);
+  --popover-bg: var(--surface);
+  --popover-border: #4f4538;
+  --popover-radius: 4px;
+  /* Pop-up surfaces sit on the same hard moulded ledge as the keycaps. */
+  --popover-shadow: inset 0 1px 0 #ffffff, 0 3px 0 #4f4538, 0 8px 18px rgba(30, 20, 10, 0.3);
+  --context-menu-shadow: var(--popover-shadow);
+  --carousel-dot: var(--border);
+  --carousel-dot-active: var(--cf-orange);
+  --carousel-arrow-bg: var(--key-bg);
+  /* A selected desktop icon's name is black Dymo tape, like every label. */
+  --desktop-icon-label-bg-selected: var(--cf-tape);
+  --desktop-icon-label-fg-selected: #ffffff;
+
+  /* Tables: dark top-deck head band over an orange rule, beige zebra. */
+  --table-head-bg: var(--cf-choc);
+  --table-head-fg: #efe6d2;
+  --table-head-fg-hover: #ffffff;
+  --table-head-transform: uppercase;
+  --table-head-tracking: 0.1em;
+  --table-head-rule: var(--cf-orange);
+  --table-head-rule-width: 3px;
+  --table-sort-fg: var(--cf-yellow);
+  --table-rule: var(--hairline);
+  --row-alt-bg: rgba(122, 98, 62, 0.07);
+  --row-hover-bg: rgba(226, 103, 15, 0.1);
+  /* Selected is a pressed key in a darker beige recess, not a web tint;
+     the orange marker carries the state. */
+  --row-selected-bg: #e2d6bd;
+  --row-selected-fg: var(--text);
+  --row-active-marker: inset 0.3rem 0 0 var(--accent);
+  --list-active-marker: inset 0.3rem 0 0 var(--accent), inset 0 2px 4px rgba(60, 45, 25, 0.3);
+  --bulk-bar-bg: var(--surface-2);
+
+  --nav-bg: var(--surface-2);
+  --nav-brand-fg: var(--text);
+  --nav-item-fg: var(--muted);
+  --nav-item-fg-active: var(--on-accent);
+  --nav-item-bg-active: var(--accent);
+  --nav-item-radius: 2px;
+  --nav-radius: 4px;
+  /* Tabs are piano-key tops: cream caps, the open one sits flush with the
+     panel (see the keycap rules below). */
+  --tab-bg: linear-gradient(180deg, #f8f4ea, #ddd4c2);
+  --tab-bg-hover: linear-gradient(180deg, #fffaf0, #e6decb);
+  --tab-fg: var(--text);
+  --tab-bg-active: var(--surface);
+  --tab-fg-active: var(--text);
+  --tab-underline-active: var(--accent);
+  --tab-radius: 3px 3px 0 0;
+  --segmented-bg: var(--cf-choc);
+  --segmented-border: var(--cf-choc);
+  --segmented-radius: 3px;
+  --segmented-padding: 3px;
+  --segmented-item-radius: 2px;
+  /* A transport row: cream keys on the dark deck, the latched one lit. */
+  --segmented-item-fg: var(--text);
+  --segmented-item-fg-hover: #000000;
+  --segmented-item-bg-active: var(--cf-orange);
+  --segmented-item-fg-active: #120c06;
+  --pagination-item-radius: 2px;
+  --pagination-item-bg-active: var(--accent);
+  --pagination-item-fg-active: var(--on-accent);
+  --breadcrumb-separator: "\25B8";
+
+  /* Toggle buttons: latching keys, pressed in and lit. */
+  --toggle-btn-bg: var(--btn-bg);
+  --toggle-btn-bg-on: var(--accent);
+  --toggle-btn-fg-on: var(--on-accent);
+  --toggle-btn-border: #4f4538;
+  --toggle-btn-border-on: #4f4538;
+  --toggle-btn-radius: 3px;
+
+  /* Badges and tooltips: Dymo embossed tape. */
+  --badge-bg: var(--cf-tape);
+  --badge-fg: #f7f3ea;
+  --badge-border: transparent;
+  --badge-radius: 2px;
+  --tooltip-bg: var(--cf-tape);
+  --tooltip-fg: #f7f3ea;
+  --tooltip-border: #000000;
+  --tooltip-radius: 2px;
+
+  /* Lamps: round LEDs in a chrome bezel. */
+  --lamp-size: 0.8rem;
+  --lamp-radius: 50%;
+  --lamp-border: #8a8a84;
+  --lamp-border-width: 2px;
+  --lamp-off: radial-gradient(circle at 40% 35%, #6b5f50, #2a2520);
+  --lamp-on: var(--cf-led-green);
+  --lamp-active: var(--cf-orange);
+  --lamp-glow: 0 0 0.45rem currentColor;
+  --status-dot-radius: 50%;
+
+  /* Bat-handle toggle: see the switch block below for the geometry. */
+  --switch-radius: 3px;
+  --switch-border-width: 2px;
+  --switch-border: #5d5344;
+  --switch-border-on: #5d5344;
+  --switch-thumb-radius: 0;
+  --switch-bg:
+    linear-gradient(#1c1813, #1c1813) center / calc(100% - 0.7em) 0.3em no-repeat,
+    linear-gradient(180deg, #e2dccd, #b8ae9b);
+  --switch-bg-on:
+    linear-gradient(var(--cf-orange), var(--cf-orange)) center / calc(100% - 0.7em) 0.3em no-repeat,
+    linear-gradient(180deg, #e2dccd, #b8ae9b);
+  /* ball (dark-outlined, ~0.65x the nut), then the pivot: a chrome ring
+     nut (dark rim, bright face, dark bore), then a two-step shaft that
+     narrows from the nut toward the ball */
+  --switch-thumb-bg:
+    radial-gradient(circle at 0.4em 50%, #ffffff 0, #e4e4de 0.1em, #9a9a94 0.24em, #3e3e3a calc(0.37em - 1px), #0d0b09 calc(0.37em - 1px) 0.37em, transparent calc(0.37em + 0.5px)),
+    radial-gradient(circle at calc(100% - 0.62em) 50%, #120e0a 0 0.15em, #6a6156 0.18em, #f4f1ea 0.29em, #b9b2a6 0.42em, #ece8de 0.5em, #3e372f 0.56em, transparent 0.58em),
+    linear-gradient(180deg, #f4f4ef, #9d9d97 40%, #3a3a36) right 0.62em center / calc(50% - 0.62em) 0.3em no-repeat,
+    linear-gradient(180deg, #f4f4ef, #9d9d97 40%, #3a3a36) center / calc(100% - 1em) 0.17em no-repeat;
+  --switch-thumb-bg-on:
+    radial-gradient(circle at calc(100% - 0.4em) 50%, #ffffff 0, #e4e4de 0.1em, #9a9a94 0.24em, #3e3e3a calc(0.37em - 1px), #0d0b09 calc(0.37em - 1px) 0.37em, transparent calc(0.37em + 0.5px)),
+    radial-gradient(circle at 0.62em 50%, #120e0a 0 0.15em, #6a6156 0.18em, #f4f1ea 0.29em, #b9b2a6 0.42em, #ece8de 0.5em, #3e372f 0.56em, transparent 0.58em),
+    linear-gradient(180deg, #f4f4ef, #9d9d97 40%, #3a3a36) left 0.62em center / calc(50% - 0.62em) 0.3em no-repeat,
+    linear-gradient(180deg, #f4f4ef, #9d9d97 40%, #3a3a36) center / calc(100% - 1em) 0.17em no-repeat;
+
+  /* Sliders: slotted rail, square chrome-capped knob. */
+  /* A 6px fader slot: shadowed top lip, dark glass, worn lower edge. Drawn
+     as a background so it survives core's content-box --tap-min target;
+     content-box also sizes the gradient to the slot, not the hit area. */
+  --slider-height: 0.4rem;
+  --slider-bg: linear-gradient(180deg, #8a7e68 0 1px, #000000 1px 3px, var(--cf-window) 3px calc(100% - 2px), #b5a88e calc(100% - 2px) calc(100% - 1px), #fffdf7 calc(100% - 1px)) content-box;
+  --slider-border: var(--cf-window-edge);
+  --slider-radius: 2px;
+  --slider-thumb-bg: linear-gradient(180deg, #f4efe4 0 45%, var(--cf-choc) 45% 55%, #d6ccb8 55%);
+  --slider-thumb-radius: 2px;
+  --slider-thumb-shadow: 0 0 0 1px #4f4538, 0 2px 0 #4f4538;
+
+  --progress-bg: var(--cf-window);
+  --progress-border: var(--cf-window-edge);
+  --progress-radius: 2px;
+  --progress-fill: repeating-linear-gradient(90deg, var(--cf-orange) 0 0.55rem, transparent 0.55rem 0.7rem);
+  --indicator-fg: var(--cf-orange);
+  --indicator-track: #c8bea9;
+  --spinner-fg: var(--cf-orange);
+  --avatar-radius: 3px;
+  --btn-icon-radius: 3px;  /* icon keys are square keycaps too */
+  --avatar-bg: var(--cf-choc);
+  --avatar-fg: #f3ecdc;
+  --skeleton-bg: var(--surface-2);
+  --dropzone-bg: var(--surface-2);
+  --dropzone-border: var(--border);
+  --dropzone-radius: 4px;
+
+  --kbd-bg: linear-gradient(180deg, #f8f4ea, #ddd4c2);
+  --kbd-fg: var(--text);
+  --kbd-border: #4f4538;
+  --kbd-radius: 2px;
+  --kbd-shadow: 0 2px 0 #4f4538;
+  --code-bg: var(--surface-2);
+  --code-fg: #6b2f00;
+  --code-block-bg: var(--cf-window);
+  --code-block-fg: #f3ecdc;
+  --code-block-border: var(--cf-window-edge);
+  --selection-bg: var(--cf-orange);
+  --selection-fg: #120c06;
+  --scrollbar-thumb: #9a8e78;
+  --scrollbar-thumb-hover: var(--cf-brown);
+  --scrollbar-track: var(--surface-2);
+
+  --toast-bg: var(--surface);
+  --toast-fg: var(--text);
+  --toast-border: #4f4538;
+  --toast-radius: 4px;
+  --toast-shadow: 0 3px 0 #4f4538, 0 10px 24px rgba(30, 20, 10, 0.3);
+  --alert-bg: var(--surface);
+  --alert-fg: var(--text);
+  --alert-radius: 4px;
+  --alert-border-width: 2px;
+
+  /* Instruments: seven-segment numerals in a dark window. */
+  --readout-bg: var(--cf-window);
+  --readout-fg: var(--cf-vfd);
+  --readout-font: "CF Seg7", var(--font-mono);
+  --readout-weight: 400;
+  --readout-tracking: 0.04em;
+  --readout-border: var(--cf-window-edge);
+  --readout-border-width: 2px;
+  --readout-radius: 2px;
+  --readout-padding: 0.3em 0.55em 0.25em;
+  --readout-unit-fg: #8fb8b0;
+  --readout-glow: 0 0 0.35rem var(--cf-vfd-glow);
+  --meter-track: var(--cf-window);
+  --meter-border: var(--cf-window-edge);
+  --meter-border-width: 2px;
+  --meter-radius: 2px;
+  --meter-thickness: 0.8rem;
+  --meter-low: var(--cf-led-green);
+  --meter-mid: var(--cf-led-amber);
+  --meter-high: var(--cf-led);
+  --meter-peak-fg: #fff6e0;
+  --meter-peak-width: 3px;
+  --meter-unlit: 0.16;      /* opacity of the unlit LED cells */
+  --meter-seg: 4px;
+  --meter-seg-gap: 2px;
+  --transport-bg: var(--cf-choc);
+  --transport-border: #4f4538;
+  --transport-radius: 4px;
+
+  /* Console primitives: colour-coded caps, chrome knobs. */
+  --key-bg: linear-gradient(180deg, #f8f4ea, #ddd4c2);
+  --key-fg: var(--text);
+  --key-border: #4f4538;
+  --key-radius: 2px;
+  --key-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.16), 0 2px 0 #4f4538;
+  --key-on: var(--cf-led-green);
+  /* The lit green cap is light: a dark legend, not core's white (1.7:1). */
+  --key-on-fg: #0b2208;
+  --key-mute: var(--cf-red);
+  --key-solo: var(--cf-yellow);
+  --key-sel: var(--cf-orange);
+  --knob-color: #2a221c;
+  --knob-pointer: #f3ecdc;
+  --knob-arc: var(--cf-orange);
+  --knob-track: #c8bea9;
+  --knob-border: #14100c;
+  --knob-shadow: 0 2px 0 #4f4538;
+  --knob-label-fg: var(--muted);
+  --fader-cap-bg: linear-gradient(180deg, #f4efe4 0 45%, var(--cf-choc) 45% 55%, #d6ccb8 55%);
+  --fader-cap-border: #4f4538;
+  --fader-cap-radius: 2px;
+  --fader-slot: var(--cf-window);
+  --mixer-bg: var(--bg);
+  --mixer-border: #a99d86;
+  --mixer-radius: 6px;
+  --strip-bg: var(--surface);
+  --strip-border: #a99d86;
+  --strip-radius: 4px;
+  --scribble-bg: var(--cf-window);
+  --scribble-fg: var(--cf-vfd);
+  --scribble-num-fg: #f3ecdc;
+  --scribble-radius: 2px;
+  --eq-bg: var(--cf-window);
+  --eq-grid: #3a332a;
+  --eq-zero: #6a5f4f;
+  --eq-line: var(--cf-vfd);
+  --eq-fill: rgba(111, 232, 214, 0.18);
+  --eq-radius: 2px;
+
+  /* Conversation, file chips, charts (v4.1) */
+  --message-bg: var(--surface-2);
+  --message-border: #a99d86;
+  --message-radius: 4px;
+  --message-own-bg: #e9dbbd;
+  --message-own-border: var(--cf-orange);
+  --attachment-bg: var(--surface-2);
+  --attachment-border: #a99d86;
+  --attachment-radius: 3px;
+  --bar-chart-bar: linear-gradient(180deg, var(--cf-orange), #b9520a);
+  --bar-chart-bar-alt: linear-gradient(180deg, var(--cf-brown), #4b2814);
+  --bar-chart-radius: 2px 2px 0 0;
+  --bar-chart-axis: var(--cf-choc);
+  --bar-chart-axis-width: 3px;
+  --chart-series-1: var(--cf-orange);
+  --chart-series-2: var(--cf-brown);
+  --hero-bg: var(--cf-choc);
+  --hero-fg: #f3ecdc;
+  --hero-lede-fg: #d9cfba;
+
+  --log-bg: var(--cf-window);
+  --log-fg: #bff6ec;
+  --log-time-fg: #8fb8b0;
+  --log-warn: var(--cf-led-amber);
+  --log-error: #ff6a55;
+  --log-debug: #9b9384;
+  --log-border: var(--cf-window-edge);
+  --log-radius: 2px;
+
+  /* Accent swatches: the other keycap colours. */
+  --accent-swatch-1: var(--cf-orange);  --on-accent-swatch-1: #120c06;
+  --accent-swatch-2: var(--cf-yellow);  --on-accent-swatch-2: #1a1408;
+  --accent-swatch-3: var(--cf-red);     --on-accent-swatch-3: #ffffff;
+  --accent-swatch-4: var(--cf-brown);   --on-accent-swatch-4: #ffffff;
+}
+
+/* --- Housing texture ------------------------------------------------------ *
+ * A faint moulded-plastic stipple on the backdrop, nothing more. On the
+ * root, not body: a body background would cover the XL gutter art. */
+html[data-theme="cassette-futurism"] {
+  background-color: var(--bg);
+  background-image: radial-gradient(rgba(80, 60, 30, 0.07) 1px, transparent 1.2px);
+  background-size: 5px 5px;
+}
+
+/* --- Voice: silk-screened panel lettering --------------------------------- */
+html[data-theme="cassette-futurism"] :is(h1, h2, h3, h4) {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+}
+html[data-theme="cassette-futurism"] h1 { letter-spacing: 0.06em; }
+/* Class names in headings keep their real case. */
+html[data-theme="cassette-futurism"] :is(h1, h2, h3, h4) :is(code, kbd, samp) { text-transform: none; letter-spacing: 0; }
+/* The four-colour stripe under h1: the one piece of trim inside content. */
+html[data-theme="cassette-futurism"] h1::after {
+  content: "";
+  display: block;
+  width: 5.5rem;
+  height: 0.55rem;
+  margin-top: 0.35rem;
+  background: var(--cf-stripes-h);
+}
+html[data-theme="cassette-futurism"] :focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* --- Keycaps --------------------------------------------------------------- */
+html[data-theme="cassette-futurism"] .btn:active:not(:disabled),
+html[data-theme="cassette-futurism"] .toggle-btn:active {
+  transform: translateY(2px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 -2px 0 rgba(0, 0, 0, 0.16), 0 0 0 #4f4538;
+}
+html[data-theme="cassette-futurism"] .btn-go:active:not(:disabled) { transform: translateY(3px); }
+/* Ghost and tertiary keys are still keys: a lower-contrast cap (no 808
+   key is a bare legend), so the inherited skirt and drop sit under a
+   face. On the dark bands the cap is a dark choc key. */
+html[data-theme="cassette-futurism"] {
+  --cf-quiet-cap: linear-gradient(180deg, #ebe4d4, #d6ccb7);
+  --cf-quiet-cap-hover: linear-gradient(180deg, #f6f0e2, #e0d7c3);
+  --cf-quiet-edge: #8a7e68;
+}
+html[data-theme="cassette-futurism"] :is(.app-bar, .transport, .hero, .window-pane, .table th) {
+  --cf-quiet-cap: linear-gradient(180deg, #4a4036, #2e261f);
+  --cf-quiet-cap-hover: linear-gradient(180deg, #5a4e42, #3a3128);
+  --cf-quiet-edge: #120c06;
+}
+html[data-theme="cassette-futurism"] :is(.btn-ghost, .btn-tertiary) {
+  --btn-bg: var(--cf-quiet-cap);
+  --btn-bg-hover: var(--cf-quiet-cap-hover);
+  --btn-border: var(--cf-quiet-edge);
+  --btn-border-hover: var(--cf-quiet-edge);
+}
+/* Toggle buttons (and radio rows of them) are keycaps like .btn. */
+html[data-theme="cassette-futurism"] .toggle-btn { box-shadow: var(--btn-shadow); font-weight: 700; }
+html[data-theme="cassette-futurism"] :is(.toggle-btn[aria-pressed="true"], .toggle-btn:has(input:checked)) {
+  transform: translateY(1px);
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.3), 0 1px 0 #4f4538;
+}
+/* Segmented rows are transport keys: cream caps with a skirt and a hard
+   drop on the dark deck; the latched one is pressed in and lit orange.
+   (:not(.is-active) so core's active fill still wins.) */
+html[data-theme="cassette-futurism"] .segmented-item:not(.is-active) {
+  background: var(--key-bg);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), inset 0 -3px 0 rgba(0, 0, 0, 0.16), 0 2px 0 #0d0a07;
+  font-weight: 700;
+}
+html[data-theme="cassette-futurism"] .segmented-item.is-active {
+  transform: translateY(2px);
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.35);
+  font-weight: 700;
+}
+/* Tabs: piano-key tops; the open tab drops flush into the panel. */
+html[data-theme="cassette-futurism"] .tab:not(.is-active) {
+  border-color: #a99d86 #a99d86 transparent;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), inset 0 -3px 0 rgba(0, 0, 0, 0.1);
+}
+html[data-theme="cassette-futurism"] .tab { font-weight: 700; }
+/* Inside a fixed-height desktop window the four dialog tabs must fit one
+   row, or the extra row pushes OK/CANCEL out of the window. */
+html[data-theme="cassette-futurism"] .desktop-window .tab { letter-spacing: 0.03em; padding-inline: 0.5em; font-size: 0.78rem; }
+/* A wider face (Helvetica Bold) still won't wrap: the row scrolls, as
+   core's touch-tier tab rows do. */
+html[data-theme="cassette-futurism"] .desktop-window .tabs:not([aria-orientation="vertical"]) {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+html[data-theme="cassette-futurism"] .desktop-window .tabs > .tab { flex-shrink: 0; }
+html[data-theme="cassette-futurism"] .desktop-window .tabs > .tab:focus-visible { outline-offset: -3px; }
+/* Lit nav keys: the active nav item and page number are orange keycaps
+   with the same skirt and drop as .btn, not flat slabs. */
+html[data-theme="cassette-futurism"] :is(.nav-item.is-active, .nav-item[aria-current="page"], .pagination-item.is-active) {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 -3px 0 rgba(0, 0, 0, 0.2), 0 2px 0 #4f4538;
+}
+/* The navigation-patterns demo paints the current link --accent-text on an
+   --accent fill; on the orange cap that ink is the black legend. */
+html[data-theme="cassette-futurism"] .pattern-nav [aria-current="page"] { --accent-text: var(--on-accent); }
+
+/* The transport deck is dark: re-point text tokens so labels stay legible. */
+html[data-theme="cassette-futurism"] .transport {
+  --text: #f3ecdc;
+  --muted: #cfc4ad;
+  --link: #ffb36b;
+  --accent-text: #ffb36b;
+  --success-text: #8be37f;
+  --warning-text: #ffcf4d;
+  --danger-text: #ff8a75;
+  color: #f3ecdc;
+}
+
+/* Code blocks, the status strip, countdowns and desktop window panes
+   (they take the dark --input-bg) are the same dark glass: re-point the
+   text tokens there too, or the beige-tuned syntax colours, muted and
+   state text sit at 1.1-2.7:1 on it. */
+html[data-theme="cassette-futurism"] :is(pre, .app-status, .countdown, .window-pane) {
+  --text: #f3ecdc;
+  --muted: #cfc4ad;
+  --link: #ffb36b;
+  --accent-text: #ffb36b;
+  --accent-2: #f0a868;
+  --success-text: #8be37f;
+  --warning-text: #ffcf4d;
+  --danger-text: #ff8a75;
+  --code-fg: #f3ecdc;
+}
+/* The hero is the chocolate deck: accent text there takes the deck's
+   light ink (only that, so a light video placeholder inside keeps its own). */
+html[data-theme="cassette-futurism"] .hero {
+  --accent-text: #ffb36b;
+  --link: #ffb36b;
+  /* the 808 deck's orange silk-screen pinstripe, inset from the edge */
+  box-shadow: inset 0 0 0 6px var(--cf-choc), inset 0 0 0 7px var(--cf-orange);
+}
+
+/* Title bars and nav keys take the same tracked silk-screen caps as
+   headings and buttons; body and list text stays sentence case. */
+html[data-theme="cassette-futurism"] :is(.modal-header, .window-title, .popover > strong:first-child) {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.9em;
+  font-weight: 700;
+}
+html[data-theme="cassette-futurism"] .nav :is(.nav-item, .nav-brand) {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 700;
+}
+
+/* --- Panels: ribbed vent slots ahead of the title -------------------------- */
+html[data-theme="cassette-futurism"] .panel-header {
+  border-bottom: 2px solid #a99d86;
+  letter-spacing: 0.12em;
+}
+html[data-theme="cassette-futurism"] :is(.panel-header, .card:has(> .price) > :is(h2, h3))::before {
+  content: "";
+  display: inline-block;
+  vertical-align: -0.1em;
+  width: 32px; /* five 3px slots on a 7px pitch, each with a lit right edge */
+  height: 0.85em;
+  margin-right: 0.7em;
+  background: var(--cf-vent);
+}
+
+/* Nesting steps down: a panel inside another surface keeps its moulded
+   header rule but drops the vent slots, so only the outer housing reads
+   as vented hardware. */
+html[data-theme="cassette-futurism"] :is(.panel, .card, .modal, .drawer) .panel > .panel-header::before {
+  content: none;
+}
+
+/* --- Dymo tape: badges and tooltips are embossed labels -------------------- */
+html[data-theme="cassette-futurism"] :is(.badge, .tooltip) {
+  font-family: var(--font);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6), 0 -1px 0 rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 -1px 0 rgba(0, 0, 0, 0.5);
+}
+html[data-theme="cassette-futurism"] .badge { font-size: 0.7rem; }
+html[data-theme="cassette-futurism"] .badge-accent { --badge-bg: #a84400; --badge-fg: #ffffff; }
+/* On a lit orange nav key, a count badge is black tape, not rust on orange. */
+html[data-theme="cassette-futurism"] :is(.nav-item.is-active, .nav-item[aria-current="page"]) .badge { --badge-bg: var(--cf-tape); --badge-fg: #ffffff; }
+html[data-theme="cassette-futurism"] .badge-danger { --badge-bg: #b01b0b; --badge-fg: #ffffff; }
+html[data-theme="cassette-futurism"] .badge-success { --badge-bg: #1f6326; --badge-fg: #ffffff; }
+html[data-theme="cassette-futurism"] .badge-warning { --badge-bg: var(--cf-yellow); --badge-fg: #1a1408; }
+html[data-theme="cassette-futurism"] .badge-warning { text-shadow: 0 1px 0 rgba(255, 255, 255, 0.4); }
+
+/* --- Windows: inputs, readouts, logs are smoked glass ---------------------- */
+html[data-theme="cassette-futurism"] :is(.input, .select, .textarea) { font-family: var(--font-mono); }
+/* A floating label rests inside the dark well: dim VFD ink, not the
+   beige-tuned muted brown (2.2:1 on the glass). */
+html[data-theme="cassette-futurism"] .slider.is-vertical {
+  --slider-bg: linear-gradient(90deg, #8a7e68 0 1px, #000000 1px 3px, var(--cf-window) 3px calc(100% - 2px), #b5a88e calc(100% - 2px) calc(100% - 1px), #fffdf7 calc(100% - 1px)) content-box;
+}
+/* Core pads a vertical slider with padding-inline, which vertical-lr maps
+   to top/bottom; physical left/right padding keeps the drawn slot 6px wide
+   inside the full --tap-min hit area. */
+html[data-theme="cassette-futurism"] .slider.is-vertical:not(.is-range > .slider) {
+  padding: 0 calc((var(--tap-min) - var(--slider-height, 0.4rem)) / 2 - 1px);
+}
+/* Core's padding ignores the hidden 1px border, leaving a 4.4px slot. */
+html[data-theme="cassette-futurism"] .slider:not(.is-vertical, .is-range > .slider) {
+  padding-block: calc((var(--tap-min) - var(--slider-height, 0.4rem)) / 2 - 1px);
+}
+html[data-theme="cassette-futurism"] .field.is-floating { --label-fg: #8fb8b0; }
+/* The one-time code is one smoked-glass window with six digit cells, so
+   the digits' real backdrop is dark, not the card behind the spans. */
+html[data-theme="cassette-futurism"] .otp {
+  background: var(--cf-window);
+  border-radius: 2px;
+}
+/* The KPI legend is silk-screened over its window, on every card alike. */
+html[data-theme="cassette-futurism"] .stat-label { display: block; margin-block-end: 0.35rem; order: -1; }
+/* KPI figures sit behind dark glass too: a recessed readout window. */
+html[data-theme="cassette-futurism"] .stat-value {
+  display: inline-block;
+  max-inline-size: 100%;
+  inline-size: fit-content;
+  padding: 0.2em 0.45em 0.15em;
+  background: var(--cf-window);
+  color: var(--cf-vfd);
+  border: 2px solid var(--cf-window-edge);
+  border-radius: 2px;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.7);
+  font-family: var(--readout-font);
+  font-weight: 400;
+  text-shadow: var(--readout-glow);
+}
+html[data-theme="cassette-futurism"] .readout { text-shadow: var(--readout-glow); font-style: normal; }
+html[data-theme="cassette-futurism"] .readout-unit {
+  font-family: var(--font-mono);
+  text-shadow: none;
+  text-transform: uppercase;
+}
+
+/* --- LED ladders ------------------------------------------------------------ *
+ * Every level meter is cut into lit cells with dark gaps (the progress bar's
+ * 0.55rem/0.15rem pitch), counted from the zero end; .is-segmented keeps
+ * core's finer ladder with its faint unlit cells. */
+html[data-theme="cassette-futurism"] .meter:not(.is-segmented) > .meter-fill {
+  mask: repeating-linear-gradient(90deg, #000 0 0.55rem, transparent 0.55rem 0.7rem);
+}
+html[data-theme="cassette-futurism"] .meter-v:not(.is-segmented) > .meter-fill {
+  mask: repeating-linear-gradient(0deg, #000 0 0.55rem, transparent 0.55rem 0.7rem);
+}
+
+/* --- Lamps on alerts and toasts: a round LED in a chrome bezel, lit in
+   the message's own colour, ahead of the text. */
+html[data-theme="cassette-futurism"] :is(.alert, .toast)::before {
+  content: "";
+  flex: none;
+  inline-size: 0.85em;
+  block-size: 0.85em;
+  margin-block-start: 0.2em;
+  border-radius: 50%;
+  border: var(--lamp-border-width) solid var(--lamp-border);
+  background: radial-gradient(circle at 40% 35%, rgba(255, 255, 255, 0.75) 0, var(--_led) 45%, color-mix(in srgb, var(--_led), #000 35%));
+  box-shadow: 0 0 0.4rem var(--_led);
+}
+/* Each lamp is the bright LED, not the darkened text-safe token; a
+   neutral message keeps an unlit dome. */
+html[data-theme="cassette-futurism"] :is(.alert, .toast) { --_led: #6b5f50; }
+html[data-theme="cassette-futurism"] .alert-info { --_led: #ff8a1f; }
+html[data-theme="cassette-futurism"] :is(.alert-success, .toast-success) { --_led: #3fd04a; }
+html[data-theme="cassette-futurism"] :is(.alert-warning, .toast-warning) { --_led: #ffc21a; }
+html[data-theme="cassette-futurism"] :is(.alert-danger, .toast-danger) { --_led: #ff3b25; }
+/* Alerts are moulded plates like panels: a hairline housing, lit top lip,
+   hard ledge, and the message colour as a label strip down the lead edge. */
+html[data-theme="cassette-futurism"] .alert {
+  border-color: #a99d86;
+  border-inline-start: 0.4rem solid var(--alert-border, var(--border));
+  box-shadow: inset 0 1px 0 #ffffff, 0 3px 0 #b6aa93;
+}
+/* The live-feed lamp is the same LED: a chrome bezel round a lit core. */
+html[data-theme="cassette-futurism"] .connection[data-state="live"]::before {
+  border-color: var(--lamp-border);
+  background: radial-gradient(circle at 40% 35%, #b6f5a8, #3fd04a 55%, #1f8a2a);
+  box-shadow: 0 0 0.35rem #3fd04a;
+}
+/* core's pulse fades it to 40%; an LED only dims a little (core still
+   owns the duration and the reduced-motion gate; :not() outranks it) */
+html[data-theme="cassette-futurism"]:not([data-motion="none"]) .connection[data-state="live"]::before {
+  animation-name: cf-led-breathe;
+}
+@keyframes cf-led-breathe { 50% { opacity: 0.8; } }
+html[data-theme="cassette-futurism"] .dropdown { --panel-shadow: var(--popover-shadow); }
+
+/* Carousel markers are small square keycaps, arrows cream keys. */
+html[data-theme="cassette-futurism"] .carousel-nav > a { border-radius: 2px; }
+html[data-theme="cassette-futurism"] .carousel-nav > :is(.carousel-prev, .carousel-next) {
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.16), 0 0 0 1px #4f4538, 0 2px 0 #4f4538;
+}
+@supports selector(::scroll-marker) and selector(::scroll-button(*)) {
+  html[data-theme="cassette-futurism"] .carousel > .carousel-slide::scroll-marker { border-radius: 2px; }
+  html[data-theme="cassette-futurism"] .carousel::scroll-button(*) {
+    border-radius: 2px;
+    box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.16), 0 0 0 1px #4f4538, 0 2px 0 #4f4538;
+  }
+}
+
+/* --- The switch: a chrome bat-handle toggle ------------------------------- *
+ * One element draws the lever: the chrome ball at one end, the knurled
+ * pivot nut at the other and the shaft between them, as three background
+ * layers (--switch-thumb-bg / -on mirror them). The thumb is sized so
+ * that in either position its nut sits at the track's centre:
+ * the pivot stays put while the ball throws left (off) or right (on). The
+ * slot under it lights orange when on, so the state is carried by lever
+ * position AND colour. */
+html[data-theme="cassette-futurism"] .switch:not(button) {
+  width: calc(4.2em * var(--density));
+  height: calc(1.6em * var(--density));
+}
+html[data-theme="cassette-futurism"] .switch {
+  --switch-shift: calc(2.1em * var(--density) - 0.62em - 4px);
+}
+html[data-theme="cassette-futurism"] :is(button.switch, label.switch:has(> .switch-label)) {
+  width: auto;
+  height: auto;
+}
+html[data-theme="cassette-futurism"] :is(button.switch, label.switch:has(> .switch-label)) > .switch-track {
+  width: calc(4.2em * var(--density));
+  height: calc(1.6em * var(--density));
+}
+html[data-theme="cassette-futurism"] .switch-track {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 2px 0 #5d5344;
+}
+html[data-theme="cassette-futurism"] .switch-thumb {
+  width: calc(2.1em * var(--density) + 0.62em - 4px);
+  top: 1px;
+  height: calc(1.6em * var(--density) - 6px);
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.45));
+}
+
+/* --- Layout: a deck housing ------------------------------------------------ *
+ * Beige housing with a moulded seam around everything: a dark top deck
+ * (TR-808 / Atari) with a four-colour stripe under it, the content as an
+ * inset off-white front panel, a ribbed vent grille down the RIGHT side
+ * (the speaker / heat-sink side of a deck), and a dark LED window for the
+ * status strip. */
+html[data-theme="cassette-futurism"] {
+  --app-bg: transparent;
+  --app-areas: "bar bar" "main rail" "status status";
+  --app-columns: minmax(0, 1fr) 3.25rem;
+  --app-columns-no-rail: minmax(0, 1fr);
+  --app-gap: 0.85rem 0.6rem;
+  --app-padding: 0.6rem;
+  --app-bar-bg: var(--cf-choc);
+  --app-bar-fg: #f3ecdc;
+  --app-bar-rule: transparent;
+  --app-bar-rule-width: 0;
+  --app-bar-radius: 6px 6px 0 0;
+  --app-bar-height: 3.25rem;
+  --app-bar-pad-block: 0.5rem; --app-bar-pad-inline: 1rem;
+  --app-bar-font: var(--font);
+  --app-rail-display: flex;
+  --app-rail-empty-display: flex;
+  --app-rail-radius: 6px;
+  --app-rail-padding: 0;
+  --app-rail-bg:
+    var(--cf-stripes) center 0.8rem / 1.6rem 0.5rem no-repeat,
+    repeating-linear-gradient(180deg, #4a4034 0 3px, rgba(255, 253, 247, 0.6) 3px 4px, transparent 4px 7px) center 2rem / 1.6rem min(40%, 18rem) no-repeat,
+    var(--surface-2);
+  --app-main-bg: var(--surface);
+  --app-main-padding: 1.4rem;
+  --app-main-radius: 6px;
+  --app-status-bg: var(--cf-window);
+  --app-status-fg: var(--cf-vfd);
+  --app-status-rule: var(--cf-window-edge);
+  --app-status-radius: 4px;
+  --app-status-pad-block: 0.4rem; --app-status-pad-inline: 1rem;
+}
+html[data-theme="cassette-futurism"] .app-bar {
+  --nav-brand-fg: #f3ecdc;
+  --nav-item-fg: #e3d9c4;
+  --nav-item-fg-active: #120c06;
+  --nav-item-bg-active: var(--cf-orange);
+  --nav-bg: transparent;
+  --text: #f3ecdc;
+  --muted: #cfc4ad;
+  --link: #ffb36b;
+  --accent-text: #ffb36b;
+  --breadcrumb-current-fg: #f3ecdc;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 700;
+  font-size: 0.92rem;
+  /* the four-colour stripe, stacked as hard shadows under the deck */
+  box-shadow: 0 3px 0 var(--cf-yellow), 0 6px 0 var(--cf-orange), 0 9px 0 var(--cf-red), 0 12px 0 var(--cf-brown);
+  position: relative;
+  z-index: var(--z-raised);
+}
+/* Menubar keys are buttons, which do not inherit the deck's caps. */
+html[data-theme="cassette-futurism"] .app-bar .menubar > li > :is(button, a) {
+  text-transform: inherit;
+  letter-spacing: inherit;
+}
+html[data-theme="cassette-futurism"] .app-bar .menubar {
+  --menubar-item-bg-active: var(--cf-orange);
+  --menubar-item-fg-active: #120c06;
+}
+/* The current top-level key latches like the active nav key. */
+html[data-theme="cassette-futurism"] .app-bar .menubar > li > :is(button, a):is(.is-active, [aria-expanded="true"], [aria-current="page"]) {
+  background: var(--cf-orange);
+  color: #120c06;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 -3px 0 rgba(0, 0, 0, 0.2), 0 2px 0 #4f4538;
+}
+/* Brand on red Dymo tape. */
+html[data-theme="cassette-futurism"] .app-bar .nav-brand {
+  background: #b01b0b;
+  color: #ffffff;
+  padding: 0.3em 0.6em;
+  border-radius: 2px;
+  letter-spacing: 0.18em;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.55);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 rgba(0, 0, 0, 0.45);
+}
+html[data-theme="cassette-futurism"] .app-main {
+  border: 1px solid #a99d86;
+  /* moulded: lit top lip, shaded lower lip, then a hard ledge onto the housing */
+  box-shadow: inset 0 1px 0 #ffffff, inset 0 -2px 0 #ddd4c2,
+    inset 0 0 0 8px var(--surface), inset 0 0 0 9px #b6aa93,
+    0 2px 0 #9d917a, 0 4px 0 #b6aa93;
+  /* the housing's ABS stipple, fainter on the front plate */
+  background-image: radial-gradient(rgba(80, 60, 30, 0.045) 1px, transparent 1.2px);
+  background-size: 5px 5px;
+}
+/* Status in a table row reads at the row's size, not core's 0.85em. */
+html[data-theme="cassette-futurism"] td .status { font-size: inherit; }
+html[data-theme="cassette-futurism"] .app-rail {
+  border: 1px solid #a99d86;
+  box-shadow: inset 0 1px 0 #ffffff, 0 3px 0 #b6aa93;
+}
+html[data-theme="cassette-futurism"] .app-status {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 0.8rem;
+  border: 2px solid var(--cf-window-edge);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.7);
+  text-shadow: 0 0 0.3rem var(--cf-vfd-glow);
+}
+
+/* --- v5 tiers --------------------------------------------------------------
+ * The vent-grille rail costs a 3.25rem column, so phone and tablet drop it
+ * (core's touch tiers are one column); the deck, its four-colour stripe and
+ * the LED status window stay. The rule is needed (not only
+ * --app-rail-display-*) because --app-rail-empty-display keeps an empty
+ * rail visible, which would land in an implicit grid column. Phones get a
+ * thinner housing margin and a smaller deck brand. */
+html[data-theme="cassette-futurism"] {
+  --app-rail-display-mobile: none;
+  --app-rail-display-tablet: none;
+}
+@container style(--tier: mobile) or style(--tier: tablet) {
+  html[data-theme="cassette-futurism"] .app-rail { display: none; }
+}
+@container style(--tier: mobile) {
+  html[data-theme="cassette-futurism"] .app { padding: 0.35rem; }
+  /* The red tape keeps the whole name: it wraps the links onto the next
+     line instead of truncating to one letter. */
+  html[data-theme="cassette-futurism"] .app-bar > .nav-brand { flex: 0 1 auto; letter-spacing: 0.1em; }
+  /* The LED strip's wide tracking and bezel would push the tray out. */
+  html[data-theme="cassette-futurism"] .app-status { letter-spacing: 0.04em; font-size: 0.74rem; }
+  /* Deck in three rows: brand with the icon keys, then links, then the
+     wide controls. The action cluster unwraps so its icon keys can join
+     the brand row. */
+  html[data-theme="cassette-futurism"] .app-bar { row-gap: 0.4rem; }
+  html[data-theme="cassette-futurism"] .app-bar > .cluster { display: contents; }
+  html[data-theme="cassette-futurism"] .app-bar > .nav-brand { order: -2; margin-inline-end: auto; }
+  html[data-theme="cassette-futurism"] .app-bar > .cluster > .btn-icon { order: -1; }
+  html[data-theme="cassette-futurism"] .app-bar .menubar > li > :is(button, a) { padding-inline: 0.5em; letter-spacing: 0.02em; }
+  /* Setting rows: tighter tracking so the legend fits, wrap if not, and
+     air between the toggle and the row's edge. */
+  html[data-theme="cassette-futurism"] .field-row { padding-inline-end: 0.85rem; }
+  html[data-theme="cassette-futurism"] .field-row > .label { letter-spacing: 0.03em; white-space: normal; }
+}
+
+/* Phone render budget: the stipple, VFD glows and soft drop shadows are
+   repainted on every scrolled frame; a phone keeps the hard keycap
+   shadows and flat glass. */
+@media (max-width: 480px) {
+  html[data-theme="cassette-futurism"] {
+    background-image: none;
+    --readout-glow: none;
+    --lamp-glow: none;
+    --panel-shadow: inset 0 1px 0 #ffffff, 0 3px 0 #b6aa93;
+    --btn-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.16), 0 2px 0 #4f4538;
+    --btn-shadow-hover: inset 0 -4px 0 rgba(0, 0, 0, 0.16), 0 2px 0 #2a221c;
+    --go-shadow: inset 0 -6px 0 rgba(0, 0, 0, 0.16), 0 3px 0 #4f4538;
+    --go-shadow-hover: inset 0 -6px 0 rgba(0, 0, 0, 0.16), 0 3px 0 #2a221c;
+  }
+  html[data-theme="cassette-futurism"] .app-status { text-shadow: none; }
+  /* flat plate; the 8px frame would sit under the phone's thinner padding */
+  html[data-theme="cassette-futurism"] .app-main {
+    background-image: none;
+    box-shadow: inset 0 1px 0 #ffffff, inset 0 -2px 0 #ddd4c2, 0 2px 0 #9d917a, 0 4px 0 #b6aa93;
+  }
+  /* no emboss, no filter, no blurred inset wells */
+  html[data-theme="cassette-futurism"] :is(.badge, .badge-warning, .tooltip, .app-bar .nav-brand) { text-shadow: none; }
+  html[data-theme="cassette-futurism"] .switch-thumb { filter: none; }
+  html[data-theme="cassette-futurism"] :is(.stat-value, .app-status) { box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.7); }
+  /* the stripe as one border-image strip, not four stacked shadows; keys
+     keep only the hard drop; no vents */
+  html[data-theme="cassette-futurism"] .app-bar {
+    --app-bar-bg: var(--cf-stripes-h) bottom / 100% 12px no-repeat border-box, linear-gradient(var(--cf-choc), var(--cf-choc)) padding-box;
+    box-shadow: none;
+    border-bottom: 12px solid transparent;
+  }
+  html[data-theme="cassette-futurism"] .segmented-item:not(.is-active) { box-shadow: 0 2px 0 #0d0a07; }
+  html[data-theme="cassette-futurism"] .tab:not(.is-active) { box-shadow: none; }
+  html[data-theme="cassette-futurism"] :is(.panel-header, .card:has(> .price) > :is(h2, h3))::before { content: none; }
+}
+
+/* XL gutters (v5, PLAN.md §3): the housing carries on past the deck.
+   Two banks of ribbed vent slots per side on the stippled beige, the
+   speaker/heat-sink grille of the rail writ large. Slots within ~1.3:1 of
+   --bg; still. */
+html[data-theme="cassette-futurism"] {
+  --app-gutter-art:
+    repeating-linear-gradient(180deg, #bfb39b 0 5px, transparent 5px 13px) 6rem 6rem / 5rem 40% no-repeat,
+    repeating-linear-gradient(180deg, #bfb39b 0 5px, transparent 5px 13px) calc(100% - 6rem) calc(100% - 6rem) / 5rem 40% no-repeat;
+}
+
+@media print {
+  html[data-theme="cassette-futurism"], html[data-theme="cassette-futurism"] .app-main { background-image: none; }
+  html[data-theme="cassette-futurism"] {
+    --readout-glow: none;
+    --readout-bg: #ffffff;
+    --readout-fg: #000000;
+    --input-bg: #ffffff;
+    --input-fg: #000000;
+    --meter-track: #ffffff;
+  }
+  html[data-theme="cassette-futurism"] .app-bar { box-shadow: none; }
+}
+
+/* User-coloured avatars tint the light --surface, so they keep the dark
+   ink even inside the dark bands (app bar, transport) that switch --text
+   to cream (cream on the tint was 1.4:1). */
+html[data-theme="cassette-futurism"] :is(.avatar[data-color], .presence-more) { --avatar-fg: #221c15; }
+/* Mention chips on the beige message bubbles: the rust --accent-text was
+   4.1:1 on the chip's accent wash; a deeper rust clears 4.5:1. */
+html[data-theme="cassette-futurism"] .message-bubble .mention:not(.is-self) { --mention-fg: #7a3300; }

@@ -1,0 +1,745 @@
+/* ftl-themes: Prometheus
+ * Theme-Name: Prometheus
+ * Description: The USCSS Prometheus's holographic ship displays (2012): cyan holo-glass on deep navy, bracketed panels with pill title tabs, wide squared capitals and a faint tick-mark grid.
+ * Variants: suit=Suit Room (amber)
+ *
+ * The bridge, medipod and science-wall screens from Ridley Scott's
+ * Prometheus. Panels open with a rounded bracket down their left edge and
+ * carry their name on a filled pill tab ("TAG.NM", "SUM EVA"); values sit
+ * in small dark boxes; toggles are outlined pills ("ENG HUL FRA"). The
+ * suit-room screens swap the cyan for amber over the same blue glass,
+ * which is the one variant. See references/prometheus/RESEARCH.md.
+ *
+ * Fonts (all SIL OFL, vendored): Michroma for the wide squared labels and
+ * headings, Share Tech for body text, Share Tech Mono for data.
+ */
+@font-face {
+  font-family: "Michroma";
+  src: url("assets/fonts/Michroma-Regular.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Share Tech";
+  src: url("assets/fonts/ShareTech-Regular.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Share Tech Mono";
+  src: url("assets/fonts/ShareTechMono-Regular.woff2") format("woff2");
+  font-display: swap;
+}
+
+html[data-theme="prometheus"] {
+  --motion-leave: warp;
+  color-scheme: dark;
+  --bg: #051a2a;               /* deep navy behind the glass, not black */
+  --surface: #0d3049;          /* holo-glass panel fill: a lit pane over the page */
+  --surface-2: #123d5a;        /* raised glass: menus, toasts */
+  --border: #2a6d92;
+  --hairline: #1b4a66;
+  --text: #d4f1ff;
+  --muted: #86b9cf;
+  --accent: #5ec4e6;           /* medipod tab sky-cyan (MSCN_51/2 fill) */
+  --accent-text: #5ec4e6;  /* labels read this, so an app that sets --accent keeps them legible */
+  --accent-2: #3ee8c4;         /* teal: second series, pill toggles */
+  --danger: #ff5c6c;
+  --success: #4dffa2;
+  --warning: #ffb81f;          /* the amber call-outs ("RC 01", tag codes) */
+  --danger-text: #ff97a1;
+  --success-text: #4dffa2;
+  --warning-text: #ffc44d;
+  --on-accent: #021019;
+  --on-danger: #1a0206;
+  --on-success: #02160c;
+  --flare: #ff8a1f;            /* orange edge codes down the rail */
+  --radius: 4px;
+  --font: "Share Tech", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Share Tech Mono", "Lucida Console", Consolas, monospace;
+  --font-label: "Michroma", "Eurostile", "Bank Gothic", "Share Tech", sans-serif;
+  --density: 0.95;
+
+  --label-transform: uppercase;
+  --label-tracking: 0.08em;
+
+  /* Glass with a bracket: a rounded "[" just off the left edge, open right.
+     The bracket itself is drawn by ::before (see "The bracket" below). */
+  /* Barely tinted glass under bright lines (medipod): the pane is the lit
+     fill mixed most of the way back to the page. */
+  --pm-glass: color-mix(in srgb, var(--surface) 60%, transparent);
+  --pm-line: color-mix(in srgb, var(--accent), white 15%);
+  --panel-bg: var(--pm-glass);
+  --panel-border: transparent;
+  --panel-radius: 0.7rem 0 0 0.7rem;
+  --panel-shadow: none;
+  --panel-header-bg: transparent;
+  --panel-header-fg: var(--accent);
+  --card-bg: var(--pm-glass);
+  --card-border: transparent;
+  --card-radius: 0.7rem 0 0 0.7rem;
+  --card-shadow: none;
+  --list-border: transparent;
+  --list-radius: 0.7rem 0 0 0.7rem;
+  --alert-border-width: 0;
+  --alert-radius: 0.7rem 0 0 0.7rem;
+
+  /* Outlined pill toggles; primary is the filled tab. */
+  --btn-bg: transparent;
+  --btn-fg: var(--accent-text);
+  --btn-border: var(--accent);
+  --btn-border-width: 1.5px;
+  --btn-bg-hover: rgba(79, 210, 255, 0.14);
+  --btn-border-hover: var(--text);
+  --btn-radius: 999px;
+  --btn-transform: uppercase;
+  --btn-tracking: 0.08em;
+  --btn-weight: 400;
+  --btn-padding: calc(0.6em * var(--density)) calc(1.3em * var(--density));
+  --btn-padding-sm: 0.5em 0.95em;
+
+  --input-bg: #061c2c;
+  --input-border: var(--border);
+  --input-radius: 3px;
+  --input-placeholder: #6e9fb5;
+  --input-caret: var(--accent);
+  --focus: var(--accent-2);
+
+  --modal-bg: var(--surface);
+  --modal-border: transparent;
+  --modal-radius: 0.7rem 0 0 0.7rem;
+  --modal-shadow: inset 3px 0 0 var(--accent), 0 0 2.5rem rgba(79, 210, 255, 0.18);
+  --overlay-bg: rgba(1, 8, 13, 0.78);
+  --dropdown-bg: var(--surface-2);
+  --dropdown-border: transparent;
+  --popover-shadow: inset 3px 0 0 var(--accent), 0 0.6rem 1.6rem rgba(1, 8, 13, 0.55);
+  --context-menu-shadow: inset 3px 0 0 var(--accent), 0 0.6rem 1.6rem rgba(1, 8, 13, 0.55);
+  --dropdown-radius: 0.5rem 0 0 0.5rem;
+  --tooltip-bg: var(--accent);
+  --tooltip-fg: var(--on-accent);
+  --tooltip-radius: 4px;
+
+  --table-head-bg: transparent;
+  --table-head-fg: var(--accent);
+  --table-head-transform: uppercase;
+  --table-head-tracking: 0.08em;
+  --table-head-rule: var(--accent);
+  --table-rule: var(--hairline);
+  --row-selected-bg: rgba(79, 210, 255, 0.14);
+  --row-active-marker: inset 3px 0 0 var(--accent);
+
+  --nav-bg: transparent;
+  --nav-brand-fg: var(--accent);
+  --nav-item-fg: var(--muted);
+  --nav-item-fg-active: var(--on-accent);
+  --nav-item-bg-active: var(--accent);
+  --nav-item-radius: 4px;
+  --tab-fg: var(--muted);
+  --tab-fg-active: var(--accent);
+  --tab-radius: 4px 4px 0 0;
+  --segmented-radius: 999px;
+  --segmented-bg: transparent;
+  --segmented-border: transparent;
+  --segmented-padding: 0;
+  --segmented-item-fg: var(--accent-text);
+  --segmented-item-radius: 999px;
+  --segmented-item-bg-active: var(--accent);
+  --segmented-item-fg-active: var(--on-accent);
+
+  /* Tags are outlined, never tinted ("CK2"); filter chips are 1.5px
+     outlined pills ("ENG HUL FRA") and only the active one fills. */
+  --badge-radius: 3px;
+  --badge-bg: transparent;
+  --badge-fg: var(--accent);
+  --badge-border: currentColor;
+  --switch-bg: #061c2c;
+  --switch-border: var(--border);
+  --switch-bg-on: var(--accent);
+  --switch-border-on: var(--accent);
+  --switch-thumb-bg: var(--muted);
+  --switch-thumb-bg-on: var(--on-accent);
+  --slider-thumb-bg: var(--accent);
+  /* The level bar is drawn (medipod E/F, suit DIAG): about 3.4:1 on the glass. */
+  --pm-control-edge: color-mix(in srgb, var(--accent) 60%, #061c2c);
+  --slider-bg: var(--pm-control-edge);
+  --slider-radius: 999px;
+  --progress-bg: #061c2c;
+  --progress-fill: var(--accent);
+  --progress-radius: 2px;
+  --avatar-radius: 4px;
+  --pagination-item-radius: 4px;
+  --pagination-item-bg-active: var(--accent);
+  --pagination-item-fg-active: var(--on-accent);
+  --pagination-item-fg: var(--accent-text);
+  /* Carousel arrows are outlined holo circles, like the pill toggles. */
+  --carousel-arrow-fg: var(--accent-text);
+  --carousel-arrow-bg: transparent;
+  /* The selection bar is glass with the bracket's left edge, right side open. */
+  --bulk-bar-bg: color-mix(in srgb, var(--accent) 10%, transparent);
+  --bulk-bar-border: transparent;
+  --bulk-bar-radius: 0.5rem 0 0 0.5rem;
+  --skeleton-bg: #123d5a;
+  --kbd-bg: var(--surface-2);
+  --kbd-border: var(--border);
+  --selection-bg: var(--accent);
+  --selection-fg: var(--on-accent);
+  --scrollbar-thumb: var(--border);
+  --scrollbar-track: var(--bg);
+  --toast-bg: var(--surface-2);
+  --alert-bg: var(--surface);
+  --lamp-glow: 0 0 0.4rem currentColor;
+  /* The film's soft halo on brackets and tabs, kept faint. */
+  --pm-glow-halo: -1px 0 0.15rem -1px color-mix(in srgb, var(--accent) 40%, transparent);
+  --pm-glow-box: 0 0 0.5rem color-mix(in srgb, var(--accent) 30%, transparent);
+
+  /* Readouts are the small dark value boxes ("986", "030"). */
+  --readout-bg: #051826;       /* darker than the glass, like "986" */
+  --readout-fg: #4fd2ff;       /* glowing digits keep the hotter cyan */
+  --readout-font: var(--font-mono);
+  --readout-border-width: 0;
+  --readout-padding: 0.35em 0.6em;
+  --readout-unit-fg: var(--muted);
+  --readout-glow: 0 0 0.5rem rgba(79, 210, 255, 0.45);
+  --meter-track: #061c2c;
+  --meter-border: var(--border);
+  --meter-low: var(--accent);
+  --meter-mid: var(--accent-2);
+  --meter-high: var(--warning);
+  --transport-bg: var(--surface);
+  --transport-border-width: 0;
+  --transport-border: transparent;
+  --transport-edge-width: 0;
+  --transport-edge: transparent;
+  --transport-radius: 0.7rem 0 0 0.7rem;
+  --transport-shadow: inset 3px 0 0 var(--accent);
+
+  /* The deep navy glass with its grid of dashes and crosses. */
+  --holo-grid: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Cg fill='rgb(79,210,255)'%3E%3Cg fill-opacity='0.12'%3E%3Crect x='19' y='23.5' width='10' height='1'/%3E%3Crect x='67' y='23.5' width='10' height='1'/%3E%3Crect x='19' y='71.5' width='10' height='1'/%3E%3Crect x='67' y='71.5' width='10' height='1'/%3E%3C/g%3E%3Cg fill-opacity='0.08'%3E%3Crect x='71.5' y='67' width='1' height='10'/%3E%3Crect x='67' y='71.5' width='10' height='1'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") 0 0 / 96px 96px; /* one tile, not three gradient layers */
+  --holo-glow: radial-gradient(140% 120% at 50% 30%, #082539 0%, #061d2e 60%, #041521 100%);
+}
+
+/* Suit Room: amber interface over the same blue glass. */
+html[data-theme="prometheus"][data-variant="suit"] {
+  --bg: #08202a;               /* suit-room teal glass (#04252e..#113237) */
+  --surface: #0f3340;
+  --surface-2: #154050;
+  --border: #6b5a2a;
+  --hairline: #1f4e60;
+  --text: #f3e6c8;
+  --muted: #c2b08a;
+  --accent: #ffb51f;
+  --accent-text: #ffb51f;  /* labels read this, so an app that sets --accent keeps them legible */
+  --accent-2: #4fd2ff;
+  --on-accent: #1a1000;
+  --btn-bg-hover: rgba(255, 181, 31, 0.14);
+  --input-bg: #072230;
+  --switch-bg: #072230;
+  --progress-bg: #072230;
+  --meter-track: #072230;
+  --skeleton-bg: #154050;
+  --row-selected-bg: rgba(255, 181, 31, 0.1);
+  --readout-bg: #04202b;
+  --readout-fg: #7fe0ff;
+  --readout-glow: 0 0 0.5rem rgba(79, 210, 255, 0.4);
+  --meter-low: #4fd2ff;
+  --meter-mid: #ffb51f;
+  --meter-high: var(--danger);
+  --modal-shadow: inset 3px 0 0 var(--accent), 0 0 2.5rem rgba(255, 181, 31, 0.14);
+  --holo-grid: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Cg fill='rgb(255,181,31)'%3E%3Cg fill-opacity='0.14'%3E%3Crect x='19' y='23.5' width='10' height='1'/%3E%3Crect x='67' y='23.5' width='10' height='1'/%3E%3Crect x='19' y='71.5' width='10' height='1'/%3E%3Crect x='67' y='71.5' width='10' height='1'/%3E%3C/g%3E%3Cg fill-opacity='0.08'%3E%3Crect x='71.5' y='67' width='1' height='10'/%3E%3Crect x='67' y='71.5' width='10' height='1'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") 0 0 / 96px 96px;
+  --holo-glow: radial-gradient(140% 120% at 50% 30%, #0b2c37 0%, #08202a 60%, #05171f 100%);
+}
+
+/* --- Voice: wide squared capitals for every label ----------------------- */
+html[data-theme="prometheus"] body { background: var(--holo-grid), var(--holo-glow); }
+html[data-theme="prometheus"] h1,
+html[data-theme="prometheus"] h2,
+html[data-theme="prometheus"] h3,
+html[data-theme="prometheus"] h4,
+html[data-theme="prometheus"] .btn,
+html[data-theme="prometheus"] .badge,
+html[data-theme="prometheus"] .nav-item,
+html[data-theme="prometheus"] .nav-brand,
+html[data-theme="prometheus"] .tab,
+html[data-theme="prometheus"] .segmented-item,
+html[data-theme="prometheus"] .panel-header,
+html[data-theme="prometheus"] .modal-header,
+html[data-theme="prometheus"] .label,
+html[data-theme="prometheus"] .toggle-btn,
+html[data-theme="prometheus"] .stat-label,
+html[data-theme="prometheus"] .menubar > li > button,
+html[data-theme="prometheus"] th {
+  font-family: var(--font-label);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+html[data-theme="prometheus"] h1 { font-size: 1.3rem; letter-spacing: 0.12em; color: var(--readout-fg); text-shadow: 0 0 1rem rgba(79, 210, 255, 0.35); }
+html[data-theme="prometheus"][data-variant="suit"] h1 { color: var(--accent); text-shadow: 0 0 1rem rgba(255, 181, 31, 0.3); }
+html[data-theme="prometheus"] h2 { font-size: 1.05rem; }
+html[data-theme="prometheus"] h3,
+html[data-theme="prometheus"] h4 { font-size: 0.8rem; color: var(--accent); }
+html[data-theme="prometheus"] .btn,
+html[data-theme="prometheus"] .badge,
+html[data-theme="prometheus"] .label,
+html[data-theme="prometheus"] th,
+html[data-theme="prometheus"] .tab,
+html[data-theme="prometheus"] .segmented-item,
+html[data-theme="prometheus"] .toggle-btn,
+html[data-theme="prometheus"] .stat-label,
+html[data-theme="prometheus"] .menubar > li > button { font-size: 0.66rem; }
+/* Nav lists are small tracked labels, not page-sized caps. */
+html[data-theme="prometheus"] .nav-item { font-size: 0.72rem; }
+/* Accent text on a tinted chip, mention or status card needs a darker well. */
+html[data-theme="prometheus"] .badge:not(.badge-solid) { --badge-bg: transparent; --badge-border: currentColor; }
+html[data-theme="prometheus"] .badge-button { --badge-radius: 999px; border: 1.5px solid var(--accent); }
+html[data-theme="prometheus"] { --mention-bg: color-mix(in srgb, var(--accent) 10%, transparent); --list-tone-tint: 11%; }
+/* Status pills stay readable micro-labels. */
+html[data-theme="prometheus"] .badge { font-size: 0.75rem; }
+html[data-theme="prometheus"] .status { font-size: 0.82rem; }
+/* Section lists (bare labels, not message rows) keep the narrow face but
+   read as tracked capitals. */
+html[data-theme="prometheus"] .master-detail-list .list-item:not(:has(.list-item-title)) { text-transform: uppercase; letter-spacing: 0.08em; }
+/* Desktop has the width for Michroma on section lists and group titles too. */
+@media (min-width: 901px) {
+  html[data-theme="prometheus"] :is(.master-detail-list .list-item:not(:has(.list-item-title)), .field-group-title, .radio-group > legend) {
+    font-family: var(--font-label);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+}
+html[data-theme="prometheus"] .input,
+html[data-theme="prometheus"] .select,
+html[data-theme="prometheus"] td { font-family: var(--font-mono); }
+html[data-theme="prometheus"] .btn-primary { --btn-fg: var(--on-accent); }
+/* Initials stay in the narrow face, even inside a Michroma header. */
+html[data-theme="prometheus"] .avatar { font-family: var(--font); letter-spacing: 0.02em; }
+/* The top-bar initials read at a real size; the presence dot stays a dot. */
+html[data-theme="prometheus"] .app-bar .avatar { font: 0.74rem var(--font-mono); letter-spacing: 0; --presence-dot-size: 0.55rem; }
+html[data-theme="prometheus"] .app-bar .btn-icon { font-size: 1rem; }
+/* Small glyph targets (pager, icon buttons) get at least 2rem. */
+html[data-theme="prometheus"] :is(.pagination-item, .btn-icon, .btn-close, .btn-min, .btn-max) {
+  min-block-size: max(2rem, var(--tap-min));
+  min-inline-size: max(2rem, var(--tap-min));
+}
+html[data-theme="prometheus"] :is(.checkbox, .radio) { inline-size: 1.15rem; block-size: 1.15rem; }
+/* Icon-button glyphs read at 1rem and in the holo cyan, not a 10px grey. */
+html[data-theme="prometheus"] .btn-ghost.btn-icon { --btn-fg: var(--accent-text); }
+html[data-theme="prometheus"] .btn-icon > .icon { inline-size: max(1.15rem, 1.1em); block-size: max(1.15rem, 1.1em); min-inline-size: max(1.15rem, 1.1em); }
+html[data-theme="prometheus"] .pagination-item { font-size: max(0.85em, 0.9rem); }
+html[data-theme="prometheus"] .bulk-bar { border-inline-start: 3px solid var(--pm-line); }
+html[data-theme="prometheus"] .carousel-nav > :is(.carousel-prev, .carousel-next) { box-shadow: inset 0 0 0 1.5px var(--accent); font-size: 1em; }
+@supports selector(::scroll-button(*)) {
+  html[data-theme="prometheus"] .carousel::scroll-button(*) { box-shadow: inset 0 0 0 1.5px var(--accent); font-size: 1em; }
+}
+/* Both faces ship one weight; never smear a faux bold. */
+html[data-theme="prometheus"] { font-synthesis: none; }
+/* KPI numbers are holo readouts: light glowing digits, not bold white. */
+html[data-theme="prometheus"] .stat-value {
+  font-weight: 400;
+  color: var(--readout-fg);
+  text-shadow: var(--readout-glow);
+  /* Digits sit in a small dark value box, like the suit room's "986". */
+  background: var(--readout-bg);
+  border-radius: 2px;
+  padding: max(5px, 0.15em) max(6px, 0.3em);
+}
+/* An attached button squares off to match the input and SEND beside it,
+   and keeps its full target past the input's 1px overlap. */
+/* Firefox can light the filled part of the level bar, like "E ▬▬ F". */
+html[data-theme="prometheus"] .slider::-moz-range-progress { block-size: var(--slider-height, 0.35rem); border-radius: 999px; background: var(--accent); }
+html[data-theme="prometheus"] .input-group > .btn {
+  --btn-radius: 3px;
+  --btn-icon-radius: 3px;
+  min-inline-size: calc(var(--tap-min) + 2px);
+}
+/* Toggles are separate outlined pills with gaps ("ENG HUL FRA"); only the
+   selected one fills. Joined pills stay for .input-group. */
+html[data-theme="prometheus"] .segmented { gap: 0.35rem; }
+html[data-theme="prometheus"] .segmented-item { border: 1.5px solid var(--accent); }
+html[data-theme="prometheus"] .toggle-group:not(.is-stacked) { gap: 0.35rem; flex-wrap: wrap; }
+html[data-theme="prometheus"] .toggle-group:not(.is-stacked) > .toggle-btn { margin-inline-start: 0; border-radius: 999px; }
+/* Michroma is too wide for narrow setting rows; those labels read in
+   Share Tech, still in tracked capitals. */
+/* Touch tiers: a joined toggle row has no room for Michroma's width, so
+   its items read in Share Tech, still tracked capitals. */
+@media (max-width: 900px) {
+  html[data-theme="prometheus"] .toggle-btn { font-family: var(--font); font-size: 0.78rem; letter-spacing: 0.04em; }
+}
+html[data-theme="prometheus"] .field-row:has(> .switch) > .label {
+  font-family: var(--font);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+}
+
+/* Panel title on a filled pill tab ("TAG.NM"), the rest of the header
+ * (counts, status) after it on the glass. */
+html[data-theme="prometheus"] .panel-header {
+  border-bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.68rem;
+}
+/* A title tab starts level with the bracket's top return; its own padding
+   keeps the text off the edge. A plain header keeps core's top padding. */
+html[data-theme="prometheus"] .panel-header:has(> strong:first-child) { padding-block-start: 0; }
+/* The tab grows out of the bracket's top-left return (medipod "MSCN_51/2"):
+   its left end sits on the bracket line, not inset on the glass. */
+html[data-theme="prometheus"] .panel-header > strong:first-child,
+html[data-theme="prometheus"] .panel-header:not(:has(> *)) {
+  margin-inline-start: calc(-1 * var(--surface-pad, 1rem) + var(--pm-bracket-x, -5px));
+}
+/* A narrow header gives way in its count badge, not inside the tab. */
+html[data-theme="prometheus"] .panel-header > strong:first-child { flex-shrink: 0; }
+/* The header is only as wide as its title, so a close button goes to the
+   modal's top-right corner instead of the header row. */
+/* The pill only ever carries the name: with a title element, only it is
+   filled and the caption glyphs sit on the glass at the right, in cyan. */
+html[data-theme="prometheus"] .modal-header { --modal-header-close-fg: var(--accent-text); }
+html[data-theme="prometheus"] .modal-header > .btn-close { --btn-close-glyph-size: 1.6em; position: absolute; top: 0.25rem; right: 0.5rem; }
+/* The pill tab's fill: a clear dark notch 0.55em in ("MSCN_51/2"), then
+   clear tab before the caption. Set on the header so a local --accent holds. */
+html[data-theme="prometheus"] :is(.panel-header, .modal-header, .app-bar .nav-brand) {
+  --pm-tab-bg: linear-gradient(90deg, var(--accent) 0 0.55em, color-mix(in srgb, var(--on-accent) 85%, var(--accent)) 0.55em calc(0.55em + 3px), var(--accent) 0);
+}
+html[data-theme="prometheus"] .panel-header strong:first-child,
+html[data-theme="prometheus"] .modal-header {
+  background: var(--pm-tab-bg);
+  color: var(--on-accent);
+  border-radius: 0.5em;
+  box-shadow: var(--pm-glow-box);
+  padding: 0.4em var(--pm-tab-pad-end, 1.4em) 0.4em 1.35em;
+  font-weight: 400;
+}
+/* A tab is always one short line ("SUM EVA"); a long title truncates. */
+html[data-theme="prometheus"] :is(.panel-header strong:first-child, .modal-header:not(:has(> *)), .panel-header:not(:has(> *))) {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+}
+/* A bare-text flex header's text is an anonymous item, which cannot ellipsize. */
+html[data-theme="prometheus"] :is(.modal-header, .panel-header):not(:has(> *)) { display: block; }
+/* A table straight on the page (no panel) gets a glass wash, so the tick
+   grid behind the page doesn't run through its rows. */
+html[data-theme="prometheus"] .table:not(:is(.panel, .card, .modal, .drawer, .popover, .dropdown) .table) {
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+}
+/* A header that is only its title (no <strong>, no controls) is the tab
+   itself. */
+html[data-theme="prometheus"] .panel-header:not(:has(> *)) {
+  width: fit-content;
+  max-width: 100%;
+  background: var(--pm-tab-bg);
+  color: var(--on-accent);
+  border-radius: 0.5em;
+  box-shadow: var(--pm-glow-box);
+  padding: 0.4em var(--pm-tab-pad-end, 1.4em) 0.4em 1.35em;
+  /* Top level with the bracket's top return, as in the film. */
+  margin-block: calc(-1 * var(--surface-pad, 1rem)) var(--space-m);
+}
+/* Nested glass steps down: a box inside a box keeps its bracket but thinner
+   and dimmer, and its title tab is outlined rather than filled, so a
+   panel > card > panel stack doesn't repeat three full-strength frames. */
+html[data-theme="prometheus"] :is(.panel, .card, .modal, .drawer) :is(.panel, .card) {
+  --pm-bracket-w: 2px;
+  --pm-bracket-c: color-mix(in srgb, var(--accent) 50%, transparent);
+}
+html[data-theme="prometheus"] :is(.panel, .card, .modal, .drawer) :is(.panel, .card) > .panel-header:not(:has(> *)),
+html[data-theme="prometheus"] :is(.panel, .card, .modal, .drawer) :is(.panel, .card) > .panel-header > strong:first-child {
+  background: transparent;
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+html[data-theme="prometheus"] .modal-header {
+  width: fit-content;
+  margin: -0.5rem 0 1.1rem;
+  font-size: 0.68rem;
+  border-bottom: 0;
+  /* Dialogs can be narrow: tighter tracking and tail before any ellipsis. */
+  letter-spacing: 0.04em;
+  --pm-tab-pad-end: 0.9em;
+}
+html[data-theme="prometheus"] .modal-header:has(> :not(.btn-min, .btn-max, .btn-close)) {
+  width: auto;
+  background: none;
+  box-shadow: none;
+  padding: 0;
+  color: var(--on-accent);  /* the title inherits it; the caption glyphs use --modal-header-close-fg */
+}
+html[data-theme="prometheus"] .modal-header:has(> :not(.btn-min, .btn-max, .btn-close)) > .btn-close { position: static; }
+html[data-theme="prometheus"] .modal-header > :not(.btn-min, .btn-max, .btn-close, .icon):first-of-type {
+  background: var(--pm-tab-bg);
+  border-radius: 0.5em;
+  box-shadow: var(--pm-glow-box);
+  padding: 0.4em var(--pm-tab-pad-end, 1.4em) 0.4em 1.35em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-inline-size: 0;
+  flex: 0 1 auto;
+}
+/* An inactive window's tab goes outlined (the nested-glass tab): no fill,
+   accent edge and text, never a faded fill. Selectors mirror core's. */
+html[data-theme="prometheus"] { --window-header-filter-inactive: none; }
+html[data-theme="prometheus"] :is(
+  .desktop:has(.desktop-window:focus-within) .desktop-window:not(:focus-within),
+  .desktop:not(:has(.desktop-window:focus-within)):has(.window-app:checked) .desktop-window:not(:has(> .window-app:checked)),
+  .desktop:not(:has(.desktop-window:focus-within, .window-app:checked)) .desktop-window:not(:nth-last-child(1 of .desktop-window)),
+  .desktop:has(.start-menu:popover-open) .desktop-window
+) > .modal > .modal-header > .window-title {
+  background: transparent;
+  color: var(--accent-text);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+/* The window's tab grows straight out of the bracket: no app glyph before it. */
+html[data-theme="prometheus"] .desktop-window .modal-header > .icon { display: none; }
+
+/* Check boxes and radios are navy glass wells with the lit edge, cyan when
+   on, instead of the browser's neutral grey. */
+html[data-theme="prometheus"] :is(.checkbox, .radio) {
+  appearance: none;
+  display: inline-grid;
+  place-content: center;
+  background: var(--input-bg);
+  border: 1.5px solid var(--pm-control-edge);
+  border-radius: 3px;
+}
+html[data-theme="prometheus"] .radio { border-radius: 50%; }
+html[data-theme="prometheus"] :is(.checkbox, .radio):is(:checked, :indeterminate) { background: var(--accent); border-color: var(--accent); }
+html[data-theme="prometheus"] :is(.checkbox, .radio):is(:checked, :indeterminate)::before {
+  content: "";
+  inline-size: 0.6em;
+  block-size: 0.6em;
+  background: var(--on-accent);
+  clip-path: polygon(14% 44%, 0 62%, 40% 100%, 100% 22%, 84% 6%, 38% 66%);
+}
+html[data-theme="prometheus"] .radio:checked::before { inline-size: 0.45em; block-size: 0.45em; clip-path: circle(50%); }
+html[data-theme="prometheus"] .checkbox:indeterminate::before { block-size: 0.15em; clip-path: none; }
+@media (forced-colors: active) {
+  html[data-theme="prometheus"] :is(.checkbox, .radio) { appearance: auto; }
+  html[data-theme="prometheus"] :is(.checkbox, .radio)::before { content: none; }
+}
+
+/* --- The bracket ---------------------------------------------------------- *
+ * A "[" whose ends return as short curved arms, standing just off the
+ * glass's left edge (medipod "MSCN_51/2", suit "TAG.NM"). Decoration only.
+ * A list clips its overflow, so its bracket sits on the edge instead. */
+html[data-theme="prometheus"] :where(.panel, .card, .list, .alert, .toast) { position: relative; }
+html[data-theme="prometheus"] :where(.panel, .card, .list, .alert, .toast, .nav-rail, fieldset.field, .group-box)::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: var(--pm-bracket-x, -5px);
+  inline-size: 0.7rem;
+  border: var(--pm-bracket-w, 3px) solid var(--pm-bracket-c, var(--pm-line));
+  border-inline-end: 0;
+  border-start-start-radius: 0.7rem;
+  border-end-start-radius: 0.7rem;
+  box-shadow: var(--pm-glow-halo);  /* a shadow, not a filter: no layer per bracket */
+  pointer-events: none;
+}
+/* An image card clips to its corners and its media would cover the
+   bracket, so the bracket sits on the edge, above the image. */
+/* Touch: the halo is the first thing to go when scrolling on a phone; the
+   glass goes opaque and the text glow drops, so nothing composites over
+   the grid while scrolling. */
+@media (pointer: coarse) {
+  html[data-theme="prometheus"][data-theme] { --pm-glow-halo: none; --pm-glow-box: none; --pm-glass: var(--surface); --readout-glow: none; }
+  html[data-theme="prometheus"][data-theme] h1 { text-shadow: none; }
+}
+html[data-theme="prometheus"] .card.has-media { --pm-bracket-x: 0; }
+html[data-theme="prometheus"] .card.has-media::before { z-index: 1; }
+html[data-theme="prometheus"] .list { --pm-bracket-x: 0; }
+/* A folder rail and a group box are panels too: bracket, right side open.
+   The rail scrolls (clips), so its bracket sits on the edge. */
+html[data-theme="prometheus"] { --nav-rail-bg: var(--pm-glass); --nav-rail-rule-width: 0; }
+html[data-theme="prometheus"] :is(.nav-rail, fieldset.field, .group-box) { position: relative; }
+html[data-theme="prometheus"] .nav-rail { --pm-bracket-x: 0; padding-inline-start: calc(var(--space-xs) + 4px); }
+html[data-theme="prometheus"] :is(fieldset.field, .group-box) {
+  --pm-bracket-w: 2px;
+  --pm-bracket-c: color-mix(in srgb, var(--accent) 50%, transparent);
+  border: 0;
+  padding: 0 0 0.4rem 0.9rem;
+  margin-inline: 0;
+}
+/* A box that holds a bracketed list lets the list's bracket stand alone. */
+html[data-theme="prometheus"] :is(fieldset.field, .group-box):has(> .list)::before { content: none; }
+html[data-theme="prometheus"] :is(fieldset.field, .group-box) > legend {
+  border: 1.5px solid var(--accent);
+  border-radius: 0.5em;
+  padding: 0.3em 1.1em;
+  margin-inline-start: calc(-0.9rem - 1px);
+  margin-block-end: 0.4rem;
+  color: var(--accent-text);
+  font: 0.66rem var(--font-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+html[data-theme="prometheus"] .alert { --pm-bracket-w: 3px; --pm-bracket-c: var(--alert-border, var(--accent)); }
+/* Toasts are bracketed glass too, not boxed: the status color moves to the bracket. */
+html[data-theme="prometheus"] .toast { --pm-bracket-w: 3px; --pm-bracket-c: var(--toast-border, var(--accent)); --toast-border-width: 0; }
+/* Dropdowns take their edge from --panel-shadow: the bracket as an inset. */
+html[data-theme="prometheus"] .dropdown { --panel-shadow: inset 3px 0 0 var(--accent), 0 0.6rem 1.6rem rgba(1, 8, 13, 0.55); }
+
+/* --- Layout: the ship console ------------------------------------------- *
+ * A thin framed top line with the brand as a tab, the glass grid behind
+ * everything, orange edge codes up the rail, and a micro-caps status line
+ * ("ENDO SY OS / MUTHUR PRQ 12-5 B"). */
+html[data-theme="prometheus"] {
+  --app-bg: transparent;
+  --app-columns: 2.25rem minmax(0, 1fr);
+  --app-gap: 0;
+  --app-bar-bg: linear-gradient(180deg, rgba(79, 210, 255, 0.08), transparent);
+  --app-bar-fg: var(--accent);
+  --app-bar-rule: var(--accent);
+  --app-bar-rule-width: 1px;
+  --app-bar-font: var(--font-label);
+  --app-rail-display: flex;
+  --app-rail-empty-display: flex;
+  --app-rail-bg: transparent;
+  --app-main-bg: transparent;
+  --app-status-bg: transparent;
+  --app-status-fg: var(--muted);
+  --app-status-rule: transparent;  /* the stepped ::before line is the rule */
+}
+html[data-theme="prometheus"] .app-bar { font-size: 0.72rem; }
+html[data-theme="prometheus"] .app-bar .nav-brand {
+  background: var(--pm-tab-bg);
+  color: var(--on-accent);
+  padding: 0.4em 1.2em 0.4em 1.35em;
+  border-radius: 0.5em;
+  box-shadow: var(--pm-glow-box);
+  font-size: 0.72rem;
+}
+html[data-theme="prometheus"] .app-rail {
+  position: relative;
+  border-right: 1px solid var(--hairline);
+  overflow: hidden;
+}
+html[data-theme="prometheus"] .app-rail::before {
+  content: "0034529 \00a0\00a0 963409IN_CHY0432 \00a0\00a0 J6_12S:FF3012 \00a0\00a0 0034529 \00a0\00a0 963409IN_CHY0432";
+  position: absolute;
+  top: 1rem;
+  left: 50%;
+  translate: -50% 0;
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+  font: 0.5rem var(--font-label);
+  letter-spacing: 0.1em;
+  color: color-mix(in srgb, var(--flare) 70%, var(--bg));  /* dim rust: recedes behind the panels */
+  white-space: nowrap;
+}
+html[data-theme="prometheus"] .app-status {
+  font-family: var(--font-label);
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+/* The stepped frame line (bridge "SY.AVL"): flat along the bar, then up
+   45deg into a raised section over the sign-off. Zero specificity so
+   core's fixed positioning on touch tiers still wins. */
+:where(html[data-theme="prometheus"] .app-status) { position: relative; }
+html[data-theme="prometheus"] .app-status::before {
+  --pm-step-c: color-mix(in srgb, var(--pm-line) 85%, transparent);
+  --pm-step-h: 1.4rem;  /* the raised section over the sign-off */
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: calc(-1 * var(--pm-step-h));
+  block-size: calc(var(--pm-step-h) + 1px);
+  background:
+    linear-gradient(var(--pm-step-c), var(--pm-step-c)) left bottom / calc(70% + 1px) 2px no-repeat,
+    linear-gradient(to bottom right, transparent calc(50% - 1px), var(--pm-step-c) 0 calc(50% + 1px), transparent 0) calc(70% + 0.7 * var(--pm-step-h)) 0 / var(--pm-step-h) var(--pm-step-h) no-repeat,
+    linear-gradient(var(--pm-step-c), var(--pm-step-c)) right top / calc(30% - var(--pm-step-h) + 1px) 2px no-repeat;
+  pointer-events: none;
+}
+/* The film's halo on the raised frame; a filter, so desktop pointers only. */
+@media (pointer: fine) {
+  html[data-theme="prometheus"] .app-status::before { filter: drop-shadow(0 0 3px color-mix(in srgb, var(--accent) 45%, transparent)); }
+}
+/* The ship's own sign-off, bottom right of every console screen. */
+/* Inline data in the bar (a tray's "48 kHz") stays readable. */
+html[data-theme="prometheus"] .app-status .mono { font-size: 0.7rem; }
+html[data-theme="prometheus"] .app-status::after {
+  content: "ENDO SY OS / MUTHUR PRQ 12-5 B" / "";
+  margin-inline-start: auto;
+  padding-inline-start: 1rem;
+  white-space: nowrap;
+}
+@media (max-width: 480px) {
+  html[data-theme="prometheus"] .app-status::after { content: none; }
+  /* Thin edge strip, not four rows: nav in Share Tech tracked capitals on
+     one line, and the brand tab shares the first line with the icon
+     actions (the cluster's items join the bar's own flow). */
+  html[data-theme="prometheus"] .app-bar .menubar > li > button { font-family: var(--font); font-size: 0.82rem; letter-spacing: 0.06em; }
+  html[data-theme="prometheus"] .app-bar > .cluster:has(> .btn-icon) { display: contents; }
+  html[data-theme="prometheus"] .app-bar > .nav-brand { order: -2; flex: 0 1 auto; min-width: 0; max-width: none; font-size: 0.7rem; padding-block: 0.45em; }
+  html[data-theme="prometheus"] .app-bar > .cluster > .btn-icon { order: -1; }
+  html[data-theme="prometheus"] .app-bar > .cluster > .btn-icon:not(.btn-icon ~ .btn-icon) { margin-inline-start: auto; }
+}
+
+/* Touch tiers: core lets the brand flex to fill the first line so it can
+   truncate; this brand is a filled plate, so cap it at its own width. */
+@media (min-width: 481px) and (max-width: 900px) {
+  html[data-theme="prometheus"] .app-bar > .nav-brand { max-width: max-content; flex-shrink: 0; min-width: max-content; }
+}
+/* --- v5 tiers and XL gutters -------------------------------------------- *
+ * Phone and tablet drop the edge-code rail (core hides it up to 900px;
+ * the content needs the width more than the orange codes do).
+ * XL: the Engineers' star map. Each gutter holds a dim orrery, three
+ * thin orbit rings around a faint core, in a scatter of hologram stars,
+ * all in the holo cyan at low alpha over --bg; within about 1.2:1. Still. */
+html[data-theme="prometheus"] {
+  --app-gutter-art:
+    radial-gradient(circle at 7.5% 46%, rgba(79, 210, 255, 0.16) 0 3px, rgba(79, 210, 255, 0.05) 4px 22px, transparent 40px,
+      transparent 89px, rgba(79, 210, 255, 0.12) 90px 91px, transparent 92px,
+      transparent 139px, rgba(79, 210, 255, 0.09) 140px 141px, transparent 142px,
+      transparent 169px, rgba(79, 210, 255, 0.06) 170px 171px, transparent 172px),
+    radial-gradient(circle at 92.5% 62%, rgba(79, 210, 255, 0.16) 0 3px, rgba(79, 210, 255, 0.05) 4px 22px, transparent 40px,
+      transparent 69px, rgba(79, 210, 255, 0.12) 70px 71px, transparent 72px,
+      transparent 129px, rgba(79, 210, 255, 0.09) 130px 131px, transparent 132px,
+      transparent 164px, rgba(79, 210, 255, 0.06) 165px 166px, transparent 167px),
+    radial-gradient(circle, rgba(79, 210, 255, 0.4) 0 1px, transparent 1.5px) 13px 29px / 97px 131px,
+    radial-gradient(circle, rgba(79, 210, 255, 0.25) 0 1px, transparent 1.5px) 61px 7px / 151px 113px,
+    radial-gradient(circle, rgba(255, 255, 255, 0.3) 0 1.2px, transparent 1.7px) 37px 83px / 229px 197px,
+    var(--bg);
+}
+html[data-theme="prometheus"][data-variant="suit"] {
+  --app-gutter-art:
+    radial-gradient(circle at 7.5% 46%, rgba(255, 181, 31, 0.14) 0 3px, rgba(255, 181, 31, 0.04) 4px 22px, transparent 40px,
+      transparent 89px, rgba(255, 181, 31, 0.1) 90px 91px, transparent 92px,
+      transparent 139px, rgba(255, 181, 31, 0.07) 140px 141px, transparent 142px),
+    radial-gradient(circle at 92.5% 62%, rgba(255, 181, 31, 0.14) 0 3px, rgba(255, 181, 31, 0.04) 4px 22px, transparent 40px,
+      transparent 69px, rgba(255, 181, 31, 0.1) 70px 71px, transparent 72px,
+      transparent 129px, rgba(255, 181, 31, 0.07) 130px 131px, transparent 132px),
+    radial-gradient(circle, rgba(255, 181, 31, 0.3) 0 1px, transparent 1.5px) 13px 29px / 97px 131px,
+    radial-gradient(circle, rgba(79, 210, 255, 0.22) 0 1px, transparent 1.5px) 61px 7px / 151px 113px,
+    var(--bg);
+}
+
+/* --- Conversation, file chips, bar chart (v4.1) --------------------------- *
+ * Messages are glass slabs with the bracket on the speaker's side; the
+ * chart is translucent hologram columns with a bright top edge. */
+html[data-theme="prometheus"] {
+  --message-bg: var(--surface-2);
+  --message-border: transparent;
+  --message-radius: 0.5rem;
+  --message-tail-radius: 0;
+  --message-shadow: inset 3px 0 0 var(--accent);
+  --message-own-bg: var(--surface-2);
+  --message-own-shadow: inset -3px 0 0 var(--accent-2);
+  --attachment-bg: #0e3a54;
+  --attachment-border: transparent;
+  --attachment-radius: 3px;
+  --bar-chart-bar: linear-gradient(var(--accent) 0 2px, color-mix(in srgb, var(--accent) 32%, transparent) 2px);
+  --bar-chart-bar-alt: linear-gradient(var(--accent-2) 0 2px, color-mix(in srgb, var(--accent-2) 40%, transparent) 2px);
+  --bar-chart-radius: 0;
+  --bar-chart-axis: var(--border);
+}
+html[data-theme="prometheus"][data-variant="suit"] { --attachment-bg: #04202b; }
+
+@media print {
+  html[data-theme="prometheus"] body { background: #fff; }
+  html[data-theme="prometheus"] .app-rail::before { content: none; }
+}

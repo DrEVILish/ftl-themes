@@ -1,0 +1,1336 @@
+/* ftl-themes: Windows 95
+ * Theme-Name: Windows 95
+ * Navigation-Patterns: start-menu
+ * Description: Classic beveled 3D gray dialog chrome on the #008080-ish teal desktop, bevels inverting light-to-dark on press.
+ *
+ * Note on fonts: the authentic face is MS Sans Serif, which isn't a web
+ * font browsers render; the stack below starts with its TrueType cut,
+ * "Microsoft Sans Serif", then (with a mouse) the vendored OFL pixel cut
+ * W95FA, then Arial and its clones, then Tahoma.
+ */
+
+/* W95FA (OFL, assets/fonts/NOTICE.md): an outline cut of the 95 bitmap
+   dialog face for machines without MS Sans Serif. One font pixel is 80
+   units, so size-adjust puts it on whole pixels at the 13px mouse root. */
+@font-face {
+  font-family: "W95FA";
+  src: url("assets/fonts/W95FA.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+  size-adjust: 96.15%;
+  /* Arial's line box (0.905 / 0.212), so "normal" line-height and every
+     box sized by it match the Arial-metric fallbacks; W95FA's own is a
+     cramped 0.94em. */
+  ascent-override: 90.5%;
+  descent-override: 21.2%;
+  line-gap-override: 0%;
+}
+
+html[data-theme="windows95"] {
+  --motion-leave: bsod;
+  color-scheme: light;
+  /* #008282, not the pixel-authentic #008080 — 2/255 of extra green/blue is
+     imperceptible against a desktop backdrop that never carries body text,
+     but it's what pushes --text (black) over the 4.5:1 floor against it
+     instead of leaving that combination at a permanent 4.4:1. Real dialog
+     contrast is unaffected: panels use --surface, not this token. */
+  --bg: #008282;
+  --surface: #c0c0c0;
+  /* 95's "3D light" was the face itself: #dfdfdf is 98's in-between grey,
+     kept to the taskbar and Start menu bevels below. */
+  --surface-2: #c0c0c0;
+  --border: #808080;
+  --hairline: #808080;
+  --text: #000000;
+  --muted: #3a3a3a;
+  --accent: #000080;
+  --accent-2: #0a246a;
+  --danger: #800000;
+  --success: #008000;
+  --warning: #808000;
+  /* Text-weight variants of the state colors, for .status, trends,
+     colored badges and danger menu items: same hue, adjusted to 4.5:1 on
+     this theme's surfaces. The fills above stay as-is for lamps/buttons. */
+  --success-text: #004d00;
+  --warning-text: #4d4d00;
+  /* Light-ish theme, so filled controls need explicit white foregrounds —
+     the dark-theme habit of painting them --bg would put teal text on
+     a navy button. */
+  --on-accent: #ffffff;
+  --on-danger: #ffffff;
+  --on-success: #ffffff;
+  --radius: 0;
+  /* Arial before the generic: where neither 95 face exists, a narrow
+     neutral sans is closer than a wide humanist default. */
+  /* "Microsoft Sans Serif" is the TrueType cut of the 95 dialog face and
+     ships with every Windows since; Tahoma is its nearest relative. */
+  /* MS Sans Serif was 95's face; Microsoft Sans Serif is its Arial-metric
+     outline cut, so Arial and its clones are the nearest fallback. Tahoma
+     (a wider 98/2000 face, often aliased off Windows) comes after them. */
+  --font: "Microsoft Sans Serif", "MS Sans Serif", Arial, "Liberation Sans", Arimo, Tahoma, sans-serif;
+  --font-mono: "Courier New", Consolas, monospace;
+  /* Panels are child windows: each gets the active navy caption bar. */
+  --panel-header-bg: #000080;
+  --panel-header-fg: #ffffff;
+  /* Tabs: raised, the selected one taller and joined to its page. */
+  --tab-radius: 0;
+  /* The property sheet sits 8px inside its frame (rule below). */
+  --tab-panel-pad: 8px;
+  --tab-bg: var(--surface);
+  --tab-fg: var(--text);
+  --tab-bg-active: var(--surface);
+  --tab-fg-active: var(--text);
+  --tab-underline-active: var(--surface);
+  /* The 95 progress bar: navy blocks with gaps, in a sunken well. */
+  --progress-bg: var(--surface);
+  --progress-border: #808080;
+  --progress-fill: repeating-linear-gradient(90deg, #000080 0 8px, transparent 8px 10px);
+  /* Console primitives in 95 bevels. */
+  --mixer-bg: #808080;
+  --strip-bg: var(--surface);
+  --strip-radius: 0;
+  --strip-selected: #000080;
+  --key-bg: var(--surface);
+  --key-fg: var(--text);
+  --key-radius: 0;
+  --key-shadow: inset -1px -1px 0 #808080;
+  --key-glow: inset 1px 1px 0 #000000;
+  --key-solo: #ffff00;
+  --key-sel: #000080;
+  --knob-arc: #000080;
+  --knob-track: #ffffff;
+  --knob-border: #000000;
+  --knob-shadow: 1px 1px 0 #000000;
+  --fader-track: linear-gradient(90deg, transparent calc(50% - 3px), #808080 0 calc(50% - 2px), #000000 0 calc(50% - 1px), #ffffff 0 calc(50% + 2px), transparent 0);
+  --fader-cap: #c0c0c0;
+  --fader-cap-bg: linear-gradient(#000000, #000000) 50% 50% / 70% 1px no-repeat, var(--surface);
+  --fader-cap-border: #000000;
+  --fader-cap-radius: 0;
+  --fader-cap-shadow: inset -1px -1px 0 #808080, inset 1px 1px 0 #ffffff;
+  --btn-icon-radius: 0;
+  --scribble-bg: #ffffff;
+  --scribble-radius: 0;
+  --eq-bg: #ffffff;
+  --eq-grid: #c0c0c0;
+  --eq-zero: #808080;
+  --eq-line: #000080;
+  --eq-radius: 0;
+  --meter-track: #000000;
+  --flare: #ffff00;
+
+  --btn-bg: var(--surface);
+  --btn-fg: var(--text);
+  /* The 95 push button, measured on references/windows95/dialog-font.png
+     (Cancel, column x=340): 1px #ffffff top/left then the face; 1px
+     #808080 then 1px #000000 bottom/right. 95's "3D light" was the face
+     colour itself, so there is no #dfdfdf inner line (that is 98). */
+  --btn-border-width: 1px;
+  --btn-shadow: inset -1px -1px 0 #808080;
+  --input-bg: #ffffff;
+  /* Sunken field, same capture (Font name box, x=80 / y=55): #808080
+     then #000000 top/left, #c0c0c0 then #ffffff bottom/right. */
+  --input-border-width: 1px;
+  --input-shadow: inset 1px 1px 0 #000000, inset -1px -1px 0 #c0c0c0;
+  --panel-bg: var(--surface);
+  /* Window frame, same capture: a 2px edge (white, then face on the top
+     and left; #808080 then #000000 on the bottom and right). */
+  --panel-border-width: 1px;
+  --panel-shadow: inset -1px -1px 0 #808080;
+  --modal-header-bg: var(--accent);
+  --modal-header-fg: #ffffff;
+  --dropdown-bg: var(--surface);
+  --table-head-bg: var(--surface);
+  --table-head-fg: var(--text);
+  --table-head-transform: none;
+  --table-head-tracking: normal;
+  --table-rule: #808080;
+  --row-selected-bg: var(--accent);
+  --row-selected-fg: #ffffff;
+  --row-active-marker: inset 0.25rem 0 0 var(--accent);
+  --nav-bg: var(--surface);
+  --nav-brand-fg: var(--text);
+  --nav-item-fg: var(--text);
+  --nav-item-bg-active: var(--accent);
+  --nav-item-fg-active: #ffffff;
+  --badge-radius: 0;
+  --badge-border: #808080;
+  --badge-bg: var(--surface-2);
+  /* Diff lines in a code block: light tints, so state-coloured tokens on
+     them keep 4.5:1 (14% over the grey face sank them to ~3.5:1). */
+  --code-inserted-bg: #cfe0cf;
+  --code-deleted-bg: #e6cfcf;
+  --progress-radius: 0;
+  --progress-fill: var(--accent);
+  --switch-radius: 0;
+  --switch-thumb-radius: 0;
+  --slider-radius: 0;
+  --slider-thumb-radius: 0;
+  /* The 95 trackbar: a 4px sunken groove (#808080, #000000, face,
+     #ffffff) painted on the content box core keeps for the drawn track,
+     and an 11x21 raised grey pointer. */
+  --slider-height: 4px;
+  --slider-bg: linear-gradient(#808080 0 1px, #000000 0 2px, #c0c0c0 0 calc(100% - 1px), #ffffff 0);
+  --slider-border-width: 0;
+  --slider-thumb-bg: #c0c0c0;
+  /* Switches (95 had none) drawn in its own vocabulary: a sunken white
+     well holding a raised grey block; on, the well fills navy. */
+  --switch-bg: #ffffff;
+  --switch-bg-on: #000080;
+  --switch-thumb-bg: #c0c0c0;
+  --switch-thumb-bg-on: #c0c0c0;
+  /* The 50% #c0c0c0/#ffffff dither of pressed toggles and scrollbar
+     tracks, as one 2x2 bitmap: a 2px repeating-conic-gradient re-rasterised
+     on every scroll frame (render-cost WARN on the phone dashboard). */
+  --w95-dither: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAMAAABFaP0WAAAABlBMVEXAwMD///8raYe0AAAADklEQVR42mNgZGBgYAQAAAwAAx4J0QoAAAAASUVORK5CYII=") 0 0 / 2px 2px;
+  /* Flat toolbar buttons (.btn-clear): no tint ever. Hover raises a thin
+     bevel (rule below); pressed sinks onto the same dither as toggles. */
+  --btn-clear-bg-hover: transparent;
+  --btn-clear-bg-active: var(--w95-dither);
+  /* The FAB is an ordinary square push button, not a Material disc. */
+  --fab-radius: 0;
+  --fab-shadow: inset -1px -1px 0 #808080;
+  --fab-size: 2rem;
+  /* Count badges: a square red plate with a 1px black frame. */
+  --has-badge-ring: #000000;
+  --has-badge-ring-width: 1px;
+  /* 95 fields had no pink wash: the #800000 message and ring carry it. */
+  --input-error-bg: #ffffff;
+  /* An input-group addon is a static label on the face ("Find what:"),
+     not a tinted block. */
+  --input-addon-fg: #000000;
+  /* Setting rows are etched group frames (rule below); the log console is
+     a sunken white edit well. */
+  --field-row-border: #808080;
+  --field-row-border-hover: #808080;
+  --log-bg: #ffffff;
+  /* Explorer details view: a white list well under raised column headers. */
+  --table-bg: #ffffff;
+  /* Filter chips are toolbar toggle buttons: raised grey, and pressed
+     (sunken, with the 50% white dither) when on, never navy-filled. */
+  --badge-bg-active: var(--w95-dither);
+  --badge-fg-active: #000000;
+  --toggle-btn-bg-on: var(--w95-dither);
+  --toggle-btn-fg-on: #000000;
+  /* 95 list views had no zebra bands; #dfdfdf is 98's 3D light. */
+  --row-alt-bg: #ffffff;
+  --segmented-bg: var(--surface);
+  --segmented-padding: 0;
+  --segmented-border-width: 0;
+  --segmented-item-fg: #000000;
+  --segmented-item-bg-active: var(--w95-dither);
+  --segmented-item-fg-active: #000000;
+  /* State fills stay on the 16-colour set: no blended tints. Selection
+     bars are the plain face, cell states keep only their marker bar,
+     glyph or ring, and chart areas drop the alpha wash. */
+  --bulk-bar-bg: var(--surface);
+  --bulk-bar-fg: var(--text);
+  --cell-dirty-bg: transparent;
+  --cell-saved-bg: transparent;
+  --cell-saved-flash: transparent;
+  --cell-error-bg: transparent;
+  --row-editing-bg: transparent;
+  --chart-area-opacity: 0;
+  --sparkline-area-opacity: 0;
+  --input-readonly-bg: var(--surface);
+  /* Dialog scale: 95 packed its dialogs ~8px from the frame. */
+  --panel-pad: 8px;
+  --overlay-bg: rgba(0, 0, 0, 0.35);
+  /* Era-accurate focus is a dotted marching-ants rectangle. It replaces
+     the outline's color/style but never its presence. */
+  --focus: #000000;
+  --indicator-fg: var(--accent);
+  --indicator-track: #808080;
+}
+
+/* v3.4.0 components: beveled dialog chrome extended to the newer primitives. */
+html[data-theme="windows95"] {
+  --toast-bg: var(--surface);
+  --toast-border: #808080;
+  --toast-shadow: inset -1px -1px 0 #808080;
+  --alert-bg: var(--surface);
+  --alert-fg: var(--text);
+  --alert-radius: 0;
+  --card-radius: 0;
+  --card-shadow: inset -1px -1px 0 #808080;
+  /* .card's own border-width token, so the 2px chunky bevel comes from
+     the token architecture (matching --btn-border-width /
+     --panel-border-width above) instead of depending only on the
+     hardcoded `border: 1px solid` override below. */
+  --card-border-width: 1px;
+  --context-menu-bg: var(--surface);
+  --context-menu-radius: 0;
+  --dropzone-border: #808080;
+  --dropzone-radius: 0;
+  --avatar-bg: #ffffff;
+  --avatar-fg: var(--text);
+  --avatar-radius: 0;
+  /* Dialog labels ("Font:", "Color:") were black; --muted is for hints. */
+  --label-fg: var(--text);
+  --pagination-item-radius: 0;
+  --pagination-item-bg-active: var(--accent);
+  --pagination-item-fg-active: #ffffff;
+  --tooltip-bg: #ffffe1;
+  --tooltip-border: #000000;
+  --tooltip-fg: #000000;
+  --tooltip-radius: 0;
+  --popover-bg: var(--surface);
+  --popover-radius: 0;
+  --skeleton-bg: var(--surface);
+  /* Tighter dialog-scale buttons: real 95 buttons are compact (~23px),
+     not the roomy core default. */
+  --btn-padding: 0.35em 1em;
+  /* Taskbar (see the strip below): raised bevels everywhere, pressed
+     bevel + dotted rect on the active task, sunken tray. A single token
+     carries the whole 4-sided bevel — border-color takes 1-4 values. */
+  --taskbar-border-width: 2px;
+  --taskbar-start-bg: var(--surface);
+  --taskbar-start-fg: var(--text);
+  --taskbar-start-border: #ffffff #000000 #000000 #ffffff;
+  --taskbar-start-shadow: inset -1px -1px 0 #808080, inset 1px 1px 0 #dfdfdf;
+  --taskbar-start-radius: 0;
+  --taskbar-task-bg: var(--surface);
+  --taskbar-task-fg: var(--text);
+  --taskbar-task-border: #ffffff #000000 #000000 #ffffff;
+  --taskbar-task-shadow: inset -1px -1px 0 #808080, inset 1px 1px 0 #dfdfdf;
+  --taskbar-task-radius: 0;
+  --taskbar-task-bg-active: var(--surface);
+  --taskbar-task-border-active: #000000 #ffffff #ffffff #000000;
+  --taskbar-task-shadow-active: inset 1px 1px 0 #000000, inset -1px -1px 0 #dfdfdf;
+  --taskbar-task-outline-active: 1px dotted #000000;
+  --taskbar-tray-bg: var(--surface);
+  --taskbar-tray-fg: var(--text);
+  --taskbar-tray-border: #808080 #ffffff #ffffff #808080;
+  --taskbar-tray-radius: 0;
+}
+html[data-theme="windows95"] .toast,
+html[data-theme="windows95"] .alert,
+html[data-theme="windows95"] .card,
+html[data-theme="windows95"] .context-menu,
+html[data-theme="windows95"] .popover {
+  border: 1px solid;
+  border-color: #ffffff #000000 #000000 #ffffff;
+}
+
+/* Bevels: light top-left, dark bottom-right; inverted while pressed. */
+html[data-theme="windows95"] .btn { border-color: #ffffff #000000 #000000 #ffffff; }
+html[data-theme="windows95"] .btn:active {
+  border-color: #000000 #ffffff #ffffff #000000;
+  /* The resting 2px edge mirrored (derived, not measured: no pressed
+     capture): black then #808080 on the top and left. */
+  box-shadow: inset 1px 1px 0 #808080;
+  transform: none;
+}
+html[data-theme="windows95"] .btn-primary { font-weight: 700; }
+/* The default push button gets 95's extra 1px black frame — the tell that
+   separates "the dialog's default" from an ordinary button. */
+html[data-theme="windows95"] .btn-primary {
+  box-shadow: 0 0 0 1px #000000, inset -1px -1px 0 #808080;
+}
+html[data-theme="windows95"] .btn-primary:active {
+  box-shadow: 0 0 0 1px #000000, inset 1px 1px 0 #808080;
+}
+
+html[data-theme="windows95"] .input,
+html[data-theme="windows95"] .select,
+html[data-theme="windows95"] .textarea { border-color: #808080 #ffffff #ffffff #808080; }
+/* Invalid: the outer bevel line turns #800000 all round (the field stays
+   white; the message and this ring carry the error). */
+html[data-theme="windows95"] :is(.input, .select, .textarea):is(.is-invalid, [aria-invalid="true"]),
+html[data-theme="windows95"] .is-validated :is(.input, .select, .textarea):user-invalid { border-color: var(--danger); }
+
+html[data-theme="windows95"] .panel,
+html[data-theme="windows95"] .modal,
+html[data-theme="windows95"] .dropdown { border-color: #ffffff #000000 #000000 #ffffff; }
+
+/* The panel header's divider defaults (core) to a single flat gray line —
+   the one spot inside an otherwise fully-bevelled panel that still read as
+   a plain modern rule instead of dialog chrome. Real Win95 group-box/
+   dialog-section dividers are etched: a gray line immediately followed by
+   a white highlight, the same light/dark pairing as every other bevel in
+   this theme. */
+html[data-theme="windows95"] .panel-header {
+  /* Pulled out by the panel's own --surface-pad (v5: it steps per tier),
+     less 1px of face, so the caption sits 2px inside the frame as on
+     dialog-font.png (navy starts at y=3 after #c0c0c0, #ffffff, #c0c0c0). */
+  margin: calc(1px - var(--surface-pad, 1rem)) calc(1px - var(--surface-pad, 1rem)) calc(0.8rem * var(--density));
+  /* 4px round the caption text: the v5 audit's text-to-edge floor. */
+  padding: max(4px, 0.25rem) max(4px, 0.35rem);
+  border-bottom: 0;
+  font-weight: 700;
+  font-size: 0.8rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+/* Text inside a navy caption bar: the grey-dialog muted and state colours
+   vanish on navy, so the caption gets light tints of them. */
+html[data-theme="windows95"] .panel-header {
+  --muted: #dfdfdf;
+  --success-text: #7cff7c;
+  --warning-text: #ffff7c;
+  --danger-text: #ffb0b0;
+}
+/* Controls sitting in a caption bar keep the dialog's own tokens: the
+   light tints above are for the caption's text, and a search field's
+   addon icon drawn in #dfdfdf on its grey face vanished. */
+html[data-theme="windows95"] .panel-header :is(.input-group, .input, .select, .dropdown, .popover, .context-menu, .badge) {
+  --muted: #3a3a3a;
+  --success-text: #004d00;
+  --warning-text: #4d4d00;
+  --danger-text: #800000;
+}
+/* A caption bar holding controls grows to fit them instead of squeezing
+   them into the 11px-text strip. */
+html[data-theme="windows95"] .panel-header:has(.input, .select, .btn) {
+  padding-block: max(4px, 0.25rem);
+}
+/* A badge in a caption stands clear of the caption text. */
+html[data-theme="windows95"] .panel-header .badge { margin-inline-start: 0.5em; }
+/* Nested surfaces step down (PLAN.md §6): only the outermost surface is
+   a window with a navy caption. A panel inside a panel, card, dialog or
+   drawer is a group box: an etched frame line under a plain bold label
+   on the grey face, as 95 drew sections inside one dialog. */
+html[data-theme="windows95"] :is(.panel, .card, .modal, .drawer) .panel > .panel-header {
+  --panel-header-bg: transparent;
+  --panel-header-fg: var(--text);
+  --muted: #3a3a3a;
+  --success-text: #004d00;
+  --warning-text: #4d4d00;
+  --danger-text: #800000;
+  border-bottom: 1px solid #808080;
+  box-shadow: 0 1px 0 #ffffff;
+}
+html[data-theme="windows95"] :is(.panel, .card, .modal, .drawer) .panel > .panel-header .btn-ghost { color: var(--text); }
+/* Caption buttons on a title bar: grey bevelled squares with black
+   glyphs, as on every 95 window (core's default follows the bar's text
+   colour for close only, and leaves min/max in --muted: invisible on
+   navy). */
+html[data-theme="windows95"] .modal-header :is(.btn-close, .btn-min, .btn-max) {
+  --btn-close-bg: var(--surface);
+  --btn-close-bg-hover: var(--surface);
+  --btn-close-fg: #000000;
+  --btn-close-fg-hover: #000000;
+  --btn-close-radius: 0;
+  --modal-header-close-fg: #000000;
+  width: 1.45em;
+  height: 1.3em;
+  border: 1px solid;
+  border-color: #ffffff #000000 #000000 #ffffff;
+  box-shadow: inset -1px -1px 0 #808080;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+/* Minimize and maximize touch; close stands 2px apart. */
+html[data-theme="windows95"] .modal-header > .btn-min { margin-inline-start: auto; }
+html[data-theme="windows95"] .modal-header .btn-min + .btn-max { margin-inline-start: -0.5rem; }
+html[data-theme="windows95"] .modal-header :is(.btn-min, .btn-max) + .btn-close { margin-inline-start: calc(2px - 0.5rem); }
+/* Wrapped in their own group (a flex span with its own gap), the group
+   takes the header's 0.5rem gap so the margins above still close it up. */
+html[data-theme="windows95"] .modal-header :has(> .btn-min + .btn-max) { gap: 0.5rem !important; }
+/* Desktop windows' headers use core's 0.35rem gap; match the 0.5rem the
+   margins above cancel, or min and max sit apart. */
+html[data-theme="windows95"] .desktop-window > .modal > .modal-header { gap: 0.5rem; }
+html[data-theme="windows95"] .modal-header :is(.btn-close, .btn-min, .btn-max):active {
+  border-color: #000000 #ffffff #ffffff #000000;
+  box-shadow: inset 1px 1px 0 #808080;
+}
+/* One #c0c0c0 row and column between the frame and the caption, as on
+   the panel caption above (dialog-font.png). */
+/* Flat toolbar buttons rest borderless (the .btn bevel above would
+   otherwise reach them); hover gives a thin raised edge, no fill. */
+html[data-theme="windows95"] :is(.btn-clear, .btn-icon.is-clear, .btn-ghost) { border-color: transparent; }
+@media (hover: hover) {
+  html[data-theme="windows95"] :is(.btn-clear, .btn-icon.is-clear, .btn-ghost):hover:not(:active, [aria-pressed="true"], [aria-expanded="true"], :disabled) { border-color: #ffffff #808080 #808080 #ffffff; }
+}
+html[data-theme="windows95"] :is(.btn-clear, .btn-icon.is-clear, .btn-ghost):is(:active, [aria-pressed="true"], [aria-expanded="true"]) { border-color: #808080 #ffffff #ffffff #808080; }
+html[data-theme="windows95"] .has-badge::after { border-radius: 0; }
+html[data-theme="windows95"] .modal-header {
+  margin-block-start: calc(1px - var(--surface-pad, 1.5rem));
+  margin-inline: calc(1px - var(--surface-pad, 1.5rem));
+}
+html[data-theme="windows95"] .stat-value { font-family: var(--font); }
+
+/* Tabs: raised with light top-left, dark right; the selected one lifts
+   2px and sits on the page, hiding the line under it. */
+html[data-theme="windows95"] .tabs { gap: 0; align-items: flex-end; border-bottom: 1px solid #ffffff; }
+html[data-theme="windows95"] .tab {
+  border: 1px solid;
+  border-color: #ffffff #000000 transparent #ffffff;
+  border-bottom: 0;
+  box-shadow: inset -1px 0 0 #808080;
+  /* 95's tab corners are cut one pixel on the diagonal. */
+  clip-path: polygon(2px 0, calc(100% - 2px) 0, 100% 2px, 100% 100%, 0 100%, 0 2px);
+  /* Text clears the bevel by 4px+ (it sat on the white edge at 0.15em). */
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35em 0.8em;
+  margin-right: -1px;
+}
+/* The selected tab stands 2px taller and covers the sheet's white top
+   edge, so the page runs on into it with no line underneath. */
+html[data-theme="windows95"] .tab:is(.is-active, :has(> input:checked), [aria-selected="true"]) {
+  position: relative;
+  z-index: 1;
+  margin-block-end: -1px;
+  margin-inline: -2px -3px;
+  padding-top: calc(0.35em + 2px);
+  padding-bottom: calc(0.35em + 1px);
+  padding-inline: calc(0.8em + 2px);
+}
+html[data-theme="windows95"] .tab:is(.is-active, :has(> input:checked), [aria-selected="true"]):first-child { margin-inline-start: 0; }
+/* The clip would cut an outside ring; 95 drew the dotted focus box
+   round the label inside the tab anyway. */
+html[data-theme="windows95"] .tabs > .tab:focus-visible { outline-offset: -4px; }
+
+/* Status bar: sunken fields, one per item. */
+html[data-theme="windows95"] .app-status > * {
+  border: 1px solid;
+  border-color: #808080 #ffffff #ffffff #808080;
+  padding: max(4px, 0.25rem) max(4px, 0.4rem);
+}
+
+/* Console primitives: sunken bay, raised strips, keys that sink and light
+   when on, sunken scribble/EQ fields. */
+html[data-theme="windows95"] .mixer { border: 2px solid; border-color: #808080 #ffffff #ffffff #808080; }
+html[data-theme="windows95"] .strip { border: 2px solid; border-color: #ffffff #000000 #000000 #ffffff; }
+html[data-theme="windows95"] .strip.is-selected { border-color: #000080; box-shadow: 0 0 0 1px #000080; }
+html[data-theme="windows95"] .key { border: 1px solid; border-color: #ffffff #000000 #000000 #ffffff; }
+html[data-theme="windows95"] :is(.key:has(input:checked), .key[aria-pressed="true"]) { border-color: #000000 #ffffff #ffffff #000000; }
+html[data-theme="windows95"] :is(.scribble, .eq-curve) { border: 2px solid; border-color: #808080 #ffffff #ffffff #808080; }
+html[data-theme="windows95"] .scribble { border-top-width: 0.35rem; border-top-color: var(--strip-color); }
+
+html[data-theme="windows95"] :focus-visible {
+  outline-style: dotted;
+  outline-width: 1px;
+  outline-offset: 1px;
+}
+
+/* Explorer's details view: raised button-like column headers (white
+   top/left, #808080 then #000000 bottom/right) over a white well with
+   only horizontal rules, no vertical body grid. */
+html[data-theme="windows95"] .table td { border: 0; border-bottom: 1px solid #c0c0c0; }
+html[data-theme="windows95"] .table th {
+  font-weight: 400;
+  border: 1px solid;
+  border-color: #ffffff #000000 #000000 #ffffff;
+  box-shadow: inset -1px -1px 0 #808080;
+}
+/* Opaque table canvas: cells are transparent by design, so any backdrop
+   showing through the rows (the teal desktop, a tinted strip) would land
+   under badge fills. The white well keeps state/hover/striped cell fills
+   painting over it untouched. */
+html[data-theme="windows95"] .table { background-color: var(--table-bg); }
+/* Regular-weight headers let auto columns pack tighter: a field in a
+   cell still spans the whole touch target. */
+html[data-theme="windows95"] .table td > :is(.input, .select) { min-inline-size: var(--tap-min); }
+
+/* 95 drew its UI in 8pt MS Sans Serif (11px). With a mouse a 13px root
+   (81.25%, so user font settings and data-text-size still scale it) brings
+   every rem-sized part to dialog scale; touch keeps the browser size so
+   targets stay large. */
+@media (pointer: fine) {
+  html[data-theme="windows95"] {
+    /* The pixel face only at dialog scale: on touch's 16px root it would
+       be blown up past one screen pixel per font pixel. */
+    --font: "Microsoft Sans Serif", "MS Sans Serif", "W95FA", Arial, "Liberation Sans", Arimo, Tahoma, sans-serif;
+    --root-font-size: 81.25%;
+    font-size: 81.25%;
+    /* The small rem steps keep their 16px-root sizes, so text never
+       closes to under 4px from its box edge (the v5 floor). */
+    --space-2xs: 4px;
+    --cell-pad-y: max(4px, calc(0.5em * var(--density)));
+    /* Title bars closer to 95's 18px caption (touch keeps the roomier
+       default). */
+    --modal-header-pad: 4px 2px 4px 4px;
+  }
+  /* The caption buttons eat 2px of that block padding, so a captioned
+     bar is 28px and caption text alone still clears the 4px edge floor. */
+  html[data-theme="windows95"] .modal-header :is(.btn-close, .btn-min, .btn-max) { margin-block: -2px; }
+  /* 95's floor was 8pt (11px): headers, badges and hints don't shrink
+     below it under the 13px root. */
+  html[data-theme="windows95"] :is(.table th, .badge, .field-hint) { font-size: max(11px, 0.78em); }
+  /* A one-glyph button (‹ ›) still spans the 24px target. */
+  html[data-theme="windows95"] .btn { min-inline-size: var(--tap-min); }
+}
+
+/* The groove gradient is sized to the content box core clips to. */
+html[data-theme="windows95"] .slider { background-origin: content-box; }
+/* Trackbar pointer: raised grey, 11x21 (core's 2px --bg ring would be
+   teal here). The groove itself is --slider-bg above. */
+html[data-theme="windows95"] .slider::-webkit-slider-thumb {
+  width: 11px;
+  height: 21px;
+  border: 1px solid;
+  border-color: #ffffff #000000 #000000 #ffffff;
+  box-shadow: inset -1px -1px 0 #808080;
+}
+html[data-theme="windows95"] .slider::-moz-range-thumb {
+  width: 11px;
+  height: 21px;
+  border: 1px solid;
+  border-color: #ffffff #000000 #000000 #ffffff;
+  box-shadow: inset -1px -1px 0 #808080;
+}
+/* Upright, the groove runs top to bottom and the pointer lies on its side.
+   The padding goes on the block axis (left/right under vertical-lr), so
+   the groove stays a thin centred line inside the full-width target. */
+html[data-theme="windows95"] .slider.is-vertical {
+  --slider-bg: linear-gradient(90deg, #808080 0 1px, #000000 0 2px, #c0c0c0 0 calc(100% - 1px), #ffffff 0);
+}
+html[data-theme="windows95"] .slider.is-vertical:not(.is-range > .slider) {
+  padding-inline: 0;
+  padding-block: calc((var(--tap-min) - var(--slider-height)) / 2);
+}
+html[data-theme="windows95"] .slider.is-vertical::-webkit-slider-thumb { width: 21px; height: 11px; }
+html[data-theme="windows95"] .slider.is-vertical::-moz-range-thumb { width: 21px; height: 11px; }
+
+/* Checkboxes and radios: the sunken white well (dialog-font.png,
+   Strikeout/Underline) with a black tick or dot, not the browser's own. */
+html[data-theme="windows95"] :is(.checkbox, .radio) {
+  appearance: none;
+  border: 1px solid;
+  border-color: #808080 #ffffff #ffffff #808080;
+  border-radius: 0;
+  box-shadow: inset 1px 1px 0 #000000, inset -1px -1px 0 #c0c0c0;
+  background: #ffffff no-repeat center / 100% 100%;
+}
+html[data-theme="windows95"] .checkbox:checked {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 13 13'%3E%3Cpath d='M3 5h1v1h1v1h1V6h1V5h1V4h1V3h1v3H9v1H8v1H7v1H6v1H5V9H4V8H3z' fill='%23000'/%3E%3C/svg%3E");
+}
+html[data-theme="windows95"] .checkbox:indeterminate {
+  background-image: linear-gradient(#000000, #000000);
+  background-size: 50% 50%;
+}
+html[data-theme="windows95"] .radio { border-radius: 50%; }
+html[data-theme="windows95"] .radio:checked {
+  background-image: radial-gradient(circle, #000000 0 22%, transparent 24%);
+}
+html[data-theme="windows95"] :is(.checkbox, .radio):disabled { background-color: #c0c0c0; }
+
+/* Switch: sunken well, raised block; 95 repainted instantly. */
+html[data-theme="windows95"] .switch-track {
+  border-color: #808080 #ffffff #ffffff #808080;
+  box-shadow: inset 1px 1px 0 #000000, inset -1px -1px 0 #c0c0c0;
+  transition: none;
+}
+html[data-theme="windows95"] .switch input:checked ~ .switch-track,
+html[data-theme="windows95"] .switch[aria-checked="true"] .switch-track { border-color: #808080 #ffffff #ffffff #808080; }
+html[data-theme="windows95"] .switch-thumb {
+  /* Fills the well inside its black inner line. */
+  box-sizing: border-box;
+  top: 1px;
+  inset-inline-start: 1px;
+  width: calc(1.4em * var(--density) - 4px);
+  height: calc(1.4em * var(--density) - 4px);
+  border: 1px solid;
+  border-color: #ffffff #000000 #000000 #ffffff;
+  box-shadow: inset -1px -1px 0 #808080;
+  transition: none;
+}
+
+/* Filter chips, toggle buttons and segmented items: raised push buttons
+   that stay pressed (sunken, dithered) while on. */
+html[data-theme="windows95"] :is(.badge-button, .toggle-btn, .segmented-item) {
+  border: 1px solid;
+  border-color: #ffffff #000000 #000000 #ffffff;
+  border-radius: 0;
+  box-shadow: inset -1px -1px 0 #808080;
+  transition: none;
+}
+html[data-theme="windows95"] :is(.badge-button.is-active, .toggle-btn:has(input:checked), .segmented-item.is-active) {
+  border-color: #000000 #ffffff #ffffff #000000;
+  box-shadow: inset 1px 1px 0 #808080;
+}
+html[data-theme="windows95"] .segmented { gap: 0; }
+/* A pressed danger toggle sinks onto the dither like any other; the
+   #800000 label carries the state, never a maroon slab. */
+html[data-theme="windows95"] .toggle-btn.is-danger {
+  --toggle-btn-bg-on: var(--w95-dither);
+  --toggle-btn-fg-on: #800000;
+  --toggle-btn-border-on: #000000 #ffffff #ffffff #000000;
+}
+html[data-theme="windows95"] .badge-button { --badge-bg: var(--surface); --badge-fg: var(--text); }
+/* No hover in 95: a chip only changes when pressed. */
+@media (hover: hover) {
+  html[data-theme="windows95"] .badge-button:not(.is-active):hover { background: var(--badge-bg); color: var(--badge-fg); }
+}
+
+/* Selection bar: the plain face in a raised frame. */
+html[data-theme="windows95"] .bulk-bar {
+  border-color: #ffffff #000000 #000000 #ffffff;
+  box-shadow: inset -1px -1px 0 #808080;
+}
+/* Loading placeholders: a dotted grey outline on the face, not a 98 fill. */
+html[data-theme="windows95"] .skeleton {
+  border-radius: 0;
+  outline: 1px dotted #808080;
+  outline-offset: -1px;
+}
+/* Dialog footers: 95's 75px-wide OK/Cancel buttons. */
+html[data-theme="windows95"] .modal-footer > .btn { min-inline-size: 75px; }
+
+/* --- Layout ------------------------------------------------------------ *
+ * A desktop window: the teal backdrop shows around a beveled inset content
+ * area, and the bar reads as a title bar with the classic gradient. */
+html[data-theme="windows95"] {
+  /* The shell is one window: a grey frame holds caption, client well and
+     status bar with no desktop between them. --app-padding is the 1px of
+     face inside the frame bevel; the teal shows only round the window. */
+  --app-bg: var(--surface);
+  --app-padding: 2px;
+  --app-gap: 2px;
+  --app-bar-bg: #000080;
+  --app-bar-fg: #ffffff;
+  --app-bar-rule-width: 0;
+  --app-bar-pad-block: 0.2rem; --app-bar-pad-inline: 0.4rem;
+  --app-bar-height: 1.6rem;
+  --app-main-bg: var(--surface);
+  --app-main-padding: 0.6rem;
+  --app-status-bg: var(--surface);
+  --app-status-rule: #ffffff;
+}
+/* Window frame, measured on dialog-font.png: #c0c0c0 then #ffffff top and
+   left, #000000 then #808080 bottom and right. */
+html[data-theme="windows95"] .app {
+  margin: 0.25rem;
+  min-height: calc(100dvh - 0.5rem);
+  border: 1px solid;
+  border-color: #c0c0c0 #000000 #000000 #c0c0c0;
+  box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #808080;
+}
+@media (min-width: 1801px) {
+  html[data-theme="windows95"] .app { margin-inline: auto; }
+}
+/* Sunken content well, raised status bar — the 3D language applied to the
+   shell itself, not just to controls. */
+html[data-theme="windows95"] .app-main {
+  /* The sunken client edge, as the field bevel measured above. */
+  border: 1px solid;
+  border-color: #808080 #ffffff #ffffff #808080;
+  box-shadow: inset 1px 1px 0 #000000, inset -1px -1px 0 #c0c0c0;
+}
+html[data-theme="windows95"] .app-status {
+  border: 2px solid;
+  border-color: #ffffff #808080 #808080 #ffffff;
+}
+
+/* The title bar: white bold caption, and the three caption buttons —
+   minimize and maximize together, close set 2px apart — drawn as one
+   inline SVG at the right. The root nav tokens are black for the gray
+   dialog chrome and measured 1.3:1 here. */
+html[data-theme="windows95"] .app-bar {
+  --nav-brand-fg: #ffffff;
+  --nav-item-fg: #ffffff;
+  --nav-item-bg-active: #c0c0c0;
+  --nav-item-fg-active: #000000;
+  --nav-item-radius: 0;
+  /* The end padding reserves the caption buttons; the menu strip below
+     reaches back across it. */
+  --w95-bar-pe: calc(52px + 0.8rem);
+  position: relative;
+  padding-right: var(--w95-bar-pe);
+
+  /* Chunky, blocky icon strokes — the pixel-art look of the real 95 icon set. */
+  --icon-stroke-width: 2.6;
+}
+/* Real Windows 95 chrome never had page-style hero headings — group-box
+   captions and dialog titles topped out around 11-13px, bold, no page
+   hierarchy scale-up. A generic modern heading scale was the biggest tell
+   this was a recolored webpage rather than a dialog. */
+html[data-theme="windows95"] h1 { font-size: 1.05rem; font-weight: 700; }
+html[data-theme="windows95"] h2 { font-size: 0.95rem; font-weight: 700; }
+html[data-theme="windows95"] h3 { font-size: 0.85rem; font-weight: 700; }
+/* The marketing page is the Welcome screen, not a dialog: its large
+   wordmark-style heading (dialog-welcome.png) gives the page a top. */
+html[data-theme="windows95"] .hero h1 { font-size: 2rem; }
+html[data-theme="windows95"] :is(.hero, .band) h2 { font-size: 1.4rem; }
+html[data-theme="windows95"] .band h3 { font-size: 1.05rem; }
+html[data-theme="windows95"] .hero .badge + h1 { margin-block-start: 0.75rem; }
+/* 95 labels were sentence case at normal tracking. */
+html[data-theme="windows95"] .stat-label { text-transform: none; letter-spacing: 0; }
+/* A white well is always sunken in a 95 dialog. */
+html[data-theme="windows95"] .avatar {
+  border: 1px solid;
+  border-color: #808080 #ffffff #ffffff #808080;
+  box-shadow: var(--input-shadow);
+}
+
+html[data-theme="windows95"] .app-bar .nav { padding: 0; }
+html[data-theme="windows95"] .app-bar .nav-brand { font-weight: 700; }
+html[data-theme="windows95"] .app-bar .nav-item { padding: max(4px, 0.25em) 0.6em; }
+html[data-theme="windows95"] .app-bar::after {
+  content: "";
+  position: absolute;
+  right: 0.3rem;
+  top: 50%;
+  width: 52px;
+  height: 14px;
+  transform: translateY(-50%);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='14'%3E%3Cg transform='translate(0 0)'%3E%3Crect width='16' height='14' fill='%23c0c0c0'/%3E%3Cpath d='M0 13.5h15.5V0' fill='none' stroke='%23000'/%3E%3Cpath d='M.5 13V.5H15' fill='none' stroke='%23fff'/%3E%3Cpath d='M1.5 12.5h13v-11' fill='none' stroke='%23808080'/%3E%3C/g%3E%3Cg transform='translate(16 0)'%3E%3Crect width='16' height='14' fill='%23c0c0c0'/%3E%3Cpath d='M0 13.5h15.5V0' fill='none' stroke='%23000'/%3E%3Cpath d='M.5 13V.5H15' fill='none' stroke='%23fff'/%3E%3Cpath d='M1.5 12.5h13v-11' fill='none' stroke='%23808080'/%3E%3C/g%3E%3Cg transform='translate(36 0)'%3E%3Crect width='16' height='14' fill='%23c0c0c0'/%3E%3Cpath d='M0 13.5h15.5V0' fill='none' stroke='%23000'/%3E%3Cpath d='M.5 13V.5H15' fill='none' stroke='%23fff'/%3E%3Cpath d='M1.5 12.5h13v-11' fill='none' stroke='%23808080'/%3E%3C/g%3E%3Crect x='4' y='9' width='6' height='2' fill='%23000'/%3E%3Crect x='19.5' y='2.5' width='8' height='7' fill='none' stroke='%23000'/%3E%3Crect x='19' y='2' width='9' height='2' fill='%23000'/%3E%3Cpath d='M40 3l7 7M47 3l-7 7' stroke='%23000' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat;
+  pointer-events: none;
+}
+html[data-theme="windows95"] :is(.app-bar, .panel-header) .btn-ghost { color: #ffffff; }
+/* Icon buttons left on a caption are grey raised push buttons, like the
+   window's own caption buttons. */
+html[data-theme="windows95"] .panel-header > .btn-icon.btn:is(*, :hover) {
+  --btn-bg: var(--surface);
+  --btn-bg-hover: var(--surface);
+  color: var(--text);
+  border-color: #ffffff #000000 #000000 #ffffff;
+}
+html[data-theme="windows95"] .panel-header > .btn-icon:active { border-color: #000000 #ffffff #ffffff #000000; }
+
+/* Touch tiers (v5): the bar wraps to two lines (brand + actions, then the
+   nav), so the caption buttons pin to the first line's right end instead
+   of floating at the middle of both. On a phone the 52px they reserve is
+   worth more as brand text, so they go; the navy title bar stays. */
+@media (max-width: 900px) {
+  html[data-theme="windows95"] .app-bar::after {
+    top: calc(0.2rem + var(--tap-min) / 2);
+  }
+}
+@media (max-width: 480px) {
+  html[data-theme="windows95"] .app-bar { --w95-bar-pe: 0.4rem; }
+  html[data-theme="windows95"] .app-bar::after { content: none; }
+}
+
+/* XL gutters (v5, PLAN.md §3): the teal desktop carries on beside the
+   window, with a column of greyed-out desktop icons (My Computer, a
+   folder, the Recycle Bin) down the left edge and Network Neighborhood
+   on the right, all in teal one step off --bg (~1.2:1). Still. */
+html[data-theme="windows95"] {
+  --w95-icons: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='270'%3E%3Cg fill='%23178f8f'%3E%3Crect x='24' y='6' width='32' height='24'/%3E%3Crect x='34' y='30' width='12' height='4'/%3E%3Crect x='26' y='34' width='28' height='4'/%3E%3Crect x='14' y='46' width='52' height='8'/%3E%3Cpath d='M22 96h14l4 4h18v26H22z'/%3E%3Crect x='18' y='136' width='44' height='8'/%3E%3Cpath d='M28 186h24l-3 32H31z'/%3E%3Crect x='26' y='181' width='28' height='4'/%3E%3Crect x='16' y='226' width='48' height='8'/%3E%3C/g%3E%3Cg fill='%23007070'%3E%3Crect x='28' y='10' width='24' height='16'/%3E%3C/g%3E%3C/svg%3E");
+  --app-gutter-art:
+    var(--w95-icons) 1.5rem 1.5rem / 80px 270px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='70'%3E%3Cg fill='%23178f8f'%3E%3Crect x='14' y='6' width='22' height='16'/%3E%3Crect x='44' y='6' width='22' height='16'/%3E%3Crect x='29' y='26' width='22' height='16'/%3E%3Crect x='14' y='52' width='52' height='8'/%3E%3C/g%3E%3C/svg%3E") right 1.5rem top 1.5rem / 80px 70px no-repeat;
+}
+
+/* --- Conversation, file chips, bar chart (v4.1) --------------------------- *
+ * sunken white fields for messages (the grey read-only well for yours) and navy progress blocks stood on end. */
+html[data-theme="windows95"] {
+  --message-bg: #ffffff;
+  --message-border: transparent;
+  --message-radius: 0;
+  --message-shadow: inset 1px 1px #808080, inset -1px -1px #ffffff, inset 2px 2px #000000, inset -2px -2px #dfdfdf;
+  /* Yours read as the grey read-only field; tooltip yellow stays tooltips'. */
+  --message-own-bg: var(--surface);
+  --attachment-bg: #ffffff;
+  --attachment-radius: 0;
+  --bar-chart-bar: repeating-linear-gradient(0deg, transparent 0 2px, #000080 2px 10px);
+  --bar-chart-bar-alt: repeating-linear-gradient(0deg, transparent 0 2px, #008080 2px 10px);
+  --bar-chart-radius: 0;
+  --bar-chart-gap: 4px;
+}
+
+/* --- Contrast (a11y sweep) -------------------------------------------------
+ * 95 had no tinted chips: every coloured badge is the plain grey face with
+ * coloured text (core's per-variant tint sits on the element, so the root
+ * --badge-bg alone never reached them). */
+html[data-theme="windows95"] :is(.badge-accent, .badge-danger, .badge-success, .badge-warning) { --badge-bg: var(--surface-2); }
+/* No outline buttons in 95: a secondary button is the ordinary grey push
+   button (transparent, its navy label sank into the teal desktop). */
+html[data-theme="windows95"] .btn-secondary { --btn-bg: var(--surface); --btn-fg: var(--text); }
+/* Text straight on the teal desktop (marketing hero, untinted bands, page footer):
+   only black clears 4.5:1 there, so muted, link and trend text take it.
+   Windows and cards on the desktop get the dialog tokens back. */
+html[data-theme="windows95"] :is(.hero, .band:not(.is-tinted), body > footer) {
+  --muted: #000000;
+  --link: #000000;
+  --success-text: #000000;
+  --danger-text: #000000;
+}
+html[data-theme="windows95"] :is(.hero, .band:not(.is-tinted), body > footer) :is(.panel, .card, .modal, .drawer, .popover, .alert, .toast, .list, .table-wrap, .tabs, .accordion) {
+  --muted: #3a3a3a;
+  --link: var(--accent);
+  --success-text: #004d00;
+  --danger-text: #800000;
+}
+
+
+/* --- Desktop shell (v5 §23) ----------------------------------------------- *
+ * core/components/desktop.css drawn as Windows 95: the teal desktop with
+ * white-captioned icons, grey title bars on inactive windows, the taskbar
+ * (raised Start button with the four-pane mark, task buttons that sink and
+ * dither when active, the sunken tray clock), and the classic Start menu
+ * with its grey "Windows95" banner and 32px root icons. */
+html[data-theme="windows95"] {
+  --desktop-shell: taskbar;
+  --desktop-bg: #008080;
+  --desktop-icon-fg: #ffffff;
+  --desktop-icon-glyph: #ffffff;
+  --desktop-icon-filter: drop-shadow(1px 1px 0 #000000);
+  --desktop-icon-glyph-selected: #8080ff;
+  --desktop-icon-label-bg-selected: #000080;
+  --desktop-icon-label-fg-selected: #ffffff;
+  --desktop-icon-font-size: 0.75rem;
+  /* Wide enough that "Neighborhood" wraps whole, at word boundaries only. */
+  --desktop-icon-cell: 6.5rem;
+  /* Phone home grid: the label steps down to 95's own 8pt (~11px) so
+     "Neighborhood" fits its column whole. */
+  --home-label-size: 0.7rem;
+  --window-icon-glyph: #000080;
+  --window-pad: 2px;
+  --window-header-pad: 0.1rem 0.15rem 0.1rem 0.25rem;
+  --window-header-bg-inactive: #757575;
+  --window-header-fg-inactive: #ffffff;
+  --window-header-filter-inactive: none;
+  --window-status-field-border: #808080 #ffffff #ffffff #808080;
+  --window-pane-bg: #ffffff;
+  --window-pane-border: #808080 #ffffff #ffffff #808080;
+  --taskbar-height: 1.9rem;
+  --taskbar-padding: 2px;
+  --taskbar-gap: 3px;
+  --taskbar-task-max: 10rem;
+  --taskbar-task-weight-active: 700;
+  --taskbar-task-bg-active: var(--w95-dither);
+  --taskbar-start-bg-open: var(--surface);
+  --taskbar-start-border-open: #000000 #ffffff #ffffff #000000;
+  --taskbar-start-shadow-open: inset 1px 1px 0 #000000, inset -1px -1px 0 #dfdfdf;
+  --taskbar-start-outline-open: 1px dotted #000000;
+  --desktop-launchers-display: none;
+  --start-menu-layout: classic;
+  --start-menu-banner: "Windows95";
+  --start-menu-banner-bg: #808080;
+  --start-menu-banner-fg: #c0c0c0;
+  --start-menu-icon-size: 2rem;
+  --start-menu-sub-icon-size: 1rem;
+  --start-menu-font-size: 0.8rem;
+}
+/* The desktop fills the window: no teal gutter, no sunken well. */
+html[data-theme="windows95"]:has(.desktop-screen) {
+  --app-padding: 0;
+  --app-gap: 0;
+  --app-main-bg: transparent;
+  --app-main-padding: 0;
+}
+html[data-theme="windows95"] .desktop-screen { border: 0; box-shadow: none; }
+html[data-theme="windows95"]:has(.desktop-screen) .app { margin: 0; min-height: 100dvh; border: 0; box-shadow: none; }
+/* Phone home grid: 95's labels hugged their text (1px round the
+   selection plate), which is what lets "Neighborhood" wrap whole. */
+@media (max-width: 480px) {
+  html[data-theme="windows95"] .desktop-screen > .desktop-icons .desktop-icon > label:first-child { padding-inline: 0; }
+  html[data-theme="windows95"] .desktop-screen > .desktop-icons .desktop-icon > label > span { padding-inline: 1px; }
+}
+/* The taskbar: one raised strip, its parts drawn by the --taskbar tokens
+   rather than the status bar's sunken fields. */
+html[data-theme="windows95"] .desktop-bar {
+  border-width: 1px 0 0;
+  border-color: #dfdfdf;
+  box-shadow: inset 0 1px #ffffff;
+}
+html[data-theme="windows95"] .desktop-bar > :is(.taskbar-start, .desktop-dock) { border: 0; padding: 0; }
+html[data-theme="windows95"] .desktop-bar > .taskbar-start {
+  border: 2px solid;
+  border-color: var(--taskbar-start-border);
+  padding: 0 0.35rem 0 0.25rem;
+  gap: 0.25rem;
+}
+html[data-theme="windows95"] .desktop:has(.start-menu:popover-open) .desktop-bar > .taskbar-start { border-color: var(--taskbar-start-border-open); }
+html[data-theme="windows95"] .desktop-bar > .taskbar-tray { padding: 0 0.5rem; border-color: #808080 #ffffff #ffffff #808080; }
+html[data-theme="windows95"] .taskbar-tasks .taskbar-task { padding: 0 0.4rem; border-width: 2px; }
+/* The Start mark: four panes, red, green, blue, yellow. */
+html[data-theme="windows95"] .taskbar-start > .icon {
+  background:
+    linear-gradient(#ff0000, #ff0000) 0 0 / 46% 46% no-repeat,
+    linear-gradient(#00a000, #00a000) 100% 0 / 46% 46% no-repeat,
+    linear-gradient(#0000ff, #0000ff) 0 100% / 46% 46% no-repeat,
+    linear-gradient(#ffd800, #ffd800) 100% 100% / 46% 46% no-repeat;
+  transform: skewY(-8deg);
+}
+html[data-theme="windows95"] .taskbar-start > .icon > use { display: none; }
+/* Classic Start menu: one bevelled panel; the lists inside are flat. */
+html[data-theme="windows95"] .start-menu[popover] {
+  border: 2px solid;
+  border-color: #dfdfdf #000000 #000000 #dfdfdf;
+  box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #808080;
+  padding: 2px;
+}
+html[data-theme="windows95"] .start-menu-header { font-family: "Arial Black", Arial, sans-serif; font-weight: 900; letter-spacing: -0.02em; }
+html[data-theme="windows95"] .start-menu > ul > li > :is(a, button, label) { min-block-size: 2.4rem; padding-block: 0.1rem; }
+html[data-theme="windows95"] .start-menu-footer { border-block-start: 0 !important; }
+html[data-theme="windows95"] .start-menu-footer::before {
+  content: "";
+  display: block;
+  margin: 0.15rem 0.1rem;
+  border-block: 1px solid;
+  border-color: #808080 transparent #ffffff;
+}
+@media (max-width: 480px) {
+  html[data-theme="windows95"] .desktop-bar > .taskbar-start { padding-inline: 0.5rem; }
+}
+html[data-theme="windows95"] :is(.start-menu, .desktop-window) { --submenu-glyph: "\25B6"; }
+html[data-theme="windows95"] .start-menu .has-submenu > :is(a, button)::after { font-size: 0.6em; opacity: 1; }
+/* On a phone the icons stay 95's own: white glyphs straight on the teal. */
+html[data-theme="windows95"] {
+  --home-tile: none;
+  --home-glyph: #ffffff;
+  --home-tile-shadow: none;
+  --home-label-fg: #ffffff;
+  --home-dock-glyph: #000080;
+}
+
+/* Alert level (data-alert): at red, panels and cards blue-screen. */
+html[data-theme="windows95"][data-alert="red"] :is(.panel, .card) {
+  --panel-bg: #0000aa;
+  --card-bg: #0000aa;
+  /* Panel text only: controls inside keep --text on their own fills. */
+  --on-surface: #ffffff;
+  --muted: #c0c0c0;
+  --danger-text: #ff9999;
+  font-family: var(--font-mono);
+}
+
+/* --- Polish round 2 -------------------------------------------------------- */
+
+/* Push buttons are all the grey face (dialog-font.png, dialog-run.jpg):
+   the default button keeps its black frame and bold label, danger and
+   success are grey buttons with coloured text, and disabled text is
+   embossed #808080 over a 1px white offset instead of an opacity wash. */
+html[data-theme="windows95"] .btn-primary { --btn-bg: var(--surface); --btn-fg: #000000; --btn-border: #000000; }
+html[data-theme="windows95"] .btn-danger { --btn-bg: var(--surface); --btn-fg: #800000; --btn-border: #000000; }
+html[data-theme="windows95"] .btn-success { --btn-bg: var(--surface); --btn-fg: #004d00; --btn-border: #000000; }
+html[data-theme="windows95"] :is(.btn:disabled, .btn[aria-disabled="true"]) {
+  --btn-bg: var(--surface);
+  --btn-fg: #808080;
+  opacity: 1;
+  text-shadow: 1px 1px 0 #ffffff;
+}
+
+/* Message-box glyphs: 95 marked a message's kind with an icon (i, !, X),
+   so each state gets its own 16px glyph, not just a colour. */
+html[data-theme="windows95"] {
+  --w95-icon-info: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7.5' fill='%23fff' stroke='%23000'/%3E%3Cpath d='M7 3h2v2H7zM6 6h3v6h1v1H6v-1h1V7H6z' fill='%23000080' shape-rendering='crispEdges'/%3E%3C/svg%3E");
+  --w95-icon-success: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7.5' fill='%23008000' stroke='%23000'/%3E%3Cpath d='M4.5 8l2.5 2.5L11.5 5.5' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E");
+  --w95-icon-warning: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 .8L15.4 15.5H.6z' fill='%23ff0' stroke='%23000'/%3E%3Cpath d='M7 5h2v6H7zM7 12h2v2H7z' fill='%23000' shape-rendering='crispEdges'/%3E%3C/svg%3E");
+  --w95-icon-danger: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7.5' fill='%23f00' stroke='%23800000'/%3E%3Cpath d='M5 5l6 6M11 5l-6 6' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E");
+}
+html[data-theme="windows95"] :is(.alert-info, .alert-success, .alert-warning, .alert-danger, .toast-success, .toast-warning, .toast-danger):not(:has(> .icon))::before {
+  content: "";
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-block-start: 0.05em;
+  background: var(--w95-state-icon) no-repeat center / 16px 16px;
+}
+html[data-theme="windows95"] :is(.alert-info) { --w95-state-icon: var(--w95-icon-info); }
+html[data-theme="windows95"] :is(.alert-success, .toast-success) { --w95-state-icon: var(--w95-icon-success); }
+html[data-theme="windows95"] :is(.alert-warning, .toast-warning) { --w95-state-icon: var(--w95-icon-warning); }
+html[data-theme="windows95"] :is(.alert-danger, .toast-danger) { --w95-state-icon: var(--w95-icon-danger); }
+
+/* The 95 scrollbar: 16px, raised square thumb and arrow buttons on a
+   50% white dither. Chromium only honours ::-webkit-scrollbar while
+   scrollbar-color/-width stay auto; Firefox keeps its native bar. */
+html[data-theme="windows95"] {
+  --scrollbar-width: auto;
+  --scrollbar-size: 16px;
+  --scrollbar-radius: 0;
+  --scrollbar-thumb: #c0c0c0;
+  --scrollbar-thumb-hover: #c0c0c0;
+  --scrollbar-track: var(--w95-dither);
+  scrollbar-color: auto;
+  scrollbar-width: auto;
+}
+html[data-theme="windows95"] :is(.scroll, .table-wrap) { scrollbar-color: auto; scrollbar-width: auto; }
+html[data-theme="windows95"]::-webkit-scrollbar,
+html[data-theme="windows95"] ::-webkit-scrollbar { width: 16px; height: 16px; }
+html[data-theme="windows95"]::-webkit-scrollbar-track,
+html[data-theme="windows95"] ::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+html[data-theme="windows95"]::-webkit-scrollbar-thumb,
+html[data-theme="windows95"] ::-webkit-scrollbar-thumb,
+html[data-theme="windows95"]::-webkit-scrollbar-button,
+html[data-theme="windows95"] ::-webkit-scrollbar-button {
+  background-color: #c0c0c0;
+  border: 1px solid;
+  border-color: #ffffff #000000 #000000 #ffffff;
+  border-radius: 0;
+  box-shadow: inset -1px -1px 0 #808080;
+  background-clip: border-box;
+}
+html[data-theme="windows95"]::-webkit-scrollbar-button,
+html[data-theme="windows95"] ::-webkit-scrollbar-button { display: block; width: 16px; height: 16px; background-repeat: no-repeat; background-position: center; }
+html[data-theme="windows95"]::-webkit-scrollbar-button:active,
+html[data-theme="windows95"] ::-webkit-scrollbar-button:active { border-color: #808080; box-shadow: none; }
+html[data-theme="windows95"]::-webkit-scrollbar-button:vertical:decrement,
+html[data-theme="windows95"] ::-webkit-scrollbar-button:vertical:decrement { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath d='M3 0h1v1h1v1h1v1h1v1H0V3h1V2h1V1h1z'/%3E%3C/svg%3E"); }
+html[data-theme="windows95"]::-webkit-scrollbar-button:vertical:increment,
+html[data-theme="windows95"] ::-webkit-scrollbar-button:vertical:increment { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath d='M0 0h7v1H6v1H5v1H4v1H3V3H2V2H1V1H0z'/%3E%3C/svg%3E"); }
+html[data-theme="windows95"]::-webkit-scrollbar-button:horizontal:decrement,
+html[data-theme="windows95"] ::-webkit-scrollbar-button:horizontal:decrement { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='7'%3E%3Cpath d='M0 3h1V2h1V1h1V0h1v7H3V6H2V5H1V4H0z'/%3E%3C/svg%3E"); }
+html[data-theme="windows95"]::-webkit-scrollbar-button:horizontal:increment,
+html[data-theme="windows95"] ::-webkit-scrollbar-button:horizontal:increment { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='7'%3E%3Cpath d='M0 0h1v1h1v1h1v1h1v1H3v1H2v1H1v1H0z'/%3E%3C/svg%3E"); }
+/* One button at each end, as 95 drew them (not the doubled pair). */
+html[data-theme="windows95"]::-webkit-scrollbar-button:start:increment,
+html[data-theme="windows95"] ::-webkit-scrollbar-button:start:increment,
+html[data-theme="windows95"]::-webkit-scrollbar-button:end:decrement,
+html[data-theme="windows95"] ::-webkit-scrollbar-button:end:decrement { display: none; }
+html[data-theme="windows95"]::-webkit-scrollbar-corner,
+html[data-theme="windows95"] ::-webkit-scrollbar-corner { background: #c0c0c0; }
+
+/* The combo box: a raised 16px grey drop button flush inside the sunken
+   field's right edge (dialog-font.png Color/Script), the 7x4 arrow on it.
+   Nested blocks draw the bevel: black, white, #808080, then the face. */
+html[data-theme="windows95"] .select {
+  padding-inline-end: 22px;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath d='M0 0h7v1H6v1H5v1H4v1H3V3H2V2H1V1H0z'/%3E%3C/svg%3E"),
+    linear-gradient(#c0c0c0, #c0c0c0),
+    linear-gradient(#808080, #808080),
+    linear-gradient(#ffffff, #ffffff),
+    linear-gradient(#000000, #000000);
+  background-position:
+    right 6px center,
+    right 3px top 2px,
+    right 2px top 2px,
+    right 2px top 1px,
+    right 1px top 1px;
+  background-size:
+    7px 4px,
+    13px calc(100% - 5px),
+    14px calc(100% - 4px),
+    15px calc(100% - 3px),
+    16px calc(100% - 2px);
+  background-repeat: no-repeat;
+}
+html[data-theme="windows95"] .select:dir(rtl) {
+  background-position: left 6px center, left 2px top 2px, left 2px top 2px, left 1px top 1px, left 1px top 1px;
+}
+
+/* Nested panels are group boxes (dialog-font.png, Effects / Sample): an
+   etched #808080 + #ffffff frame, the caption on the face breaking its
+   top line. Measured in RESEARCH.md; the outer window keeps its bevel. */
+html[data-theme="windows95"] :is(.panel, .card, .modal, .drawer) .panel {
+  border-color: #808080;
+  box-shadow: inset 1px 1px 0 #ffffff, 1px 1px 0 #ffffff;
+  margin-block-start: 0.9em;
+}
+html[data-theme="windows95"] :is(.panel, .card, .modal, .drawer) .panel > .panel-header {
+  width: fit-content;
+  max-width: calc(100% - 12px);
+  /* The caption is an opaque plate on the frame line, its text 4px clear
+     of the plate's edge (the v5 floor) and centred on the line. */
+  margin: calc(-0.6em - 4px - var(--surface-pad, 1rem)) 0 calc(0.4rem * var(--density) - 4px) calc(4px - var(--surface-pad, 1rem));
+  padding: 4px;
+  background: linear-gradient(var(--panel-bg, var(--surface)), var(--panel-bg, var(--surface)));
+  border-bottom: 0;
+  box-shadow: none;
+  font-weight: 400;
+  font-size: inherit;
+}
+
+/* Etched separators: #808080 with #ffffff under it, as every 95 rule. */
+html[data-theme="windows95"] :is(hr, .divider) {
+  border: 0;
+  border-top: 1px solid #808080;
+  box-shadow: 0 1px 0 #ffffff;
+}
+html[data-theme="windows95"] .divider-v {
+  border-inline-start-color: #808080;
+  box-shadow: 1px 0 0 #ffffff;
+}
+/* Drawn by the bottom border alone (no shadow), so the row stays a
+   one-sided rule, not a box round the trigger text. */
+html[data-theme="windows95"] .accordion-item {
+  border-bottom: 2px solid #808080;
+  border-image: linear-gradient(to top, #ffffff 1px, #808080 1px) 0 0 2 0 / 0 0 2px 0;
+}
+
+/* List views and table scrollers are white sunken wells with no row
+   rules, as Explorer's file list (dialog-save-as.png). */
+html[data-theme="windows95"] {
+  --list-bg: #ffffff;
+  --list-rule: transparent;
+}
+html[data-theme="windows95"] .list:not(.list-cards) {
+  border-color: #808080 #ffffff #ffffff #808080;
+  box-shadow: inset 1px 1px 0 #000000;
+}
+
+/* Carousel: square dots, raised square prev/next buttons. */
+html[data-theme="windows95"] .carousel-nav > a { border-radius: 0; }
+html[data-theme="windows95"] .carousel-nav > :is(.carousel-prev, .carousel-next) {
+  --carousel-arrow-bg: var(--surface);
+  border: 1px solid;
+  border-color: #ffffff #000000 #000000 #ffffff;
+  box-shadow: inset -1px -1px 0 #808080;
+}
+
+@supports selector(::scroll-marker) and selector(::scroll-button(*)) {
+  html[data-theme="windows95"] .carousel > .carousel-slide::scroll-marker { border-radius: 0; }
+  html[data-theme="windows95"] .carousel::scroll-button(*) {
+    border: 1px solid;
+    border-color: #ffffff #000000 #000000 #ffffff;
+    border-radius: 0;
+    box-shadow: inset -1px -1px 0 #808080;
+    background: var(--surface);
+  }
+  html[data-theme="windows95"] .carousel::scroll-button(*):disabled { opacity: 1; color: #808080; text-shadow: 1px 1px 0 #ffffff; }
+}
+
+/* Display Properties monitor: the square grey case, raised. */
+html[data-theme="windows95"] {
+  --desktop-monitor-radius: 0;
+  --desktop-monitor-bg: var(--surface);
+  --input-mirror-bg: var(--surface);
+  --field-row-bg: var(--surface);
+}
+html[data-theme="windows95"] .desktop-monitor { border-color: #ffffff #000000 #000000 #ffffff; }
+
+/* State list cards (an answered question): the plain face with a 4px
+   marker bar in the state colour, not a blended tint. */
+html[data-theme="windows95"] { --list-tone-tint: 0%; }
+html[data-theme="windows95"] .list-cards > .list-item:is(.is-success, .is-warning, .is-danger, .is-info) {
+  box-shadow: inset 4px 0 0 var(--_list-tone), inset -1px -1px 0 #808080;
+}
+html[data-theme="windows95"] .ranked-item.is-answered {
+  background: var(--ranked-item-bg, var(--surface));
+  box-shadow: inset 4px 0 0 #008000;
+}
+
+/* Easter egg (data-easter-eggs + assets/js/eggs.js): start a textarea
+   with "Dear" and the Office assistant offers to help with the letter. */
+html[data-theme="windows95"][data-easter-eggs]:has(textarea[data-egg-letter]) body::after {
+  content: "📎 It looks like you're writing a letter. Would you like help?" / "";
+  position: fixed;
+  inset: auto 1rem 1rem auto;
+  z-index: var(--z-toast);
+  max-width: 16rem;
+  padding: 0.6rem 0.8rem;
+  background: #ffffe1;
+  color: #000;
+  border: 1px solid #000;
+  border-radius: 0.6rem;
+  box-shadow: 2px 2px 0 #000;
+  pointer-events: none;
+}
+
+/* --- Polish round 3: menu bar, property sheets, wells ------------------ */
+
+/* The menu bar: every 95 window puts File / Edit / View on its own grey
+   strip under the caption (Windows-95-desktop.png, Notepad), black text,
+   the open item navy. A bar's nav drops to a full-width second row on the
+   face; brand, actions and caption buttons stay on the navy caption. */
+html[data-theme="windows95"] .app-bar:has(> :is(nav:not(.breadcrumbs), .nav, .nav-item)) {
+  row-gap: 0.2rem;
+  padding-block-end: 0;
+}
+html[data-theme="windows95"] .app-bar:has(> :is(nav:not(.breadcrumbs), .nav, .nav-item))::after {
+  top: calc(0.2rem + var(--tap-min) / 2);
+}
+html[data-theme="windows95"] .app-bar > :is(nav:not(.breadcrumbs), .nav) {
+  --nav-item-fg: #000000;
+  --nav-item-bg-active: #000080;
+  --nav-item-fg-active: #ffffff;
+  order: 10;
+  flex: 1 0 100%;
+  margin-inline: -0.4rem calc(-1 * var(--w95-bar-pe));
+  background: var(--surface);
+  color: #000000;
+}
+html[data-theme="windows95"] .app-bar .menubar {
+  --menubar-fg: #000000;
+  --menubar-item-bg-active: #000080;
+  --menubar-item-fg-active: #ffffff;
+  --menubar-item-radius: 0;
+  --menubar-pad: 0;
+  --menubar-font-size: 1em;
+}
+/* Loose nav items (no nav wrapper): a zero-height break pushes them to
+   the second row and the bar's own fill turns grey under them. */
+html[data-theme="windows95"] .app-bar:has(> .nav-item) {
+  --app-bar-bg: linear-gradient(#000080, #000080) top / 100% calc(100% - var(--tap-min)) no-repeat, #c0c0c0;
+  row-gap: 0.1rem;
+}
+html[data-theme="windows95"] .app-bar:has(> .nav-item)::before { content: ""; order: 9; flex-basis: 100%; }
+html[data-theme="windows95"] .app-bar > .nav-item {
+  --nav-item-fg: #000000;
+  --nav-item-bg-active: #000080;
+  --nav-item-fg-active: #ffffff;
+  order: 10;
+  display: inline-flex;
+  align-items: center;
+  block-size: var(--tap-min);
+}
+html[data-theme="windows95"] .app-bar > .nav-item + .nav-item { margin-inline-start: -1rem; }
+
+/* Every control on the caption is a grey caption-style button: the
+   account tile and icon buttons get the raised push-button bevel. */
+html[data-theme="windows95"] .app-bar .avatar {
+  --avatar-bg: var(--surface);
+  --avatar-fg: #000000;
+  border: 1px solid;
+  border-color: #ffffff #000000 #000000 #ffffff;
+  box-shadow: inset -1px -1px 0 #808080;
+}
+html[data-theme="windows95"] .app-bar .btn-icon:not(.is-clear) {
+  --btn-bg: var(--surface);
+  --btn-bg-hover: var(--surface);
+  --btn-fg: #000000;
+  border-color: #ffffff #000000 #000000 #ffffff;
+  box-shadow: inset -1px -1px 0 #808080;
+  color: #000000;
+}
+
+/* Phone: brand, bell and account share the caption line (the brand whole),
+   the theme select and search take the line under it, the menu strip
+   last. The actions group dissolves so its items wrap one by one. */
+@media (max-width: 480px) {
+  html[data-theme="windows95"] .app-bar > .cluster { display: contents; }
+  html[data-theme="windows95"] .app-bar > .nav-brand { flex: 1 0 auto; max-width: 100%; }
+  html[data-theme="windows95"] .app-bar > .cluster > :is(.select, .btn:not(.btn-icon)) { order: 5; }
+  html[data-theme="windows95"] .app-bar > .cluster > .select,
+  html[data-theme="windows95"] .app-bar > .select.select { flex: 1 1 9rem; min-width: 0; }
+}
+
+/* Property sheet: the selected tab's page is a raised frame (white left,
+   #808080 + black right and bottom) that the tab row's white top edge
+   runs into. Phones keep the full width for the page itself. */
+@media (min-width: 481px) {
+  html[data-theme="windows95"] .tabset > .tab-panel {
+    border: 1px solid;
+    border-top: 0;
+    border-color: #ffffff #000000 #000000 #ffffff;
+    box-shadow: inset -1px -1px 0 #808080;
+    padding-inline: 8px;
+    padding-block-end: 8px;
+  }
+}
+
+/* Setting rows are etched group frames like hr and nested panels, not a
+   flat grey outline. */
+html[data-theme="windows95"] .field-row { box-shadow: inset 1px 1px 0 #ffffff, 1px 1px 0 #ffffff; }
+/* The log console is a sunken white edit well (the measured field). */
+html[data-theme="windows95"] .log {
+  border-color: #808080 #ffffff #ffffff #808080;
+  box-shadow: inset 1px 1px 0 #000000, inset -1px -1px 0 #c0c0c0;
+}
+/* An input-group addon is a static label on the face, no box. */
+html[data-theme="windows95"] .input-addon { border-color: transparent; }
+/* A message's body is a document: a white sunken well under the toolbar,
+   as Exchange's reading pane. */
+html[data-theme="windows95"] .master-detail-pane > .prose {
+  padding: 8px;
+  background: #ffffff;
+  border: 1px solid;
+  border-color: #808080 #ffffff #ffffff #808080;
+  box-shadow: inset 1px 1px 0 #000000, inset -1px -1px 0 #c0c0c0;
+}
+/* A linked brand on the caption keeps the 24px target now the menu strip
+   sits right under it. */
+html[data-theme="windows95"] .app-bar > a.nav-brand {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--tap-min);
+}
+/* A bare select on the caption sizes to its text and stays on the caption
+   line (core's full-width field wrapped it to a line of its own). */
+html[data-theme="windows95"] .app-bar > .select { inline-size: auto; flex: 0 1 auto; }
+
+/* Classic 95 Explorer sidebar for .window-tasks. */
+html[data-theme="windows95"] {
+  --window-tasks-bg: #c0c0c0;
+  --window-tasks-border: #808080;
+  --window-task-bg: #ffffff;
+  --window-task-border: #808080;
+  --window-task-radius: 0;
+  --window-task-header-bg: #000080;
+  --window-task-header-fg: #ffffff;
+}

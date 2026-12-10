@@ -1,0 +1,1289 @@
+/* ftl-themes: iOS (Skeuomorphic)
+ * Theme-Name: iOS (Skeuomorphic)
+ * Navigation-Patterns: home-grid, bottom-tabs
+ * Description: iPhone OS 1 to iOS 6 (2007-2012): a glossy blue navigation bar with an embossed white title, the pinstriped grouped-table backdrop of Settings, rounded white cells, glossy capsule buttons, ON/OFF switches, the black glossy tab bar, the navy alert view, and CSS-only linen, legal-pad paper, felt and leather.
+ *
+ * Era rule: this is the pre-iOS-7 theme. iOS 7-18 (flat white, thin type,
+ * frosted blur) is the separate `ios-flat` theme. Nothing here is flat:
+ * every fill has a gloss split, every label has a 1px emboss, and every
+ * well has an inner shadow. If a change makes a control look like iOS 7,
+ * it belongs in the other theme.
+ *
+ * Note on fonts: iOS 4-6 set the UI in Helvetica / Helvetica Neue Bold.
+ * Nothing is vendored. macOS and iOS have Helvetica Neue; elsewhere Arial
+ * (metric-compatible) or Liberation Sans stand in. The Notes paper names
+ * Noteworthy / Marker Felt (macOS) and falls back to the UI face.
+ *
+ * Note on contrast: real iOS 6 nav bars run from #bdcbdc to #597498 with
+ * a white title, about 1.7:1 at the top. This theme starts the gradient
+ * at #5b779c so the white title holds 4.5:1 everywhere; the gloss comes
+ * from an inset highlight line instead of a pale top stop. See README.
+ */
+
+html[data-theme="ios-skeuomorphic"] {
+  color-scheme: light;
+  --bg: #d1d6df;           /* groupTableViewBackgroundColor, sampled */
+  --surface: #f7f7f7;      /* grouped cell */
+  --surface-2: #ffffff;    /* text fields, menus */
+  --border: #abb0b8;       /* grouped cell outline */
+  --hairline: #d9d9d9;     /* cell separator */
+  --text: #000000;         /* cell labels are pure black, bold */
+  --muted: #4c566c;        /* grouped section header / footer text */
+  --accent: #2a68c8;       /* the "Done" bar button blue */
+  --accent-2: #058cf5;     /* selected-cell blue, top stop */
+  --schedule-color: #015fe6; /* the selected-cell blue's bottom stop: as text 5.2:1 */
+  --accent-text: #385487;  /* value1 detail-label blue ("Nobel WiFi", "On") */
+  --link: #385487;
+  --danger: #c8101a;       /* destructive action-sheet red */
+  --success: #2b7d1d;      /* Call / Start green */
+  --warning: #d98c00;
+  --danger-text: #b5121b;
+  --success-text: #27731b;  /* a shade under --success: 4.6:1 on diff/alert washes */
+  --warning-text: #8a5a00;
+  --on-accent: #ffffff;
+  --on-danger: #ffffff;
+  --on-success: #ffffff;
+  --radius: 0.6rem;
+  /* Nimbus Sans / TeX Gyre Heros / FreeSans: Helvetica-metric clones on Linux. */
+  --font: "Helvetica Neue", Helvetica, Arial, "Liberation Sans", "Nimbus Sans", "Nimbus Sans L", "TeX Gyre Heros", FreeSans, Arimo, sans-serif;
+  --font-mono: Menlo, "DejaVu Sans Mono", Consolas, "Courier New", monospace;
+  --flare: #e3101a;        /* the SpringBoard unread badge */
+
+  /* --- Shared materials ------------------------------------------------ */
+  /* One 7px tile, rasterised once, not a repeating gradient re-evaluated per paint. */
+  --ios-pinstripe: linear-gradient(90deg, #d1d6df 4px, #cbd1da 4px) 0 0 / 7px 7px;
+  /* Linen: a fine weave of two thread directions at prime periods so the
+     repeat never lines up, over the Notification Center slate (#434852). */
+  --ios-linen:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.09) 0 1px, transparent 1px 2px),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.03) 0 2px, transparent 2px 7px),
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.07) 0 1px, transparent 1px 5px),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.02) 0 1px, transparent 1px 11px),
+    #434852;
+  /* The iOS 6 steel-blue bar: a smooth fall to the reference's own bottom
+     stop #5d779c, no hard break. Every stop holds white at 4.5:1; the paler
+     steel of the upper bar is an inset sheen over its top half that keeps
+     the bold title at 3:1 or more (see Deliberate deviations). */
+  --ios-navbar: linear-gradient(180deg, #5d779c 0%, #5a7499 100%);
+  /* The pale #b3c3d8 upper half of the iOS 6 bar, as a sheen fading out by
+     about 40%; any lower and small bar text drops under 4.5:1 (core-regress). */
+  --ios-navbar-highlight: inset 0 1px 0 #eff2f7, inset 0 8px 5px -2px rgba(214, 224, 237, 0.55), inset 0 18px 10px -5px rgba(179, 195, 216, 0.55), inset 0 -1px 0 #2d405c;
+  --ios-barbtn: linear-gradient(180deg, #5d77a0 0%, #4a6590 50%, #3e5a85 51%, #3a557f 100%);
+  --ios-donebtn: linear-gradient(180deg, #5d93e6 0%, #3a77d6 50%, #2a68c8 51%, #2459b0 100%);
+  --ios-select: linear-gradient(180deg, #058cf5 0%, #015fe6 100%);
+  --ios-tabbar: linear-gradient(180deg, #3d3d3d 0%, #262626 50%, #0d0d0d 51%, #000000 100%);
+  --ios-emboss-light: 0 1px 0 rgba(255, 255, 255, 0.8);
+  --ios-emboss-dark: 0 -1px 0 rgba(0, 0, 0, 0.45);
+  --ios-section-head: linear-gradient(180deg, #6d7f96 0%, #5c6d84 100%);
+
+  /* --- Buttons: glossy white action-sheet button by default ------------- */
+  --btn-bg: linear-gradient(180deg, #ffffff 0%, #f4f4f4 50%, #e6e6e6 51%, #dadada 100%);
+  --btn-bg-hover: linear-gradient(180deg, #ffffff 0%, #f8f8f8 50%, #ececec 51%, #e2e2e2 100%);
+  --btn-fg: #1a1a1a;
+  --btn-border: #8e9299;
+  --btn-border-hover: #6f747c;
+  --btn-radius: 0.6rem;
+  --btn-weight: 700;
+  --btn-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 0 rgba(255, 255, 255, 0.55);
+  --btn-shadow-hover: var(--btn-shadow);
+  --ios-btn-text-shadow: var(--ios-emboss-light);
+
+  /* --- Fields: rounded-rect UITextField --------------------------------- */
+  --input-bg: #ffffff;
+  --input-fg: #000000;
+  --input-border: #8e9299;
+  --input-radius: 0.4rem;
+  --input-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.3);
+  --input-placeholder: #6d6d72;
+  --input-caret: #2a68c8;
+  --input-addon-bg: linear-gradient(180deg, #f4f4f4, #dcdcdc);
+  --input-addon-fg: var(--muted);
+  --focus: #2a68c8;
+  --focus-ring: 0 0 0 3px rgba(42, 104, 200, 0.35);
+  --select-arrow-fg: #385487;
+
+  /* --- Switch: the iOS 5/6 ON|OFF pill (shape below) -------------------- */
+  --switch-radius: 999px;
+  --switch-bg: linear-gradient(180deg, #dcdcdc 0%, #f4f4f4 45%, #fdfdfd 100%);
+  --switch-border: #9a9a9a;
+  --switch-bg-on: linear-gradient(180deg, #0a5fcf 0%, #2b84ec 55%, #4b9df5 100%);
+  --switch-border-on: #1953a8;
+  --switch-thumb-bg: linear-gradient(180deg, #ffffff 0%, #f3f3f3 50%, #dedede 100%);
+  --switch-thumb-bg-on: var(--switch-thumb-bg);
+  --switch-thumb-radius: 50%;
+
+  /* --- Slider / progress: UISlider and UIProgressView ------------------- */
+  --slider-height: 0.55rem;
+  --slider-radius: 999px;
+  /* The groove's rim and inset shade are painted inside the content box:
+     core keeps the border transparent so the hit area reaches --tap-min.
+     --slider-bg is the white maximum track; --ios-slider-min is the blue
+     minimum track, drawn where the browser exposes the filled part. */
+  --slider-bg:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.18), transparent 3px),
+    linear-gradient(180deg, #9a9a9a 0 1px, #d6d6d6 1px, #fdfdfd calc(100% - 1px), #9a9a9a calc(100% - 1px));
+  --ios-slider-min:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.22), transparent 3px),
+    linear-gradient(180deg, #2b5fae 0 1px, #3b7fe0 1px, #7cb3f6 calc(100% - 1px), #2b5fae calc(100% - 1px));
+  --slider-range-fill: var(--ios-slider-min);
+  --slider-fill: #3b7fe0;
+  --slider-border: #9a9a9a;
+  --slider-thumb-size: 1.45rem;
+  --slider-thumb-bg: radial-gradient(circle at 50% 35%, #ffffff 0%, #f1f1f1 45%, #c9c9c9 100%);
+  --slider-thumb-shadow: 0 1px 3px rgba(0, 0, 0, 0.5), inset 0 -1px 1px rgba(0, 0, 0, 0.15);
+  --progress-height: 0.6rem;
+  --progress-radius: 999px;
+  --progress-bg: linear-gradient(180deg, #c7c7c7 0%, #f5f5f5 100%);
+  --progress-border: #8e9299;
+  --progress-fill: linear-gradient(180deg, #8ec1fa 0%, #4b9df5 45%, #1b6fe0 55%, #2f84ec 100%);
+  --indicator-fg: #6d6d72;
+  --indicator-track: #c8c8c8;
+  --spinner-fg: #6d6d72;
+  --spinner-track: #d0d0d0;
+
+  /* --- Surfaces: grouped-table cells ------------------------------------- */
+  --panel-bg: var(--surface);
+  --panel-border: var(--border);
+  --panel-radius: var(--radius);
+  --panel-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
+  /* A grouped section's title is embossed slate type, not a filled bar. */
+  --panel-header-bg: transparent;
+  --panel-header-fg: #4c566c;
+  --card-bg: var(--surface);
+  --card-border: var(--border);
+  --card-radius: var(--radius);
+  --card-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
+  --field-row-bg: var(--surface);
+  --field-row-border: var(--border);
+  --field-row-border-hover: #8e9299;
+  --field-row-radius: var(--radius);
+  --field-group-title-fg: var(--muted);
+  --list-bg: var(--surface);
+  --list-border: var(--border);
+  --list-radius: var(--radius);
+  --list-rule: var(--hairline);
+  --list-item-fg: #000000;
+  --list-item-meta-fg: #385487;
+  --list-item-meta-fg-active: #ffffff;
+  --list-active-marker: none;
+  --list-item-title-weight: 700;
+
+  /* --- Alert view: the navy translucent UIAlertView ---------------------- */
+  --modal-bg:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.32) 0, rgba(255, 255, 255, 0.1) 2.6rem, transparent 2.65rem),
+    linear-gradient(180deg, rgba(42, 57, 97, 0.94), rgba(21, 30, 66, 0.96));
+  --modal-border: rgba(255, 255, 255, 0.85);
+  --modal-radius: 0.75rem;
+  --modal-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6), 0 6px 22px rgba(0, 0, 0, 0.65);
+  --modal-header-bg: transparent;
+  --modal-header-fg: #ffffff;
+  --overlay-bg: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.25) 0%, rgba(0, 0, 0, 0.72) 100%);
+
+  /* --- Popover / menus: the iPad popover's navy glass frame -------------- */
+  --popover-bg: #ffffff;
+  --popover-border: #1d2a45;
+  --popover-border-width: 0.4rem;
+  --popover-radius: 0.7rem;
+  --popover-shadow: 0 8px 26px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(0, 0, 0, 0.25);
+  --dropdown-bg: #ffffff;
+  --dropdown-border: var(--border);
+  --dropdown-radius: var(--radius);
+  --dropdown-item-bg-hover: var(--ios-select);
+  --dropdown-item-fg-hover: #ffffff;
+  --context-menu-bg: #ffffff;
+  --context-menu-border: var(--border);
+  --context-menu-radius: var(--radius);
+  --context-menu-item-bg-hover: var(--ios-select);
+  --context-menu-item-fg-hover: #ffffff;
+  --tooltip-bg: linear-gradient(180deg, #4b5671 0%, #1d2a45 50%, #111a2e 100%);
+  --tooltip-fg: #ffffff;
+  --tooltip-border: #0b1120;
+  --tooltip-radius: 0.45rem;
+
+  /* --- Tables: plain-table section header + blue selected cell ---------- */
+  --table-head-bg: var(--ios-section-head);
+  --table-head-fg: #ffffff;
+  --table-head-fg-hover: #ffffff;
+  --table-head-transform: none;
+  --table-head-tracking: 0;
+  --table-head-rule: #4c5c71;
+  --table-sort-fg: #dfe6ef;
+  --table-rule: #e0e0e0;
+  --row-alt-bg: #f3f5f8;
+  --row-hover-bg: #eef3fb;
+  --row-selected-bg: var(--ios-select);
+  --row-selected-fg: #ffffff;
+  --row-active-bg: #e3edfa;
+  --row-active-marker: inset 0.25rem 0 0 #2a68c8;
+
+  /* --- Navigation bar, bar buttons, tab bar, segmented control ----------- */
+  --nav-bg: var(--ios-navbar);
+  --nav-rule: #2d405c;
+  --nav-radius: 0;
+  --nav-brand-fg: #ffffff;
+  --nav-item-fg: #ffffff;
+  --nav-item-bg: var(--ios-barbtn);
+  --nav-item-bg-active: var(--ios-donebtn);
+  --nav-item-fg-active: #ffffff;
+  --nav-item-radius: 0.4rem;
+  --tab-bg: transparent;
+  --tab-underline-active: transparent;
+  --tab-radius: 0.3rem;
+  --segmented-bg: transparent;
+  --segmented-border: #6f747c;
+  --segmented-border-width: 1px;
+  --segmented-padding: 0;
+  --segmented-radius: 0.45rem;
+  --segmented-item-radius: 0;
+  --segmented-item-fg: #4c566c;
+  --segmented-item-fg-hover: #1a1a1a;
+  --segmented-item-bg-active: linear-gradient(180deg, #1c4f9d 0%, #2a68c8 50%, #2f73d6 51%, #4f8ee6 100%);
+  --segmented-item-fg-active: #ffffff;
+  --toolbar-bg: var(--ios-navbar);
+  --pagination-item-radius: 0.4rem;
+  --pagination-item-bg-active: var(--ios-donebtn);
+  --pagination-item-fg-active: #ffffff;
+  --pagination-item-bg-hover: #e6ecf5;
+  --breadcrumb-current-fg: #000000;
+  --scrollspy-link-active-fg: #385487;
+  /* A scrollspy strip is a plain UIToolbar in the light (bordered) style. */
+  --scrollspy-nav-bg: linear-gradient(180deg, #ffffff 0%, #f4f4f4 50%, #e6e6e6 51%, #d9d9d9 100%);
+  --scrollspy-nav-rule: #8e9299;
+  --carousel-dot: rgba(0, 0, 0, 0.25);
+  --carousel-dot-active: #4c566c;
+
+  /* --- Badges: the Settings count pill (gray-blue) ----------------------- */
+  /* The count pill's gloss split; white holds 4.5:1 from the top stop
+     (#637394, 4.8:1; the reference's #67779a was 4.49) down. */
+  --badge-bg: linear-gradient(180deg, #637394 0%, #5d6d8f 50%, #536284 51%, #4e5d7e 100%);
+  --badge-bg-active: var(--ios-donebtn);
+  --badge-fg-active: #ffffff;
+  --badge-fg: #ffffff;
+  --badge-border: transparent;
+  --badge-radius: 999px;
+  /* The Contacts photo well: pale grey in a white frame, slate initials (7:1). */
+  --avatar-bg: #e4e6ea;
+  --avatar-fg: #4c566c;
+  --avatar-radius: 0.4rem;
+
+  /* --- Toasts: the iOS 5 notification banner ----------------------------- */
+  --toast-bg: linear-gradient(180deg, #4a4a4a 0%, #262626 50%, #141414 51%, #0b0b0b 100%);
+  --toast-fg: #ffffff;
+  --toast-border: #000000;
+  --toast-radius: 0.5rem;
+  --toast-shadow: 0 3px 10px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  --alert-bg: var(--surface);
+  --alert-fg: #000000;
+  --alert-radius: var(--radius);
+  --alert-border-width: 1px;
+
+  /* --- Instruments: Stopwatch digits, Music app transport --------------- */
+  --readout-bg: linear-gradient(180deg, #5b5b5b 0%, #2f2f2f 50%, #1d1d1d 51%, #121212 100%);
+  --readout-fg: #ffffff;
+  --readout-font: var(--font);
+  --readout-weight: 400;
+  --readout-tracking: 0;
+  --readout-radius: 0.45rem;
+  --readout-border: #000000;
+  --readout-unit-fg: #c7c7c7;
+  --readout-glow: 0 -1px 0 rgba(0, 0, 0, 0.7);
+  --readout-padding: 0.3em 0.5em;
+  --meter-track: linear-gradient(180deg, #c7c7c7 0%, #f5f5f5 100%);
+  --meter-border: #8e9299;
+  --meter-radius: 999px;
+  --meter-low: #2f84ec;
+  --meter-mid: #e8a100;
+  --meter-high: #d0141c;
+  --lamp-radius: 50%;
+  --lamp-off: radial-gradient(circle at 50% 30%, #f2f2f2, #9a9a9a);
+  --lamp-border: #6f6f6f;
+  --lamp-glow: inset 0 -2px 3px rgba(0, 0, 0, 0.25), 0 0 0.35rem currentColor;
+  --transport-bg: var(--ios-tabbar);
+  --transport-border: #000000;
+  --transport-radius: 0.5rem;
+  --go-bg: var(--ios-donebtn);
+  --go-fg: #ffffff;
+  --go-border: #1d4a90;
+  --go-radius: 0.6rem;
+
+  /* --- Odds and ends ----------------------------------------------------- */
+  --kbd-bg: linear-gradient(180deg, #ffffff 0%, #e9e9ec 100%);
+  --kbd-fg: #000000;
+  --kbd-border: #a5a7ab;
+  --kbd-radius: 0.35rem;
+  --kbd-shadow: 0 1px 0 #6b6e73;
+  --code-bg: #ffffff;
+  --code-fg: #000000;
+  --code-block-bg: #ffffff;
+  --code-block-border: var(--border);
+  --selection-bg: #b5d5fd;
+  --selection-fg: #000000;
+  --scrollbar-thumb: rgba(0, 0, 0, 0.45);
+  --scrollbar-thumb-hover: rgba(0, 0, 0, 0.6);
+  --scrollbar-track: transparent;
+  --scrollbar-radius: 999px;
+  --skeleton-bg: #e3e5e9;
+  --dropzone-bg: rgba(255, 255, 255, 0.45);
+  --dropzone-border: #8e9299;
+  --dropzone-radius: var(--radius);
+  --drawer-bg: var(--ios-linen);
+  --drawer-shadow: 0 0 18px rgba(0, 0, 0, 0.6);
+  --message-radius: 1rem;
+  --message-tail-radius: var(--message-radius);  /* the tail is drawn at the bottom instead */
+  --message-bg: linear-gradient(180deg, #f2f2f4 0%, #e3e3e7 50%, #d8d8dd 100%);
+  --message-fg: #000000;
+  --message-border: #b2b4ba;
+  --message-own-bg: linear-gradient(180deg, #e6fbc8 0%, #b9ea86 50%, #9bd965 100%);
+  --message-own-fg: #000000;
+  --message-own-border: #7cb24a;
+  --message-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 1px 1px rgba(0, 0, 0, 0.2);
+  --attachment-bg: var(--surface);
+  --attachment-border: var(--border);
+  --attachment-radius: 0.5rem;
+  --bar-chart-bar: linear-gradient(90deg, #1b6fe0, #6aaef7 45%, #2f84ec 55%, #1b6fe0);
+  --bar-chart-bar-alt: linear-gradient(90deg, #6d7f96, #b4c0cf 45%, #8494a8 55%, #6d7f96);
+  --bar-chart-radius: 0.35rem 0.35rem 0 0;
+  --chart-series-1: #2a68c8;
+  --chart-series-2: #5c6d84;   /* the section-head steel's lower stop: white labels 5.3:1 */
+  --hero-bg:
+    radial-gradient(ellipse at 50% 40%, rgba(255, 255, 255, 0.12), transparent 70%),
+    repeating-linear-gradient(45deg, rgba(0, 0, 0, 0.06) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px 4px),
+    #1f6b33;
+  --hero-fg: #ffffff;
+  --hero-lede-fg: #f2e6b8;
+  --band-tint-bg:
+    repeating-linear-gradient(35deg, rgba(0, 0, 0, 0.07) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(-55deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 5px),
+    linear-gradient(180deg, #6e4a2e, #553620);
+  --band-tint-fg: #fbf3e4;
+  --taskbar-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0%, rgba(220, 225, 232, 0.25) 45%, rgba(40, 44, 52, 0.55) 46%, rgba(20, 22, 26, 0.75) 100%);
+  --log-bg: #ffffff;
+  --log-border: var(--border);
+}
+
+/* --- Page: the pinstriped grouped-table background --------------------- */
+html[data-theme="ios-skeuomorphic"] {
+  background: var(--ios-pinstripe);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* --- Voice: bold Helvetica, embossed --------------------------------------
+ * Every label on the pinstripe carries a white 1px emboss below it, the
+ * way grouped section headers do; every label on a dark or colored fill
+ * carries a dark 1px emboss above it. */
+html[data-theme="ios-skeuomorphic"] h1,
+html[data-theme="ios-skeuomorphic"] h2,
+html[data-theme="ios-skeuomorphic"] h3,
+html[data-theme="ios-skeuomorphic"] h4 {
+  font-weight: 700;
+  letter-spacing: 0;
+  text-shadow: var(--ios-emboss-light);
+}
+html[data-theme="ios-skeuomorphic"] h1 { font-size: 1.6rem; }
+html[data-theme="ios-skeuomorphic"] h2 { font-size: 1.2rem; }
+html[data-theme="ios-skeuomorphic"] h3 { font-size: 1.05rem; color: var(--muted); }
+/* On dark or textured fills the emboss flips to a dark cut above. */
+html[data-theme="ios-skeuomorphic"] :is(.modal, .toast) :is(h1, h2, h3, h4) {
+  color: inherit;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.6);
+}
+html[data-theme="ios-skeuomorphic"] .label,
+html[data-theme="ios-skeuomorphic"] .field-group-title { font-weight: 700; }
+/* Figures are Helvetica, as on the Stocks and Calculator faces, not mono. */
+html[data-theme="ios-skeuomorphic"] :is(.stat-value, .price) { font-family: var(--font); }
+html[data-theme="ios-skeuomorphic"] .stat-label { text-transform: none; letter-spacing: 0; font-weight: 700; font-size: 0.85em; }
+html[data-theme="ios-skeuomorphic"] .field-group-title { text-shadow: var(--ios-emboss-light); }
+/* iOS never set a label in tracked capitals. */
+html[data-theme="ios-skeuomorphic"] :is(.field-group-title, .readout-unit) { text-transform: none; letter-spacing: 0; }
+html[data-theme="ios-skeuomorphic"] .drawer :is(.field-group-title, .label, .checkbox, .radio):not(:is(.field-row, .card, .panel) *) { text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.6); }
+
+/* --- Buttons ------------------------------------------------------------ */
+html[data-theme="ios-skeuomorphic"] .btn { --btn-weight: 700; text-shadow: var(--ios-btn-text-shadow); }
+html[data-theme="ios-skeuomorphic"] .btn:active { --ios-btn-text-shadow: none; box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35); }
+html[data-theme="ios-skeuomorphic"] .btn-primary {
+  --btn-bg: var(--ios-donebtn);
+  --btn-bg-hover: linear-gradient(180deg, #6aa0ee 0%, #4683e0 50%, #3474d4 51%, #2a64bf 100%);
+  --btn-border: #1d4a90;
+  --btn-border-hover: #163c78;
+  --btn-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 1px 0 rgba(255, 255, 255, 0.55);
+  --ios-btn-text-shadow: var(--ios-emboss-dark);
+}
+html[data-theme="ios-skeuomorphic"] .btn-danger {
+  --btn-bg: linear-gradient(180deg, #ee6b70 0%, #d93038 50%, #c8101a 51%, #b20d16 100%);
+  --btn-bg-hover: linear-gradient(180deg, #f27b80 0%, #e0414a 50%, #d21822 51%, #bb111a 100%);
+  --btn-border: #7c0a10;
+  --btn-border-hover: #5e070c;
+  --btn-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 1px 0 rgba(255, 255, 255, 0.55);
+  --ios-btn-text-shadow: var(--ios-emboss-dark);
+}
+html[data-theme="ios-skeuomorphic"] .btn-success {
+  --btn-bg: linear-gradient(180deg, #7acb69 0%, #45a336 50%, #2f8a22 51%, #2b7d1d 100%);
+  --btn-bg-hover: linear-gradient(180deg, #86d475 0%, #52ae42 50%, #36952a 51%, #2f8722 100%);
+  --btn-border: #1d5713;
+  --btn-border-hover: #16430f;
+  --btn-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 1px 0 rgba(255, 255, 255, 0.55);
+  --ios-btn-text-shadow: var(--ios-emboss-dark);
+}
+/* Rounded-rect UIButton: white, blue bold label. */
+html[data-theme="ios-skeuomorphic"] .btn-secondary {
+  --btn-bg: linear-gradient(180deg, #ffffff 0%, #f6f6f6 100%);
+  --btn-bg-hover: linear-gradient(180deg, #ffffff 0%, #eef3fb 100%);
+  --btn-fg: #385487;
+  --btn-border: #a3a7ad;
+}
+html[data-theme="ios-skeuomorphic"] .btn-ghost { --btn-fg: #385487; --ios-btn-text-shadow: var(--ios-emboss-light); }
+/* A content toolbar's icon item: a 44px hit area around the glyph, and the
+   bordered bar-button capsule on hover and focus, as UIToolbar items had. */
+html[data-theme="ios-skeuomorphic"] .btn-ghost.btn-icon {
+  position: relative;
+  --btn-radius: 0.4rem;
+  --btn-bg-hover: linear-gradient(180deg, #ffffff 0%, #f4f4f4 50%, #e6e6e6 51%, #dadada 100%);
+  --btn-border-hover: #8e9299;
+}
+html[data-theme="ios-skeuomorphic"] .btn-ghost.btn-icon:focus-visible { border-color: #8e9299; }
+html[data-theme="ios-skeuomorphic"] .btn-ghost.btn-icon::before {
+  content: "";
+  position: absolute;
+  inset: min(0px, calc(50% - 22px));
+}
+
+/* --- Navigation bar (free-standing .nav, .toolbar and the app bar) -------- */
+html[data-theme="ios-skeuomorphic"] .nav:not(.app-bar .nav),
+html[data-theme="ios-skeuomorphic"] .toolbar:not(.is-plain) {
+  box-shadow: var(--ios-navbar-highlight), 0 1px 2px rgba(0, 0, 0, 0.3);
+  --focus: #ffffff;
+  --focus-ring: 0 0 0 3px rgba(255, 255, 255, 0.35);
+}
+/* Everything written on a blue bar is white. */
+html[data-theme="ios-skeuomorphic"] :is(.app-bar, .nav, .toolbar:not(.is-plain)) {
+  --muted: #e4eaf3;
+  --link: #ffffff;
+  --accent-text: #ffffff;
+  --breadcrumb-current-fg: #ffffff;
+  --breadcrumb-separator: #c9d4e3;
+  --check-fg: #ffffff;
+}
+html[data-theme="ios-skeuomorphic"] :is(.app-bar, .nav, .toolbar:not(.is-plain)) :is(.switch-label, .check) {
+  color: #ffffff;
+  font-weight: 700;
+  text-shadow: var(--ios-emboss-dark);
+}
+html[data-theme="ios-skeuomorphic"] :is(.app-bar, .nav, .toolbar:not(.is-plain)) .breadcrumb-item { text-shadow: var(--ios-emboss-dark); }
+html[data-theme="ios-skeuomorphic"] .nav-brand {
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.55);
+}
+/* Bar buttons: the capsule UIBarButtonItem, a recessed glossy pill. */
+html[data-theme="ios-skeuomorphic"] .nav-item:not(.nav-rail > *) {
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.35em 0.75em;
+  text-decoration: none;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.5);
+  border: 1px solid #2d405c;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+html[data-theme="ios-skeuomorphic"] .nav-item.is-active:not(.nav-rail > *) { border-color: #193f7d; }
+/* A side rail is Mail's mailbox list: one rounded white cell group, bold
+   black labels, hairline separators, the blue selected-cell gradient. */
+html[data-theme="ios-skeuomorphic"] .nav-rail {
+  --nav-rail-bg: transparent;
+  --nav-rail-rule: transparent;
+  --nav-rail-marker: transparent;
+  --nav-item-fg: var(--text);
+  --nav-item-bg: var(--surface);
+  --nav-item-bg-active: var(--ios-select);
+  --nav-item-fg-active: #ffffff;
+  --nav-item-radius: 0;
+  gap: 0;
+}
+html[data-theme="ios-skeuomorphic"] .nav-rail > .nav-item {
+  font-weight: 700;
+  padding-block: 0.7em;
+  border: 1px solid var(--border);
+  border-block-start-color: var(--hairline);
+  text-shadow: var(--ios-emboss-light);
+}
+html[data-theme="ios-skeuomorphic"] .nav-rail > .nav-item:not(:last-of-type) { border-block-end-width: 0; }
+html[data-theme="ios-skeuomorphic"] .nav-rail > .nav-item:first-of-type { border-block-start-color: var(--border); border-start-start-radius: var(--radius); border-start-end-radius: var(--radius); }
+html[data-theme="ios-skeuomorphic"] .nav-rail > .nav-item:last-of-type { border-end-start-radius: var(--radius); border-end-end-radius: var(--radius); }
+html[data-theme="ios-skeuomorphic"] .nav-rail > .nav-item:is(.is-active, [aria-current]:not([aria-current="false"])) { text-shadow: var(--ios-emboss-dark); --muted: #ffffff; }
+html[data-theme="ios-skeuomorphic"] .toolbar:not(.is-plain) { border-color: #2d405c; }
+
+/* A menubar in the bar is a row of capsule bar buttons; the open item is Done blue. */
+html[data-theme="ios-skeuomorphic"] .app-bar .menubar {
+  --menubar-gap: 0.35rem;
+  --menubar-item-radius: 0.4rem;
+  --menubar-font-size: 0.8rem;
+  --menubar-item-bg-active: var(--ios-donebtn);
+  --menubar-item-fg-active: #ffffff;
+  align-items: center;
+}
+html[data-theme="ios-skeuomorphic"] .app-bar .menubar > li > [role="menuitem"] {
+  block-size: auto;
+  font-weight: 700;
+  text-shadow: var(--ios-emboss-dark);
+  background: var(--ios-barbtn);
+  border: 1px solid #2d405c;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+html[data-theme="ios-skeuomorphic"] .app-bar .menubar > li > :is(.is-active, [aria-expanded="true"], :focus-visible)[role="menuitem"],
+html[data-theme="ios-skeuomorphic"] .app-bar .menubar > li:focus-within > [role="menuitem"] { background: var(--ios-donebtn); border-color: #193f7d; }
+@media (hover: hover) {
+  html[data-theme="ios-skeuomorphic"] .app-bar .menubar > li:hover > [role="menuitem"] { background: var(--ios-donebtn); border-color: #193f7d; }
+}
+/* Filter chips anywhere: the glossy slate pill, bold and embossed, Done
+   blue when on. On a bar they become capsule bar buttons (below). */
+html[data-theme="ios-skeuomorphic"] .badge-button {
+  font-weight: 700;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.35);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+/* Filter chips on a bar are bar buttons too: bold, glossy, Done blue when on. */
+html[data-theme="ios-skeuomorphic"] :is(.app-bar, .nav, .toolbar:not(.is-plain)) .badge-button {
+  --badge-bg: var(--ios-barbtn);
+  --badge-fg: #ffffff;
+  --badge-bg-active: var(--ios-donebtn);
+  --badge-fg-active: #ffffff;
+  --badge-border: #2d405c;
+  --badge-radius: 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  border: 1px solid var(--badge-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+html[data-theme="ios-skeuomorphic"] :is(.app-bar, .nav, .toolbar:not(.is-plain)) .badge-button.is-active { --badge-border: #193f7d; }
+/* Bar buttons inside blue bars: the plain .btn picks up the capsule. */
+html[data-theme="ios-skeuomorphic"] :is(.app-bar, .nav, .toolbar:not(.is-plain)) .btn:not(.btn-primary, .btn-danger, .btn-success) {
+  --btn-bg: var(--ios-barbtn);
+  --btn-bg-hover: linear-gradient(180deg, #6a84ad 0%, #56719c 50%, #4a6691 51%, #45608a 100%);
+  --btn-fg: #ffffff;
+  --btn-border: #2d405c;
+  --btn-border-hover: #22324a;
+  --btn-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 1px 0 rgba(255, 255, 255, 0.25);
+  --btn-radius: 0.4rem;
+  --ios-btn-text-shadow: var(--ios-emboss-dark);
+}
+
+/* --- Tabs: the black glossy UITabBar ------------------------------------- */
+html[data-theme="ios-skeuomorphic"] .tabs {
+  background: var(--ios-tabbar);
+  border: 0;
+  border-radius: 0.35rem;
+  padding: 0.25rem;
+  gap: 0.25rem;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  --focus: #ffffff;
+  /* The tab bar's inks travel with its black bar, so a .tab that isn't on
+     the bar (or a .tabs an app repaints) keeps readable defaults. */
+  --tab-fg: #b3b3b3;
+  --tab-bg-active: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.08));
+  --tab-fg-active: #ffffff;
+}
+html[data-theme="ios-skeuomorphic"] .tab {
+  font-size: 0.8rem;
+  font-weight: 700;
+  border-bottom-width: 1px;
+  text-shadow: 0 -1px 0 #000;
+}
+html[data-theme="ios-skeuomorphic"] .tabs .tab:hover { color: #ffffff; }
+/* UITabBar items, icon over label: on an iPad they keep a fixed width
+   and centre as a group; on a phone they share the bar evenly. */
+html[data-theme="ios-skeuomorphic"] .tabs:not([aria-orientation="vertical"]) { justify-content: center; }
+html[data-theme="ios-skeuomorphic"] .tabs:not([aria-orientation="vertical"]) > .tab {
+  flex: 0 0 auto;
+  min-inline-size: 6.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15em;
+  min-block-size: max(2.75rem, var(--tap-min));
+  text-align: center;
+}
+@media (max-width: 480px) {
+  html[data-theme="ios-skeuomorphic"] .tabs:not([aria-orientation="vertical"]) > .tab { flex: 1 1 0; min-inline-size: auto; }
+}
+html[data-theme="ios-skeuomorphic"] .tabs:not([aria-orientation="vertical"]) > .tab:has(> .icon) { flex-direction: column; }
+html[data-theme="ios-skeuomorphic"] .tabs:not([aria-orientation="vertical"]) > .tab > .icon { width: 1.4em; height: 1.4em; }
+/* The selected item: a lit square with the label in glow-blue light. */
+html[data-theme="ios-skeuomorphic"] .tab.is-active {
+  border-bottom-width: 1px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  text-shadow: 0 0 6px rgba(70, 160, 255, 0.95), 0 0 2px rgba(70, 160, 255, 0.9);
+}
+
+/* --- Slider: the UISlider groove ---------------------------------------- */
+/* Size the groove gradient to the drawn track, not the padded hit area. */
+html[data-theme="ios-skeuomorphic"] .slider { background-origin: content-box; }
+/* Round groove ends: elliptical outer radii whose inner (content-box)
+   radii come out circular once the block padding is taken off. */
+html[data-theme="ios-skeuomorphic"] .slider:not(.is-vertical) { border-radius: calc(var(--slider-height) / 2) / 50%; }
+/* Vertical groove: physical side padding (core's logical padding lands on
+   the length axis in vertical-lr) and the rim and shade turned 90deg. */
+html[data-theme="ios-skeuomorphic"] .slider.is-vertical:not(.is-range > .slider) {
+  padding: 0 calc((var(--tap-min) - var(--slider-height)) / 2);
+  border-radius: 50% / calc(var(--slider-height) / 2);
+  --slider-bg:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.18), transparent 3px),
+    linear-gradient(90deg, #9a9a9a 0 1px, #d6d6d6 1px, #fdfdfd calc(100% - 1px), #9a9a9a calc(100% - 1px));
+}
+/* The blue minimum track. Firefox exposes it; Chromium has no fill
+   pseudo-element, so there the groove stays the white maximum track. */
+html[data-theme="ios-skeuomorphic"] .slider::-moz-range-progress {
+  block-size: 100%;
+  border-radius: calc(var(--slider-height) / 2);
+  background: var(--ios-slider-min);
+}
+
+/* Chromium has no fill pseudo-element: the thumb paints the blue minimum
+   track as a border-image reaching 100vw back to the knob's left edge (it
+   paints above the thumb's own fill, so it must stop there), and a clip-path notch cuts
+   it at the groove's rounded start (outline and thumb still overflow). */
+html[data-theme="ios-skeuomorphic"] .slider:not(.is-vertical, .is-range > .slider, .is-bipolar, :dir(rtl)) {
+  --ios-r: calc(var(--slider-height) / 2);
+  clip-path: polygon(-1rem -1rem, calc(100% + 1rem) -1rem, calc(100% + 1rem) calc(100% + 1rem), -1rem calc(100% + 1rem),
+    -1rem calc(50% + var(--ios-r)), var(--ios-r) calc(50% + var(--ios-r)), calc(var(--ios-r) * 0.3) calc(50% + var(--ios-r) * 0.7), 0 50%,
+    calc(var(--ios-r) * 0.3) calc(50% - var(--ios-r) * 0.7), var(--ios-r) calc(50% - var(--ios-r)), -1rem calc(50% - var(--ios-r)));
+}
+html[data-theme="ios-skeuomorphic"] .slider:not(.is-vertical, .is-range > .slider, .is-bipolar, :dir(rtl))::-webkit-slider-thumb {
+  border-image: linear-gradient(180deg, transparent calc(50% - var(--ios-r)), #2b5fae 0 calc(50% - var(--ios-r) + 1px), #3b7fe0 0, #7cb3f6 calc(50% + var(--ios-r) - 1px), #2b5fae 0 calc(50% + var(--ios-r)), transparent 0) 0 0 0 50% / 0 0 0 100vw / 0 0 0 100vw;
+}
+
+/* --- Checkbox and radio ---------------------------------------------------
+ * iOS 6 had neither: a glossy white well in the bar-button rim, and when
+ * on, the #385487 checkmark of a selected table cell (a dot for a radio). */
+html[data-theme="ios-skeuomorphic"] :is(.checkbox, .radio) {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 1px solid #8e9299;
+  border-radius: 0.3em;
+  background: linear-gradient(180deg, #ffffff 0%, #f4f4f4 50%, #e6e6e6 51%, #dadada 100%);
+  box-shadow: inset 0 1px 0 #ffffff, 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+html[data-theme="ios-skeuomorphic"] .radio { border-radius: 50%; }
+html[data-theme="ios-skeuomorphic"] .checkbox:checked {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3L12.5 4' fill='none' stroke='%23385487' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 85% no-repeat,
+    linear-gradient(180deg, #ffffff 0%, #f4f4f4 50%, #e6e6e6 51%, #dadada 100%);
+}
+html[data-theme="ios-skeuomorphic"] .checkbox:indeterminate {
+  background: linear-gradient(#385487, #385487) center / 55% 2px no-repeat,
+    linear-gradient(180deg, #ffffff 0%, #f4f4f4 50%, #e6e6e6 51%, #dadada 100%);
+}
+html[data-theme="ios-skeuomorphic"] .radio:checked {
+  background: radial-gradient(circle, #385487 0 30%, transparent 33%),
+    linear-gradient(180deg, #ffffff 0%, #f4f4f4 50%, #e6e6e6 51%, #dadada 100%);
+}
+html[data-theme="ios-skeuomorphic"] :is(.checkbox, .radio):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+html[data-theme="ios-skeuomorphic"] :is(.checkbox, .radio):disabled { opacity: 0.45; }
+
+/* --- Segmented control (bordered style) ---------------------------------- */
+html[data-theme="ios-skeuomorphic"] .segmented {
+  overflow: hidden;
+  gap: 0;
+  background-image: linear-gradient(180deg, #ffffff 0%, #f4f4f4 50%, #e6e6e6 51%, #d9d9d9 100%);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+html[data-theme="ios-skeuomorphic"] .segmented-item {
+  flex: 1 1 0;  /* UISegmentedControl segments are always equal width */
+  justify-content: center;
+  font-weight: 700;
+  text-shadow: var(--ios-emboss-light);
+}
+html[data-theme="ios-skeuomorphic"] .segmented-item + .segmented-item { border-inline-start: 1px solid #8e9299; }
+html[data-theme="ios-skeuomorphic"] .segmented-item.is-active {
+  text-shadow: var(--ios-emboss-dark);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+
+/* Pagination: a row of bordered white bar buttons; the current page is Done blue. */
+html[data-theme="ios-skeuomorphic"] .pagination-item:is(a, button, label, span) {
+  border-color: #8e9299;
+  background: linear-gradient(180deg, #ffffff 0%, #f4f4f4 50%, #e6e6e6 51%, #d9d9d9 100%);
+  color: #4c566c;
+  font-weight: 700;
+  text-shadow: var(--ios-emboss-light);
+}
+html[data-theme="ios-skeuomorphic"] .pagination-item.is-active {
+  border-color: #193f7d;
+  background: var(--pagination-item-bg-active);
+  color: var(--pagination-item-fg-active);
+  text-shadow: var(--ios-emboss-dark);
+}
+
+/* --- Grouped cells: panels, cards, lists, field rows ---------------------- */
+html[data-theme="ios-skeuomorphic"] .panel-header {
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-shadow: var(--ios-emboss-light);
+  border-bottom-color: var(--hairline);
+}
+html[data-theme="ios-skeuomorphic"] .panel-header .key { text-shadow: none; }
+html[data-theme="ios-skeuomorphic"] .list-item { font-weight: 700; }
+html[data-theme="ios-skeuomorphic"] .list-item.is-active { --list-item-fg: #ffffff; }
+html[data-theme="ios-skeuomorphic"] .list-item.is-active,
+html[data-theme="ios-skeuomorphic"] .table tr:is(.is-selected, [aria-selected="true"]) td { text-shadow: var(--ios-emboss-dark); }
+/* The disclosure chevron: every tappable cell in a grouped table had one. */
+html[data-theme="ios-skeuomorphic"] :is(a, button, label:has(> input[type="radio"]):not(:has(> .icon:last-child))).list-item {
+  position: relative;
+  padding-inline-end: 2.1em;
+}
+html[data-theme="ios-skeuomorphic"] :is(a, button, label:has(> input[type="radio"]):not(:has(> .icon:last-child))).list-item::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: 0.95em;
+  top: calc(50% - 0.3rem);
+  width: 0.45rem;
+  height: 0.45rem;
+  border-top: 3px solid currentColor;
+  border-right: 3px solid currentColor;
+  transform: rotate(45deg);
+  opacity: 0.55;
+  pointer-events: none;
+}
+/* A row that draws its own trailing chevron icon gets the cell's grey. */
+html[data-theme="ios-skeuomorphic"] .list-item > .icon:last-child:not(:first-child) { display: block; margin-inline-start: auto; color: #7b7b7b; }
+html[data-theme="ios-skeuomorphic"] .list-item.is-active > .icon:last-child { color: inherit; }
+/* A Settings cell title: 17pt bold black, a little over body size. */
+html[data-theme="ios-skeuomorphic"] .field-row > .label { font-weight: 700; font-size: 1.0625rem; --label-fg: #000000; }
+/* Adjacent rows are one grouped section: a #cacaca separator between them,
+   rounded corners only on the first and last row. */
+html[data-theme="ios-skeuomorphic"] .field-row:has(+ .field-row) {
+  margin-block-end: 0;
+  border-block-end-width: 0;
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
+html[data-theme="ios-skeuomorphic"] .field-row + .field-row {
+  border-block-start-color: #cacaca;
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+}
+
+/* Disclosure rows: an accordion is a grouped cell with a grey chevron
+   that turns down when open. */
+html[data-theme="ios-skeuomorphic"] .accordion-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+html[data-theme="ios-skeuomorphic"] .accordion-item + .accordion-item { border-block-start-color: var(--hairline); margin-block-start: -1px; }
+html[data-theme="ios-skeuomorphic"] .accordion-item:first-of-type { border-start-start-radius: var(--radius); border-start-end-radius: var(--radius); }
+html[data-theme="ios-skeuomorphic"] .accordion-item:last-of-type { border-end-start-radius: var(--radius); border-end-end-radius: var(--radius); }
+html[data-theme="ios-skeuomorphic"] .accordion-trigger { padding-inline: 0.9em; font-weight: 700; text-shadow: var(--ios-emboss-light); }
+html[data-theme="ios-skeuomorphic"] .accordion-panel { padding-inline: 0.9em; }
+html[data-theme="ios-skeuomorphic"] .accordion-trigger::after {
+  content: "";
+  width: 0.45rem;
+  height: 0.45rem;
+  border-top: 3px solid #7b7b7b;
+  border-right: 3px solid #7b7b7b;
+  transform: rotate(45deg);
+}
+html[data-theme="ios-skeuomorphic"] .accordion-item[open] > .accordion-trigger::after { transform: rotate(135deg); }
+/* Menu rows are table cells: one hairline between them. */
+html[data-theme="ios-skeuomorphic"] :is(.dropdown-item, .context-menu-item) { border-radius: 0; }
+html[data-theme="ios-skeuomorphic"] :is(.dropdown-item, .context-menu-item) + :is(.dropdown-item, .context-menu-item) { border-block-start: 1px solid var(--hairline); }
+html[data-theme="ios-skeuomorphic"] .scrollspy-link { font-weight: 700; text-shadow: var(--ios-emboss-light); }
+
+/* --- Tables ------------------------------------------------------------- */
+html[data-theme="ios-skeuomorphic"] .table th {
+  /* The plain-table section strip: a slim 22pt band. */
+  padding-block: 0.35rem;
+  font-size: 0.85em;
+  font-weight: 700;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+}
+html[data-theme="ios-skeuomorphic"] .table td { background-color: #ffffff; }
+/* A field in a cell keeps a 44pt touch width; the table scrolls instead. */
+html[data-theme="ios-skeuomorphic"] .table :is(.input, .select) { min-inline-size: 2.75rem; }
+/* Everything in a selected (blue) cell turns white, status text included. */
+html[data-theme="ios-skeuomorphic"] .table tr:is(.is-selected, [aria-selected="true"]),
+html[data-theme="ios-skeuomorphic"] .list-item.is-active {
+  --success-text: #ffffff;
+  --warning-text: #ffffff;
+  --danger-text: #ffffff;
+  --accent-text: #ffffff;
+  --muted: #ffffff;
+}
+
+
+/* --- Switch: ON | OFF in the track --------------------------------------- */
+html[data-theme="ios-skeuomorphic"] .switch:not(button),
+html[data-theme="ios-skeuomorphic"] button.switch .switch-track {
+  width: calc(4.1em * var(--density));
+  min-inline-size: calc(4.1em * var(--density));
+  flex-shrink: 0;
+}
+html[data-theme="ios-skeuomorphic"] .switch { --switch-shift: calc(2.7em * var(--density)); }
+html[data-theme="ios-skeuomorphic"] .switch:dir(rtl) { --switch-shift: calc(-2.7em * var(--density)); }
+html[data-theme="ios-skeuomorphic"] .switch-track {
+  overflow: visible;
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.22);
+}
+html[data-theme="ios-skeuomorphic"] .switch-thumb {
+  top: -1px;
+  inset-inline-start: -1px;
+  width: calc(1.4em * var(--density));
+  height: calc(1.4em * var(--density));
+  border: 1px solid #a2a2a2;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), inset 0 1px 0 #ffffff;
+  z-index: 1;
+}
+html[data-theme="ios-skeuomorphic"] .switch-track::after {
+  content: "OFF";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0.55em;
+  display: flex;
+  align-items: center;
+  font-size: 0.68em;
+  font-weight: 700;
+  color: #6f6f6f;
+  text-shadow: var(--ios-emboss-light);
+  pointer-events: none;
+}
+html[data-theme="ios-skeuomorphic"] .switch input:checked ~ .switch-track::after,
+html[data-theme="ios-skeuomorphic"] .switch[aria-checked="true"] .switch-track::after {
+  content: "ON";
+  inset-inline-end: auto;
+  inset-inline-start: 0.8em;
+  color: #ffffff;
+  text-shadow: var(--ios-emboss-dark);
+}
+html[data-theme="ios-skeuomorphic"] .switch input:checked ~ .switch-track,
+html[data-theme="ios-skeuomorphic"] .switch[aria-checked="true"] .switch-track {
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.35);
+}
+
+/* --- Badges: SpringBoard red badge for danger, count pill otherwise ------ */
+html[data-theme="ios-skeuomorphic"] .badge { font-weight: 700; text-shadow: var(--ios-emboss-dark); }
+html[data-theme="ios-skeuomorphic"] .badge-danger {
+  --badge-bg: linear-gradient(180deg, #f2636a 0%, #e3101a 50%, #c80d16 100%);
+  --badge-fg: #ffffff;
+  --badge-border: #ffffff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+html[data-theme="ios-skeuomorphic"] .badge-accent { --badge-bg: var(--ios-donebtn); --badge-fg: #ffffff; }
+html[data-theme="ios-skeuomorphic"] .badge-success { --badge-bg: linear-gradient(180deg, #5fb84f, #2b7d1d); --badge-fg: #ffffff; }
+html[data-theme="ios-skeuomorphic"] .badge-warning { --badge-bg: linear-gradient(180deg, #f1b43c, #b06f00); --badge-fg: #ffffff; }
+/* In a selected blue cell the count pill inverts, as Mail's mailbox counts did. */
+html[data-theme="ios-skeuomorphic"] :is(.nav-rail > .nav-item:is(.is-active, [aria-current]:not([aria-current="false"])), .list-item.is-active, .table tr:is(.is-selected, [aria-selected="true"])) .badge:not(.badge-danger) {
+  --badge-bg: #ffffff;
+  --badge-fg: #015fe6;
+  text-shadow: none;
+}
+
+/* --- Alert view ------------------------------------------------------------ *
+ * Everything inside the navy glass is white, centered, and its buttons
+ * are the alert's own dark glossy capsules (the default action lighter). */
+html[data-theme="ios-skeuomorphic"] .modal {
+  --on-surface: #ffffff;
+  --text: #ffffff;
+  --muted: #d8dcea;
+  --label-fg: #ffffff;
+  --focus: #ffffff;
+  --btn-bg: linear-gradient(180deg, #4e5a7d 0%, #384467 50%, #27365e 51%, #2b3a61 100%);
+  --btn-bg-hover: linear-gradient(180deg, #5c6890 0%, #44507a 50%, #31406b 51%, #34446d 100%);
+  --btn-fg: #ffffff;
+  --btn-border: rgba(10, 16, 40, 0.9);
+  --btn-border-hover: #000000;
+  --btn-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 1px 0 rgba(255, 255, 255, 0.15);
+  --ios-btn-text-shadow: var(--ios-emboss-dark);
+  border-width: 2px;
+  text-align: center;
+  text-shadow: var(--ios-emboss-dark);
+}
+html[data-theme="ios-skeuomorphic"] .modal :is(.btn-secondary, .btn-ghost) {
+  --btn-bg: linear-gradient(180deg, #4e5a7d 0%, #384467 50%, #27365e 51%, #2b3a61 100%);
+  --btn-fg: #ffffff;
+  --btn-border: rgba(10, 16, 40, 0.9);
+  --ios-btn-text-shadow: var(--ios-emboss-dark);
+}
+html[data-theme="ios-skeuomorphic"] .modal .btn-primary {
+  --btn-bg: linear-gradient(180deg, #a6a9be 0%, #858aa6 50%, #6b7290 51%, #707a96 100%);
+  --btn-bg-hover: linear-gradient(180deg, #b3b6ca 0%, #9196b0 50%, #78809c 51%, #7c86a1 100%);
+  --btn-border: rgba(10, 16, 40, 0.9);
+}
+html[data-theme="ios-skeuomorphic"] .modal-header {
+  font-size: 1.1rem;
+  font-weight: 700;
+  text-align: center;
+  justify-content: center;
+}
+html[data-theme="ios-skeuomorphic"] .modal-footer { justify-content: stretch; }
+html[data-theme="ios-skeuomorphic"] .modal-footer > .btn { flex: 1; }
+html[data-theme="ios-skeuomorphic"] .modal :is(.input, .select, .textarea) { text-shadow: none; text-align: start; }
+
+/* --- Toasts: notification banners ---------------------------------------- */
+html[data-theme="ios-skeuomorphic"] .toast { text-shadow: var(--ios-emboss-dark); }
+html[data-theme="ios-skeuomorphic"] .toast :is(strong, b) { font-weight: 700; }
+
+/* The banner stays black-rimmed; its tone is a small glossy app-icon tile,
+   as an iOS 5 banner led with the sending app's icon. */
+html[data-theme="ios-skeuomorphic"] :is(.toast-success, .toast-warning, .toast-danger) { --_ios-tone: var(--success); border-color: #000000; }
+html[data-theme="ios-skeuomorphic"] .toast-warning { --_ios-tone: var(--warning); }
+html[data-theme="ios-skeuomorphic"] .toast-danger { --_ios-tone: var(--danger); }
+html[data-theme="ios-skeuomorphic"] :is(.toast-success, .toast-warning, .toast-danger)::before {
+  content: "";
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-block-start: 0.1em;
+  border-radius: 22%;
+  background: radial-gradient(ellipse 130% 100% at 50% -45%, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.25) 94%, transparent 95%), var(--_ios-tone);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25);
+}
+
+/* --- Inline alerts: a grouped cell with a tinted rim --------------------- */
+html[data-theme="ios-skeuomorphic"] .alert { box-shadow: 0 1px 0 rgba(255, 255, 255, 0.75); }
+
+/* --- Textures ------------------------------------------------------------ */
+/* Notes: the yellow legal pad, ruled lines and a double red margin. */
+html[data-theme="ios-skeuomorphic"] .textarea {
+  --input-bg:
+    linear-gradient(90deg, transparent 1.6rem, rgba(200, 60, 60, 0.45) 1.6rem 1.7rem, transparent 1.7rem 1.85rem, rgba(200, 60, 60, 0.45) 1.85rem 1.95rem, transparent 1.95rem),
+    repeating-linear-gradient(180deg, transparent 0 calc(1.5em - 1px), #d7cf86 calc(1.5em - 1px) 1.5em),
+    #fcf6a8;
+  --input-border: #b5a96a;
+  --input-radius: 0.2rem;
+  padding-inline-start: 2.4rem;
+  padding-block-start: 0;
+  line-height: 1.5em;
+  font-family: Noteworthy, "Marker Felt", var(--font);
+  background-attachment: local;
+}
+/* Notification Center linen in the drawer (white embossed text on it). */
+html[data-theme="ios-skeuomorphic"] .drawer {
+  --text: #ffffff;
+  --on-surface: #ffffff;
+  --muted: #c4c8d0;
+  --field-group-title-fg: #d5d9e0;
+  --label-fg: #e4e7ec;
+}
+/* Game Center felt: a wood rim around the green baize. */
+html[data-theme="ios-skeuomorphic"] .hero {
+  border: 0.55rem solid #6b4423;
+  border-image: linear-gradient(180deg, #8a5a30, #4e2f15) 1;
+  box-shadow: inset 0 0 2.5rem rgba(0, 0, 0, 0.55);
+}
+/* Calendar / Find My Friends leather with a stitched edge. */
+html[data-theme="ios-skeuomorphic"] .band.is-tinted {
+  --muted: #ecdcc0;
+  --scrollspy-nav-bg: rgba(0, 0, 0, 0.3);
+  --scrollspy-link-fg: #fbf3e4;
+  --scrollspy-link-active-fg: #ffffff;
+  outline: 2px dashed rgba(255, 240, 210, 0.45);
+  outline-offset: -0.6rem;
+}
+html[data-theme="ios-skeuomorphic"] :is(.hero, .band.is-tinted, .drawer) :is(h1, h2, h3, h4, p:not([class])) {
+  color: inherit;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.6), 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+html[data-theme="ios-skeuomorphic"] :is(.hero, .band.is-tinted, .drawer, .modal) :is(.card, .panel) :is(h1, h2, h3, h4, p:not([class])) {
+  text-shadow: var(--ios-emboss-light);
+}
+
+/* Cells set on a texture (or inside the navy alert view) go back to
+   black-on-white, without the emboss: a panel nested in a modal otherwise
+   inherits the alert's white embossed text onto its white cell. */
+html[data-theme="ios-skeuomorphic"] :is(.hero, .band.is-tinted, .drawer, .modal) :is(.card, .panel, .list, .field-row, .input, .select, .textarea) {
+  --muted: #4c566c;
+  --text: #000000;
+  --on-surface: #000000;
+  text-shadow: none;
+}
+
+html[data-theme="ios-skeuomorphic"] :is(.hero, .band.is-tinted, .drawer, .modal) .table { color: #000000; --muted: #4c566c; }
+html[data-theme="ios-skeuomorphic"] .modal :is(.card, .panel, .list, .field-row, .table) { --label-fg: #000000; text-align: start; }
+
+/* --- Keyboard keys and code ---------------------------------------------- */
+html[data-theme="ios-skeuomorphic"] kbd { font-family: var(--font); font-weight: 700; }
+
+/* --- App shell: an iPhone app ------------------------------------------------
+ * Black status strip and blue navigation bar on top, the pinstriped grouped
+ * table as the content, and the black glossy tab bar pinned at the foot.
+ * No rail: iOS apps had none. */
+html[data-theme="ios-skeuomorphic"] {
+  --app-padding: 0;
+  --app-bg: transparent;
+  --app-bar-bg: var(--ios-navbar);
+  --app-bar-fg: #ffffff;
+  --app-bar-rule: #2d405c;
+  --app-bar-rule-width: 1px;
+  --app-bar-height: 2.75rem;
+  --app-bar-pad-block: 0.3rem; --app-bar-pad-inline: 0.75rem;
+  --app-rail-display: none;
+  --app-main-bg: transparent;
+  --app-main-padding: 1.25rem clamp(0.75rem, 4vw, 3rem);
+  --app-main-padding-mobile: 0.75rem 0.6rem;
+  --app-main-padding-tablet: 1rem 0.9rem;
+  --app-status-bg: var(--ios-tabbar);
+  --app-status-fg: #b3b3b3;
+  --app-status-rule: #000000;
+  --app-status-pad-block: 0.55rem; --app-status-pad-inline: 1rem;
+}
+html[data-theme="ios-skeuomorphic"] .app-bar {
+  --nav-brand-fg: #ffffff;
+  --nav-item-fg: #ffffff;
+  --focus: #ffffff;
+  --focus-ring: 0 0 0 3px rgba(255, 255, 255, 0.35);
+  /* The iPhone status bar: a black strip above the navigation bar. */
+  border-top: 1.15rem solid #000000;
+  box-shadow: var(--ios-navbar-highlight), 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+/* UINavigationBar and UITabBar never scroll away. The stacking context also
+   keeps in-flow menus from painting over the bar buttons. */
+html[data-theme="ios-skeuomorphic"] :is(.app-bar, .app-status) { position: sticky; z-index: var(--z-sticky); }
+html[data-theme="ios-skeuomorphic"] .app-bar { top: 0; }
+html[data-theme="ios-skeuomorphic"] .app-status { bottom: 0; }
+/* A phone's bar wraps to three rows here, too tall to pin; the tab bar stays. */
+@media (max-width: 480px) {
+  html[data-theme="ios-skeuomorphic"] .app-bar { position: relative; }
+}
+@media print {
+  html[data-theme="ios-skeuomorphic"] :is(.app-bar, .app-status) { position: static; }
+}
+/* Battery glyph at the right of the status strip, drawn, not written. */
+html[data-theme="ios-skeuomorphic"] .app-bar::before {
+  content: "";
+  position: absolute;
+  top: -0.85rem;
+  right: 0.75rem;
+  width: 1.35rem;
+  height: 0.55rem;
+  border: 1px solid #d0d0d0;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #e8e8e8 0 85%, transparent 85%) 1px 1px / calc(100% - 2px) calc(100% - 2px) no-repeat;
+  box-shadow: 3px 0 0 -1px #d0d0d0;
+}
+/* The strip's signal dots and its centred bold clock; the empty alt text
+   keeps the decorative time out of the accessibility tree. */
+html[data-theme="ios-skeuomorphic"] .app-bar::after {
+  content: "9:41 AM" / "";
+  position: absolute;
+  top: -1.15rem;
+  inset-inline: 0;
+  height: 1.15rem;
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.15rem;
+  text-align: center;
+  text-shadow: 0 -1px 0 #000000;
+  pointer-events: none;
+  --_dot: radial-gradient(circle, #e8e8e8 0 0.18rem, transparent 0.2rem);
+  background:
+    var(--_dot) 0.75rem 50% / 0.5rem 0.5rem no-repeat, var(--_dot) 1.27rem 50% / 0.5rem 0.5rem no-repeat,
+    var(--_dot) 1.79rem 50% / 0.5rem 0.5rem no-repeat, var(--_dot) 2.31rem 50% / 0.5rem 0.5rem no-repeat,
+    var(--_dot) 2.83rem 50% / 0.5rem 0.5rem no-repeat;
+}
+html[data-theme="ios-skeuomorphic"] .app-status:not(.taskbar) {
+  justify-content: center;
+  gap: 2rem;
+}
+@media (max-width: 480px) {
+  html[data-theme="ios-skeuomorphic"] .app-status:not(.taskbar) { gap: 1rem; }
+}
+/* The black bars (status strip, transport) carry light inks and white
+   ghost buttons; the dark-on-white defaults vanish on black. */
+html[data-theme="ios-skeuomorphic"] :is(.app-status, .transport) {
+  --success-text: #6fd65c;
+  --warning-text: #f4c04a;
+  --danger-text: #ff6a70;
+  --muted: #b3b3b3;
+}
+html[data-theme="ios-skeuomorphic"] :is(.app-status, .transport) .btn-ghost {
+  --btn-fg: #ffffff;
+  --link: #ffffff;
+  --ios-btn-text-shadow: 0 -1px 0 #000000;
+}
+html[data-theme="ios-skeuomorphic"] .app-status {
+  font-weight: 700;
+  font-size: 0.75em;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  text-shadow: 0 -1px 0 #000000;
+}
+/* Headings and notes written straight on the pinstripe carry the white
+   emboss of grouped-table header and footer text; text inside cells doesn't. */
+html[data-theme="ios-skeuomorphic"] .app-main > :is(h1, h2, h3, p, .breadcrumbs),
+html[data-theme="ios-skeuomorphic"] .app-main :is(h1, h2, h3):not(:is(.panel, .card, .list, .field-row, .modal, .popover, .hero, .band, .drawer, .table, .dropdown, .toast, .alert, .callout, .accordion, .desktop-window, .empty-state, .tile, .site-footer) *) { color: #4c566c; text-shadow: var(--ios-emboss-light); }
+/* --- v5 tiers (PLAN.md §2) -------------------------------------------------
+ * Phone and tablet: core puts the title and the bar buttons on line 1 and
+ * the nav buttons on a scrolling line 2; the 44px bar buttons centre their
+ * labels. Phones tighten the buttons' side padding. */
+@media (max-width: 900px) {
+  html[data-theme="ios-skeuomorphic"] .app-bar .nav-item { display: inline-flex; align-items: center; }
+  /* A menubar in the bar takes the scrolling line 2 too, so the title keeps line 1. */
+  html[data-theme="ios-skeuomorphic"] .app-bar > nav:has(> .menubar) { order: 10; flex: 1 0 100%; }
+}
+@media (max-width: 480px) {
+  html[data-theme="ios-skeuomorphic"] .app-bar .nav-item { padding: 0.3em 0.5em; }
+}
+
+/* XL gutters: the grey linen of the iOS 6 notification shade and lock
+   screen, woven from two fine crossing stripe sets plus a soft vignette,
+   within ~1.2:1 of the grouped-table background. */
+html[data-theme="ios-skeuomorphic"] {
+  --app-gutter-art:
+    radial-gradient(ellipse at 50% 50%, transparent 40%, rgba(40, 50, 70, 0.08)),
+    repeating-linear-gradient(0deg, rgba(40, 50, 70, 0.05) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.14) 0 1px, transparent 1px 2px, rgba(40, 50, 70, 0.04) 2px 3px, transparent 3px 4px);
+}
+
+/* Stacked tables (phone width) label each cell with its column name in
+   --table-head-fg, a colour tuned for this theme's filled header row and
+   unreadable on the plain cell. Labels take --muted instead. */
+html[data-theme="ios-skeuomorphic"] .table.is-stacked > * > tr > [data-label]::before { color: var(--muted); }
+
+/* Close (v5): iOS 6 closed a sheet with a bordered "Done" bar button, not ×. */
+html[data-theme="ios-skeuomorphic"] .modal-header > .btn-close {
+  --btn-close-glyph: "Done";
+  --btn-close-width: auto;
+  --btn-close-height: 30px;
+  --btn-close-pad: 0 0.75em;
+  --btn-close-glyph-size: 0.85em;
+  --btn-close-bg: linear-gradient(#7d93b3, #4a6491);
+  --btn-close-bg-hover: linear-gradient(#6c83a6, #3b5583);
+  --btn-close-border: #2c4064;
+  --btn-close-border-width: 1px;
+  --btn-close-radius: 5px;
+  --modal-header-close-fg: #fff;
+  --btn-close-fg-hover: #fff;
+  font-weight: 700;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.45);
+}
+
+/* Minimise / maximise: the same dark capsule bar buttons as the alert's Cancel. */
+html[data-theme="ios-skeuomorphic"] .modal-header > :is(.btn-min, .btn-max) {
+  --btn-close-width: 30px;
+  --btn-close-height: 30px;
+  --btn-close-bg: var(--ios-barbtn);
+  --btn-close-bg-hover: var(--ios-barbtn);
+  --btn-close-border: #1d2a45;
+  --btn-close-border-width: 1px;
+  --btn-close-radius: 5px;
+  --modal-header-close-fg: #fff;
+  --btn-close-fg-hover: #fff;
+  text-shadow: var(--ios-emboss-dark);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+/* The Contacts photo frame: a white mat with a soft drop shadow. */
+html[data-theme="ios-skeuomorphic"] .avatar { box-shadow: 0 0 0 2px #ffffff, 0 1px 3px 2px rgba(0, 0, 0, 0.35); }
+
+/* The SMS bubble tail at the bottom corner, toward the sender: the
+   bubble's bottom stop, its rim drawn as an ellipse edge. */
+html[data-theme="ios-skeuomorphic"] .message-bubble { position: relative; }
+html[data-theme="ios-skeuomorphic"] .message-bubble::after {
+  --ios-tail-fill: #d8d8dd;
+  --ios-tail-rim: #b2b4ba;
+  content: "";
+  position: absolute;
+  inset-block-end: -1px;
+  inset-inline-start: -8px;
+  inline-size: 18px;
+  block-size: 14px;
+  background:
+    linear-gradient(0deg, var(--ios-tail-rim) 1px, transparent 1px),
+    radial-gradient(8px 14px at 0 0, transparent 87%, var(--ios-tail-rim) 87% 100%, var(--ios-tail-fill) 100%);
+  mask: radial-gradient(8px 14px at 0 0, transparent 87%, #000 87%);
+  pointer-events: none;
+}
+html[data-theme="ios-skeuomorphic"] .message.is-own > .message-bubble::after {
+  --ios-tail-fill: #9bd965;
+  --ios-tail-rim: #7cb24a;
+  inset-inline-start: auto;
+  inset-inline-end: -8px;
+  background:
+    linear-gradient(0deg, var(--ios-tail-rim) 1px, transparent 1px),
+    radial-gradient(8px 14px at 100% 0, transparent 87%, var(--ios-tail-rim) 87% 100%, var(--ios-tail-fill) 100%);
+  mask: radial-gradient(8px 14px at 100% 0, transparent 87%, #000 87%);
+}
+
+/* A file chip in the alert keeps its light cell, so it keeps the cell's
+   dark inks rather than the alert's white. */
+html[data-theme="ios-skeuomorphic"] .modal .attachment { --text: #000000; --muted: #4c566c; }
+
+/* --- Desktop shell (v5 §23) ----------------------------------------------- *
+ * core/components/desktop.css drawn as the iOS 6 home screen: glossy
+ * rounded app icons with a lit upper half and a drop shadow, bold white
+ * captions on a deep blue wallpaper, page dots, the glass Dock shelf
+ * across the bottom, the black status bar, and each window opening as a
+ * full-screen app under the blue navigation bar. */
+html[data-theme="ios-skeuomorphic"] {
+  --desktop-shell: home;
+  --desktop-bg:
+    radial-gradient(ellipse 80% 45% at 50% 28%, rgba(140, 180, 225, 0.55), transparent 70%),
+    radial-gradient(ellipse 60% 40% at 30% 80%, rgba(60, 100, 150, 0.6), transparent 70%),
+    linear-gradient(180deg, #24406b 0%, #1a2f52 55%, #0d1a30 100%);
+  --desktop-icon-fg: #ffffff;
+  --desktop-icon-text-shadow: 0 1px 2px #000000;
+  --home-icon-size: 3.6rem;
+  --home-tile-radius: 18%;
+  /* The curved highlight over the top half, brightest at the top edge. */
+  --home-tile-gloss: radial-gradient(ellipse 130% 100% at 50% -45%, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.22) 94%, transparent 95%);
+  --desktop-icon-glyph: #ffffff;
+  --desktop-icon-glyph-selected: #ffffff;
+  --home-tile-shadow: 0 2px 3px rgba(0, 0, 0, 0.7), inset 0 0 0 1px rgba(0, 0, 0, 0.25);
+  --home-dock-icon-size: 3.6rem;
+  --home-dock-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.4) 0%, rgba(210, 218, 228, 0.28) 48%, rgba(40, 44, 52, 0.6) 49%, rgba(18, 20, 24, 0.8) 100%);
+  --home-label-fg: #ffffff;
+  --home-label-size: 0.72rem;
+  --home-label-shadow: 0 1px 2px #000000;
+  --home-dot: rgba(255, 255, 255, 0.35);
+  --home-dot-active: #ffffff;
+  --home-statusbar-bg: linear-gradient(180deg, #2a2a2a, #000000);
+  --home-statusbar-fg: #ffffff;
+  --home-indicator: #ffffff;
+  --home-sheet-max: 46rem;
+  --dock-radius: 0;
+  --window-pad: 0px;
+  --window-header-pad: 0.55rem 0.9rem;
+}
+html[data-theme="ios-skeuomorphic"]:has(.desktop-screen) {
+  --taskbar-bg: transparent;
+  --app-main-padding: 0;
+  --app-status-bg: transparent;
+  --app-status-rule: transparent;
+}
+html[data-theme="ios-skeuomorphic"] .desktop > .desktop-bar { position: static; padding: 0; border: 0; }
+html[data-theme="ios-skeuomorphic"] .desktop-dock { flex: 1 1 auto; }
+html[data-theme="ios-skeuomorphic"] .desktop-launchers {
+  flex: 1 1 auto;
+  justify-content: space-around;
+  padding-block: 0.7rem 0.6rem;
+  border-block-start: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow: 0 -1px 0 rgba(0, 0, 0, 0.4);
+}
+html[data-theme="ios-skeuomorphic"] .desktop-bar > .taskbar-tray { font-size: 0.8rem; text-shadow: 0 -1px 0 #000000; }
+/* An open app is a screen, not an alert: the pinstripe backdrop and the
+   glossy blue navigation bar, with the page's own text and buttons. */
+html[data-theme="ios-skeuomorphic"] .desktop-window > .modal {
+  --on-surface: inherit;
+  --text: inherit;
+  --muted: inherit;
+  --label-fg: inherit;
+  --focus: inherit;
+  --btn-bg: inherit;
+  --btn-bg-hover: inherit;
+  --btn-fg: inherit;
+  --btn-border: inherit;
+  --btn-border-hover: inherit;
+  --btn-shadow: inherit;
+  --ios-btn-text-shadow: inherit;
+  --modal-bg: var(--ios-pinstripe);
+  --modal-radius: 0;
+  --modal-header-bg: var(--ios-navbar);
+  border-width: 0;
+  text-align: start;
+  text-shadow: none;
+}
+html[data-theme="ios-skeuomorphic"] .desktop-window .modal-header { text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.5); }
+
+/* Frozen first-column header: core layers --table-head-bg over the cell's
+   opaque base as linear-gradient(colour 0 0), which can't wrap this theme's
+   gradient (the whole background drops out). The gradient is opaque, so it
+   paints the corner on its own. */
+html[data-theme="ios-skeuomorphic"] .table:not(.is-stacked) > thead > tr > th:is(:first-child, :nth-child(2)) { background: var(--table-head-bg); }

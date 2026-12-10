@@ -1,0 +1,4252 @@
+/* ftl-themes: core component structure.
+ *
+ * Every component reads its look from local custom properties with
+ * inline fallbacks — `background: var(--btn-bg, var(--surface-2))`
+ * — and variants (.btn-danger etc.) set those properties rather than
+ * re-declaring background/color. This is load-bearing, not stylistic: a
+ * theme scopes its rules as `html[data-theme="x"] .btn` (specificity
+ * 0,2,1), which outranks an unscoped `.btn-danger` (0,1,0), so a theme
+ * that styled the base button directly used to silently erase every
+ * variant's fill — a delete button rendered identically to a normal one.
+ *
+ * The rule that makes it work: a declaration on the element itself always
+ * beats an inherited one, whatever the specificity. So themes set
+ * component defaults at the ROOT (`html[data-theme="x" ] { --btn-bg: … }`,
+ * inherited), and variants keep winning because their declaration sits on
+ * the element. Themes only use element selectors when they mean to target
+ * one specific variant. scripts/check.sh enforces this.
+ *
+ * Load order: reset.css, core.css, then exactly one
+ * themes/<name>/theme.css (or the equivalent dist/<name>.css bundle).
+ * See CONTRACT.md for the full token list and component vocabulary.
+ */
+
+/* --- Token contract: fallback values -----------------------------------
+ * Deliberately achromatic: a theme that forgets a token gets an obviously
+ * wrong gray rather than a plausible-looking color that happens to be
+ * invisible on its palette. scripts/check.sh fails on any missing token. */
+:root {
+  --bg: #1a1a1a;
+  --surface: #242424;
+  --surface-2: #303030;
+  --border: #555555;
+  --hairline: #3a3a3a;
+  --text: #e8e8e8;
+  --muted: #999999;
+  --accent: #888888;
+  --accent-2: #aaaaaa;
+  --danger: #b04040;
+  --success: #40a060;
+  --warning: #b08030;
+  /* Foreground colors for filled surfaces. Never paint text on an accent
+     fill with --bg: that only reads on dark themes, and silently fails
+     on light ones. */
+  --on-accent: #000000;
+  --on-danger: #ffffff;
+  --on-success: #000000;
+  --on-surface: var(--text);
+  --radius: 0.25rem;
+  --font: system-ui, sans-serif;
+  --font-mono: ui-monospace, Consolas, monospace;
+  --flare: #888888;
+  /* Focus: themes may recolor (--focus) or add a glow
+     (--focus-ring), but the outline below is always present, so a
+     theme cannot accidentally leave a control with no focus indicator. */
+  --focus: var(--accent);
+  --focus-ring: none;
+  /* Density multiplier on the paddings that decide how much data fits on a
+     screen. A dense console theme sets ~0.8; a chunky touch-first theme
+     sets ~1.25. Must have a value here: it is used inside calc(). */
+  --density: 1;
+}
+
+/* v5 layer scale (PLAN.md §6). Every z-index in core reads one of these, so
+   layers stack the same way everywhere and a theme or app can move a whole
+   layer at once. Order: raised < sticky < modal < drawer < dropdown/popover
+   < toast < tooltip < focused window. */
+:root {
+  --z-raised: 1;
+  --z-sticky: 5;
+  --z-modal: 1000;
+  --z-drawer: 1040;
+  --z-dropdown: 1050;
+  --z-toast: 1100;
+  --z-tooltip: 1200;
+  --z-window: var(--window-focus-z, 1500);
+}
+
+html {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+}
+
+a { color: var(--link, var(--accent)); }
+/* Links in running text are underlined: colour alone rarely reaches 3:1
+   against the text around them (WCAG 1.4.1). Class-less links only; links
+   that are controls keep their own shape. */
+:where(p, li, dd, td, blockquote, figcaption, small) > a[href]:not([class], [role]) {
+  text-decoration-line: underline;
+  text-decoration-thickness: max(1px, 0.08em);
+  text-underline-offset: 0.18em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* --- .btn ----------------------------------------------------------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  padding: var(--btn-padding, calc(0.5em * var(--density)) calc(1.1em * var(--density)));
+  border: var(--btn-border-width, 1px) solid var(--btn-border, var(--border));
+  border-radius: var(--btn-radius, var(--radius));
+  background: var(--btn-bg, var(--surface-2));
+  color: var(--btn-fg, var(--text));
+  font-family: inherit;
+  font-size: var(--btn-font-size, 0.9em);
+  font-weight: var(--btn-weight, 400);
+  letter-spacing: var(--btn-tracking, normal);
+  text-transform: var(--btn-transform, none);
+  box-shadow: var(--btn-shadow, none);
+  transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+}
+@media (hover: hover) {
+.btn:hover {
+  background: var(--btn-bg-hover, var(--btn-bg, var(--surface-2)));
+  border-color: var(--btn-border-hover, var(--accent));
+  box-shadow: var(--btn-shadow-hover, var(--btn-shadow, none));
+}
+}
+.btn:active { transform: translateY(1px); }
+.btn:disabled,
+.btn[aria-disabled="true"] { opacity: 0.45; cursor: var(--cursor-not-allowed, not-allowed); transform: none; }
+.btn-sm { padding: var(--btn-padding-sm, 0.3em 0.8em); font-size: 0.78em; }
+
+.btn-primary {
+  --btn-bg: var(--accent);
+  --btn-fg: var(--on-accent);
+  --btn-border: var(--accent);
+  --btn-weight: 600;
+}
+.btn-danger {
+  --btn-bg: var(--danger);
+  --btn-fg: var(--on-danger);
+  --btn-border: var(--danger);
+  --btn-weight: 600;
+}
+.btn-success {
+  --btn-bg: var(--success);
+  --btn-fg: var(--on-success);
+  --btn-border: var(--success);
+}
+.btn-secondary {
+  --btn-bg: transparent;
+  --btn-fg: var(--accent-text, var(--accent));
+  --btn-border: var(--border);
+}
+/* Tertiary: the quietest action that is still accent-coloured — text with
+   no fill or border until hover. */
+.btn-tertiary {
+  --btn-bg: transparent;
+  --btn-fg: var(--accent-text, var(--accent));
+  --btn-border: transparent;
+  --btn-bg-hover: color-mix(in srgb, var(--accent) 12%, transparent);
+  --btn-border-hover: transparent;
+}
+.btn-ghost {
+  --btn-bg: transparent;
+  --btn-fg: var(--text);
+  --btn-border: transparent;
+  --btn-bg-hover: var(--surface-2);
+  --btn-border-hover: transparent;
+}
+/* In a filled table head the button follows the head's ink. */
+.table th .btn-ghost { --btn-fg: var(--table-head-fg, var(--text)); }
+
+/* --- Form controls ------------------------------------------------------ */
+.input,
+.select,
+.textarea {
+  display: block;
+  width: 100%;
+  padding: var(--input-padding, 0.5em 0.75em);
+  border: var(--input-border-width, 1px) solid var(--input-border, var(--border));
+  border-radius: var(--input-radius, var(--radius));
+  background: var(--input-bg, var(--surface));
+  color: var(--input-fg, var(--text));
+  box-shadow: var(--input-shadow, none);
+  font-family: inherit;
+  font-size: 0.9em;
+}
+.textarea { min-height: 5rem; resize: vertical; }
+/* The outline is never removed here — see --focus in the token block.
+   A theme adds its own glow via --focus-ring instead of replacing it. */
+.input:focus-visible,
+.select:focus-visible,
+.textarea:focus-visible {
+  border-color: var(--focus);
+  box-shadow: var(--focus-ring, var(--input-shadow, none));
+}
+.input:disabled,
+.select:disabled,
+.textarea:disabled { opacity: 0.5; cursor: var(--cursor-not-allowed, not-allowed); }
+
+/* Readonly: a value the user can select and copy but not edit. Flatter and
+   quieter than an editable field; no not-allowed cursor (it is not
+   disabled). --input-readonly-bg / -fg override. */
+.input[readonly],
+.textarea[readonly] {
+  background: var(--input-readonly-bg, var(--surface-2));
+  color: var(--input-readonly-fg, var(--input-fg, var(--text)));
+}
+/* .input.is-mirror — a display-only mirror of another control's value
+   (see CONTRACT.md "Mirror input"). Pair with readonly + tabindex="-1". */
+.input.is-mirror {
+  background: var(--input-mirror-bg, var(--surface-2));
+  color: var(--input-mirror-fg, var(--muted));
+  cursor: var(--cursor-default, default);
+  box-shadow: none;
+}
+.input.is-mirror:focus-visible { border-color: var(--input-border, var(--border)); box-shadow: none; }
+
+/* Error state: `.is-invalid` or `aria-invalid="true"` on the control. The
+   tint mixes danger into the control's own background, never into
+   transparent, so it reads the same wherever the field sits. */
+:is(.input, .select, .textarea):is(.is-invalid, [aria-invalid="true"]) {
+  border-color: var(--danger);
+  background-color: var(--input-error-bg, var(--input-bg, var(--surface)));
+}
+@supports (color: color-mix(in srgb, red 50%, transparent)) {
+  :is(.input, .select, .textarea):is(.is-invalid, [aria-invalid="true"]) {
+    background-color: var(--input-error-bg, color-mix(in srgb, var(--danger) 12%, var(--input-bg, var(--surface))));
+  }
+}
+:is(.input, .select, .textarea):is(.is-invalid, [aria-invalid="true"]):focus-visible {
+  border-color: var(--danger);
+  outline-color: var(--danger);
+  box-shadow: var(--input-error-ring, var(--input-shadow, none));
+}
+.input-group > :is(.is-invalid, [aria-invalid="true"]) { z-index: var(--z-raised); }
+
+/* Valid state: `.is-valid` on the control, or native :user-valid inside a
+   form marked .is-validated (only required fields go green, so an optional
+   blank stays neutral). .is-validated also shows :user-invalid controls in
+   the error state once the user has touched them. */
+:is(.input, .select, .textarea):is(.is-valid, .is-validated :user-valid[required]) {
+  border-color: var(--success);
+  background-color: var(--input-valid-bg, var(--input-bg, var(--surface)));
+}
+@supports (color: color-mix(in srgb, red 50%, transparent)) {
+  :is(.input, .select, .textarea):is(.is-valid, .is-validated :user-valid[required]) {
+    background-color: var(--input-valid-bg, color-mix(in srgb, var(--success) 10%, var(--input-bg, var(--surface))));
+  }
+}
+:is(.input, .select, .textarea):is(.is-valid, .is-validated :user-valid[required]):focus-visible { border-color: var(--success); outline-color: var(--success); }
+.is-validated :is(.input, .select, .textarea):user-invalid {
+  border-color: var(--danger);
+  background-color: var(--input-error-bg, color-mix(in srgb, var(--danger) 12%, var(--input-bg, var(--surface))));
+}
+
+/* Sizes: on .input, .select or .textarea. */
+.input-sm {
+  padding: var(--input-padding-sm, 0.3em 0.6em);
+  font-size: var(--input-font-size-sm, 0.78em);
+}
+.input-lg {
+  padding: var(--input-padding-lg, 0.75em 1em);
+  font-size: var(--input-font-size-lg, 1.05em);
+}
+.select.input-sm,
+.select.input-lg { padding-inline-end: 2.2em; }
+
+/* .select's dropdown *list* is OS chrome no CSS can reach, but the
+   closed box's arrow was always the browser's own — a border-only
+   triangle keeps it colorable without an SVG/data-URI asset. Themes
+   that want their real native arrow back can override
+   `appearance: auto` on `.select`. */
+.select {
+  appearance: none;
+  padding-inline-end: 2.2em;
+  background-image: linear-gradient(45deg, transparent 50%, var(--select-arrow-fg, var(--muted)) 50%),
+    linear-gradient(135deg, var(--select-arrow-fg, var(--muted)) 50%, transparent 50%);
+  background-position: calc(100% - 1.1em) calc(50% - 3px), calc(100% - 0.75em) calc(50% - 3px);
+  background-size: 6px 6px, 6px 6px;
+  background-repeat: no-repeat;
+}
+.select:dir(rtl) {
+  background-position: 1.1em calc(50% - 3px), 0.75em calc(50% - 3px);
+}
+
+/* Autofill: browsers force their own fill/text color on
+   `:-webkit-autofill`, ignoring `background`/`color` outright. The only
+   reliable override is this absurdly long transition-delay trick, which
+   defers the browser's own paint long enough for ours to stick. */
+.input:-webkit-autofill,
+.input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--input-fg, var(--text));
+  box-shadow: 0 0 0 1000px var(--input-bg, var(--surface)) inset;
+  transition: background-color 600000s 0s, color 600000s 0s;
+}
+@media (hover: hover) {
+.input:-webkit-autofill:hover {
+  -webkit-text-fill-color: var(--input-fg, var(--text));
+  box-shadow: 0 0 0 1000px var(--input-bg, var(--surface)) inset;
+  transition: background-color 600000s 0s, color 600000s 0s;
+}
+}
+
+.label {
+  display: block;
+  margin-block-end: 0.35em;
+  color: var(--label-fg, var(--muted));
+  font-size: 0.82em;
+  font-weight: 500;
+  letter-spacing: var(--label-tracking, normal);
+  text-transform: var(--label-transform, none);
+}
+.field { margin-block-end: 1rem; }
+.field-hint { margin-block-start: 0.3em; font-size: 0.78em; color: var(--muted); }
+/* .field-error — the validation message under a control. Give it an id,
+   point the control's aria-describedby at it, and (for messages injected
+   after load) put role="alert" or aria-live="polite" on it. */
+.field-error { margin-block-start: 0.3em; font-size: 0.78em; color: var(--danger-text, var(--danger)); }
+.field-error:empty { display: none; }
+/* .field-valid — the confirmation under a control, shown only while the
+   control is valid (.is-valid, or :user-valid in an .is-validated form). */
+.field-valid { display: none; margin-block-start: 0.3em; font-size: 0.78em; color: var(--success-text, var(--success)); }
+.field:has(> .is-valid, > * > .is-valid) > .field-valid,
+.is-validated .field:has(:user-valid[required]) > .field-valid { display: block; }
+/* .is-validated hides a server-rendered .field-error until the control is
+   actually invalid. */
+.is-validated .field:not(:has(:user-invalid, .is-invalid, [aria-invalid="true"])) > .field-error { display: none; }
+
+/* .field.is-floating — the label sits inside the control and floats up
+   once it has focus or a value. The control needs placeholder=" " (a
+   space) so CSS can tell when it is empty; a .select always floats.
+     <div class="field is-floating">
+       <input class="input" id="e" type="email" placeholder=" ">
+       <label class="label" for="e">Email</label>
+     </div> */
+.field.is-floating { position: relative; }
+.field.is-floating > :is(.input, .select, .textarea) { padding: 1.5em 0.75em 0.45em; }
+.field.is-floating > .label {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  max-inline-size: 100%;
+  margin: 0;
+  padding: 1.05em calc(0.75em + var(--input-border-width, 1px));
+  overflow: hidden;
+  color: var(--label-fg, var(--muted));
+  font-size: 0.9em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  transform-origin: 0 0;
+  pointer-events: none;
+  transition: transform var(--motion-duration-s, 120ms) var(--motion-ease, ease);
+}
+.field.is-floating > :is(.input, .textarea):is(:focus, :not(:placeholder-shown)) + .label,
+.field.is-floating > .select + .label { transform: translateY(-0.6em) scale(0.8); }
+.field.is-floating > .label:dir(rtl) { transform-origin: 100% 0; }
+.field.is-floating > :is(.input, .select, .textarea)::placeholder { color: transparent; }
+
+/* .field-row — a labelled control in a bordered card: the settings-sheet
+ * row pattern from the blue-future reference implementation (a recorder's
+ * telemetry dashboard). Distinct from .field (a lone input + hint): the
+ * row is a destination reviewers scan down, so it carries a surface, a
+ * hover state, and ellipsis discipline on the label. */
+.field-row {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  background: var(--field-row-bg, var(--surface-2));
+  border: var(--field-row-border-width, 1px) solid var(--field-row-border, var(--border));
+  border-radius: var(--field-row-radius, var(--panel-radius, var(--radius)));
+  padding: var(--field-row-padding, 0.55em 0.8em);
+  margin-block-end: var(--field-row-gap, 0.5rem);
+}
+@media (hover: hover) {
+.field-row:hover {
+  border-color: var(--field-row-border-hover, var(--hairline));
+}
+}
+.field-row > .label {
+  flex: 1;
+  margin-block-end: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.field-row > .field-hint { margin-block-start: 0; flex: none; }
+/* .field-row.is-wrap — the label is the setting's only name, so it wraps
+   instead of truncating, and a sentence-length .field-hint sits under it
+   inside the row; the control stays at the end, centred on both. */
+.field-row.is-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  row-gap: 0.15em;
+}
+.field-row.is-wrap > .label { grid-column: 1; white-space: normal; overflow: visible; }
+.field-row.is-wrap > .field-hint { grid-column: 1; }
+.field-row.is-wrap > :not(.label, .field-hint) { grid-column: 2; grid-row: 1 / span 2; }
+
+/* .input-group — an input with joined addons: a unit label, a static
+   prefix, or an attached button. Children share one border; only the
+   outer ends keep their radius. */
+.input-group { display: flex; align-items: stretch; width: 100%; }
+.input-group > * { position: relative; }
+.input-group > .input,
+.input-group > .select { flex: 1; min-width: 0; width: auto; }
+.input-group > :not(:first-child) {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+  margin-inline-start: calc(-1 * var(--input-border-width, 1px));
+}
+.input-group > :not(:last-child) {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+.input-group > :focus-visible { z-index: var(--z-raised); }
+.input-addon {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--input-padding, 0.5em 0.75em);
+  background: var(--input-addon-bg, var(--surface-2));
+  color: var(--input-addon-fg, var(--muted));
+  border: var(--input-border-width, 1px) solid var(--input-border, var(--border));
+  font-size: 0.9em;
+  white-space: nowrap;
+}
+
+
+/* Interactive-target sizing scales with --density (default 1, so every
+   value below computes byte-identical to its old literal at the default) —
+   a chunky touch-first theme at density 1.15+ gets bigger grab targets to
+   match its roomier padding, not just more breathing room around the same
+   16px thumb. Per-part tokens (--switch-*, --slider-thumb-*) still
+   override the computed size same as any other token. */
+.checkbox,
+.radio {
+  accent-color: var(--accent);
+  width: calc(1.1em * var(--density));
+  height: calc(1.1em * var(--density));
+  margin: 0;
+  flex: none;
+}
+
+/* .check — a checkbox or radio with its text beside it:
+   <label class="check"><input class="radio" type="radio" name="x"> Label</label> */
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  color: var(--check-fg, var(--text));
+}
+.check:has(:disabled) { opacity: 0.5; cursor: var(--cursor-not-allowed, not-allowed); }
+/* A hidden name (a table's select column) is positioned against its own
+   label, so it can't escape a scrolling table and widen the page. */
+.check:has(> .visually-hidden) { position: relative; }
+
+/* .radio-group — a <fieldset> of .check rows with a <legend>. */
+.radio-group {
+  display: flex;
+  flex-direction: var(--radio-group-direction, column);
+  flex-wrap: wrap;
+  gap: 0.5em 1.25em;
+  margin: 0 0 1rem;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.radio-group > legend {
+  padding: 0;
+  margin-block-end: 0.4em;
+  color: var(--label-fg, var(--muted));
+  font-size: 0.82em;
+  font-weight: 500;
+  letter-spacing: var(--label-tracking, normal);
+  text-transform: var(--label-transform, none);
+}
+.radio-group.is-inline { --radio-group-direction: row; }
+
+.switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: calc(2.6em * var(--density));
+  height: calc(1.4em * var(--density));
+  --switch-shift: calc(1.2em * var(--density));
+}
+.switch:dir(rtl) { --switch-shift: calc(-1.2em * var(--density)); }
+.switch input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+.switch-track {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--switch-radius, 999px);
+  background: var(--switch-bg, var(--surface-2));
+  border: var(--switch-border-width, 1px) solid var(--switch-border, var(--border));
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.switch-thumb {
+  position: absolute;
+  top: 2px;
+  inset-inline-start: 2px;
+  width: calc(1.4em * var(--density) - 6px);
+  height: calc(1.4em * var(--density) - 6px);
+  border-radius: var(--switch-thumb-radius, 50%);
+  background: var(--switch-thumb-bg, var(--muted));
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+.switch input:checked ~ .switch-track,
+.switch[aria-checked="true"] .switch-track {
+  border-color: var(--switch-border-on, var(--accent));
+  background: var(--switch-bg-on, var(--surface-2));
+}
+.switch input:checked ~ .switch-track .switch-thumb,
+.switch[aria-checked="true"] .switch-thumb {
+  transform: translateX(var(--switch-shift));
+  background: var(--switch-thumb-bg-on, var(--accent));
+}
+.switch input:focus-visible ~ .switch-track {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* <button class="switch" role="switch" aria-checked="false"> — the same
+   switch driven by aria-checked, for a control the app toggles in script
+   (the attribute is also what assistive tech reads). The button sizes to
+   its content: the track becomes a normal flex child and an optional
+   .switch-label sits beside it. */
+button.switch,
+label.switch:has(> .switch-label) {
+  appearance: none;
+  width: auto;
+  height: auto;
+  gap: var(--switch-label-gap, 0.6em);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--switch-label-fg, var(--text));
+  font: inherit;
+  text-align: start;
+}
+button.switch .switch-track,
+label.switch:has(> .switch-label) > .switch-track {
+  position: relative;
+  inset: auto;
+  flex: none;
+  width: calc(2.6em * var(--density));
+  height: calc(1.4em * var(--density));
+}
+button.switch:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: var(--switch-radius, 999px);
+}
+button.switch:disabled { opacity: 0.5; cursor: var(--cursor-not-allowed, not-allowed); }
+.switch-label { font-size: 0.9em; line-height: 1.2; }
+
+.slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: var(--slider-height, 0.35rem);
+  border-radius: var(--slider-radius, var(--radius));
+  background: var(--slider-bg, var(--surface-2));
+  border: var(--slider-border-width, 1px) solid var(--slider-border, var(--border));
+}
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: var(--slider-thumb-size, calc(1rem * var(--density)));
+  height: var(--slider-thumb-size, calc(1rem * var(--density)));
+  border-radius: var(--slider-thumb-radius, 50%);
+  background: var(--slider-thumb-bg, var(--accent));
+  border: 2px solid var(--bg);
+  box-shadow: var(--slider-thumb-shadow, none);
+}
+.slider::-moz-range-thumb {
+  width: var(--slider-thumb-size, calc(1rem * var(--density)));
+  height: var(--slider-thumb-size, calc(1rem * var(--density)));
+  border-radius: var(--slider-thumb-radius, 50%);
+  background: var(--slider-thumb-bg, var(--accent));
+  border: 2px solid var(--bg);
+  box-shadow: var(--slider-thumb-shadow, none);
+}
+
+/* .slider.is-vertical — a fader-style range input, up = larger. Length via
+   --slider-length; min/max/step stay HTML attributes. Thickness reuses
+   --slider-height. */
+.slider.is-vertical {
+  writing-mode: vertical-lr;
+  direction: rtl;
+  width: var(--slider-height, 0.35rem);
+  height: var(--slider-length, 4.5rem);
+  vertical-align: middle;
+}
+
+/* --- Surfaces ---------------------------------------------------------- */
+.panel {
+  background: var(--panel-bg, var(--surface));
+  color: var(--on-surface);
+  border: var(--panel-border-width, 1px) solid var(--panel-border, var(--border));
+  border-radius: var(--panel-radius, var(--radius));
+  box-shadow: var(--panel-shadow, none);
+  /* --surface-pad is read back by .panel-header's negative margin, so the
+     two can't drift apart (v4 paired a density-scaled pad with a fixed
+     -1rem pull). */
+  --surface-pad: var(--panel-pad, calc(var(--space-m) * var(--density)));
+  padding: var(--surface-pad);
+}
+.panel-header {
+  margin: calc(-1 * var(--surface-pad, 1rem)) calc(-1 * var(--surface-pad, 1rem)) var(--space-m);
+  padding: var(--panel-header-pad, var(--space-xs) var(--surface-pad, 1rem));
+  background: var(--panel-header-bg, transparent);
+  color: var(--panel-header-fg, var(--muted));
+  border-bottom: 1px solid var(--panel-border, var(--border));
+  border-radius: var(--panel-radius, var(--radius)) var(--panel-radius, var(--radius)) 0 0;
+  font-weight: 600;
+  font-size: 0.85em;
+  letter-spacing: var(--label-tracking, normal);
+  text-transform: var(--label-transform, none);
+}
+
+/* Fixed overlay shipped here rather than left to each app: it's the
+   component most likely to diverge, and it needs no per-app knowledge. */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-m);
+  background: var(--overlay-bg, rgba(0, 0, 0, 0.6));
+  backdrop-filter: var(--overlay-blur, none);
+}
+.modal {
+  background: var(--modal-bg, var(--panel-bg, var(--surface)));
+  color: var(--on-surface);
+  border: var(--panel-border-width, 1px) solid var(--modal-border, var(--border));
+  border-radius: var(--modal-radius, var(--panel-radius, var(--radius)));
+  box-shadow: var(--modal-shadow, var(--panel-shadow, none));
+  --surface-pad: var(--modal-pad, var(--space-l));
+  padding: var(--surface-pad);
+  /* width, not just max-width: inside the flex overlay a modal would
+     otherwise shrink to its content and change width as it changes. */
+  width: min(32rem, calc(100vw - 2rem));
+  max-width: min(32rem, calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem);
+  overflow: auto;
+}
+.modal-header {
+  display: flex;
+  align-items: center;
+  gap: var(--modal-header-gap, 0.5rem);
+  margin: calc(-1 * var(--surface-pad, 1.5rem)) calc(-1 * var(--surface-pad, 1.5rem)) var(--space-m);
+  padding: var(--modal-header-pad, var(--space-xs) var(--surface-pad, var(--space-m)));
+  background: var(--modal-header-bg, transparent);
+  color: var(--modal-header-fg, inherit);
+  font-weight: 600;
+}
+.modal-header > .btn-close {
+  /* --btn-close-order: -1 with --btn-close-push: 0 puts it at the start
+     (Aqua, Mac OS 9, DOS); the default is the end. */
+  order: var(--btn-close-order, 0);
+}
+/* The caption buttons travel as a group: the first of them takes the push,
+   so minimise / maximise / close sit together at the end. */
+.modal-header > :is(.btn-min, .btn-max, .btn-close):not(:is(.btn-min, .btn-max, .btn-close) + *) {
+  margin-inline-start: var(--btn-close-push, auto);
+}
+/* A close button on a filled title bar follows the title's colour, not the
+   content-area --btn-close-fg (grey on a navy bar is invisible). Matches both
+   direct children and buttons grouped inside a caption container. */
+.modal-header :is(.btn-close, .btn-min, .btn-max):not(:hover) {
+  color: var(--modal-header-close-fg, var(--modal-header-fg, var(--btn-close-fg, var(--muted))));
+}
+/* A heading used as the title takes the header's own type, not the page's
+   h1-h6 styling. Two classes, so it outranks a theme's `html[data-theme] h2`. */
+.modal .modal-header > :is(h1, h2, h3, h4, h5, h6) {
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  text-shadow: inherit;
+}
+.modal-footer { margin-block-start: 1.5rem; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem; }
+
+/* Native top-layer bridge: <dialog class="modal"> and
+   <div class="modal" popover> get the same panel styling from the rule
+   above (a plain selector, it already matches), plus a themed ::backdrop
+   here — the one piece the browser paints itself that the overlay div
+   above doesn't need. */
+.modal::backdrop {
+  background: var(--overlay-bg, rgba(0, 0, 0, 0.6));
+  backdrop-filter: var(--overlay-blur, none);
+}
+/* No-JS modal: `<div class="modal" popover id="m">` opened by
+   `<button popovertarget="m">` (closed by Esc, a click outside, or a
+   button with popovertargetaction="hide") sits in the top layer centred
+   on the viewport, with the themed ::backdrop above. A <dialog> opened
+   with showModal() lands in the same place. .modal is position:relative
+   for the overlay-div pattern, so the top-layer forms take it back —
+   keyed on the open state so the selector outranks a theme's own
+   `html[data-theme] .modal { position: relative }` (several set one for
+   pseudo-element decoration). */
+.modal[popover]:popover-open,
+dialog.modal:modal {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+}
+.modal[popover]:popover-open:not(:where(.is-maximized, .window-max:checked + .modal)),
+dialog.modal:modal:not(:where(.is-maximized, .window-max:checked + .modal)) {
+  height: fit-content;
+}
+
+/* Size variants — the default width above is the "medium" case. */
+.modal-sm { width: min(22rem, calc(100vw - 2rem)); max-width: min(22rem, calc(100vw - 2rem)); }
+.modal-lg { width: min(48rem, calc(100vw - 2rem)); max-width: min(48rem, calc(100vw - 2rem)); }
+.modal-xl { width: min(64rem, calc(100vw - 2rem)); max-width: min(64rem, calc(100vw - 2rem)); }
+
+/* Window states: maximized, minimized, resizable, focus stacking — the
+   window behaviors that decompose into CSS (see CONTRACT.md "Window
+   pattern"). Dragging is the one that cannot; it lives in the ~10-line
+   assets/js/window.js reference snippet instead. */
+.modal { position: relative; }
+/* Maximized fills the overlay inset with square corners. One
+   declaration, two triggers — the .is-maximized class toggle and the
+   checkbox-hack input (which must immediately precede the modal) stay
+   in lockstep by construction. */
+.modal.is-maximized,
+.window-max:checked + .modal {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  border-radius: 0;
+}
+/* Minimized removes the window; the app's tray restores it (a label for
+   the same checkbox, flipped visible via a sibling rule — see the
+   CONTRACT recipe). Class and checkbox stay paired like maximize. */
+.modal.is-minimized,
+.window-min:checked + .modal { display: none; }
+/* Checkbox-hack state inputs: out of flow and invisible either way, so
+   the markup needs no extra hiding (the `hidden` attribute works too). */
+.window-max,
+.window-min {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* Opt-in resizing (overflow is already non-visible above, which resize
+   requires) and click-to-focus stacking for sibling windows sharing one
+   overlay container. Modals carry buttons by definition, so there is
+   always something to take focus; otherwise add tabindex="-1". */
+.modal.is-resizable {
+  resize: both;
+  min-width: min(22rem, calc(100vw - 2rem));
+  min-height: 12rem;
+}
+.modal:focus-within { z-index: var(--z-window); }
+
+/* The dismiss ("x") button every modal header needs. Ghost by default so
+   it recedes into the header; hover/focus lift it to full text color.
+   Pair with aria-label="Close" (or similar) in markup — the glyph alone
+   isn't accessible. */
+/* .btn.is-armed — the first tap of a two-tap destructive action: a double
+   ring and a danger tint; .btn-armed-label replaces the label while armed
+   (put the idle text in .btn-idle-label). A bar along the bottom runs out
+   over --armed-ms. Set aria-describedby to a live "Tap again to delete". */
+.btn.is-armed {
+  --_armed: var(--btn-armed-ring, var(--danger-text, var(--danger)));
+  --btn-bg: var(--btn-armed-bg, color-mix(in srgb, var(--_armed) 18%, var(--surface)));
+  --btn-fg: var(--btn-armed-fg, var(--text));
+  position: relative;
+  overflow: hidden;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--_armed);
+}
+.btn-armed-label, .btn.is-armed .btn-idle-label { display: none; }
+.btn.is-armed .btn-armed-label { display: inline; }
+.btn.is-armed::after { content: ""; position: absolute; inset: auto 0 0; block-size: 3px; background: var(--_armed); transform-origin: 0 50%; }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="reduced"], [data-motion="none"]) .btn.is-armed::after { animation: btn-armed-sweep var(--armed-ms, 2500ms) linear forwards; }
+}
+@keyframes btn-armed-sweep { to { transform: scaleX(0); } }
+/* A toggle whose state is the server's: any .btn with aria-pressed shows it
+   pressed (sunken, a ring and a lit dot, so not by colour alone; icon and
+   clear buttons keep their own pressed look);
+   aria-busy="true" beside it is "sent, waiting": the dot turns into a spinner. */
+.btn[aria-pressed="true"]:not(.btn-icon, .btn-clear) {
+  box-shadow: var(--btn-pressed-shadow, inset 0 2px 0 rgb(0 0 0 / 0.35));
+  outline: 2px solid var(--btn-pressed-ring, currentColor);
+  outline-offset: 2px;
+}
+.btn[aria-pressed]::before {
+  content: "";
+  flex: none;
+  inline-size: 0.55em;
+  block-size: 0.55em;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  opacity: 0.55;
+}
+.btn[aria-pressed="true"]::before { background: currentColor; box-shadow: 0 0 0.35em currentColor; opacity: 1; }
+.btn[aria-pressed][aria-busy="true"]::before { background: none; border-block-start-color: transparent; box-shadow: none; opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="reduced"], [data-motion="none"]) .btn[aria-pressed][aria-busy="true"]::before { animation: spinner-rotate 0.7s linear infinite; }
+}
+:is(.btn-clear, .btn-icon, .key, .toggle-btn)[aria-pressed]::before { content: none; }
+
+/* .btn-lg — one big primary action; .btn-block fills its row. */
+.btn.btn-lg {
+  min-block-size: var(--btn-min-height-lg, max(var(--tap-min), 2.9rem));
+  padding: var(--btn-padding-lg, calc(0.6em * var(--density)) calc(1.4em * var(--density)));
+  font-size: var(--btn-font-size-lg, 1.05rem);
+}
+.btn.btn-block { display: flex; inline-size: 100%; justify-content: center; }
+.btn-close,
+.btn-min,
+.btn-max {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* Size and shape tokens: a theme whose close is a word ("Done", "Back")
+     sets --btn-close-width: auto and a --btn-close-pad. */
+  width: var(--btn-close-width, 1.8em);
+  height: var(--btn-close-height, 1.8em);
+  padding: var(--btn-close-pad, 0);
+  font-size: var(--btn-close-font-size, inherit);
+  white-space: nowrap;
+  border: var(--btn-close-border-width, 0px) solid var(--btn-close-border, transparent);
+  border-radius: var(--btn-close-radius, var(--radius));
+  background: var(--btn-close-bg, transparent);
+  color: var(--btn-close-fg, var(--muted));
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+@media (hover: hover) {
+.btn-close:hover,
+.btn-min:hover,
+.btn-max:hover {
+  background: var(--btn-close-bg-hover, var(--surface-2));
+  color: var(--btn-close-fg-hover, var(--text));
+}
+}
+.btn-close:focus-visible,
+.btn-min:focus-visible,
+.btn-max:focus-visible {
+  outline: 2px solid var(--focus, var(--accent));
+  outline-offset: 2px;
+}
+.btn-close .icon,
+.btn-min .icon,
+.btn-max .icon { width: 1em; height: 1em; }
+.btn-close::before,
+.btn-min::before,
+.btn-max::before {
+  font-size: var(--btn-close-glyph-size, 1.3em);
+  line-height: 1;
+}
+.btn-close::before { content: var(--btn-close-glyph, "\00d7"); }
+/* .btn-close.is-danger: a remove/forget ×. .card-dismiss places a close
+   button in the top-end corner of a .card or .panel (RTL-safe), and the
+   card's header leaves room for it. */
+.btn-close.is-danger { --btn-close-fg: var(--danger-text, var(--danger)); --btn-close-fg-hover: var(--on-danger, #ffffff); --btn-close-bg-hover: var(--danger); }
+/* A heading in a panel header takes the header's own colour (a theme's
+   heading colour can match the header band). */
+.panel > .panel-header > :is(h1, h2, h3, h4, h5, h6) { margin-block: 0; color: inherit; }
+:is(.card, .panel):has(> .card-dismiss) { position: relative; }
+.card-dismiss { position: absolute; inset-block-start: var(--card-dismiss-inset, 0.4rem); inset-inline-end: var(--card-dismiss-inset, 0.4rem); z-index: var(--z-raised); }
+:is(.card, .panel):has(> .card-dismiss) > :is(.panel-header, .card-header, h2, h3, h4):first-of-type { padding-inline-end: calc(var(--tap-min) + 0.25rem); }
+/* Min/max double as <label> controls for the checkbox-hack window states
+   below as well as plain <button>s — same box, either wiring. */
+.btn-min::before { content: var(--btn-min-glyph, "_"); }
+.btn-max::before { content: var(--btn-max-glyph, "\25a1"); }
+/* If the markup puts an .icon inside instead of relying on the
+   generated glyph, hide the glyph so the two don't double up. */
+.btn-close:has(.icon)::before,
+.btn-min:has(.icon)::before,
+.btn-max:has(.icon)::before { content: none; }
+
+.dropdown {
+  background: var(--dropdown-bg, var(--surface-2));
+  border: var(--dropdown-border-width, 1px) solid var(--dropdown-border, var(--border));
+  border-radius: var(--dropdown-radius, var(--radius));
+  box-shadow: var(--panel-shadow, none);
+  padding: 0.35rem;
+  min-width: 10rem;
+}
+.dropdown-item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 0.45em 0.7em;
+  border-radius: var(--dropdown-radius, var(--radius));
+  color: var(--dropdown-item-fg, var(--text));
+  text-align: start;
+}
+.dropdown-item.is-danger { color: var(--danger-text, var(--danger)); }
+.dropdown-item:focus-visible {
+  background: var(--dropdown-item-bg-hover, var(--accent));
+  color: var(--dropdown-item-fg-hover, var(--on-accent));
+}
+@media (hover: hover) {
+.dropdown-item:hover {
+  background: var(--dropdown-item-bg-hover, var(--accent));
+  color: var(--dropdown-item-fg-hover, var(--on-accent));
+}
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: var(--toolbar-pad, var(--space-xs));
+  background: var(--toolbar-bg, var(--surface));
+  border-bottom: 1px solid var(--border);
+}
+
+/* --- Instrument primitives ---------------------------------------------- *
+ * These exist because the themes this library was built for are control
+ * surfaces — a recorder, a show-control console, a starship computer — and a
+ * palette alone cannot express that. Each one is a shape every such app
+ * otherwise hand-rolls, and each is a place a theme's identity actually
+ * shows: a VU meter, a big numeric readout, a transport bar, a lamp.
+ * All are app-agnostic: markup + tokens only, no app's class names.
+ */
+
+/* .meter — a signal-level meter (audio VU, load, any 0-100% level).
+ * Level and peak are supplied as percentages on the element:
+ *   <div class="meter" style="--meter-level:72%; --meter-peak:84%">
+ *     <div class="meter-fill"></div><div class="meter-peak"></div>
+ *   </div>
+ * The band thresholds are tokens so a consuming app can drive them live
+ * (e.g. from a dB scale) without the theme fighting it. */
+.meter {
+  position: relative;
+  container-type: size;
+  overflow: hidden;
+  width: 100%;
+  height: var(--meter-thickness, 0.6rem);
+  background: var(--meter-track, var(--bg));
+  border: var(--meter-border-width, 1px) solid var(--meter-border, var(--hairline));
+  border-radius: var(--meter-radius, var(--radius));
+}
+/* .meter.is-solid: one colour (--meter-fill), no level bands: progress-like meters. */
+.meter.is-solid > .meter-fill { background: var(--meter-fill, var(--accent)); }
+.meter-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--meter-level, 0%);
+  /* One gradient sized to the whole track, then clipped by the fill's width,
+     so a given level always lands in the same colour band. */
+  background-image: var(--meter-fill-image, linear-gradient(
+    90deg,
+    var(--meter-low, var(--success)) 0%,
+    var(--meter-low, var(--success)) var(--meter-warn-at, 70%),
+    var(--meter-mid, var(--warning)) var(--meter-warn-at, 70%),
+    var(--meter-mid, var(--warning)) var(--meter-peak-at, 90%),
+    var(--meter-high, var(--danger)) var(--meter-peak-at, 90%)
+  ));
+  /* cqi is the track (the meter is a size container): % here would be the
+     fill's own width, squeezing every band into whatever level shows. */
+  background-size: var(--meter-span, 100cqi) 100%;
+  background-repeat: no-repeat;
+  transition: width 0.06s linear;
+}
+.meter-peak {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--meter-peak, 0%);
+  width: var(--meter-peak-width, 2px);
+  background: var(--meter-peak-fg, var(--text));
+  transform: translateX(-100%);
+}
+/* Vertical meters: channel strips read bottom-up. The fill and peak switch
+   axis, and --meter-span is measured down the track instead of across. */
+.meter-v {
+  width: var(--meter-thickness, 0.6rem);
+  height: 100%;
+}
+.meter-v .meter-fill {
+  inset: auto 0 0 0;
+  width: auto;
+  height: var(--meter-level, 0%);
+  background-image: var(--meter-fill-image-v, linear-gradient(
+    0deg,
+    var(--meter-low, var(--success)) 0%,
+    var(--meter-low, var(--success)) var(--meter-warn-at, 70%),
+    var(--meter-mid, var(--warning)) var(--meter-warn-at, 70%),
+    var(--meter-mid, var(--warning)) var(--meter-peak-at, 90%),
+    var(--meter-high, var(--danger)) var(--meter-peak-at, 90%)
+  ));
+  background-size: 100% var(--meter-span, 100cqb);
+  background-position: bottom;
+  transition: height 0.06s linear;
+}
+.meter-v .meter-peak {
+  inset: auto 0 var(--meter-peak, 0%) 0;
+  left: auto;
+  width: auto;
+  height: var(--meter-peak-width, 2px);
+  transform: translateY(50%);
+}
+
+/* .readout — a large machine value: timecode, counter, channel count.
+ * Tabular by construction so it never reflows as it counts. */
+.readout {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.15em;
+  padding: var(--readout-padding, 0.1em 0.35em);
+  background: var(--readout-bg, transparent);
+  color: var(--readout-fg, var(--accent-text, var(--accent)));
+  border: var(--readout-border-width, 0) solid var(--readout-border, transparent);
+  border-radius: var(--readout-radius, var(--radius));
+  font-family: var(--readout-font, var(--font-mono));
+  font-variant-numeric: tabular-nums;
+  font-size: var(--readout-size, 1.5rem);
+  font-weight: var(--readout-weight, 600);
+  letter-spacing: var(--readout-tracking, 0.02em);
+  line-height: 1.1;
+  text-shadow: var(--readout-glow, none);
+}
+.readout-lg { --readout-size: 2.75rem; }
+.readout-sm { --readout-size: 1rem; }
+/* A trailing unit/label rides smaller and dimmer than the value. */
+.readout-unit {
+  font-size: 0.45em;
+  font-weight: 400;
+  color: var(--readout-unit-fg, var(--muted));
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* .transport — the bar carrying a surface's primary action(s): GO,
+ * record, arm, fire. Deliberately its own component and not a .toolbar:
+ * a transport is the one place a control surface is allowed to shout, and
+ * every theme here treats it as a signature element. */
+.transport {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: var(--transport-padding, 0.6rem 0.9rem);
+  background: var(--transport-bg, var(--surface));
+  border: var(--transport-border-width, 1px) solid var(--transport-border, var(--border));
+  border-inline-start: var(--transport-edge-width, 1px) solid var(--transport-edge, var(--border));
+  border-radius: var(--transport-radius, var(--radius));
+  box-shadow: var(--transport-shadow, none);
+}
+
+/* Transport state modifiers: a transport codes its machine state in its
+ * edge accent — record red, play green, pause amber on the reference
+ * implementation. Modifiers only retarget the edge token, so themes that
+ * ignore machine state keep their uniform edge for free. */
+.transport.is-rec { --transport-edge: var(--transport-rec, var(--danger)); }
+.transport.is-play { --transport-edge: var(--transport-play, var(--success)); }
+.transport.is-pause { --transport-edge: var(--transport-pause, var(--warning)); }
+
+/* The primary trigger. Bigger and louder than .btn-primary on purpose;
+ * it is a variant of .btn, so it inherits every button mechanic. */
+.btn-go {
+  --btn-bg: var(--go-bg, transparent);
+  --btn-fg: var(--go-fg, var(--accent));
+  --btn-border: var(--go-border, var(--accent));
+  --btn-border-width: var(--go-border-width, 2px);
+  --btn-padding: var(--go-padding, 0.6em 1.8em);
+  --btn-weight: 800;
+  --btn-tracking: 0.12em;
+  --btn-transform: uppercase;
+  --btn-radius: var(--go-radius, var(--radius));
+  --btn-shadow: var(--go-shadow, none);
+  --btn-bg-hover: var(--go-bg-hover, var(--go-bg, transparent));
+  --btn-shadow-hover: var(--go-shadow-hover, var(--go-shadow, none));
+  font-size: var(--go-size, 1.05rem);
+  /* A fixed floor, not scaled by --density: this is the one control a
+     theme's own compression (a dense cue list, a cramped console) must
+     never shrink below a reliably hittable target — gloved hands on a dark
+     show floor don't get a second chance at a missed trigger. */
+  min-width: var(--go-min-target, 44px);
+  min-height: var(--go-min-target, 44px);
+}
+
+/* .lamp — a hardware indicator light. Distinct from .status, which
+ * is a labelled text state: a lamp is a lit or unlit fixture, and reads as
+ * off (dim, present) rather than absent. */
+.lamp {
+  display: inline-block;
+  width: var(--lamp-size, 0.7rem);
+  height: var(--lamp-size, 0.7rem);
+  flex-shrink: 0;
+  border-radius: var(--lamp-radius, 50%);
+  border: var(--lamp-border-width, 1px) solid var(--lamp-border, var(--hairline));
+  background: var(--lamp-off, var(--surface-2));
+  box-shadow: none;
+}
+.lamp.is-on {
+  background: var(--lamp-on, var(--success));
+  border-color: var(--lamp-on, var(--success));
+  box-shadow: var(--lamp-glow, 0 0 0.4rem var(--lamp-on, var(--success)));
+}
+.lamp.is-warn {
+  background: var(--warning);
+  border-color: var(--warning);
+  box-shadow: var(--lamp-glow, 0 0 0.4rem var(--warning));
+}
+.lamp.is-error {
+  background: var(--danger);
+  border-color: var(--danger);
+  box-shadow: var(--lamp-glow, 0 0 0.4rem var(--danger));
+}
+/* "Happening now", as distinct from "happened and succeeded" (.is-on). The
+   pulse only runs for users who haven't asked the OS to reduce motion; for
+   everyone else the lamp is simply lit in the accent. */
+.lamp.is-active {
+  background: var(--lamp-active, var(--accent));
+  border-color: var(--lamp-active, var(--accent));
+  box-shadow: var(--lamp-glow, 0 0 0.4rem var(--lamp-active, var(--accent)));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lamp.is-active { animation: lamp-pulse var(--lamp-pulse-duration, 1.2s) ease-in-out infinite; }
+}
+@keyframes lamp-pulse { 50% { opacity: 0.4; } }
+
+/* --- Mixing-console primitives ------------------------------------------ *
+ * The shapes every mixing surface shares — Yamaha CL/StageMix, Midas
+ * Heritage 3000 / HD96, SSL 4000 — so an audio app doesn't hand-roll them
+ * and a theme can restyle them: a channel strip in a scrolling bay, rotary
+ * knobs with band-coloured caps, a long-throw fader with a printed dB
+ * scale, an LED-ladder meter, a gain-reduction meter, backlit keys, a
+ * scribble strip and an EQ-curve thumbnail. Markup + tokens only; the one
+ * thing CSS cannot do (read an input's value into a rotation) is
+ * assets/js/controls.js, eight lines an app can replace with its own. */
+
+/* .mixer — the console bay: channel strips side by side, scrolling
+   sideways like a fader bank rather than wrapping. */
+.mixer {
+  display: flex;
+  align-items: stretch;
+  gap: var(--mixer-gap, 2px);
+  overflow-x: auto;
+  padding: var(--mixer-padding, 0.35rem);
+  background: var(--mixer-bg, var(--bg));
+  border: var(--mixer-border-width, 1px) solid var(--mixer-border, var(--border));
+  border-radius: var(--mixer-radius, var(--radius));
+}
+/* .strip — one channel, signal flow top to bottom: input, EQ, dynamics,
+   pan, keys, fader + meter, scribble strip. */
+.strip {
+  flex: 0 0 var(--strip-width, 5.5rem);
+  display: flex;
+  flex-direction: column;
+  gap: calc(0.35rem * var(--density));
+  min-width: 0;
+  padding: calc(0.4rem * var(--density)) 0.3rem;
+  background: var(--strip-bg, var(--surface));
+  border: 1px solid var(--strip-border, var(--hairline));
+  border-radius: var(--strip-radius, calc(var(--radius) * 0.5));
+}
+.strip.is-master { flex-basis: var(--strip-width-master, 7.5rem); }
+.strip.is-selected { border-color: var(--strip-selected, var(--accent)); box-shadow: inset 0 0 0 1px var(--strip-selected, var(--accent)); }
+.strip-section {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.3rem;
+  padding-bottom: calc(0.35rem * var(--density));
+  border-bottom: 1px solid var(--strip-rule, var(--hairline));
+}
+.strip-label {
+  flex-basis: 100%;
+  text-align: center;
+  font-size: 0.58rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--strip-label-fg, var(--muted));
+}
+/* Fader area: printed scale | fader | meter(s), all the same height. */
+.strip-fader {
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  gap: 0.25rem;
+  height: var(--fader-length, 14rem);
+  margin-top: auto;
+}
+.strip-fader .meter-v { height: auto; }
+
+/* .knob — a rotary control. A real range input sits invisibly over the
+   dial (drag, arrow keys, screen readers all work); --value (0-1) turns
+   the pointer through a 270-degree sweep and fills the value arc.
+     <label class="knob knob-hf" style="--value:.62">
+       <input type="range" min="-15" max="15" value="3" aria-label="HF gain">
+       <span class="knob-dial"></span><span class="knob-label">HF</span>
+     </label>
+   .is-bipolar fills the arc from 12 o'clock (pan, EQ gain: centre
+   detent). Cap colours follow the console convention SSL made standard —
+   HF red, HMF green, LMF blue, LF brown — as tokens a theme can repaint. */
+.knob {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  --knob-angle: calc(-135deg + var(--value, 0.5) * 270deg);
+}
+.knob input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: var(--cursor-resize-y, ns-resize);
+  /* controls.js turns knobs by vertical drag; this stops a swipe that
+     starts on a knob from scrolling the page instead. */
+  touch-action: none;
+}
+/* Values that drag-adjust a control (controls.js): the knob's own label
+   and any [data-for] readout. */
+:is([data-for], [data-fader-readout]) { cursor: var(--cursor-resize-y, ns-resize); touch-action: none; user-select: none; }
+html.is-dragging-value, html.is-dragging-value * { cursor: var(--cursor-resize-y, ns-resize) !important; user-select: none; }
+.knob-dial {
+  position: relative;
+  width: var(--knob-size, calc(2.1rem * var(--density)));
+  height: var(--knob-size, calc(2.1rem * var(--density)));
+  border-radius: 50%;
+}
+.knob-sm { --knob-size: calc(1.6rem * var(--density)); }
+.knob-lg { --knob-size: calc(3rem * var(--density)); }
+/* Value arc: a ring around the cap, track first, filled sweep on top. */
+.knob-dial::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    conic-gradient(from 225deg, var(--knob-arc, var(--accent)) 0 calc(var(--value, 0.5) * 270deg), transparent 0),
+    conic-gradient(from 225deg, var(--knob-track, var(--surface-2)) 0 270deg, transparent 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--knob-arc-width, 3px)), #000 calc(100% - var(--knob-arc-width, 3px) + 0.5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - var(--knob-arc-width, 3px)), #000 calc(100% - var(--knob-arc-width, 3px) + 0.5px));
+}
+.knob.is-bipolar .knob-dial::before {
+  background:
+    conic-gradient(from min(0deg, calc((var(--value, 0.5) - 0.5) * 270deg)), var(--knob-arc, var(--accent)) 0 max(calc((var(--value, 0.5) - 0.5) * 270deg), calc((0.5 - var(--value, 0.5)) * 270deg)), transparent 0),
+    conic-gradient(from 225deg, var(--knob-track, var(--surface-2)) 0 270deg, transparent 0);
+}
+/* The cap and its pointer line, turned as one. */
+.knob-dial::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--knob-arc-width, 3px) + 2px);
+  border-radius: 50%;
+  background:
+    linear-gradient(var(--knob-pointer, var(--text)), var(--knob-pointer, var(--text))) 50% 8% / 2px 38% no-repeat,
+    radial-gradient(circle, color-mix(in srgb, var(--knob-color, var(--surface-2)) 80%, #fff) 0, var(--knob-color, var(--surface-2)) 55%, color-mix(in srgb, var(--knob-color, var(--surface-2)) 70%, #000) 100%);
+  border: 1px solid var(--knob-border, var(--border));
+  box-shadow: var(--knob-shadow, 0 1px 2px rgba(0, 0, 0, 0.45));
+  transform: rotate(var(--knob-angle));
+}
+.knob:has(input:focus-visible) .knob-dial { outline: 2px solid var(--focus); outline-offset: 2px; }
+.knob-label {
+  font-size: 0.58rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--knob-label-fg, var(--muted));
+  line-height: 1;
+}
+.knob-hf { --knob-color: var(--knob-hf, #c4302b); --knob-pointer: var(--knob-band-pointer, #ffffff); }
+.knob-hmf { --knob-color: var(--knob-hmf, #2e8b45); --knob-pointer: var(--knob-band-pointer, #ffffff); }
+.knob-lmf { --knob-color: var(--knob-lmf, #2d5cb0); --knob-pointer: var(--knob-band-pointer, #ffffff); }
+.knob-lf { --knob-color: var(--knob-lf, #6b4a2e); --knob-pointer: var(--knob-band-pointer, #ffffff); }
+
+/* .fader — the long-throw console fader: a native vertical range input
+   drawn as a groove with a ridged cap. The app owns the fader law (which
+   position is which dB); .scale prints the legend beside it. */
+.fader {
+  -webkit-appearance: none;
+  appearance: none;
+  writing-mode: vertical-lr;
+  direction: rtl;
+  width: var(--fader-cap-width, 2.2rem);
+  height: 100%;
+  min-height: 6rem;
+  margin: 0;
+  /* --fader-track replaces the whole groove (a theme can draw a tube, a
+     slot, anything); --value (0-1, kept by assets/js/controls.js) is
+     there for a track that shows how far the fader is up. */
+  background: var(--fader-track, linear-gradient(90deg,
+    transparent calc(50% - var(--fader-slot-width, 4px) / 2),
+    var(--fader-slot, var(--bg)) 0 calc(50% + var(--fader-slot-width, 4px) / 2),
+    transparent 0));
+  border-radius: 2px;
+  cursor: var(--cursor-resize-y, ns-resize);
+}
+.fader::-webkit-slider-runnable-track { background: transparent; }
+.fader::-moz-range-track { background: transparent; }
+.fader::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: var(--fader-cap-width, 2.2rem);
+  height: var(--fader-cap-height, 1.2rem);
+  border: 1px solid var(--fader-cap-border, var(--border));
+  border-radius: var(--fader-cap-radius, 2px);
+  background: var(--fader-cap-bg,
+    linear-gradient(var(--fader-cap-line, var(--text)), var(--fader-cap-line, var(--text))) 50% 50% / 100% 2px no-repeat,
+    repeating-linear-gradient(0deg, transparent 0 2px, rgba(0, 0, 0, 0.18) 2px 3px),
+    linear-gradient(180deg, color-mix(in srgb, var(--fader-cap, var(--muted)) 70%, #fff), var(--fader-cap, var(--muted)) 50%, color-mix(in srgb, var(--fader-cap, var(--muted)) 70%, #000)));
+  box-shadow: var(--fader-cap-shadow, 0 3px 5px rgba(0, 0, 0, 0.5));
+}
+.fader::-moz-range-thumb {
+  width: var(--fader-cap-width, 2.2rem);
+  height: var(--fader-cap-height, 1.2rem);
+  border: 1px solid var(--fader-cap-border, var(--border));
+  border-radius: var(--fader-cap-radius, 2px);
+  background: var(--fader-cap-bg,
+    linear-gradient(var(--fader-cap-line, var(--text)), var(--fader-cap-line, var(--text))) 50% 50% / 100% 2px no-repeat,
+    repeating-linear-gradient(0deg, transparent 0 2px, rgba(0, 0, 0, 0.18) 2px 3px),
+    linear-gradient(180deg, color-mix(in srgb, var(--fader-cap, var(--muted)) 70%, #fff), var(--fader-cap, var(--muted)) 50%, color-mix(in srgb, var(--fader-cap, var(--muted)) 70%, #000)));
+  box-shadow: var(--fader-cap-shadow, 0 3px 5px rgba(0, 0, 0, 0.5));
+}
+.fader:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* .scale — a printed legend beside a fader or meter. Each mark sits at a
+   0-1 position (--at) along the travel; the inset keeps the ends aligned
+   with a fader cap's centre at the top and bottom of its throw.
+     <div class="scale"><span style="--at:.8" class="is-unity">0</span>…</div> */
+.scale {
+  position: relative;
+  width: var(--scale-width, 1.5rem);
+  flex: none;
+  font-size: 0.55rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--scale-fg, var(--muted));
+  --scale-inset: calc(var(--fader-cap-height, 1.2rem) / 2);
+}
+.scale.is-meter { --scale-inset: 0px; }
+.scale > span {
+  position: absolute;
+  right: 0.3rem;
+  bottom: calc(var(--scale-inset) + var(--at, 0) * (100% - 2 * var(--scale-inset)));
+  transform: translateY(50%);
+  line-height: 1;
+  white-space: nowrap;
+}
+.scale > span::after {
+  content: "";
+  position: absolute;
+  left: calc(100% + 0.1rem);
+  top: 50%;
+  width: 0.2rem;
+  height: 1px;
+  background: currentColor;
+}
+.scale > .is-unity { color: var(--scale-unity-fg, var(--text)); font-weight: 700; }
+
+/* .meter.is-segmented — the LED ladder: the same level/peak contract as
+   .meter, cut into segments, with the unlit segments faintly visible the
+   way unlit LEDs are. */
+.meter.is-segmented::before,
+.meter.is-segmented::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.meter.is-segmented::before {
+  opacity: var(--meter-unlit, 0.18);
+  background-image: var(--meter-fill-image, linear-gradient(90deg,
+    var(--meter-low, var(--success)) 0%, var(--meter-low, var(--success)) var(--meter-warn-at, 70%),
+    var(--meter-mid, var(--warning)) var(--meter-warn-at, 70%), var(--meter-mid, var(--warning)) var(--meter-peak-at, 90%),
+    var(--meter-high, var(--danger)) var(--meter-peak-at, 90%)));
+}
+.meter-v.is-segmented::before {
+  background-image: var(--meter-fill-image-v, linear-gradient(0deg,
+    var(--meter-low, var(--success)) 0%, var(--meter-low, var(--success)) var(--meter-warn-at, 70%),
+    var(--meter-mid, var(--warning)) var(--meter-warn-at, 70%), var(--meter-mid, var(--warning)) var(--meter-peak-at, 90%),
+    var(--meter-high, var(--danger)) var(--meter-peak-at, 90%)));
+}
+.meter.is-segmented::after {
+  background: repeating-linear-gradient(90deg, transparent 0 var(--meter-seg, 3px), var(--meter-gap, var(--meter-track, var(--bg))) 0 calc(var(--meter-seg, 3px) + var(--meter-seg-gap, 1px)));
+}
+.meter-v.is-segmented::after {
+  background: repeating-linear-gradient(0deg, transparent 0 var(--meter-seg, 3px), var(--meter-gap, var(--meter-track, var(--bg))) 0 calc(var(--meter-seg, 3px) + var(--meter-seg-gap, 1px)));
+}
+/* .meter.is-gr — gain reduction: fills from the top (or the right) down
+   as the compressor pulls level, in its own single colour. */
+.meter.is-gr .meter-fill {
+  inset: 0 0 0 auto;
+  background: var(--meter-gr, var(--warning));
+}
+.meter-v.is-gr .meter-fill { inset: 0 0 auto 0; }
+.meter.is-gr.is-segmented::before { background: var(--meter-gr, var(--warning)); }
+
+/* .key — a backlit console key: dark when off, lit in its function's
+   colour when on. Console conventions, as tokens: ON green (Yamaha),
+   MUTE red, SOLO/CUE yellow, SEL the accent.
+     <label class="key key-mute"><input type="checkbox">Mute</label>
+     <button class="key key-sel" aria-pressed="true">Sel</button> */
+.key {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: max(var(--key-width, 2.3rem), var(--tap-min));
+  height: calc(1.55rem * var(--density));
+  padding: 0 0.45em;
+  font: inherit;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1;
+  background: var(--key-bg, var(--surface-2));
+  color: var(--key-fg, var(--muted));
+  border: 1px solid var(--key-border, var(--border));
+  border-radius: var(--key-radius, 3px);
+  box-shadow: var(--key-shadow, inset 0 -2px 0 rgba(0, 0, 0, 0.25));
+  user-select: none;
+}
+.key input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+}
+.key:has(input:checked),
+.key[aria-pressed="true"],
+.key.is-on {
+  background: var(--key-lit, var(--accent));
+  color: var(--key-lit-fg, var(--on-accent));
+  border-color: var(--key-lit, var(--accent));
+  box-shadow: var(--key-glow, 0 0 0.55rem color-mix(in srgb, var(--key-lit, var(--accent)) 65%, transparent));
+}
+.key:has(input:focus-visible),
+.key:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.key-on { --key-lit: var(--key-on, var(--success)); --key-lit-fg: var(--key-on-fg, var(--on-success)); }
+.key-mute { --key-lit: var(--key-mute, var(--danger)); --key-lit-fg: var(--key-mute-fg, var(--on-danger)); }
+.key-solo { --key-lit: var(--key-solo, var(--warning)); --key-lit-fg: var(--key-solo-fg, #000000); }
+.key-sel { --key-lit: var(--key-sel, var(--accent)); --key-lit-fg: var(--key-sel-fg, var(--on-accent)); }
+
+/* .scribble — the scribble strip: channel number and name under a bar of
+   the channel's colour (--strip-color, set per channel by the app). */
+.scribble {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0.35rem 0.4rem;
+  background: var(--scribble-bg, var(--surface-2));
+  color: var(--scribble-fg, var(--text));
+  border-top: var(--scribble-bar-width, 0.3rem) solid var(--strip-color, var(--accent));
+  border-radius: var(--scribble-radius, 3px);
+  line-height: 1.15;
+}
+.scribble-num { font-size: 0.58rem; color: var(--scribble-num-fg, var(--muted)); font-variant-numeric: tabular-nums; }
+.scribble-name {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* .eq-curve — the EQ thumbnail StageMix and HD96 show on every strip: a
+   frequency grid with the 0 dB line, and the app's own SVG curve on it.
+     <div class="eq-curve"><svg viewBox="0 0 100 50" preserveAspectRatio="none"><path d="…"/></svg></div> */
+.eq-curve {
+  position: relative;
+  width: 100%;
+  aspect-ratio: var(--eq-aspect, 2 / 1);
+  background:
+    linear-gradient(0deg, transparent calc(50% - 0.5px), var(--eq-zero, var(--border)) 0 calc(50% + 0.5px), transparent 0),
+    repeating-linear-gradient(90deg, transparent 0 calc(33.333% - 1px), var(--eq-grid, var(--hairline)) 0 33.333%),
+    var(--eq-bg, var(--bg));
+  border: 1px solid var(--eq-border, var(--hairline));
+  border-radius: var(--eq-radius, 3px);
+  overflow: hidden;
+}
+.eq-curve svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.eq-curve path {
+  fill: var(--eq-fill, color-mix(in srgb, var(--eq-line, var(--accent)) 22%, transparent));
+  stroke: var(--eq-line, var(--accent));
+  stroke-width: var(--eq-line-width, 1.5px);
+  vector-effect: non-scaling-stroke;
+}
+.eq-curve.is-off path { fill: none; stroke: var(--muted); }
+
+/* .segmented — a segmented control / toggle group: mutually-exclusive
+   view switches (list/grid, day/week/month). Distinct from .tabs
+   (navigates between different content, usually with a URL) and
+   .badge-button (independent, multi-select filter chips). Markup is a
+   plain button group; state lives in `.is-active`, same convention as
+   every other stateful component here. */
+.segmented {
+  display: inline-flex;
+  padding: var(--segmented-padding, 0.2rem);
+  background: var(--segmented-bg, var(--surface-2));
+  border: var(--segmented-border-width, 1px) solid var(--segmented-border, var(--border));
+  border-radius: var(--segmented-radius, var(--radius));
+  gap: 0.15rem;
+}
+.segmented-item {
+  padding: 0.35em 0.9em;
+  border: none;
+  border-radius: var(--segmented-item-radius, calc(var(--segmented-radius, var(--radius)) * 0.75));
+  background: transparent;
+  color: var(--segmented-item-fg, var(--muted));
+  font: inherit;
+  font-size: 0.85em;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+@media (hover: hover) {
+.segmented-item:hover { color: var(--segmented-item-fg-hover, var(--text)); }
+}
+.segmented-item.is-active {
+  background: var(--segmented-item-bg-active, var(--accent));
+  color: var(--segmented-item-fg-active, var(--on-accent));
+}
+
+/* --- .table -------------------------------------------------------- */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88em;
+}
+.table th {
+  text-align: start;
+  padding: calc(0.5em * var(--density)) calc(0.75em * var(--density));
+  background: var(--table-head-bg, transparent);
+  color: var(--table-head-fg, var(--muted));
+  border-bottom: var(--table-head-rule-width, 1px) solid var(--table-head-rule, var(--border));
+  text-transform: var(--table-head-transform, uppercase);
+  letter-spacing: var(--table-head-tracking, 0.06em);
+  font-size: 0.78em;
+}
+.table td {
+  padding: calc(0.5em * var(--density)) calc(0.75em * var(--density));
+  border-bottom: 1px solid var(--table-rule, var(--hairline));
+}
+/* Row states carry BOTH a background and a left marker, so a theme that
+   flattens one language still communicates the state through the other. */
+.table tr:is(.is-selected, [aria-selected="true"]) td {
+  background: var(--row-selected-bg, rgba(128, 128, 128, 0.25));
+  color: var(--row-selected-fg, inherit);
+}
+.table tr.is-active:not(.is-selected, [aria-selected="true"]) td {
+  background: var(--row-active-bg, transparent);
+}
+/* The marker belongs to the row, so only its leading cell draws it — on
+   every cell it read as a column divider repeated across the row. */
+.table tr.is-active td:first-child {
+  box-shadow: var(--row-active-marker, inset 0.25rem 0 0 var(--accent));
+}
+/* A theme with a solid selection fill declares --row-selected-fg for
+   it; state-colored text in that row has to follow it too, or a green
+   "Connected" lands on a blue highlight at ~1:1. Themes with a translucent
+   highlight leave the token unset and keep the state color. */
+.table tr:is(.is-selected, [aria-selected="true"]) .status,
+.table tr:is(.is-selected, [aria-selected="true"]) .stat-trend {
+  color: var(--row-selected-fg, var(--state-fg));
+}
+@supports (color: color-mix(in srgb, red 50%, transparent)) {
+  .table tr:is(.is-selected, [aria-selected="true"]) td {
+    background: var(--row-selected-bg, color-mix(in srgb, var(--accent) 18%, transparent));
+  }
+}
+
+/* Row hover/focus: the pointer's row, or the row holding keyboard focus. */
+.table tbody tr:focus-within td {
+  background: var(--row-hover-bg, rgba(128, 128, 128, 0.12));
+}
+@media (hover: hover) {
+.table tbody tr:hover td {
+  background: var(--row-hover-bg, rgba(128, 128, 128, 0.12));
+}
+}
+@supports (color: color-mix(in srgb, red 50%, transparent)) {
+  .table tbody tr:hover td,
+  .table tbody tr:focus-within td {
+    background: var(--row-hover-bg, color-mix(in srgb, var(--accent) 8%, transparent));
+  }
+}
+/* Selected rows keep their own fill under the pointer. */
+.table tbody tr:is(.is-selected, [aria-selected="true"]):focus-within td {
+  background: var(--row-selected-bg, color-mix(in srgb, var(--accent) 18%, transparent));
+}
+@media (hover: hover) {
+.table tbody tr.is-selected:hover td {
+  background: var(--row-selected-bg, color-mix(in srgb, var(--accent) 18%, transparent));
+}
+}
+
+/* Sticky header: opt in per-table with `.table.is-sticky` — a plain
+   `<thead>` needs no extra markup, just its own opaque background so
+   scrolled rows don't show through. */
+.table.is-sticky thead th {
+  position: sticky;
+  top: 0;
+  background: var(--table-head-bg, var(--surface));
+  z-index: var(--z-sticky);
+}
+/* Each sticky cell is its own stacking context, so a column-filter
+   dropdown/popover inside one would sit under its neighbours. Lift the
+   cell while it holds an open surface. Two rules: a selector the engine
+   doesn't know would drop the whole list. */
+.table.is-sticky thead th:has(details[open]) { z-index: calc(var(--z-sticky) + 1); }
+.table.is-sticky thead th:has(:popover-open) { z-index: calc(var(--z-sticky) + 1); }
+
+/* Zebra striping: opt in with `.table.is-striped`. A dedicated token
+   rather than reaching for --surface-2 directly — a theme with a
+   translucent surface-2 (glass/gloss themes) can band wrong stacked over
+   a table row, so it gets its own knob instead of inheriting one shared
+   with card/panel surfaces. */
+.table.is-striped tbody tr:nth-child(even) td {
+  background: var(--row-alt-bg, var(--surface-2));
+}
+.table.is-striped tbody tr:nth-child(even):focus-within td {
+  background: var(--row-hover-bg, color-mix(in srgb, var(--accent) 8%, transparent));
+}
+@media (hover: hover) {
+.table.is-striped tbody tr:nth-child(even):hover td {
+  background: var(--row-hover-bg, color-mix(in srgb, var(--accent) 8%, transparent));
+}
+}
+.table.is-striped tbody tr.is-selected:nth-child(even) td {
+  background: var(--row-selected-bg, var(--row-alt-bg, var(--surface-2)));
+}
+.table.is-striped tbody tr.is-active:nth-child(even) td {
+  background: var(--row-active-bg, var(--row-alt-bg, var(--surface-2)));
+}
+
+/* .table-blank-rows — continues the zebra stripe below the last row so a
+   short table in a tall pane still reads as a ruled sheet. A flex child
+   placed after the table in a column container:
+     <div class="pane"><table class="table is-striped">…</table>
+     <div class="table-blank-rows"></div></div>
+   --stripe-height is the row pitch; --stripe-a/--stripe-b override tones. */
+.table-blank-rows {
+  flex: 1 1 auto;
+  min-height: 0;
+  border-top: 1px solid var(--table-rule, var(--hairline));
+  background-image: repeating-linear-gradient(
+    to bottom,
+    var(--stripe-a, transparent) 0,
+    var(--stripe-a, transparent) var(--stripe-height, 22px),
+    var(--stripe-b, var(--stripe-b-default, var(--row-alt-bg, var(--surface-2)))) var(--stripe-height, 22px),
+    var(--stripe-b, var(--stripe-b-default, var(--row-alt-bg, var(--surface-2)))) calc(2 * var(--stripe-height, 22px))
+  );
+}
+@supports (color: color-mix(in srgb, red 50%, transparent)) {
+  /* Fainter than a data row, so blank rows read as placeholders. */
+  .table-blank-rows { --stripe-b-default: color-mix(in srgb, var(--row-alt-bg, var(--surface-2)) 70%, var(--surface)); }
+}
+
+/* Sort indicator: the app sets `aria-sort="ascending"/"descending"` on the
+   active `<th>` (a native a11y attribute, not an .is-* class, since it's
+   already the correct semantic marker) and a clickable header gets a
+   cursor and hover tint for free. */
+@media (hover: hover) {
+.table th[aria-sort]:hover { color: var(--table-head-fg-hover, var(--text)); }
+}
+.table th[aria-sort]::after {
+  margin-inline-start: 0.35em;
+  font-size: 0.85em;
+  color: var(--table-sort-fg, var(--accent));
+}
+.table th[aria-sort="ascending"]::after { content: "\2191"; }
+.table th[aria-sort="descending"]::after { content: "\2193"; }
+
+/* --- Navigation and tabs ----------------------------------------------- */
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: var(--nav-pad, 0.6rem var(--space-m));
+  background: var(--nav-bg, var(--surface));
+  border-bottom: var(--nav-rule-width, 1px) solid var(--nav-rule, var(--border));
+  border-radius: var(--nav-radius, 0);
+}
+.nav-brand {
+  font-weight: 700;
+  color: var(--nav-brand-fg, var(--accent));
+}
+.nav-item {
+  padding: 0.4em 0.7em;
+  border-radius: var(--nav-item-radius, var(--radius));
+  background: var(--nav-item-bg, transparent);
+  color: var(--nav-item-fg, var(--muted));
+}
+:is(.nav-item.is-active, .nav-item[aria-current="page"]) {
+  background: var(--nav-item-bg-active, var(--surface-2));
+  color: var(--nav-item-fg-active, var(--text));
+}
+@media (hover: hover) {
+.nav-item:hover {
+  background: var(--nav-item-bg-active, var(--surface-2));
+  color: var(--nav-item-fg-active, var(--text));
+}
+}
+
+/* .tabs.is-sticky stays at the top while the page scrolls (an opaque background). */
+.tabs.is-sticky { position: sticky; inset-block-start: var(--sticky-top, 0); z-index: var(--z-sticky); background: var(--tabs-sticky-bg, var(--bg)); }
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  border-bottom: 1px solid var(--border);
+}
+/* Touch tiers: tabs scroll sideways in one row instead of wrapping onto a
+   second line (a wrapped tab row reads as two rows of tabs). Inside the
+   scroller the focus ring is drawn inset so it isn't clipped. */
+@media (max-width: 900px) {
+  .tabs:not([aria-orientation="vertical"]) {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs:not([aria-orientation="vertical"]) > .tab { flex-shrink: 0; }
+  .tabs:not([aria-orientation="vertical"]) > .tab:focus-visible { outline-offset: -2px; }
+}
+.tab {
+  padding: 0.4em 0.9em;
+  border: 1px solid transparent;
+  border-radius: var(--tab-radius, var(--radius) var(--radius) 0 0);
+  background: var(--tab-bg, transparent);
+  color: var(--tab-fg, var(--muted));
+  font-size: 0.85em;
+  letter-spacing: var(--label-tracking, normal);
+  text-transform: var(--label-transform, none);
+}
+@media (hover: hover) {
+.tab:hover { color: var(--tab-fg-hover, var(--text)); background: var(--tab-bg-hover, var(--tab-bg, transparent)); border-color: var(--tab-border-hover, transparent); }
+}
+.tab.is-active {
+  background: var(--tab-bg-active, transparent);
+  color: var(--tab-fg-active, var(--accent));
+  border-color: var(--tab-border-active, transparent);
+  border-bottom: 2px solid var(--tab-underline-active, var(--accent));
+}
+
+/* `.tabs[aria-orientation="vertical"]` — the left-hand tab rail a
+   settings sheet reaches for: same token vocabulary, but the selection
+   marker moves from the block edge (bottom underline) to the inline edge,
+   labels lead-align, and the rail gets an inline-end hairline instead of a
+   bottom rule so the panes beside it read as belonging to the rail. */
+.tabs[aria-orientation="vertical"] {
+  flex-direction: column;
+  align-items: stretch;
+  flex-wrap: nowrap;
+  gap: 0.15rem;
+  padding-inline-end: 0.25rem;
+  border-bottom: 0;
+  border-inline-end: 1px solid var(--border);
+}
+.tabs[aria-orientation="vertical"] > .tab {
+  display: block;
+  width: 100%;
+  text-align: start;
+  border-bottom-color: transparent;
+  border-radius: var(--tab-radius, var(--radius));
+}
+.tabs[aria-orientation="vertical"] > .tab.is-active {
+  border-color: var(--tab-border-active, transparent);
+  border-inline-end: 2px solid var(--tab-underline-active, var(--accent));
+}
+
+/* --- Badges, progress, status ----------------------------------------- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15em 0.6em;
+  border: 1px solid var(--badge-border, transparent);
+  border-radius: var(--badge-radius, 999px);
+  background: var(--badge-bg, var(--surface-2));
+  color: var(--badge-fg, var(--muted));
+  font-size: 0.75em;
+  font-weight: 600;
+}
+.badge-accent { --badge-bg: var(--surface-2); --badge-fg: var(--accent-text, var(--accent)); }
+.badge-danger { --badge-bg: var(--surface-2); --badge-fg: var(--danger-text, var(--danger)); }
+.badge-success { --badge-bg: var(--surface-2); --badge-fg: var(--success-text, var(--success)); }
+.badge-warning { --badge-bg: var(--surface-2); --badge-fg: var(--warning-text, var(--warning)); }
+/* .badge-solid: a filled chip that reads at distance; .badge-outline: a ring. */
+.badge.badge-solid { --badge-bg: var(--accent); --badge-fg: var(--on-accent); }
+.badge.badge-solid.badge-danger { --badge-bg: var(--danger); --badge-fg: var(--on-danger, #ffffff); }
+.badge.badge-solid.badge-warning { --badge-bg: var(--warning); --badge-fg: var(--on-warning, #000000); }
+.badge.badge-solid.badge-success { --badge-bg: var(--success); --badge-fg: var(--on-success, #000000); }
+.badge.badge-outline { --badge-bg: transparent; --badge-border: currentColor; }
+/* The tint is mixed into the opaque surface, not into transparent: a
+   translucent badge inside a tinted row stacked on the row color, so its
+   text contrast depended on where the badge happened to sit. */
+@supports (color: color-mix(in srgb, red 50%, transparent)) {
+  .badge-accent { --badge-bg: color-mix(in srgb, var(--accent) 20%, var(--surface)); }
+  .badge-danger { --badge-bg: color-mix(in srgb, var(--danger) 20%, var(--surface)); }
+  .badge-success { --badge-bg: color-mix(in srgb, var(--success) 20%, var(--surface)); }
+  .badge-warning { --badge-bg: color-mix(in srgb, var(--warning) 20%, var(--surface)); }
+}
+
+.progress {
+  height: var(--progress-height, 0.5rem);
+  border-radius: var(--progress-radius, var(--radius));
+  background: var(--progress-bg, var(--surface-2));
+  border: var(--progress-border-width, 1px) solid var(--progress-border, var(--border));
+  overflow: hidden;
+}
+.progress-bar {
+  height: 100%;
+  background: var(--progress-fill, var(--accent));
+}
+/* .progress-stack — several segments in one bar (disk usage, a budget).
+   Each .progress-bar takes its share as --value (a percentage) and a
+   chart series colour in turn, or data-color="1..6". Label each segment
+   (aria-label + aria-valuenow) or give the stack a legend.
+     <div class="progress progress-stack" role="group" aria-label="Storage">
+       <div class="progress-bar" role="progressbar" aria-label="Photos" aria-valuenow="40" style="--value: 40%"></div>
+       <div class="progress-bar" role="progressbar" aria-label="Apps" aria-valuenow="25" style="--value: 25%"></div>
+     </div> */
+.progress-stack { display: flex; }
+.progress-stack > .progress-bar {
+  flex: 0 0 var(--value, 0%);
+  background: var(--user-color, var(--_seg, var(--progress-fill, var(--accent))));
+}
+.progress-stack > .progress-bar + .progress-bar { box-shadow: inset 1px 0 0 var(--progress-bg, var(--surface-2)); }
+.progress-stack > :nth-child(6n + 1) { --_seg: var(--chart-series-1); }
+.progress-stack > :nth-child(6n + 2) { --_seg: var(--chart-series-2); }
+.progress-stack > :nth-child(6n + 3) { --_seg: var(--chart-series-3); }
+.progress-stack > :nth-child(6n + 4) { --_seg: var(--chart-series-4); }
+.progress-stack > :nth-child(6n + 5) { --_seg: var(--chart-series-5); }
+.progress-stack > :nth-child(6n + 6) { --_seg: var(--chart-series-6); }
+
+/* Native <progress class="progress" value="60" max="100">: the value
+   lives in attributes, so no inline style is needed. */
+progress.progress {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  color: var(--progress-fill, var(--accent));
+}
+progress.progress::-webkit-progress-bar { background: var(--progress-bg, var(--surface-2)); }
+progress.progress::-webkit-progress-value { background: var(--progress-fill, var(--accent)); }
+progress.progress::-moz-progress-bar { background: var(--progress-fill, var(--accent)); }
+
+/* Native <meter class="meter" min max low high optimum value>: the
+   browser picks the band from the attributes; each band gets the theme's
+   meter colors. The div-based .meter keeps working unchanged. */
+meter.meter {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  background: var(--meter-track, var(--bg));
+}
+meter.meter::-webkit-meter-bar {
+  background: var(--meter-track, var(--bg));
+  border: 0;
+  border-radius: var(--meter-radius, var(--radius));
+  height: 100%;
+}
+meter.meter::-webkit-meter-optimum-value { background: var(--meter-low, var(--success)); }
+meter.meter::-webkit-meter-suboptimum-value { background: var(--meter-mid, var(--warning)); }
+meter.meter::-webkit-meter-even-less-good-value { background: var(--meter-high, var(--danger)); }
+meter.meter:-moz-meter-optimum::-moz-meter-bar { background: var(--meter-low, var(--success)); }
+meter.meter:-moz-meter-sub-optimum::-moz-meter-bar { background: var(--meter-mid, var(--warning)); }
+meter.meter:-moz-meter-sub-sub-optimum::-moz-meter-bar { background: var(--meter-high, var(--danger)); }
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  font-size: 0.85em;
+}
+.status::before {
+  content: "";
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: var(--status-dot-radius, 50%);
+  background: currentColor;
+}
+/* Semantic colors used AS TEXT read --<state>-text, falling back to the
+   fill color. A fill that works for a lamp or a button background (bright
+   yellow, mint, pale pink) is often unreadable as small text on the theme's
+   own surface, so a theme sets a text-weight variant where they differ.
+   The color travels in --state-fg so a selected table row can swap it
+   for --row-selected-fg (see .table) without losing it elsewhere. */
+.status-ok { --state-fg: var(--success-text, var(--success)); color: var(--state-fg); }
+.status-warn { --state-fg: var(--warning-text, var(--warning)); color: var(--state-fg); }
+.status-error { --state-fg: var(--danger-text, var(--danger)); color: var(--state-fg); }
+/* .status-idle is neutral everywhere (offline, stopped, not running);
+   .status-ready is armed and waiting, the green of a recorder on standby. */
+.status-idle { --state-fg: var(--muted); color: var(--state-fg); }
+.status-ready { --state-fg: var(--success-text, var(--success)); color: var(--state-fg); }
+/* .status-rec: recording or on air. A bold danger label whose dot has a
+   halo; the dot pulses when motion is allowed. */
+.status-rec { --state-fg: var(--danger-text, var(--danger)); color: var(--state-fg); font-weight: 700; }
+.status-rec::before { box-shadow: 0 0 0 0.15em color-mix(in srgb, currentColor 35%, transparent); }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="reduced"], [data-motion="none"]) .status-rec::before { animation: lamp-pulse var(--status-rec-pulse, 1.2s) ease-in-out infinite; }
+}
+
+/* --- htmx state ------------------------------------------------------- *
+ * htmx sets these classes around every swap. Handling them here means an
+ * app gets consistent, themed pending/settling feedback without writing
+ * any of it — and each theme can give the indicator its own period look
+ * via --indicator-*. */
+.indicator {
+  display: none;
+  width: var(--indicator-size, 1em);
+  height: var(--indicator-size, 1em);
+  flex-shrink: 0;
+  border: 2px solid var(--indicator-track, var(--border));
+  border-top-color: var(--indicator-fg, var(--accent));
+  border-radius: 50%;
+  animation: spinner-rotate 0.7s linear infinite;
+}
+.htmx-request .indicator,
+.indicator.htmx-request { display: inline-block; }
+
+@keyframes spinner-rotate { to { transform: rotate(360deg); } }
+
+/* In-flight requests read as busy and stop taking further clicks — the
+   single most commonly hand-rolled piece of htmx app polish. */
+.htmx-request.btn,
+.htmx-request .btn,
+.htmx-request.input,
+.htmx-request.select {
+  opacity: var(--pending-opacity, 0.8);
+  pointer-events: none;
+}
+.htmx-swapping { opacity: 0; transition: opacity 0.1s ease-out; }
+.htmx-added { opacity: 0; }
+.htmx-settling { opacity: 1; transition: opacity 0.15s ease-in; }
+
+/* --- v3.4.0 additions ---------------------------------------------------
+ * Sourced from real duplication in three consuming apps (CuTePi's context
+ * menu and dropzone, PI9696's icon button and settings rows, Playlist-Lab's
+ * toast/card/badge-button/empty-state) plus a small curated set of generic
+ * primitives the wishlist calls out as universally needed. Same rules as
+ * everything above: local custom-property API, tokens fall back to the
+ * base palette, no app-specific class names. See CONTRACT.md.
+ */
+
+/* .toast — a transient, dismissable notification. Distinct from
+   .alert (persistent, inline) and .status (single-word state). */
+.toast-region {
+  position: fixed;
+  top: 1rem;
+  inset-inline-end: 1rem;
+  z-index: var(--z-toast);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-width: min(22rem, calc(100vw - 2rem));
+}
+.toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: var(--toast-pad, var(--space-s) var(--space-m));
+  background: var(--toast-bg, var(--surface-2));
+  color: var(--toast-fg, var(--text));
+  border: var(--toast-border-width, 1px) solid var(--toast-border, var(--border));
+  border-radius: var(--toast-radius, var(--radius));
+  box-shadow: var(--toast-shadow, var(--panel-shadow, 0 2px 12px rgba(0, 0, 0, 0.25)));
+  font-size: 0.88em;
+}
+.toast-success { --toast-border: var(--success); }
+.toast-danger { --toast-border: var(--danger); }
+.toast-warning { --toast-border: var(--warning); }
+
+/* .spinner — a bare loading indicator for non-htmx use (page-level
+   loads, async work outside a swap). .indicator stays the htmx-bound
+   one; this is the same visual with no htmx-class dependency. */
+.spinner {
+  display: inline-block;
+  width: var(--spinner-size, 1.2em);
+  height: var(--spinner-size, 1.2em);
+  flex-shrink: 0;
+  border: 2px solid var(--spinner-track, var(--border));
+  border-top-color: var(--spinner-fg, var(--accent));
+  border-radius: 50%;
+  animation: spinner-rotate 0.7s linear infinite;
+}
+/* .spinner.is-grow — a dot that swells and fades instead of a ring. */
+.spinner.is-grow {
+  border: 0;
+  background: var(--spinner-fg, var(--accent));
+  animation: spinner-grow 0.9s ease-in-out infinite;
+}
+@keyframes spinner-grow {
+  0% { transform: scale(0); }
+  50% { opacity: 1; transform: none; }
+  100% { opacity: 0; }
+}
+
+/* .context-menu — same surface language as .dropdown, meant to be
+   positioned at a cursor/anchor point by the consuming app's own JS. */
+.context-menu {
+  position: absolute;
+  background: var(--context-menu-bg, var(--dropdown-bg, var(--surface-2)));
+  border: var(--context-menu-border-width, 1px) solid var(--context-menu-border, var(--dropdown-border, var(--border)));
+  border-radius: var(--context-menu-radius, var(--dropdown-radius, var(--radius)));
+  box-shadow: var(--context-menu-shadow, var(--panel-shadow, 0 2px 12px rgba(0, 0, 0, 0.3)));
+  padding: 0.35rem;
+  min-width: 10rem;
+  z-index: var(--z-dropdown);
+}
+:is(.context-menu-item, .context-menu li > :is(button, a), .menubar li li > :is(button, a)) {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  width: 100%;
+  padding: 0.45em 0.7em;
+  border-radius: var(--context-menu-radius, var(--radius));
+  color: var(--context-menu-item-fg, var(--text));
+  text-align: start;
+}
+:is(.context-menu-item, .context-menu li > :is(button, a)).is-danger { color: var(--danger-text, var(--danger)); }
+/* A leading icon stays beside its label; a trailing shortcut (<kbd>) or a
+   submenu arrow is pushed to the end. */
+:is(.context-menu-item, .context-menu li > :is(button, a), .menubar li li > :is(button, a)) > :is(kbd, :last-child:not(:first-child, .icon)),
+:is(.context-menu-item, .context-menu li > :is(button, a), .menubar li li > :is(button, a))[aria-haspopup] > :last-child:not(.icon) { margin-inline-start: auto; padding-inline-start: 0.4em; }
+:is(.context-menu-item, .context-menu li > :is(button, a), .menubar li li > :is(button, a)):focus-visible {
+  background: var(--context-menu-item-bg-hover, var(--dropdown-item-bg-hover, var(--accent)));
+  color: var(--context-menu-item-fg-hover, var(--dropdown-item-fg-hover, var(--on-accent)));
+}
+@media (hover: hover) {
+:is(.context-menu-item, .context-menu li > :is(button, a), .menubar li li > :is(button, a)):hover {
+  background: var(--context-menu-item-bg-hover, var(--dropdown-item-bg-hover, var(--accent)));
+  color: var(--context-menu-item-fg-hover, var(--dropdown-item-fg-hover, var(--on-accent)));
+}
+}
+:is(.context-menu-divider, .context-menu li[role="separator"], .menubar li[role="separator"]) {
+  height: 1px;
+  margin: 0.3rem 0.2rem;
+  background: var(--context-menu-border, var(--hairline));
+}
+
+/* .dropzone — a drag-and-drop file target. */
+.dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: calc(var(--space-xl) * var(--density));
+  border: var(--dropzone-border-width, 2px) dashed var(--dropzone-border, var(--border));
+  border-radius: var(--dropzone-radius, var(--radius));
+  background: var(--dropzone-bg, transparent);
+  color: var(--dropzone-fg, var(--muted));
+  text-align: center;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.dropzone.is-dragover {
+  border-color: var(--dropzone-border-active, var(--accent));
+  background: var(--dropzone-bg-active, var(--surface-2));
+  color: var(--dropzone-fg-active, var(--text));
+}
+
+/* .field-group — a titled group of .field rows (settings sections). */
+.field-group { margin-block-end: 1.5rem; }
+.field-group-title {
+  margin-block-end: 0.5em;
+  padding-bottom: 0.35em;
+  border-bottom: 1px solid var(--hairline);
+  color: var(--field-group-title-fg, var(--muted));
+  font-size: 0.8em;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* .btn-icon — a circular icon-only button, layered on .btn. */
+.btn-icon {
+  --btn-padding: 0;
+  --btn-radius: var(--btn-icon-radius, 50%);
+  width: var(--btn-icon-size, 2.2em);
+  height: var(--btn-icon-size, 2.2em);
+  flex-shrink: 0;
+}
+
+/* .icon — the shared icon pack (assets/icons/icons.svg), used as
+   <svg class="icon"><use href="assets/icons/icons.svg#icon-name"/></svg>.
+   One outline set, reskinned per theme entirely through tokens: color
+   always inherits (currentColor), so it matches whatever text/fg color
+   surrounds it with no per-theme icon variants needed. A theme only sets
+   --icon-stroke-width (bolder/thinner strokes) or --icon-fill
+   (solid-fill treatments like Windows 95/LEGO) when its signature style
+   calls for it — see docs/branding-guide.md. */
+.icon {
+  width: var(--icon-size, 1.2em);
+  height: var(--icon-size, 1.2em);
+  /* Floor against the reset's `max-width: 100%`: inside a shrink-to-fit
+     button the content width depends on the svg while max-width resolves
+     against that same width (a circular percentage), and engines may
+     collapse the icon to 0 wide. min-width outranks max-width, so this
+     pins the floor at the icon's own declared size — a no-op everywhere
+     the width already resolves. */
+  min-width: var(--icon-size, 1.2em);
+  fill: var(--icon-fill, none);
+  stroke: currentColor;
+  stroke-width: var(--icon-stroke-width, 2);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  /* The reset makes every svg a block; an icon sits in the line with its text. */
+  display: inline-block;
+  vertical-align: -0.2em;
+  flex-shrink: 0;
+}
+.btn-icon .icon { width: 1.1em; height: 1.1em; min-width: 1.1em; vertical-align: middle; }
+
+/* .card — a lighter-weight sibling of .panel. Defaults to the same
+   token values so a theme with no opinion renders identically; a theme
+   that wants a visually distinct card sets --card-* explicitly. */
+.card {
+  background: var(--card-bg, var(--panel-bg, var(--surface)));
+  color: var(--on-surface);
+  border: var(--card-border-width, 1px) solid var(--card-border, var(--panel-border, var(--border)));
+  border-radius: var(--card-radius, var(--panel-radius, var(--radius)));
+  box-shadow: var(--card-shadow, var(--panel-shadow, none));
+  --surface-pad: var(--card-pad, calc(var(--space-m) * var(--density)));
+  padding: var(--surface-pad);
+}
+
+/* .badge-button — a clickable badge (filter chip). */
+.badge-button {
+  border: none;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.badge-button.is-active {
+  background: var(--badge-bg-active, var(--accent));
+  color: var(--badge-fg-active, var(--on-accent));
+}
+@media (hover: hover) {
+.badge-button:hover {
+  background: var(--badge-bg-active, var(--accent));
+  color: var(--badge-fg-active, var(--on-accent));
+}
+}
+
+/* .empty-state — a placeholder for an empty list/collection/result set. */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: calc(var(--space-xl) * 1.25 * var(--density)) var(--space-m);
+  color: var(--muted);
+  text-align: center;
+}
+.empty-state-icon { font-size: 2rem; opacity: 0.6; }
+.empty-state-title { color: var(--text); font-weight: 600; }
+.empty-state-hint { font-size: 0.85em; }
+
+/* .tooltip — CSS-only, attribute-driven: <span data-tooltip="…">. No JS,
+   consistent with the rest of the library's no-JS-framework stance. */
+[data-tooltip] { position: relative; }
+[data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: calc(100% + 0.4rem);
+  left: 50%;
+  transform: translateX(-50%) scale(0.95);
+  padding: 0.35em 0.6em;
+  background: var(--tooltip-bg, var(--surface-2));
+  color: var(--tooltip-fg, var(--text));
+  border: var(--tooltip-border-width, 1px) solid var(--tooltip-border, var(--border));
+  border-radius: var(--tooltip-radius, var(--radius));
+  font-size: 0.78em;
+  /* Wraps rather than running off a narrow screen. */
+  width: max-content;
+  max-width: min(18rem, calc(100vw - 2rem));
+  white-space: normal;
+  /* Hidden means gone (display: none), not just transparent: an invisible
+     tooltip near the screen edge still widened the page. The fade-in runs
+     through @starting-style and a discrete display transition. */
+  display: none;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.1s ease, transform 0.1s ease, display 0.1s allow-discrete;
+  z-index: var(--z-tooltip);
+}
+[data-tooltip]:focus-visible::after {
+  display: block;
+  opacity: 1;
+  transform: translateX(-50%) scale(1);
+}
+@media (hover: hover) {
+[data-tooltip]:hover::after {
+  display: block;
+  opacity: 1;
+  transform: translateX(-50%) scale(1);
+}
+}
+@starting-style {
+  [data-tooltip]:hover::after,
+  [data-tooltip]:focus-visible::after {
+    opacity: 0;
+    transform: translateX(-50%) scale(0.95);
+  }
+}
+
+/* .drawer — a slide-in side panel (settings sheet, filters, channel
+   list). Docks to the inline-end edge; `.is-start` docks to the
+   inline-start edge instead. Your app toggles `.is-open` (htmx swap,
+   `:target`, or a line of JS) — the same contract as `.popover`.
+   The closed state is `visibility: hidden` rather than `display: none`
+   so the slide transition can run; a `hidden` attribute still removes it
+   from the tree entirely for apps that want that. */
+.drawer {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: var(--drawer-width, min(24rem, 92vw));
+  max-width: 100%;
+  overflow-y: auto;
+  background: var(--drawer-bg, var(--surface));
+  color: var(--on-surface);
+  border-inline-start: var(--drawer-border-width, 1px) solid var(--drawer-border, var(--border));
+  box-shadow: var(--drawer-shadow, var(--panel-shadow, 0 0 24px rgba(0, 0, 0, 0.35)));
+  z-index: var(--z-drawer);
+  transform: translateX(105%);
+  visibility: hidden;
+  transition: transform 0.2s ease, visibility 0.2s;
+}
+html[dir="rtl"] .drawer { transform: translateX(-105%); }
+.drawer.is-start {
+  inset-inline-end: auto;
+  inset-inline-start: 0;
+  border-inline-start: 0;
+  border-inline-end: var(--drawer-border-width, 1px) solid var(--drawer-border, var(--border));
+  transform: translateX(-105%);
+}
+html[dir="rtl"] .drawer.is-start { transform: translateX(105%); }
+.drawer.is-open { transform: none; visibility: visible; }
+
+/* .popover — same surface as .dropdown, toggled by the app via a
+   class (e.g. htmx swap or a small inline script) rather than :hover. */
+.popover {
+  position: absolute;
+  background: var(--popover-bg, var(--dropdown-bg, var(--surface-2)));
+  border: var(--popover-border-width, 1px) solid var(--popover-border, var(--dropdown-border, var(--border)));
+  border-radius: var(--popover-radius, var(--dropdown-radius, var(--radius)));
+  box-shadow: var(--popover-shadow, var(--panel-shadow, 0 2px 12px rgba(0, 0, 0, 0.3)));
+  padding: var(--popover-pad, var(--space-s));
+  max-width: 20rem;
+  z-index: var(--z-dropdown);
+}
+
+/* .accordion — built on <details>/<summary> so it needs no JS. */
+.accordion-item {
+  border-bottom: 1px solid var(--hairline);
+}
+.accordion-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75em 0.25em;
+  color: var(--text);
+  font-weight: 600;
+  list-style: none;
+}
+.accordion-trigger::-webkit-details-marker { display: none; }
+.accordion-trigger::after {
+  content: "+";
+  color: var(--muted);
+  transition: transform 0.15s ease;
+}
+.accordion-item[open] > .accordion-trigger::after { transform: rotate(45deg); }
+.accordion-panel { padding: 0 0.25em 1em; color: var(--accordion-panel-fg, var(--text)); }
+
+/* .list — a bordered stack of rows (queues, menus, activity): the
+   thing between a table (columns) and a menu (overlay). Items can be
+   plain rows or links/buttons; the active row carries a background and
+   a leading marker, the same two-language state tables use. */
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--list-bg, var(--surface));
+  border: var(--list-border-width, 1px) solid var(--list-border, var(--border));
+  border-radius: var(--list-radius, var(--radius));
+  overflow: hidden;
+}
+.list > :not(:first-child) { border-block-start: 1px solid var(--list-rule, var(--hairline)); }
+.list-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  width: 100%;
+  padding: var(--list-item-padding, 0.55em 0.9em);
+  border: 0;
+  background: transparent;
+  color: var(--list-item-fg, var(--text));
+  font: inherit;
+  text-align: start;
+}
+a.list-item { background: var(--row-hover-bg, rgba(128, 128, 128, 0.12)); }
+@media (hover: hover) {
+a.list-item:hover,
+button.list-item:hover { background: var(--row-hover-bg, rgba(128, 128, 128, 0.12)); }
+}
+.list-item.is-active {
+  background: var(--row-selected-bg, rgba(128, 128, 128, 0.25));
+  color: var(--row-selected-fg, var(--text));
+  box-shadow: var(--list-active-marker, var(--row-active-marker, inset 0.25rem 0 0 var(--accent)));
+}
+/* .list.list-cards — each item is its own card (the theme's card tokens),
+   the list itself has no box; items sit --list-gap apart. .is-featured
+   takes a thick accent border; .is-success/-warning/-danger/-info a status
+   border and tint. */
+.list.list-cards { display: grid; gap: var(--list-gap, 0.6rem); background: none; border: 0; border-radius: 0; overflow: visible; }
+.list-cards > .list-item {
+  background: var(--list-card-bg, var(--card-bg, var(--panel-bg, var(--surface))));
+  border: var(--list-card-border-width, var(--card-border-width, 1px)) solid var(--list-card-border, var(--card-border, var(--panel-border, var(--border))));
+  border-radius: var(--list-card-radius, var(--card-radius, var(--panel-radius, var(--radius))));
+  box-shadow: var(--list-card-shadow, var(--card-shadow, var(--panel-shadow, none)));
+}
+.list-cards > .list-item.is-featured { border-width: var(--list-featured-border-width, 4px); border-color: var(--list-featured-border, var(--accent)); }
+.list-cards > .list-item.is-success { --_list-tone: var(--success); }
+.list-cards > .list-item.is-warning { --_list-tone: var(--warning); }
+.list-cards > .list-item.is-danger { --_list-tone: var(--danger); }
+.list-cards > .list-item.is-info { --_list-tone: var(--info, var(--accent)); }
+.list-cards > .list-item:is(.is-success, .is-warning, .is-danger, .is-info) {
+  --list-item-meta-fg: var(--list-item-fg, var(--text));
+  border-color: var(--_list-tone);
+  background: color-mix(in srgb, var(--_list-tone) var(--list-tone-tint, 16%), var(--list-card-bg, var(--card-bg, var(--panel-bg, var(--surface)))));
+}
+.list-cards > .list-item.is-active { box-shadow: var(--list-active-marker, var(--row-active-marker, inset 0.25rem 0 0 var(--accent))), var(--list-card-shadow, var(--card-shadow, var(--panel-shadow, 0 0 transparent))); }
+
+/* .carousel — a no-JS slide strip: a scroll-snap track plus plain
+   anchor links, so swipe, keyboard, dots and prev/next all work with zero
+   script. Dots/arrows are just <a href="#slide-id">; the browser does the
+   rest. Smooth scrolling is gated on reduced-motion (both the OS setting
+   and html[data-motion]). */
+.carousel {
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  border-radius: var(--carousel-radius, var(--radius));
+}
+.carousel::-webkit-scrollbar { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .carousel { scroll-behavior: smooth; }
+}
+html[data-motion="reduced"] .carousel { scroll-behavior: auto; }
+.carousel-slide {
+  flex: 0 0 100%;
+  min-width: 0;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}
+.carousel-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  margin-block-start: 0.6rem;
+}
+.carousel-nav > a {
+  display: inline-block;
+  min-width: 0.7em;
+  height: 0.7em;
+  padding: 0 0.35em;
+  border-radius: 999px;
+  background: var(--carousel-dot, var(--muted));
+  color: transparent;
+  font-size: 0.7em;
+  line-height: 1;
+  overflow: hidden;
+  white-space: nowrap;
+}
+@media (hover: hover) {
+.carousel-nav > a:hover { background: var(--carousel-dot-active, var(--accent)); }
+}
+/* Prev/next keep the dot-row's shape language but read as buttons. */
+/* The dot for the slide in view (assets/js/carousel.js marks it). */
+.carousel-nav > a[aria-current="true"] { background: var(--carousel-dot-active, var(--accent)); }
+.carousel-nav > .carousel-prev,
+.carousel-nav > .carousel-next {
+  min-width: 1.6em;
+  height: 1.6em;
+  line-height: 1.6em;
+  padding: 0;
+  color: var(--carousel-arrow-fg, var(--text));
+  background: var(--carousel-arrow-bg, var(--surface-2));
+  text-align: center;
+  font-size: 0.85em;
+}
+/* Where CSS carousels ship (::scroll-marker, ::scroll-button(); Chrome
+   135+), the browser draws the dots and arrows itself: they scroll only the
+   carousel, track the slide in view (:target-current) and need no script,
+   so the fragment-link .carousel-nav (and carousel.js) is the fallback. */
+@supports selector(::scroll-marker) and selector(::scroll-button(*)) {
+  .carousel {
+    scroll-marker-group: after;
+    anchor-scope: --carousel-markers;
+    counter-reset: carousel-slide;
+  }
+  .carousel + .carousel-nav { display: none; }
+  .carousel::scroll-marker-group {
+    display: flex;
+    justify-content: center;
+    gap: 0.5em;
+    block-size: var(--tap-min);
+    margin-block-start: 0.6rem;
+    anchor-name: --carousel-markers;
+    padding-inline: calc(var(--tap-min) + 0.5em);
+  }
+  .carousel > .carousel-slide { counter-increment: carousel-slide; }
+  .carousel > .carousel-slide::scroll-marker {
+    content: "" / "Slide " counter(carousel-slide);
+    display: block;
+    box-sizing: border-box;
+    inline-size: var(--tap-min);
+    block-size: var(--tap-min);
+    padding: calc((var(--tap-min) - 0.7em * 0.7) / 2);
+    border-radius: 999px;
+    background: var(--carousel-dot, var(--muted)) content-box;
+  }
+  .carousel > .carousel-slide::scroll-marker:target-current { background-color: var(--carousel-dot-active, var(--accent)); }
+  .carousel > .carousel-slide::scroll-marker:focus-visible { outline: 2px solid var(--focus, var(--accent)); outline-offset: -0.5em; }
+  .carousel::scroll-button(*) {
+    position: absolute;
+    /* At the two ends of the marker row (its inline padding leaves room). */
+    position-anchor: --carousel-markers;
+    inset-block-start: anchor(start);
+    inset-inline-start: anchor(start);
+    z-index: var(--z-raised);
+    inline-size: var(--tap-min);
+    block-size: var(--tap-min);
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    color: var(--carousel-arrow-fg, var(--text));
+    background: var(--carousel-arrow-bg, var(--surface-2));
+    font: inherit;
+    font-size: 0.85em;
+  }
+  .carousel::scroll-button(left) { content: "\2039" / "Previous"; }
+  .carousel::scroll-button(right) { content: "\203a" / "Next"; inset-inline: auto anchor(end); }
+  .carousel::scroll-button(*):disabled { opacity: 0.4; }
+}
+
+/* .scrollspy — a sticky section nav beside long content (docs,
+   settings reference). The nav, the smooth scroll and the scroll offset
+   are core; the active-link mapping is one `:target` rule per section in
+   the app's own CSS (see CONTRACT.md), or an `.is-active` class if the
+   app runs a scroll observer. Core cannot map links to sections by
+   itself: CSS has no way to correlate an href with an id without
+   enumerating them, and enumerating them is app knowledge. */
+.scrollspy-nav {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.9rem;
+  padding: 0.5rem var(--space-2xs);
+  background: var(--scrollspy-nav-bg, var(--surface));
+  border-block-end: 1px solid var(--scrollspy-nav-rule, var(--hairline));
+}
+.scrollspy-link {
+  padding: 0.25em 0.1em;
+  color: var(--scrollspy-link-fg, var(--muted));
+  font-size: 0.85em;
+  text-decoration: none;
+}
+@media (hover: hover) {
+.scrollspy-link:hover { color: var(--text); }
+}
+.scrollspy-link.is-active {
+  color: var(--scrollspy-link-active-fg, var(--accent));
+  box-shadow: var(--scrollspy-link-active-marker, inset 0 -2px 0 var(--accent));
+}
+.scrollspy-body > * { scroll-margin-top: var(--scrollspy-offset, 1rem); }
+@media (prefers-reduced-motion: no-preference) {
+  .scrollspy-body { scroll-behavior: smooth; }
+}
+html[data-motion="reduced"] .scrollspy-body { scroll-behavior: auto; }
+
+/* .nav-collapse — a responsive nav toggler with no JS: a native
+   <details>/<summary> (keyboard- and screen-reader-handled by the
+   browser, like .accordion). Up to 900px (the mobile and tablet tiers)
+   the summary renders as a hamburger and the nav stacks only while open;
+   above it the toggle hides and the nav is always laid out, open or not. */
+.nav-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: max(2.2em, var(--tap-min, 24px));
+  min-block-size: max(2.2em, var(--tap-min, 24px));
+  border: var(--input-border-width, 1px) solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-size: 1rem;
+  list-style: none;
+}
+.nav-toggle::-webkit-details-marker { display: none; }
+.nav-toggle::before { content: "\2630"; }
+.nav-collapse[open] > .nav-toggle::before { content: "\d7"; }
+.nav-collapse:not([open]) > .nav { display: none; }
+@media (max-width: 900px) {
+  .nav-collapse[open] > .nav {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.25rem;
+    margin-block-start: 0.5rem;
+  }
+  /* Inside .app-bar, open the collapsed nav as an overlay dropdown below the
+     bar instead of reflowing the header inline and pushing page content down. */
+  .app-bar .nav-collapse[open] > .nav {
+    position: absolute;
+    inset-inline: 0;
+    top: 100%;
+    z-index: var(--z-dropdown);
+    margin-block-start: 0;
+    padding:
+      var(--space-xs)
+      max(var(--space-m), env(safe-area-inset-right, 0px))
+      var(--space-xs)
+      max(var(--space-m), env(safe-area-inset-left, 0px));
+    background: var(--app-bar-bg, var(--nav-bg, var(--surface)));
+    border-bottom: var(--app-bar-rule-width, 1px) solid var(--app-bar-rule, var(--border));
+    box-shadow: var(--panel-shadow, 0 6px 18px rgb(0 0 0 / 0.2));
+  }
+}
+@media (min-width: 901px) {
+  .nav-collapse > .nav-toggle { display: none; }
+  /* Outranks the UA's `details:not([open]) > :not(summary)` hide, so the
+     nav lays out on desktop whether or not the details is open. */
+  .nav-collapse:not([open]) > .nav { display: flex; }
+  /* Chromium 131+ hides a closed <details>'s content through
+     ::details-content { content-visibility: hidden }, which display
+     can't override. Engines without the pseudo-element drop this rule. */
+  .nav-collapse::details-content { content-visibility: visible; display: contents; }
+}
+
+/* .taskbar — an OS-style task strip: a Start button, window task
+   buttons, and a tray well. Pair it with .app-status (or use it
+   standalone); desktop-OS themes paint it in their taskbar language
+   through --taskbar-* tokens, every other theme leaves the plain
+   fallback. Apps can drop their own mark inside .taskbar-start
+   (logo svg, orb glyph) — core draws no brand artwork. */
+.taskbar {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: var(--taskbar-bg, transparent);
+}
+.taskbar-start {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45em;
+  flex: none;
+  width: var(--taskbar-start-size, auto);
+  height: var(--taskbar-start-size, auto);
+  padding: var(--taskbar-start-padding, 0.3em 0.9em);
+  border: var(--taskbar-border-width, 1px) solid var(--taskbar-start-border, transparent);
+  border-radius: var(--taskbar-start-radius, var(--radius));
+  background: var(--taskbar-start-bg, transparent);
+  color: var(--taskbar-start-fg, inherit);
+  font-weight: 700;
+  font-style: var(--taskbar-start-style, normal);
+  text-shadow: var(--taskbar-start-text-shadow, none);
+  box-shadow: var(--taskbar-start-shadow, none);
+}
+.taskbar-start:active { transform: translateY(1px); }
+.taskbar-task {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-width: 0;
+  max-width: var(--taskbar-task-max, 14rem);
+  padding: 0.3em 0.8em;
+  border: var(--taskbar-border-width, 1px) solid var(--taskbar-task-border, transparent);
+  border-radius: var(--taskbar-task-radius, var(--radius));
+  background: var(--taskbar-task-bg, transparent);
+  color: var(--taskbar-task-fg, inherit);
+  box-shadow: var(--taskbar-task-shadow, none);
+  overflow: hidden;
+  white-space: nowrap;
+}
+.taskbar-task > :not(svg):not(.icon) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Task buttons take the squeeze before the tray does. */
+.taskbar > .taskbar-task { flex-shrink: 1000; }
+.taskbar-task.is-active {
+  background: var(--taskbar-task-bg-active, var(--taskbar-task-bg, transparent));
+  border-color: var(--taskbar-task-border-active, var(--taskbar-task-border, transparent));
+  box-shadow: var(--taskbar-task-shadow-active, var(--taskbar-task-shadow, none));
+  outline: var(--taskbar-task-outline-active, none);
+  outline-offset: -4px;
+}
+.taskbar-tray {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  /* The tray gives way last on a narrow bar (see .taskbar > .taskbar-task):
+     its readouts then truncate rather than push the bar past its edge. */
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  margin-inline-start: auto;
+  padding: 0.3em 0.8em;
+  border: var(--taskbar-border-width, 1px) solid var(--taskbar-tray-border, transparent);
+  border-radius: var(--taskbar-tray-radius, var(--radius));
+  background: var(--taskbar-tray-bg, transparent);
+  color: var(--taskbar-tray-fg, inherit);
+  font-variant-numeric: tabular-nums;
+}
+.taskbar-tray > * { flex: none; }
+.taskbar-tray > :is(span, time):not(.lamp) {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* .breadcrumbs */
+.breadcrumbs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4em;
+  font-size: 0.85em;
+  color: var(--muted);
+}
+.breadcrumb-item { color: inherit; }
+.breadcrumb-item:not(:last-child)::after {
+  content: "/";
+  margin-inline-start: 0.4em;
+  color: var(--breadcrumb-separator, var(--muted));
+}
+.breadcrumb-item.is-current {
+  color: var(--breadcrumb-current-fg, var(--text));
+  font-weight: 600;
+}
+
+/* .pagination */
+.pagination {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.pagination-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2em;
+  height: 2em;
+  padding: 0 0.4em;
+  border: 1px solid transparent;
+  border-radius: var(--pagination-item-radius, var(--radius));
+  color: var(--pagination-item-fg, var(--muted));
+  font-size: 0.85em;
+}
+@media (hover: hover) {
+.pagination-item:hover {
+  background: var(--pagination-item-bg-hover, var(--surface-2));
+  color: var(--pagination-item-fg-hover, var(--text));
+}
+}
+.pagination-item.is-active {
+  background: var(--pagination-item-bg-active, var(--accent));
+  color: var(--pagination-item-fg-active, var(--on-accent));
+  font-weight: 600;
+}
+.pagination-item.is-disabled { opacity: 0.4; pointer-events: none; }
+
+/* .alert — persistent inline banner. Distinct from the transient
+   .toast and the single-word .status. */
+.alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.75em 1em;
+  border: var(--alert-border-width, 1px) solid var(--alert-border, var(--border));
+  border-radius: var(--alert-radius, var(--radius));
+  background: var(--alert-bg, var(--surface-2));
+  color: var(--alert-fg, var(--text));
+  font-size: 0.9em;
+}
+.alert-info { --alert-border: var(--accent); }
+.alert-success { --alert-border: var(--success); }
+.alert-warning { --alert-border: var(--warning); }
+.alert-danger { --alert-border: var(--danger); }
+
+/* .skeleton — loading placeholder shape. */
+.skeleton {
+  display: block;
+  background: var(--skeleton-bg, var(--surface-2));
+  border-radius: var(--skeleton-radius, var(--radius));
+  background-image: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.08), transparent);
+  background-size: 40% 100%;
+  background-repeat: no-repeat;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+.skeleton-text { height: 0.9em; margin: 0.25em 0; border-radius: 0.2em; }
+.skeleton-block { height: 4rem; }
+@keyframes skeleton-shimmer {
+  0% { background-position: -40% 0; }
+  100% { background-position: 140% 0; }
+}
+
+/* .avatar */
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--avatar-size, 2.2rem);
+  height: var(--avatar-size, 2.2rem);
+  flex-shrink: 0;
+  border-radius: var(--avatar-radius, 50%);
+  background: var(--avatar-bg, var(--surface-2));
+  color: var(--avatar-fg, var(--muted));
+  font-size: 0.85em;
+  font-weight: 600;
+  overflow: hidden;
+}
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+.avatar-sm { --avatar-size: 1.6rem; font-size: 0.7em; }
+.avatar-lg { --avatar-size: 3.2rem; font-size: 1.1em; }
+
+/* .stat — a KPI tile. */
+.stat { display: flex; flex-direction: column; gap: 0.2em; }
+.stat-value {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--text);
+}
+.stat-label {
+  font-size: 0.78em;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.stat-trend { font-size: 0.8em; }
+.stat-trend.is-up { --state-fg: var(--success-text, var(--success)); color: var(--state-fg); }
+.stat-trend.is-down { --state-fg: var(--danger-text, var(--danger)); color: var(--state-fg); }
+
+/* .divider */
+.divider {
+  border: none;
+  border-top: 1px solid var(--hairline);
+  margin: 1rem 0;
+}
+.divider-v {
+  border: none;
+  border-inline-start: 1px solid var(--hairline);
+  align-self: stretch;
+  margin: 0 0.5rem;
+}
+
+/* --- Utilities -------------------------------------------------------- */
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.btn-group,
+.btn-toolbar {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--btn-group-gap, 0.4rem);
+}
+.btn-group { flex-wrap: nowrap; }
+.btn-toolbar { flex-wrap: wrap; }
+
+/* .toggle-btn — a button-looking checkbox: <label class="toggle-btn">
+   <input type="checkbox"><span class="toggle-btn-off">Mute</span>
+   <span class="toggle-btn-on">Unmute</span></label>. State is pure CSS. */
+.toggle-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  /* Falls back to the theme's button padding, so a toggle sits at the same
+     height as the buttons beside it. */
+  padding: var(--toggle-btn-padding, var(--btn-padding, calc(0.5em * var(--density)) calc(1.1em * var(--density))));
+  border: var(--toggle-btn-border-width, var(--btn-border-width, 1px)) solid var(--toggle-btn-border, var(--btn-border, var(--border)));
+  border-radius: var(--toggle-btn-radius, var(--btn-radius, var(--radius)));
+  background: var(--toggle-btn-bg, var(--btn-bg, var(--surface-2)));
+  color: var(--toggle-btn-fg, var(--btn-fg, var(--text)));
+  font-size: 0.9em;
+  user-select: none;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.toggle-btn input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  opacity: 0;
+}
+@media (hover: hover) {
+.toggle-btn:hover { border-color: var(--toggle-btn-border-hover, var(--accent)); }
+}
+.toggle-btn:has(input:checked) {
+  background: var(--toggle-btn-bg-on, var(--accent));
+  color: var(--toggle-btn-fg-on, var(--on-accent));
+  border-color: var(--toggle-btn-border-on, var(--accent));
+}
+.toggle-btn.is-danger {
+  --toggle-btn-bg-on: var(--danger);
+  --toggle-btn-fg-on: var(--on-danger);
+  --toggle-btn-border-on: var(--danger);
+}
+.toggle-btn:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+.toggle-btn:has(input:disabled) { opacity: 0.45; cursor: var(--cursor-not-allowed, not-allowed); }
+/* Both labels share one grid cell and the hidden one keeps its space, so
+   the button is always as wide as its longer label: toggling "Rec" to
+   "Recording" doesn't change its width or move anything beside it. */
+.toggle-btn:has(> .toggle-btn-on) { display: inline-grid; place-items: center; }
+.toggle-btn > :is(.toggle-btn-on, .toggle-btn-off) { grid-area: 1 / 1; }
+.toggle-btn-on { visibility: hidden; }
+.toggle-btn:has(input:checked) .toggle-btn-on { visibility: visible; }
+.toggle-btn:has(input:checked) .toggle-btn-off { visibility: hidden; }
+
+/* .schedule — a small time badge: <time class="schedule" datetime="14:30">
+   <svg class="icon"><use href="#icon-clock"/></svg><span>14:30</span></time> */
+.schedule {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--schedule-gap, 0.3em);
+  color: var(--schedule-color, var(--accent-text, var(--accent)));
+  font-size: var(--schedule-font-size, 0.8em);
+  font-variant-numeric: tabular-nums;
+}
+.schedule .icon { width: 1em; height: 1em; flex: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .drawer,
+  .switch-track,
+  .switch-thumb,
+  .toggle-btn,
+  .htmx-swapping,
+  .htmx-settling { transition: none; }
+  .indicator,
+  .spinner,
+  .skeleton { animation-duration: 2s; }
+}
+
+/* --- User display options -----------------------------------------------
+ * Three switches an app can offer in its own settings UI, independent of
+ * theme choice. All are read off <html>, so an app sets one attribute (or,
+ * for density, overrides one variable) and every theme responds — no theme
+ * file needs to know these exist. See CONTRACT.md "User display options".
+ */
+
+/* Density: apps needing a coarser control than a theme's own --density
+ * default set an inline override directly — `<html style="--density:
+ * 0.85">` — which wins over any stylesheet rule regardless of specificity,
+ * so no attribute or selector is needed here at all. */
+
+/* Motion: an in-app "reduce motion" toggle, for a user who wants animation
+ * off without changing their OS-level prefers-reduced-motion setting (or
+ * whose browser can't report it, e.g. an embedded webview). Themes opt
+ * their own animations out of prefers-reduced-motion already; this forces
+ * the same outcome from an explicit attribute instead of a media query. */
+html[data-motion="reduced"] * {
+  animation-play-state: paused !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* Contrast: a boost for a user who finds a theme's hairlines/muted text too
+ * quiet, without switching theme entirely. Widens the two things contrast
+ * actually depends on — visible borders and secondary text — by pulling
+ * them toward the theme's own text/border colors rather than introducing a
+ * palette of its own, so it stays in-theme instead of overriding it. */
+/* The rules for data-contrast live in core/components/experience.css (v5):
+   the v4 rules here lost to every theme's root block. */
+
+/* --- Accent swatches (optional per-theme accent override) ---------------
+ * A theme MAY offer a curated set of alternate accents as numbered token
+ * pairs: --accent-swatch-<n> and --on-accent-swatch-<n> (n = 1-6),
+ * each pre-checked by the theme's author against the contrast floor. An
+ * app offers whichever swatches a theme actually defines (undefined ones
+ * are simply absent — nothing breaks if a theme has 3 instead of 6) and
+ * sets data-accent="<n>" on <html> to select one. This replaces "custom
+ * theme JSON" style features with something themes can vouch for: every
+ * swatch a theme ships is a color ITS author picked and verified, never an
+ * arbitrary user-supplied value that could fail contrast unnoticed. */
+/* The data-accent mapping lives in core/components/experience.css (v5): the
+   v4 rules here lost to every theme's root block. */
+
+/* --- Layout primitives -----------------------------------------------------
+ * Components carry no outer margin; these give a page its rhythm without
+ * app CSS. Gaps scale with --density.
+ *   .stack    vertical flow        .cluster  wrapping row
+ *   .grid     responsive columns   -sm / -lg     tighter / looser gap */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--stack-gap, calc(1rem * var(--density)));
+}
+.cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cluster-gap, calc(0.6rem * var(--density)));
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(var(--grid-repeat, auto-fit), minmax(min(100%, var(--grid-min, 16rem)), 1fr));
+  gap: var(--grid-gap, calc(1rem * var(--density)));
+  align-items: start;
+}
+.stack-sm { --stack-gap: calc(0.5rem * var(--density)); }
+.stack-lg { --stack-gap: calc(2rem * var(--density)); }
+.cluster-sm { --cluster-gap: calc(0.3rem * var(--density)); }
+.cluster-lg { --cluster-gap: calc(1.2rem * var(--density)); }
+.grid-sm { --grid-min: 11rem; }
+.grid-lg { --grid-min: 22rem; }
+/* .is-fill keeps empty tracks, so a lone card stays one column wide (galleries);
+   the default auto-fit stretches it (dashboards). Gap: .grid-gap-sm / -lg. */
+.grid.is-fill { --grid-repeat: auto-fill; }
+.grid-gap-sm { --grid-gap: calc(0.5rem * var(--density)); }
+.grid-gap-lg { --grid-gap: calc(2rem * var(--density)); }
+/* Children of a stack/cluster/grid own no margins of their own. */
+:is(.stack, .cluster, .grid) > * { margin-block: 0; }
+/* Inline-sized components keep their own width in a stack instead of
+   stretching across it. */
+.stack > :is(.segmented, .btn, .badge, .anchor, .readout,
+  .lamp, .avatar, .spinner, .check, .status) { align-self: flex-start; }
+
+/* .anchor — the positioned parent a popover, context menu or dropdown
+ * hangs from. Wrap trigger + surface; the app toggles visibility.
+ *   <span class="anchor"><button …>Menu</button><div class="context-menu is-below">…</div></span> */
+.anchor { position: relative; display: inline-block; }
+.anchor > :is(.popover, .context-menu, .dropdown) {
+  position: absolute;
+  z-index: var(--z-dropdown);
+  inset-inline-start: 0;
+}
+.anchor > .is-below { top: calc(100% + 0.25rem); }
+.anchor > .is-above { bottom: calc(100% + 0.25rem); }
+.anchor > .is-end { inset-inline-start: auto; inset-inline-end: 0; }
+
+/* --- Chart palette -------------------------------------------------------
+ * For canvas/SVG charts drawn by app JS, which can't see CSS. Read them with
+ * getComputedStyle(document.documentElement).getPropertyValue(...) and read
+ * again after a theme switch. Defaults derive from base tokens, so every
+ * theme has a usable palette; themes override individual series. */
+:root {
+  --chart-text: var(--muted);
+  --chart-grid: var(--hairline);
+  --chart-series-1: var(--accent);
+  --chart-series-2: var(--success);
+  --chart-series-3: var(--warning);
+  --chart-series-4: var(--danger);
+  --chart-series-5: var(--accent-2);
+  --chart-series-6: var(--muted);
+}
+
+/* --- .log -------------------------------------------------------------
+ * A log/diagnostics console. The app appends lines and owns autoscroll;
+ * overflow-anchor keeps a user who has scrolled up where they are. */
+.log {
+  max-height: var(--log-height, 24rem);
+  overflow: auto;
+  overflow-anchor: auto;
+  padding: var(--space-xs) 0;
+  background: var(--log-bg, var(--surface));
+  color: var(--log-fg, var(--text));
+  border: var(--log-border-width, 1px) solid var(--log-border, var(--border));
+  border-radius: var(--log-radius, var(--radius));
+  font-family: var(--font-mono);
+  font-size: 0.82em;
+  line-height: 1.5;
+}
+.log-line {
+  display: flex;
+  gap: 0.75em;
+  padding: 0 var(--space-s);
+  border-inline-start: 3px solid transparent;
+  white-space: var(--log-wrap, pre-wrap);
+  overflow-wrap: anywhere;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 1.5em;
+}
+.log-nowrap .log-line { white-space: pre; overflow: hidden; text-overflow: ellipsis; }
+.log-time { flex: none; color: var(--log-time-fg, var(--muted)); }
+.log-line[data-level="debug"] { color: var(--log-debug, var(--muted)); }
+.log-line[data-level="warn"] {
+  color: var(--log-warn, var(--warning-text, var(--warning)));
+  border-inline-start-color: var(--warning);
+}
+.log-line[data-level="error"] {
+  color: var(--log-error, var(--danger-text, var(--danger)));
+  border-inline-start-color: var(--danger);
+}
+
+/* --- Browser chrome ------------------------------------------------------
+ * Surfaces the platform paints itself rather than any markup, so a
+ * theme that nails every component still leaked an unthemed native blue
+ * selection, a default OS scrollbar, or gray browser placeholder text —
+ * the tells that break immersion fastest in a retro/console theme. All
+ * token-driven with base-token fallbacks, same as every component above:
+ * zero theme-file changes required to pick these up.
+ */
+
+/* Text selection highlight. */
+::selection {
+  background: var(--selection-bg, var(--accent));
+  color: var(--selection-fg, var(--on-accent));
+}
+
+/* Scrollbars: Firefox's two-color shorthand plus the WebKit/Blink pseudo
+   elements it has no equivalent for. Track defaults to transparent — most
+   themes read better with the page/surface showing through than a second
+   opaque fill competing with the thumb. */
+:root {
+  scrollbar-color: var(--scrollbar-thumb, var(--border)) var(--scrollbar-track, transparent);
+  scrollbar-width: var(--scrollbar-width, thin);
+}
+::-webkit-scrollbar {
+  width: var(--scrollbar-size, 0.85rem);
+  height: var(--scrollbar-size, 0.85rem);
+}
+::-webkit-scrollbar-track { background: var(--scrollbar-track, transparent); }
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb, var(--border));
+  border-radius: var(--scrollbar-radius, 999px);
+  border: var(--scrollbar-thumb-border, 2px solid transparent);
+  background-clip: padding-box;
+}
+@media (hover: hover) {
+::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-thumb-hover, var(--accent)); }
+}
+
+/* Form placeholder text — browsers default this to their own gray,
+   independent of --input-fg. */
+.input::placeholder,
+.textarea::placeholder { color: var(--input-placeholder, var(--muted)); opacity: 1; }
+
+/* Text-entry caret: cheap to retarget, easy to forget — left at the
+   browser default it's whatever native color the OS picked, not the
+   theme's accent. */
+.input,
+.textarea { caret-color: var(--input-caret, var(--focus)); }
+
+/* <kbd> — an inline keyboard-shortcut glyph. Common in retro-OS and
+   console themes (tooltips, command references) and left entirely to the
+   browser's tiny-monospace-box default otherwise. */
+kbd {
+  display: inline-block;
+  padding: 0.1em 0.45em;
+  background: var(--kbd-bg, var(--surface-2));
+  color: var(--kbd-fg, var(--text));
+  border: var(--kbd-border-width, 1px) solid var(--kbd-border, var(--border));
+  border-radius: var(--kbd-radius, calc(var(--radius) * 0.6));
+  box-shadow: var(--kbd-shadow, inset 0 -1px 0 var(--kbd-border, var(--border)));
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  line-height: 1.4;
+}
+
+/* <code>/<pre> — inline and block code, distinct from .readout (a
+   live machine value) and .mono (a bare font-family utility). */
+code {
+  padding: 0.15em 0.4em;
+  background: var(--code-bg, var(--surface-2));
+  color: var(--code-fg, var(--text));
+  border-radius: calc(var(--radius) * 0.5);
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+}
+pre {
+  padding: calc(var(--space-m) * var(--density));
+  background: var(--code-block-bg, var(--surface));
+  border: var(--code-block-border-width, 1px) solid var(--code-block-border, var(--border));
+  border-radius: var(--radius);
+  overflow-x: auto;
+}
+pre code { padding: 0; background: none; border-radius: 0; }
+
+/* --- Palette variants (optional per-theme, e.g. data-variant="grape") ----
+ * A theme may ship more than one palette under one identity — the way the
+ * references actually shipped (Luna's Blue/Olive/Silver, iMac G3's fruit
+ * colors). No core mechanism is needed: a variant is just a theme selector
+ * with an extra attribute, `html[data-theme="x"][data-variant="y"]`, which
+ * at (0,2,1) outranks the theme's own root block at (0,1,1) and so wins.
+ * See CONTRACT.md "Palette variants" and themes/imac-g3 for a worked
+ * example (Bondi/Blueberry/Grape/Tangerine).
+ */
+
+/* --- Layout/flow utilities ----------------------------------------------
+ * Deliberately tiny: the one layer this library doesn't otherwise offer,
+ * for the "arrange two children in a row / gap them" sentences every app
+ * template needs and would otherwise reach for a separate utility
+ * framework (Bootstrap's d-flex, gap-N, row/col, mt/mb, text-muted, etc) to
+ * write. Token-driven spacing scale so a theme can widen or tighten the
+ * whole app's rhythm from one place — see CONTRACT.md "Layout utilities".
+ */
+:root {
+  --space-3xs: 0.125rem;
+  --space-2xs: 0.25rem;
+  --space-xs: 0.5rem;
+  --space-s: 0.75rem;
+  --space-m: 1rem;
+  --space-l: 1.5rem;
+  --space-xl: 2rem;
+  --space-2xl: 3rem;
+}
+/* v5: the scale steps per tier (PLAN.md §5), so every component that reads
+   it tightens on phones and opens up on wide screens from one place. The
+   widths match core/layout.css's tiers. */
+@media (max-width: 480px) {
+  :root {
+    --space-s: 0.625rem;
+    --space-m: 0.75rem;
+    --space-l: 1.125rem;
+    --space-xl: 1.5rem;
+    --space-2xl: 2rem;
+  }
+}
+@media (min-width: 1801px) {
+  :root {
+    --space-l: 1.75rem;
+    --space-xl: 2.5rem;
+    --space-2xl: 3.5rem;
+  }
+}
+
+.row, .flex { display: flex; gap: var(--space-m); }
+.row { flex-direction: row; }
+.flex.is-column { flex-direction: column; }
+
+.row.is-items-start, .stack.is-items-start, .flex.is-items-start { align-items: flex-start; }
+.row.is-items-center, .stack.is-items-center, .flex.is-items-center { align-items: center; }
+.row.is-items-end, .stack.is-items-end, .flex.is-items-end { align-items: flex-end; }
+.row.is-items-stretch, .stack.is-items-stretch, .flex.is-items-stretch { align-items: stretch; }
+
+.row.is-justify-between, .stack.is-justify-between, .flex.is-justify-between { justify-content: space-between; }
+.row.is-justify-center, .stack.is-justify-center, .flex.is-justify-center { justify-content: center; }
+.row.is-justify-end, .stack.is-justify-end, .flex.is-justify-end { justify-content: flex-end; }
+
+.row.is-wrap, .flex.is-wrap { flex-wrap: wrap; }
+
+/* Gap size modifiers — set `gap` itself, not a custom property: a custom
+   property would inherit into nested .row/.flex/.stack children. */
+.is-gap-none { gap: 0; }
+.is-gap-2xs { gap: var(--space-2xs); }
+.is-gap-xs { gap: var(--space-xs); }
+.is-gap-s { gap: var(--space-s); }
+.is-gap-l { gap: var(--space-l); }
+.is-gap-xl { gap: var(--space-xl); }
+
+/* Margin-step utilities — the mt-*/mb-* sentences a template reaches for
+   most often. Deliberately not a full margin/padding utility grid (that's
+   what a real utility framework is for); this is the ~6-name subset that
+   shows up constantly in practice. */
+.mt-xs { margin-block-start: var(--space-xs); }
+.mt-s { margin-block-start: var(--space-s); }
+.mt-m { margin-block-start: var(--space-m); }
+.mt-l { margin-block-start: var(--space-l); }
+.mt-xl { margin-block-start: var(--space-xl); }
+.mb-xs { margin-block-end: var(--space-xs); }
+.mb-s { margin-block-end: var(--space-s); }
+.mb-m { margin-block-end: var(--space-m); }
+.mb-l { margin-block-end: var(--space-l); }
+.mb-xl { margin-block-end: var(--space-xl); }
+
+/* Muted text — an alias onto the same --muted token .field-hint
+   already uses, for body copy that isn't a field hint. */
+.text-muted { color: var(--muted); }
+.text-danger { color: var(--danger-text, var(--danger)); }
+.text-warning { color: var(--warning-text, var(--warning)); }
+.text-success { color: var(--success-text, var(--success)); }
+.text-info { color: var(--info-text, var(--info, var(--accent-text, var(--accent)))); }
+/* In the app bar, transparent buttons and muted text sit on the bar's own
+   fill, not --surface, so they take the bar's text colour (--app-bar-fg),
+   falling back to the bar nav colour (--nav-item-fg) for themes that only
+   set that. check.py holds both to 4.5:1 against the bar. Filled buttons
+   keep their own fill and need nothing. */
+.app-bar {
+  --app-bar-text: var(--app-bar-fg, var(--nav-item-fg, var(--text)));
+}
+.app-bar .text-muted { color: var(--app-bar-text); }
+.app-bar .breadcrumbs { --muted: var(--app-bar-text); --breadcrumb-current-fg: var(--app-bar-text); --breadcrumb-separator: color-mix(in srgb, var(--app-bar-text) 55%, transparent); }
+.app-bar .btn-secondary,
+.app-bar .btn-tertiary,
+.app-bar .btn-ghost {
+  --btn-fg: var(--app-bar-text);
+  --btn-border: color-mix(in srgb, var(--app-bar-text) 45%, transparent);
+  --btn-bg-hover: color-mix(in srgb, var(--app-bar-text) 14%, transparent);
+  --btn-border-hover: var(--app-bar-text);
+}
+.app-bar :is(.btn-tertiary, .btn-ghost) { --btn-border: transparent; }
+/* A GO button on the bar: core's GO is an outlined accent label, which on a
+   bar painted in the accent reads at 1:1. Unless the theme styles its GO
+   (--go-fg, --go-border), it takes the bar's text colour like the other
+   unfilled buttons. A theme that fills it (--go-bg) also sets --go-fg. */
+.app-bar .btn-go {
+  --btn-fg: var(--go-fg, var(--app-bar-text));
+  --btn-border: var(--go-border, var(--app-bar-text));
+}
+
+/* Screen-reader-only content — the standard visually-hidden-but-announced
+   clip-rect pattern, not display:none (which screen readers also skip). */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* A themed scrollbar for any overflow container that wants one — opt-in
+   via class rather than applied globally, since not every app wants its
+   native scrollbar restyled. Reads the same browser-chrome tokens as the
+   page scrollbar above, so one tuning point drives both; the size/radius
+   fallbacks stay smaller than the page defaults, which is what an inner
+   box wants. (Inner boxes can't inherit the page's ::-webkit-scrollbar
+   rules — those pseudo-elements never inherit — so they opt in here.) */
+.scroll {
+  overflow: auto;
+  scrollbar-width: var(--scrollbar-width, thin);
+  scrollbar-color: var(--scrollbar-thumb, var(--border)) var(--scrollbar-track, transparent);
+}
+.scroll::-webkit-scrollbar { width: var(--scrollbar-size, 0.6rem); height: var(--scrollbar-size, 0.6rem); }
+.scroll::-webkit-scrollbar-track { background: var(--scrollbar-track, transparent); }
+.scroll::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb, var(--border));
+  border-radius: var(--scrollbar-radius, var(--radius));
+}
+@media (hover: hover) {
+.scroll::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-thumb-hover, var(--accent)); }
+}
+
+/* Position helpers: pin a bar to the top or bottom of its scroller
+   (sticky) or the viewport (fixed). Fixed bars cover content; pad the page
+   by their height. */
+.sticky-top { position: sticky; inset-block-start: 0; z-index: var(--z-sticky); }
+.sticky-bottom { position: sticky; inset-block-end: 0; z-index: var(--z-sticky); }
+.fixed-top { position: fixed; inset: 0 0 auto; z-index: var(--z-sticky); }
+.fixed-bottom { position: fixed; inset: auto 0 0; z-index: var(--z-sticky); }
+
+/* .figure — an image with its caption; .img-thumbnail — a framed image. */
+.figure { display: inline-block; margin: 0 0 1rem; max-inline-size: 100%; }
+.figure > :is(img, svg, video, picture) { border-radius: var(--figure-radius, var(--radius)); }
+.figure > figcaption, .figure-caption { margin-block-start: 0.4em; font-size: 0.85em; color: var(--figure-caption-fg, var(--muted)); }
+.img-thumbnail {
+  max-inline-size: 100%;
+  block-size: auto;
+  padding: var(--thumbnail-padding, 0.25rem);
+  background: var(--thumbnail-bg, var(--surface));
+  border: var(--thumbnail-border-width, 1px) solid var(--thumbnail-border, var(--border));
+  border-radius: var(--thumbnail-radius, var(--radius));
+}
+
+/* .vr — a vertical rule between inline items (a .cluster, a toolbar). */
+.vr {
+  display: inline-block;
+  align-self: stretch;
+  flex: none;
+  inline-size: var(--vr-width, 1px);
+  min-block-size: 1em;
+  background: var(--vr-color, var(--border));
+}
+
+/* .container — a centered max-width column for sheets and readers. */
+.container {
+  width: min(100% - 2 * var(--container-pad, 1rem), var(--container-max, 64rem));
+  margin-inline: auto;
+}
+.container-narrow { --container-max: var(--container-narrow-max, 32rem); }
+.container-wide { --container-max: var(--container-wide-max, 72rem); }
+/* .container.is-page adds the page's block padding. */
+.container.is-page { padding-block: var(--container-pad-block, calc(1.5rem * var(--density))); }
+
+/* .divide-y — hairlines between stacked children (lists, menus). */
+.divide-y > * + * { border-block-start: 1px solid var(--hairline); }
+/* Text never sits on the hairline. Zero specificity, so a child with its
+   own padding (a list item, a menu entry) keeps it. */
+:where(.divide-y > *) { padding-block: var(--divide-y-pad, var(--space-2xs)); }
+
+/* .ratio — an aspect-ratio box for video/embeds; children fill it.
+   Set `--ratio` directly or use a modifier (default 16/9). */
+.ratio {
+  position: relative;
+  aspect-ratio: var(--ratio, 16 / 9);
+  overflow: hidden;
+}
+.ratio > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ratio-1x1 { --ratio: 1 / 1; }
+.ratio-4x3 { --ratio: 4 / 3; }
+.ratio-16x9 { --ratio: 16 / 9; }
+.ratio-21x9 { --ratio: 21 / 9; }
+.ratio-9x16 { --ratio: 9 / 16; max-block-size: var(--ratio-max-block, none); margin-inline: auto; }
+/* .ratio.is-canvas — a scaled layout preview: children are not stretched;
+   each .ratio-item sits at --x/--y and is --w/--h big, all in percent. */
+.ratio.is-canvas > * { position: static; inset: auto; width: auto; height: auto; object-fit: initial; }
+.ratio.is-canvas { background: var(--ratio-canvas-bg, var(--surface-2)); border: 1px solid var(--ratio-canvas-border, var(--hairline)); border-radius: var(--radius); }
+.ratio.is-canvas > .ratio-item {
+  position: absolute;
+  inset-inline-start: calc(var(--x, 0) * 1%);
+  inset-block-start: calc(var(--y, 0) * 1%);
+  inline-size: calc(var(--w, 25) * 1%);
+  block-size: calc(var(--h, 25) * 1%);
+  box-sizing: border-box;
+  overflow: hidden;
+  padding: 0.15em 0.3em;
+  border: 1px solid var(--ratio-item-border, var(--accent));
+  border-radius: var(--radius-sm, 2px);
+  background: var(--ratio-item-bg, color-mix(in srgb, var(--accent) 14%, var(--surface)));
+  color: var(--ratio-item-fg, var(--text));
+  font-size: var(--ratio-item-font-size, 0.65rem);
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* .thumb — a small framed preview image (a map, a logo, an upload). It is
+   contained, not cropped; .is-cover crops to fill. -sm / -lg sizes. */
+.thumb {
+  display: inline-block;
+  max-inline-size: var(--thumb-size, 8rem);
+  max-block-size: calc(var(--thumb-size, 8rem) / 2);
+  object-fit: contain;
+  background: var(--thumb-bg, var(--surface-2));
+  border: 1px solid var(--thumb-border, var(--border));
+  border-radius: var(--thumb-radius, var(--radius));
+  vertical-align: middle;
+}
+.thumb.is-cover { inline-size: var(--thumb-size, 8rem); block-size: calc(var(--thumb-size, 8rem) / 2); object-fit: cover; }
+.thumb-sm { --thumb-size: 4rem; }
+.thumb-lg { --thumb-size: 14rem; }
+
+/* .glyph-legend — a wrapping row of glyph + word pairs (shortcut strips,
+   editor affordances; .legend is the chart legend). The glyph is
+   decorative: a <kbd> or .glyph-legend-mark, aria-hidden; words carry it. */
+.glyph-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3em 1.1em; margin: 0; padding: 0; list-style: none; color: var(--glyph-legend-fg, var(--muted)); font-size: 0.85em; }
+.glyph-legend > li { display: inline-flex; align-items: center; gap: 0.4em; }
+.glyph-legend-mark { color: var(--glyph-legend-mark-fg, var(--accent-text, var(--accent))); font-weight: 700; }
+
+/* Single- and multi-line truncation for cells, titles and log lines. */
+.text-truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.clamp-2,
+.clamp-3 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.clamp-2 { -webkit-line-clamp: 2; }
+.clamp-3 { -webkit-line-clamp: 3; }
+
+/* .stretched-link — makes a whole card clickable through one of its
+   links. The card itself needs `position: relative` (or any positioned
+   ancestor above the link) for the stretched area to anchor to. */
+.stretched-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+/* --- v4.1 additions: conversation, lists, charts, rows, pages ------------
+ * Shapes the demo pages had each hand-rolled (and two had built twice), now
+ * themeable through --<comp>-* tokens like every other component. */
+
+/* .thread / .message — a conversation: chat, ticket replies, comments.
+ *   <div class="thread">
+ *     <div class="thread-divider">Today</div>
+ *     <div class="message">
+ *       <span class="avatar">AT</span>
+ *       <div class="message-bubble">
+ *         <div class="message-meta"><strong>Ava</strong> <time>09:41</time></div>
+ *         <p>Morning all</p>
+ *         <div class="message-reactions"><button class="badge badge-button">👍 3</button></div>
+ *       </div>
+ *     </div>
+ *     <div class="message is-own">…</div>
+ *     <div class="typing">Leo is typing…</div>
+ *   </div>
+ * .is-own mirrors the row (avatar on the end side) and reads the --message-own-*
+ * tokens; --message-tail-radius is the corner nearest the avatar. */
+.thread {
+  display: flex;
+  flex-direction: column;
+  gap: var(--thread-gap, calc(0.75rem * var(--density)));
+}
+.message {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+.message.is-own { flex-direction: row-reverse; }
+.message-bubble {
+  min-width: 0;
+  max-width: var(--message-max-width, 32rem);
+  padding: var(--message-padding, 0.5rem 0.75rem);
+  background: var(--message-bg, var(--surface));
+  color: var(--message-fg, var(--text));
+  border: var(--message-border-width, 1px) solid var(--message-border, var(--border));
+  border-radius: var(--message-radius, var(--radius));
+  border-start-start-radius: var(--message-tail-radius, var(--message-radius, var(--radius)));
+  box-shadow: var(--message-shadow, none);
+}
+.message.is-own > .message-bubble {
+  background: var(--message-own-bg, color-mix(in srgb, var(--accent) 12%, var(--message-bg, var(--surface))));
+  color: var(--message-own-fg, var(--message-fg, var(--text)));
+  border-color: var(--message-own-border, var(--message-border, var(--border)));
+  box-shadow: var(--message-own-shadow, var(--message-shadow, none));
+  border-start-start-radius: var(--message-radius, var(--radius));
+  border-start-end-radius: var(--message-tail-radius, var(--message-radius, var(--radius)));
+}
+.message-bubble > * { margin-block: 0; }
+.message-bubble > * + * { margin-block-start: 0.35rem; }
+.message-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2em 0.5em; }
+.message-meta > :is(time, small, .message-time) { font-size: 0.8em; color: var(--message-meta-fg, var(--muted)); }
+.message.is-own .message-meta > :is(time, small, .message-time) { color: var(--message-own-meta-fg, var(--message-meta-fg, var(--muted))); }
+.message-reactions { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+
+/* .thread-divider — a centred label between hairlines ("Today", "New"). */
+.thread-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--thread-divider-fg, var(--muted));
+  font-size: 0.8em;
+  letter-spacing: var(--label-tracking, normal);
+  text-transform: var(--label-transform, none);
+}
+.thread-divider::before,
+.thread-divider::after {
+  content: "";
+  flex: 1;
+  border-block-start: 1px solid var(--thread-divider-rule, var(--hairline));
+}
+
+/* .typing — "Leo is typing…" with three pulsing dots drawn in CSS. */
+.typing {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85em;
+  color: var(--muted);
+}
+.typing::before {
+  content: "";
+  width: 1.6em;
+  height: 0.4em;
+  flex: none;
+  background:
+    radial-gradient(circle closest-side, var(--typing-dot, currentColor) 98%, transparent) 0 50% / 0.4em 0.4em no-repeat,
+    radial-gradient(circle closest-side, var(--typing-dot, currentColor) 98%, transparent) 50% 50% / 0.4em 0.4em no-repeat,
+    radial-gradient(circle closest-side, var(--typing-dot, currentColor) 98%, transparent) 100% 50% / 0.4em 0.4em no-repeat;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .typing::before { animation: typing-pulse 1.2s ease-in-out infinite; }
+}
+html[data-motion="reduced"] .typing::before { animation: none; }
+@keyframes typing-pulse { 50% { opacity: 0.35; } }
+
+/* .attachment — a file chip: icon, name, size, optional upload progress.
+ *   <div class="attachment"><svg class="icon">…</svg>
+ *     <span class="attachment-name">notes.pdf</span><span class="attachment-size">88 KB</span>
+ *     <div class="progress">…</div></div> */
+.attachment {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.6rem;
+  padding: var(--attachment-padding, 0.45rem 0.7rem);
+  background: var(--attachment-bg, var(--surface-2));
+  color: var(--attachment-fg, var(--text));
+  border: 1px solid var(--attachment-border, var(--border));
+  border-radius: var(--attachment-radius, var(--radius));
+}
+.attachment-name { font-family: var(--font-mono); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.attachment-size { font-size: 0.8em; color: var(--muted); margin-inline-start: auto; }
+.attachment > .progress { flex-basis: 100%; }
+
+/* Two-line list rows: a .list-item holding .list-item-title stacks a title
+ * over a meta line (sender + status, size + date). It keeps the list's
+ * hover/selected styling. */
+.list-item:has(> .list-item-title) {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.2rem;
+}
+/* .list-item-body stacks a title and meta line while the row's trailing
+   buttons stay beside it: <li class="list-item"><div class="list-item-body">
+   <span class="list-item-title">…</span><span class="list-item-meta">…</span></div><button …></li> */
+.list-item-body { display: flex; flex: 1; flex-direction: column; gap: 0.2rem; min-inline-size: 0; }
+.list-item-title { font-weight: var(--list-item-title-weight, 600); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.list-item-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  font-size: 0.8em;
+  color: var(--list-item-meta-fg, var(--muted));
+}
+/* On a selected row the meta line follows the row's own (selected) text
+   colour; muted grey would vanish into an accent fill. */
+.list-item.is-active .list-item-meta,
+.list-item.is-active .list-item-meta .status { color: var(--list-item-meta-fg-active, inherit); }
+
+/* .bar-chart — a CSS column chart; each child is a bar of height --value (0–1).
+ *   <div class="bar-chart" role="img" aria-label="Revenue, 12 weeks, rising">
+ *     <span style="--value:0.38"></span>…</div>
+ * .is-highlight on a bar uses the second series colour. For anything richer,
+ * draw with the Chart palette tokens instead. */
+.bar-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--bar-chart-gap, 0.5rem);
+  height: var(--bar-chart-height, 8rem);
+  padding-block-start: 0.5rem;
+  border-block-end: var(--bar-chart-axis-width, 1px) solid var(--bar-chart-axis, var(--chart-grid, var(--hairline)));
+}
+.bar-chart > * {
+  flex: 1;
+  min-width: 0;
+  height: calc(var(--value, 0) * 100%);
+  background: var(--bar-chart-bar, var(--chart-series-1, var(--accent)));
+  border-radius: var(--bar-chart-radius, 2px 2px 0 0);
+  box-shadow: var(--bar-chart-shadow, none);
+}
+.bar-chart > .is-highlight { background: var(--bar-chart-bar-alt, var(--chart-series-2, var(--success))); }
+
+/* .value-row — label | control | value, for setpoints, goals and gains.
+ *   <div class="value-row"><label class="label" for="g">Gain</label>
+ *     <input class="slider" id="g" type="range"><span class="readout readout-sm">62%</span></div> */
+.value-row {
+  display: grid;
+  grid-template-columns: var(--value-row-label, 8rem) minmax(0, 1fr) var(--value-row-value, 4.5rem);
+  align-items: center;
+  gap: 0.75rem;
+}
+.value-row > .label { margin: 0; }
+.value-row > :last-child { justify-self: end; font-variant-numeric: tabular-nums; }
+
+/* .meter-bank — vertical meters side by side, each over its label (tank
+ * levels, bus meters). Each child is a column: the .meter-v grows, the
+ * label sits under it. */
+.meter-bank {
+  display: flex;
+  justify-content: space-around;
+  align-items: stretch;
+  gap: 1rem;
+  height: var(--meter-bank-height, 11rem);
+}
+.meter-bank > * {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8em;
+  color: var(--muted);
+}
+.meter-bank .meter-v { flex: 1; }
+
+/* .table.is-matrix — a grid of checkboxes or marks (routing, permissions):
+ * every column but the first is centred. */
+.table.is-matrix :is(th, td) { text-align: center; }
+.table.is-matrix :is(th, td):first-child { text-align: start; }
+
+/* .toolbar.is-plain — the toolbar row without its box: filters and bulk
+ * actions above a list. */
+.toolbar.is-plain { padding: 0; background: none; border: 0; }
+
+/* .hero / .band — marketing page structure. A .band is a full-width page
+ * section; .is-tinted paints it. .band-head centres a heading and its lede. */
+.hero {
+  text-align: center;
+  padding: calc(var(--space-2xl) * 4 / 3 * var(--density)) var(--space-m) calc(var(--space-2xl) * var(--density));
+  background: var(--hero-bg, transparent);
+  color: var(--hero-fg, inherit);
+}
+.hero :is(h1, h2) + p { max-width: 38rem; margin: 0.75rem auto 1.5rem; color: var(--hero-lede-fg, var(--muted)); }
+.band { padding-block: calc(var(--space-2xl) * var(--density)); }
+.band.is-tinted { background: var(--band-tint-bg, var(--surface)); color: var(--band-tint-fg, inherit); }
+.band-head { text-align: center; max-width: 38rem; margin: 0 auto 2rem; }
+.band-head > * { margin-block: 0; }
+.band-head > p { margin-block-start: 0.5rem; color: var(--muted); }
+
+/* .price — a plan's big figure with an optional .price-period.
+ * .feature-list — a plan's features, ticked; .is-excluded crossed out. */
+.price {
+  font-size: var(--price-size, 2.2rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--price-fg, inherit);
+}
+.price-period { font-size: 0.4em; font-weight: 400; color: var(--muted); }
+.feature-list { list-style: none; margin: 1rem 0; padding: 0; text-align: start; }
+.feature-list > li { display: flex; gap: 0.5em; padding: 0.35rem 0; }
+.feature-list > li + li { border-block-start: 1px solid var(--hairline); }
+.feature-list > li::before { content: var(--feature-mark, "✓"); color: var(--feature-mark-fg, var(--success-text, var(--success))); font-weight: 700; }
+.feature-list > li.is-excluded { color: var(--muted); }
+.feature-list > li.is-excluded::before { content: var(--feature-mark-off, "✕"); color: var(--muted); }
+
+/* --- Layout helpers ------------------------------------------------------
+ * .push — eat the free space before this item (end-align it in a flex row:
+ *   a nav's trailing controls, a list item's count).
+ * .columns — fixed-ratio columns: style="--columns: 2fr 1fr" (any
+ *   grid-template-columns value). Up to 900px (the touch tiers) they become
+ *   --columns-narrow (default one column); inside a container (.modal,
+ *   .drawer, .cq) narrower than 480px they become one column too.
+ * .is-auto on .select/.input — size to content instead of filling the row. */
+.push { margin-inline-start: auto; }
+.columns {
+  display: grid;
+  grid-template-columns: var(--columns, 1fr 1fr);
+  gap: var(--columns-gap, calc(var(--space-m) * 1.25 * var(--density)));
+  align-items: start;
+}
+.columns.is-sidebar { --columns: var(--columns-sidebar, 14rem minmax(0, 1fr)); }
+.columns > * { min-width: 0; }
+@media (max-width: 900px) {
+  .columns { grid-template-columns: var(--columns-narrow, minmax(0, 1fr)); }
+}
+@container (max-width: 480px) {
+  .columns { grid-template-columns: minmax(0, 1fr); }
+}
+:is(.select, .input).is-auto { width: auto; flex: none; }
+/* .form-measure — caps form-heavy views to a readable line length on wide
+   and ultrawide displays while tables keep the full shell width. */
+.form-measure {
+  max-inline-size: var(--form-max, 48rem);
+  inline-size: 100%;
+}
+
+/* --- Print baseline ------------------------------------------------------
+ *
+ * No theme opts into this — it's the universal floor every theme gets for
+ * free just by loading core. Themes are designed for screens: dark
+ * backgrounds, glow, animated chrome. None of that belongs on paper — it
+ * either wastes ink, prints as a solid black rectangle on a non-color
+ * printer, or (worst case) makes the text illegible because the browser
+ * kept a light-on-dark palette but dropped the background.
+ *
+ * This block only handles what's true for EVERY theme: kill backgrounds,
+ * force black text, stop animation, and hide the decorative app-rail and
+ * the interactive-only controls in the app-bar/app-status (a button or nav
+ * toggle a reader can't click on paper anyway). A theme with its own
+ * print-hostile decoration (an animated canvas-like background, a glowing
+ * emblem, glass gradients, …) adds a small `@media print` block of its own
+ * in its theme.css — see CONTRACT.md's Print section and, for a worked
+ * example, themes/matrix/theme.css. */
+@media print {
+  /* `color: #000 !important` on html/body alone doesn't reach heading/
+     accent/status text: inheritance only supplies a value when NO rule
+     targets the element directly, and importance doesn't change that — a
+     theme's `h1 { color: var(--accent) }` (no !important) still wins
+     over an INHERITED value from an ancestor, however important that
+     ancestor's own color is. The only way to actually force every element's
+     own text black is to target every element directly, which is what this
+     universal rule (not just the animation/shadow reset below) is for. */
+  * ,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    text-shadow: none !important;
+    color: #000 !important;
+  }
+
+  html, body {
+    /* A dark theme sets `color-scheme: dark` at the root, which makes the
+       browser paint its own dark default canvas behind anything left
+       transparent — background: none alone still rendered as a black page,
+       because that canvas fill is a UA default keyed off color-scheme, not
+       an author background. Forcing light here is what actually turns the
+       page white. */
+    color-scheme: light !important;
+    background: none !important;
+    color: #000 !important;
+  }
+
+  /* Component surfaces almost always paint their own background/color from
+     theme tokens; on paper we want plain black text on white, not whatever
+     a dark theme's surface token happened to be. */
+  .app,
+  .app-bar,
+  .app-main,
+  .app-status,
+  .card,
+  .panel,
+  .surface,
+  .table,
+  .modal,
+  .btn,
+  .badge,
+  .alert {
+    background: none !important;
+    color: #000 !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    border-color: #999 !important;
+  }
+
+  /* The app-rail is decorative-only chrome (see layout.css) with no
+     readable content of its own — it never belongs on a printed page.
+     Neither does a drawer: its content duplicates a settings surface the
+     reader can't interact with on paper. */
+  .app-rail,
+  .drawer { display: none !important; }
+
+  /* Interactive-only controls inside the app-bar/app-status make no sense
+     on paper (nothing to click), but the bar's brand/title text and the
+     status footer's readouts may be meaningful, so only the controls are
+     hidden, not the whole bar/status. */
+  .app-bar button,
+  .app-bar .btn,
+  .app-bar .btn-icon,
+  .app-bar [role="button"],
+  .app-bar .segmented,
+  .app-bar .tabs,
+  .app-status button,
+  .app-status .btn,
+  .app-status .btn-icon,
+  .app-status [role="button"] {
+    display: none !important;
+  }
+}
+
+/* --- v5 touch (PLAN.md §4) ---------------------------------------------
+ * --tap-min is the smallest hit area any control may have: 24px on desktop
+ * (WCAG 2.5.8 AA), 44px on the mobile and tablet tiers, on any device with
+ * a coarse pointer (a touch laptop), or when the user asks for it
+ * (data-pointer="touch"). Controls grow to it with min sizes, so a theme's
+ * look is kept and only the hit area is enforced. */
+:root { --tap-min: 24px; }
+@media (max-width: 900px), (pointer: coarse), (any-pointer: coarse) {
+  :root { --tap-min: 44px; }
+}
+html[data-pointer="touch"] { --tap-min: 44px; }
+
+/* Class-level specificity (0,1,0), placed after the components: beats a
+   component's own base min sizes, and a component file loaded after core
+   (core/components/) can still set its own. */
+:is(.btn, .btn-icon, .btn-close, .btn-min, .btn-max, .toggle-btn, .badge-button,
+    .nav-item, .tab, .segmented-item, .pagination-item, .dropdown-item,
+    .context-menu-item, .accordion-trigger, .scrollspy-link, .taskbar-task,
+    .taskbar-start, .nav-toggle, .key, .list-item:where(a, button, label)),
+:where(.context-menu, .menubar) li > :is(button, a) {
+  min-block-size: var(--tap-min);
+  touch-action: manipulation;
+}
+/* Short labels ("EQ", "L1") too: toggles, tabs, segments, scrollspy, keys. */
+:is(.btn-icon, .btn-close, .btn-min, .btn-max, .pagination-item, .nav-toggle, .taskbar-task, .taskbar-start, .badge-button,
+    .toggle-btn, .tab, .segmented-item, .scrollspy-link, .key) {
+  min-inline-size: var(--tap-min);
+}
+/* Links and buttons in a toast are actions, not running text. */
+:where(.toast) :is(a, button):not(.btn, .btn-icon, .btn-close) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: var(--tap-min);
+  min-inline-size: var(--tap-min);
+}
+/* Touch tiers: keys and reaction chips sit 8px apart (WCAG 2.5.8 spacing). */
+@media (max-width: 900px), (any-pointer: coarse) {
+  .strip-section, .message-reactions { gap: max(0.3rem, 8px); }
+}
+:is(.input, .select) { min-block-size: var(--tap-min); }
+/* Checkboxes and radios: the label is the target. */
+:where(.check, .radio) {
+  min-block-size: var(--tap-min);
+  touch-action: manipulation;
+}
+/* Switches and sliders keep their drawn size: an invisible box centred on
+   the control makes up the hit area (growing the box itself turned the
+   switch thumb into a ball that spilled out of its track). */
+.switch { touch-action: manipulation; }
+.switch::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, var(--tap-min));
+  height: max(100%, var(--tap-min));
+  transform: translate(-50%, -50%);
+}
+.slider { touch-action: none; }
+/* The range input's own box is both its track and its target. It grows to
+   --tap-min (44px on touch tiers, 24px on desktop); padding keeps the drawn
+   track the same thin line in the middle. The border can't follow it, so it
+   hides: a theme whose track is drawn by the border (a bevelled groove)
+   redraws it with --slider-bg as a background on the content box. */
+.slider:not(.is-range > .slider) {
+  height: var(--tap-min);
+  padding-block: calc((var(--tap-min) - var(--slider-height, 0.35rem)) / 2);
+  background-clip: content-box;
+  border-color: transparent;
+}
+/* The same, sideways, for a vertical slider. */
+.slider.is-vertical:not(.is-range > .slider) {
+  width: var(--tap-min);
+  height: var(--slider-length, 4.5rem);
+  /* Physical sides: under vertical-lr the logical block axis is horizontal. */
+  padding: 0 calc((var(--tap-min) - var(--slider-height, 0.35rem)) / 2);
+}
+/* Inline text links inside running text are exempt (WCAG 2.5.8); links
+   that stand alone as navigation are not. */
+.breadcrumb-item:not(.is-current) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: var(--tap-min);
+  min-inline-size: var(--tap-min);
+}
+/* A native colour well (e.g. a theme-tint picker) is a target too. */
+input[type="color"] { min-block-size: var(--tap-min); min-inline-size: var(--tap-min); }
+
+/* iOS Safari zooms the page when a focused field's text is under 16px. */
+@media (any-pointer: coarse) {
+  :is(.input, .select, .textarea) { font-size: max(16px, 1em); }
+}
+
+/* Small visuals, full-size hit areas: the dot or box stays the theme's size
+   and transparent padding (clipped out of the background) makes up the
+   target. */
+/* Carousel dots: a full-size hit area round the small dot, at every tier. */
+  /* Sized as border-box on purpose: apps commonly reset box-sizing with an
+     unlayered rule, which would beat anything set here. */
+  .carousel-nav > a:not(.carousel-prev, .carousel-next) {
+    min-width: var(--tap-min);
+    height: var(--tap-min);
+    padding: calc((var(--tap-min) - 0.7em) / 2);
+    background-clip: content-box;
+  }
+  .carousel-nav > :is(.carousel-prev, .carousel-next) {
+    min-width: var(--tap-min);
+    height: var(--tap-min);
+    line-height: var(--tap-min);
+  }
+
+@media (max-width: 900px), (any-pointer: coarse) {
+  /* A native checkbox draws itself at whatever size it is given, so its
+     hit area can't be bigger than the box. A bare one (a table's select
+     column) gets 24px (WCAG AA); for the full touch size, wrap it in a
+     label with a hidden name, which core sizes below:
+       <label class="check"><input type="checkbox" class="checkbox">
+         <span class="visually-hidden">Select row</span></label> */
+  td > :is(.checkbox, .radio):only-child,
+  th > :is(.checkbox, .radio):only-child {
+    width: 24px;
+    height: 24px;
+  }
+  .check:has(> .visually-hidden:last-child) {
+    min-inline-size: var(--tap-min);
+    justify-content: center;
+  }
+}
+
+/* --- v5 top layer and nesting (PLAN.md §6) -------------------------------
+ * A floating surface opened with the popover attribute lives in the top
+ * layer: no overflow can clip it and no stacking context can trap it. The
+ * in-flow `position: absolute` above is for the .anchor pattern only; the
+ * top-layer form is fixed, and stays hidden until it opens even where core
+ * gives the component a display of its own. */
+:is(.popover, .context-menu, .dropdown)[popover] {
+  position: fixed;
+  /* No anchor positioning: centred in the viewport, like a dialog. */
+  inset: 0;
+  margin: auto;
+  width: fit-content;
+  height: fit-content;
+  max-width: min(22rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  color: var(--text);
+}
+/* Anchor positioning (not yet Baseline): sit beside the button that opened
+   it, flipping at the screen edges. A popovertarget button is the
+   popover's implicit anchor. */
+@supports (position-area: block-end) {
+  :is(.popover, .context-menu, .dropdown)[popover] {
+    inset: auto;
+    margin: 0.25rem 0;
+    position-area: block-end span-inline-end;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+    /* Take the side with more room and scroll inside it, so the inline
+       flip can still fit when neither side holds the whole menu. */
+    position-try-order: most-block-size;
+    max-height: calc(100% - 0.5rem);
+  }
+}
+/* A context menu shown at the pointer: the app sets --x/--y. */
+.context-menu[popover].is-at-pointer {
+  inset: auto;
+  position-area: none;
+  left: var(--x, 0);
+  top: var(--y, 0);
+  margin: 0;
+}
+:is(.popover, .context-menu, .dropdown, .toast-region)[popover]:not(:popover-open) { display: none; }
+
+/* Toasts that must show over an open modal live in the top layer too:
+   <div class="toast-region" popover="manual">. Without the browser's
+   default popover box. */
+.toast-region[popover] {
+  inset: 1rem 1rem auto auto;
+  inset-inline-start: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+}
+/* In the .app shell the region starts below the app bar, so toasts don't
+   cover its buttons: anchored to the bar where anchor positioning works,
+   else --app-bar-height (themes that fix the bar's height publish it).
+   --toast-offset-top adds room for extra sticky chrome. */
+.app .app-bar { anchor-name: --app-bar-anchor; }
+.app .toast-region,
+.app .toast-region[popover] {
+  top: calc(var(--app-bar-height, 3.5rem) + env(safe-area-inset-top, 0px) + var(--toast-offset-top, 1rem));
+  top: max(var(--toast-offset-top, 1rem), calc(anchor(--app-bar-anchor bottom, var(--app-bar-height, 3.5rem)) + var(--toast-offset-top, 1rem)));
+}
+/* XL: toasts line up with the content's edge, not the far screen edge. */
+@media (min-width: 1801px) {
+  .toast-region { inset-inline-end: calc((100vw - var(--app-max, 1800px)) / 2 + 1rem); }
+}
+
+/* An anchored surface sizes to its content, not to the trigger it sits
+   under (which wrapped a menu one word per line). */
+.anchor > :is(.popover, .context-menu, .dropdown) {
+  width: max-content;
+  max-width: min(20rem, calc(100vw - 2rem));
+}
+
+/* The drawer is a surface: it pads its content and publishes the pad for
+   a .panel-header inside it. */
+.drawer {
+  --surface-pad: var(--drawer-pad, var(--space-m));
+  padding: var(--surface-pad);
+}
+
+/* Sticky headers in a padded scroller (a modal) stick to the scroller's
+   edge, covering the padding band rather than letting rows show through
+   it. Unpadded scrollers reset it. */
+.modal { --sticky-top: calc(-1 * var(--surface-pad)); }
+:is(.scroll, .table-wrap) { --sticky-top: 0px; }
+.table.is-sticky thead th { top: var(--sticky-top, 0px); }
+
+/* A scroll region with a height cap, as an inline API like --columns:
+   <div class="scroll" style="--scroll-max: 12rem">. */
+.scroll { max-block-size: var(--scroll-max, none); }
+.scroll.is-viewport { --scroll-max: var(--scroll-viewport-max, 75vh); }
+/* Scroll-driven overflow shadows (progressive enhancement): fades in subtle
+   top/bottom edge shadows only while content is scrolled past the edge. */
+@keyframes scroll-shadow-top { from { box-shadow: inset 0 0 0 transparent; } to { box-shadow: inset 0 10px 10px -10px rgb(0 0 0 / 0.35); } }
+@supports (animation-timeline: scroll()) {
+  .scroll.has-shadows {
+    animation: scroll-shadow-top linear both;
+    animation-timeline: scroll(self block);
+    animation-range: 0 24px;
+  }
+}
+
+/* A table's own horizontal scroller, so a wide table scrolls inside its
+   panel, card or modal instead of being cut off or widening the page. */
+.table-wrap {
+  overflow-x: auto;
+  max-inline-size: 100%;
+  scrollbar-width: thin;
+}
+
+/* Long unbroken text (URLs, hashes, IDs) wraps instead of spilling into the
+   next column. Table cells use break-word so column widths still come from
+   their content; badges truncate. */
+:is(.panel-header, .modal-header, .card, .panel, .toast, .alert, .popover) { overflow-wrap: anywhere; }
+/* break-word (not anywhere) where a box sizes from its content: it still
+   breaks a word too long for the line, but doesn't let the box shrink to
+   one letter per line (a squeezed title beside header controls, a button
+   label in a narrow cell or toast). */
+:is(.table td, .table th, .panel-header:has(:is(.input, .select, .btn, .input-group))) { overflow-wrap: break-word; }
+.badge { max-inline-size: 100%; }
+/* A badge-button keeps its tap-min width (it is a target, not a label). */
+.badge:not(.badge-button) { min-inline-size: 0; }
+.btn { max-inline-size: 100%; overflow-wrap: break-word; }
+
+/* --- v5 nested menus (PLAN.md §8) ----------------------------------------
+ * Nested <ul> lists are the structure: a <li class="has-submenu"> holds its
+ * own <ul role="menu">. Items share .context-menu-item's look (above).
+ *   Desktop: submenus fly out to the side on hover or keyboard focus.
+ *            .is-flip opens them to the other side (near the right edge).
+ *   Touch tiers: they expand inline under their item; a tap focuses the
+ *            item, which opens it. */
+.context-menu li { position: relative; }
+:is(.context-menu, .menubar) .has-submenu > :is(button, a)::after {
+  content: var(--submenu-glyph, "\203A");
+  margin-inline-start: auto;
+  padding-inline-start: 1rem;
+  opacity: 0.7;
+}
+:is(.context-menu, .menubar) .has-submenu > ul { display: none; }
+@media (hover: hover) {
+:is(.context-menu, .menubar) .has-submenu:is(:hover, :focus-within) > ul { display: block; }
+}
+@media (min-width: 901px) and (hover: hover) {
+  .context-menu .has-submenu > ul {
+    position: absolute;
+    top: calc(-0.35rem - 1px);
+    inset-inline-start: calc(100% + 0.35rem);
+    min-width: 10rem;
+    width: max-content;
+    max-width: 20rem;
+    padding: 0.35rem;
+    background: var(--context-menu-bg, var(--dropdown-bg, var(--surface-2)));
+    border: var(--context-menu-border-width, 1px) solid var(--context-menu-border, var(--dropdown-border, var(--border)));
+    border-radius: var(--context-menu-radius, var(--dropdown-radius, var(--radius)));
+    box-shadow: var(--context-menu-shadow, var(--panel-shadow, 0 2px 12px rgba(0, 0, 0, 0.3)));
+  }
+  .context-menu.is-flip .has-submenu > ul {
+    inset-inline-start: auto;
+    inset-inline-end: calc(100% + 0.35rem);
+  }
+  /* A submenu must stay visible while the pointer crosses the gap to it. */
+  .context-menu .has-submenu > ul::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: -0.5rem;
+    inline-size: 0.5rem;
+  }
+  .context-menu.is-flip .has-submenu > ul::before { inset-inline-start: auto; inset-inline-end: -0.5rem; }
+}
+/* With anchor positioning (not yet Baseline) each submenu anchors to its
+   own item and flips to the other side at the screen edge by itself. */
+@supports (position-area: inline-end) and (anchor-scope: all) {
+  @media (min-width: 901px) and (hover: hover) {
+    .context-menu .has-submenu { anchor-scope: --submenu; anchor-name: --submenu; }
+    .context-menu .has-submenu > ul {
+      /* fixed: the area it may flip within is the viewport, not its item */
+      position: fixed;
+      position-anchor: --submenu;
+      inset: auto;
+      margin-inline: 0.35rem;
+      margin-block-start: calc(-0.35rem - 1px);
+      position-area: inline-end span-block-end;
+      position-try-fallbacks: flip-inline, flip-block, flip-inline flip-block;
+    }
+    .context-menu .has-submenu > ul::before { display: none; }
+  }
+}
+@media (max-width: 900px), (hover: none) {
+  :is(.context-menu, .menubar) .has-submenu > ul {
+    margin-inline-start: 0.75rem;
+    padding-inline-start: 0.35rem;
+    border-inline-start: 1px solid var(--context-menu-border, var(--hairline));
+  }
+  :is(.context-menu, .menubar) .has-submenu:focus-within > :is(button, a)::after { transform: rotate(90deg); }
+}
+/* A menu popover holding flyouts must not clip them. */
+.context-menu[popover]:has(.has-submenu) { overflow: visible; }
+
+/* --- v5 containers (PLAN.md §2) --------------------------------------------
+ * Components respond to the box they sit in through @container rules. A size
+ * container also applies layout containment: it becomes the containing block
+ * for position:fixed descendants and a stacking context. So core makes only
+ * boxes that are already isolated into containers (.modal, .drawer), and
+ * .cq opts any other box in: use it on a box whose width comes from outside
+ * (not one that shrinks to its content) and that holds no fixed overlays or
+ * surfaces that must spill out of it. */
+:is(.modal, .drawer, .cq) { container-type: inline-size; }
+
+/* Narrow boxes: a value row puts its label on its own line. */
+@container (max-width: 480px) {
+  .value-row { grid-template-columns: minmax(0, 1fr) var(--value-row-value, 4.5rem); }
+  .value-row > :first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 480px) {
+  .value-row { grid-template-columns: minmax(0, 1fr) var(--value-row-value, 4.5rem); }
+  .value-row > :first-child { grid-column: 1 / -1; }
+}
+
+/* --- v5 integration fixes ------------------------------------------------ */
+/* Nav items centre their label at the touch target height. */
+.nav-item { display: inline-flex; align-items: center; }
+/* Touch tiers: tabs never push past their box, even when a theme makes
+   .tabs inline-flex. */
+@media (max-width: 900px) { .tabs { max-inline-size: 100%; } }
+/* A panel header holding controls wraps instead of squeezing its title to
+   one letter per line. */
+.panel-header:has(:is(.input, .select, .btn, .input-group)) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2xs) var(--space-xs);
+}
+/* A field row keeps its label when it holds a slider. */
+.field-row > .label { min-inline-size: min(8rem, 40%); }
+.field-row > .slider { flex: 1 1 8rem; min-inline-size: 0; }
+/* Windows and inline modals never get wider than their box. */
+.modal { max-inline-size: 100%; }
+@media (max-width: 360px) {
+  .modal-overlay { padding: var(--space-xs); }
+  .modal { --surface-pad: var(--space-s); width: calc(100vw - 1rem); max-width: calc(100vw - 1rem); }
+}
+/* Indeterminate progress: a sweeping segment (static with reduced motion).
+   Works on native <progress class="progress"> (no value attribute), on
+   .progress.is-indeterminate, and on .progress-bar.is-indeterminate. */
+:is(progress.progress:indeterminate, .progress.is-indeterminate, .progress-bar.is-indeterminate) {
+  background-image: linear-gradient(90deg, transparent, var(--progress-fill, var(--accent)), transparent);
+  background-size: 40% 100%;
+  background-repeat: no-repeat;
+  background-position: 50% 0;
+}
+.progress-bar.is-indeterminate {
+  width: 100%;
+  background-color: transparent;
+}
+.progress.is-indeterminate > .progress-bar { display: none; }
+progress.progress:indeterminate::-webkit-progress-bar { background: transparent; }
+progress.progress:indeterminate::-moz-progress-bar { background: transparent; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="reduced"], [data-motion="none"]) :is(progress.progress:indeterminate, .progress.is-indeterminate, .progress-bar.is-indeterminate) {
+    animation: progress-sweep 1.4s ease-in-out infinite;
+  }
+}
+@keyframes progress-sweep {
+  from { background-position: -40% 0; }
+  to { background-position: 140% 0; }
+}
+/* An absolutely positioned child (a visually-hidden label) stays inside its
+   scroller instead of escaping it and widening the page. */
+:is(.table-wrap, .scroll) { position: relative; }
+/* A checkbox or radio wrapped in a label with a hidden name gets the full
+   target width at every tier. */
+.check:has(> .visually-hidden:last-child) { min-inline-size: var(--tap-min); justify-content: center; }
+/* A field-row's label for a switch or checkbox is the target: it gets the
+   target height without changing the row's look. */
+.field-row:has(.switch, .check, .checkbox) > .label {
+  padding-block: max(0px, calc((var(--tap-min) - 1lh) / 2));
+}
+/* Action links inside toasts and alerts are targets, not inline text. */
+:where(.toast, .alert) > a { display: inline-flex; align-items: center; min-block-size: var(--tap-min); }
+/* Touch tiers: buttons reach the target width too (a "7d" segment in a
+   button group was 34px wide). */
+@media (max-width: 900px), (any-pointer: coarse) {
+  :where(.btn) { min-inline-size: var(--tap-min); }
+}
+/* Hover feedback for controls that had none in v4 (found by a hover sweep
+   across the Windows themes; every theme was affected). */
+@media (hover: hover) {
+  .accordion-trigger:hover { background: var(--accordion-trigger-bg-hover, color-mix(in srgb, var(--text) 6%, transparent)); }
+  .breadcrumb-item:not(.is-current):hover { color: var(--breadcrumb-fg-hover, var(--link, var(--accent))); text-decoration: underline; }
+  :is(a.list-item, button.list-item, .list-item:has(> a:only-child)):hover {
+    background: var(--list-item-bg-hover, var(--row-hover-bg, color-mix(in srgb, var(--text) 6%, transparent)));
+  }
+  .key:hover { filter: var(--key-hover-filter, brightness(1.15)); }
+}
+
+/* --- v5 CSS-only selection (CONTRACT.md "CSS-only selection") -------------
+ * A hidden radio (or checkbox) inside an item selects it with no JS. The
+ * build (scripts/radio_state.py) makes every .is-active / [aria-selected]
+ * style, in core and in each theme, also match an item whose own input is
+ * checked, so selection looks the same either way. The radio stays in the
+ * tab order: arrow keys move through a group, as radios always do.
+ *   <label class="list-item"><input type="radio" name="view" checked> Weekly</label> */
+:is(.list-item, .nav-item, .tab, .pagination-item, .segmented-item, .dropdown-item, .badge-button) > input:is([type="radio"], [type="checkbox"]) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  opacity: 0;
+}
+:is(.list-item, .nav-item, .tab, .pagination-item, .dropdown-item):has(> input:is([type="radio"], [type="checkbox"])) { position: relative; }
+:is(.list-item, .nav-item, .tab, .pagination-item, .dropdown-item):has(> input:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+/* Tabs with panels, no JS: the checked tab shows the panel in the same
+   position (panel n follows tab n; up to 12).
+   <div class="tabset">
+     <div class="tabs"><label class="tab"><input type="radio" name="t" checked>One</label>…</div>
+     <div class="tab-panel">…</div><div class="tab-panel">…</div>
+   </div> */
+.tabset > .tab-panel { padding-block-start: var(--tab-panel-pad, var(--space-m)); }
+/* Hide every panel but the chosen one, so the shown panel keeps its own
+   display (a .stack, a grid…). */
+.tabset > .tab-panel:not(:is(
+  .tabset:has(> .tabs > .tab:nth-child(1) > input:checked) > .tab-panel:nth-child(2),
+  .tabset:has(> .tabs > .tab:nth-child(2) > input:checked) > .tab-panel:nth-child(3),
+  .tabset:has(> .tabs > .tab:nth-child(3) > input:checked) > .tab-panel:nth-child(4),
+  .tabset:has(> .tabs > .tab:nth-child(4) > input:checked) > .tab-panel:nth-child(5),
+  .tabset:has(> .tabs > .tab:nth-child(5) > input:checked) > .tab-panel:nth-child(6),
+  .tabset:has(> .tabs > .tab:nth-child(6) > input:checked) > .tab-panel:nth-child(7),
+  .tabset:has(> .tabs > .tab:nth-child(7) > input:checked) > .tab-panel:nth-child(8),
+  .tabset:has(> .tabs > .tab:nth-child(8) > input:checked) > .tab-panel:nth-child(9),
+  .tabset:has(> .tabs > .tab:nth-child(9) > input:checked) > .tab-panel:nth-child(10),
+  .tabset:has(> .tabs > .tab:nth-child(10) > input:checked) > .tab-panel:nth-child(11),
+  .tabset:has(> .tabs > .tab:nth-child(11) > input:checked) > .tab-panel:nth-child(12),
+  .tabset:has(> .tabs > .tab:nth-child(12) > input:checked) > .tab-panel:nth-child(13)
+)) {
+  display: none;
+}
+
+/* A drawer opened with the popover attribute: <button popovertarget="d">
+   opens it, Esc or a click outside closes it, no JS. */
+.drawer[popover] {
+  margin: 0;
+  inset-inline-start: auto;
+  height: 100dvh;
+  max-height: none;
+  border-block: 0;
+  border-inline-end: 0;
+}
+.drawer[popover]:popover-open { transform: none; visibility: visible; }
+.drawer[popover]::backdrop { background: var(--overlay-bg, rgba(0, 0, 0, 0.6)); }
+
+.drawer.is-start[popover] { inset-inline-start: 0; inset-inline-end: auto; border-inline-end: var(--drawer-border-width, 1px) solid var(--drawer-border, var(--border)); border-inline-start: 0; }

@@ -1,0 +1,677 @@
+/* ftl-themes: WinAmp Classic
+ * Theme-Name: WinAmp Classic
+ * Description: The indigo-grey Winamp 2.x base skin: silver keys, tiny uppercase labels and llama-green LCD-style readouts.
+ */
+
+@font-face {
+  font-family: "Share Tech Mono";
+  src: url("assets/fonts/ShareTechMono-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+html[data-theme="winamp-classic"] {
+  /* Small, tight type: a 275px skin, not a web app. Body is 14px; the
+     display prefs (data-text-size) scale from --root-font-size. */
+  --root-font-size: 87.5%;
+  font-size: 87.5%;
+  --motion-leave: power-off;
+  color-scheme: dark;
+  /* The base skin's chassis is an indigo grey, not a neutral steel: sampled
+     on references/winamp-classic/WinAmp_5.9.2,_Windows_10.png (the 2.x
+     base skin, slightly rescaled, so values are indicative): face #32324f,
+     shadow #1b1b2b, title-bar mid #484861, highlight #686883. Table in
+     RESEARCH.md. */
+  --bg: #1b1b2b;
+  --surface: #32324f;
+  --surface-2: #484861;
+  --border: #686883;
+  --hairline: #2f2f4b;
+  /* Chassis legends (kbps, kHz, EQ dB marks) are cool white and light
+     grey-blue on the indigo, not beige. Muted carries labels and table
+     headers: 4.8:1 on --surface-2, 6.7:1 on --surface. */
+  --text: #dfe3ee;
+  --muted: #bcc0d0;
+  /* The general accent is the title-bar ridge gold (#c7b070) and its
+     highlight (#ffefa6), sampled on the base skin. LCD green (--lcd) is
+     kept for readouts, inputs, meters and the playlist selection only. */
+  --accent: #c7b070;
+  --accent-text: #ffefa6;  /* labels read this, so an app that sets --accent keeps them legible */
+  --accent-2: #a4ff30;
+  --lcd: #00ff00;
+  /* Links in running text take the ridge highlight: the gold itself is
+     4.15:1 on --surface-2 (alerts, toasts). */
+  --link: #ffefa6;
+  --danger: #cc2020;
+  --success: #00b000;
+  --warning: #ffcc00;
+  /* Text-weight variants of the state colors, for .status, trends,
+     colored badges and danger menu items: same hue, adjusted to 4.5:1 on
+     this theme's surfaces. The fills above stay as-is for lamps/buttons. */
+  --success-text: #00d900;
+  --danger-text: #f1a8a8;
+  --on-accent: #1b1b2b;
+  --on-danger: #ffffff;
+  --on-success: #001a00;
+  --radius: 0.1rem;
+  /* Arial metrics: Liberation Sans / Arimo / Nimbus Sans are metric-
+     compatible, so a box without Arial keeps the skin's narrow playlist
+     face instead of falling to a ~15% wider DejaVu. */
+  --font: Arial, Helvetica, "Liberation Sans", Arimo, "Nimbus Sans", sans-serif;
+  --font-mono: "Share Tech Mono", "Fixedsys", "Courier New", Consolas, monospace;
+  --flare: var(--lcd);
+
+  /* Push buttons are the base skin's pale silver-blue keys (transport,
+     SHUFFLE, EQ/PL, PRESETS), measured on the stop key: #f0ffff top
+     highlight, #deeff1 face, #d2dfe7 foot, #8e9cad then #414f61 lower
+     edge. Dark label on them. */
+  --btn-bg: linear-gradient(180deg, #f0ffff 0 1px, #deeff1 1px 85%, #d2dfe7);
+  --btn-fg: #1b1b2b;
+  --btn-shadow: inset -1px -1px 0 #8e9cad;
+  --btn-transform: uppercase;
+  --input-bg: #000;
+  --input-fg: var(--lcd);
+  /* Placeholder is the display's dim segment: 6.27:1 on black, but
+     clearly weaker than a green value. */
+  --input-placeholder: #5f9a5f;
+  /* Panels carry the chassis striping (RESEARCH.md: #525266/#2f2f4b
+     bands), a 3px rib, so the steel shows inside the window too. Cards in
+     tinted lists mix a colour, so they keep the flat face. Drawn as a
+     tiny tiled SVG, not a repeating gradient: it rasterises once, so
+     scrolling a page of panels stays inside the frame budget. */
+  --panel-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='3'%3E%3Cpath fill='%2335355a' d='M0 0h4v1H0z'/%3E%3Cpath fill='%2332324f' d='M0 1h4v1H0z'/%3E%3Cpath fill='%232c2c47' d='M0 2h4v1H0z'/%3E%3C/svg%3E") #32324f;
+  --list-card-bg: var(--surface);
+  /* Panel headers are the sub-window title strip (WINAMP EQUALIZER,
+     WINAMP PLAYLIST): title-bar gradient, gold ridges either side. */
+  --panel-header-bg: linear-gradient(180deg, #484861, #32324f);
+  --panel-header-fg: var(--text);
+  /* The playlist editor (pledit, webamp baseSkin.json): black field,
+     green text, #0000ff selection, white for the current entry. */
+  --list-bg: #000000;
+  --list-item-fg: #00e000;
+  --table-head-bg: var(--surface-2);
+  --table-head-fg: var(--muted);
+  /* The playlist's selected row: base skin pledit SelectedBG #0000FF
+     (webamp's baseSkin.json), the row's normal green text kept over it
+     (6.3:1), as the playlist draws a selected, non-current entry. */
+  --row-selected-bg: #0000ff;
+  --row-selected-fg: var(--lcd);
+  /* Lists, menus and the pager (it sits under the playlist-style table)
+     select the way the playlist does: #0000ff with white (pledit
+     "current") text, 8.59:1. */
+  --dropdown-item-bg-hover: #0000ff;
+  --dropdown-item-fg-hover: #ffffff;
+  --pagination-item-bg-active: #0000ff;
+  --pagination-item-fg-active: #ffffff;
+  --nav-brand-fg: #c8ccd8;
+  /* Toggle chips, radio toggle groups, segmented controls and switches
+     are silver keys with a lamp, as the base skin's EQ/PL and ON/AUTO
+     keys: off is the raised key, on is the same key pressed in (darker
+     foot-first face, inverted bevel below) with its label lit dark green
+     (5.47:1 on #d2dfe7). Blue stays on the black playlist field. */
+  --key-pressed-bg: linear-gradient(180deg, #d2dfe7, #deeff1);
+  --toggle-btn-bg-on: var(--key-pressed-bg);
+  --toggle-btn-fg-on: #006400;
+  --segmented-item-bg-active: var(--key-pressed-bg);
+  --segmented-item-fg-active: #006400;
+  --segmented-bg: transparent;
+  --segmented-border-width: 0;
+  --badge-bg-active: linear-gradient(180deg, #f0ffff 0 1px, #deeff1 1px 85%, #d2dfe7);
+  --badge-fg-active: #006400;
+  --switch-bg-on: #deeff1;
+  --switch-thumb-bg-on: radial-gradient(circle, #00ff00 0 35%, #006400 45%);
+  --btn-icon-radius: 0;
+  /* Toggle keys (shuffle, repeat, like) sit on the silver key: a dark
+     glyph off, the skin's dark-green lamp on (6.28:1 on #deeff1). */
+  --media-toggle-fg: #414f61;
+  --media-toggle-on: #006400;
+  --media-like-on: #006400;
+  --nav-bg: linear-gradient(180deg, #484861, #2f2f4b);
+  --nav-rule: #1b1b2b;
+  --badge-radius: 0;
+  --progress-radius: 0;
+  /* Progress and goal bars are the playlist green (#00e000), not a modern
+     lime; --accent-2 stays only as the bar chart's mid stop. */
+  --progress-fill: #00e000;
+  /* Status bullets are the skin's square LED blocks. */
+  --status-dot-radius: 0;
+  /* Carousel prev/next are the small silver keys; dots stay square (below). */
+  --carousel-arrow-bg: linear-gradient(180deg, #f0ffff 0 1px, #deeff1 1px 85%, #d2dfe7);
+  --carousel-arrow-fg: #1b1b2b;
+  /* Floors for the micro-caps and the mono fields (Share Tech Mono's small
+     x-height needs ~0.9rem to read like Arial at 11px). */
+  --input-font-size-sm: max(0.78em, 0.9rem);
+  --slider-radius: 0;
+  --slider-thumb-radius: 0;
+  /* The seek/volume groove, drawn inside the content box (core keeps the
+     box at --tap-min and hides its border): 2px dark top edge, 2px light
+     foot, faint tick notches. The thumb is the base skin's ribbed gold
+     seek bar. */
+  --slider-height: 0.6rem;
+  --slider-border-width: 0;
+  --slider-bg:
+    linear-gradient(180deg, #0d0e14 0 2px, #1b1b2b 2px calc(100% - 2px), #8e9cad calc(100% - 2px));
+  --slider-thumb-bg: repeating-linear-gradient(90deg, #ffefa6 0 1px, #c7b070 1px 3px);
+  --slider-thumb-shadow: inset -1px -1px 0 #414f61;
+  --switch-radius: 0;
+  --switch-thumb-radius: 0;
+  --overlay-bg: rgba(0, 0, 0, 0.7);
+  --focus: #ffefa6;
+  --indicator-fg: var(--lcd);
+  --indicator-track: var(--hairline);
+
+  /* Panels and fields keep a 2px groove; the silver keys draw their
+     2px edge as a 1px border plus a 1px inset shadow (see --btn-bg). */
+  --btn-border-width: 1px;
+  --panel-border-width: 2px;
+  --input-border-width: 2px;
+
+  /* The main display: green LCD digits on black in a recessed well (the
+     time readout, top-left of the base skin). The bevel colours are set
+     on .readout below; the border shorthand takes one colour. */
+  --readout-fg: var(--lcd);
+  --readout-bg: #000000;
+  --readout-border-width: 1px;
+  --readout-border: #1b1b2b;
+  --readout-unit-fg: #00a000;
+  /* Digits keep a 4px inset from the well's edge. */
+  --readout-padding: max(0.2em, 6px) max(0.4em, 6px);
+  /* Now-playing seek/volume: the same ribbed gold bar on a dark groove,
+     square, no fill (the skin's seek bar shows position by the bar). */
+  --scrubber-thumb-radius: 0;
+  --scrubber-thumb: repeating-linear-gradient(90deg, #ffefa6 0 1px, #c7b070 1px 3px);
+  --scrubber-thumb-size: 0.85rem;
+  --scrubber-height: 0.4rem;
+  --scrubber-track: #0d0e14;
+  --scrubber-fill: #0d0e14;
+  /* GO / PLAY is a transport key like STOP: the silver key, dark label. */
+  --go-bg: linear-gradient(180deg, #f0ffff 0 1px, #deeff1 1px 85%, #d2dfe7);
+  --go-bg-hover: linear-gradient(180deg, #ffffff 0 1px, #eaf7f9 1px 85%, #dce8ee);
+  --go-fg: #1b1b2b;
+  --go-border: #414f61;
+  --go-border-width: 1px;
+  --go-shadow: inset -1px -1px 0 #8e9cad;
+  /* Indicator lamps are the skin's square LED blocks (EQ/PL, ON/AUTO),
+     no bloom; avatars are square too. */
+  --lamp-radius: 0;
+  --lamp-glow: none;
+  --lamp-off: #1b1b2b;
+  --deck-lamp-glow: 0px;
+  --avatar-radius: 0;
+  /* Line charts are the visualiser: green trace on a black field, the
+     previous series in the pale chassis grey (as the bar chart's alt).
+     Labels stay small (SVG text scales with the chart's width). */
+  --chart-bg: #000000;
+  --chart-series-1: var(--lcd);
+  --chart-series-2: #c8ccd8;
+  --chart-point-ring: #000000;
+  --chart-grid: #2f2f4b;
+  --chart-font: var(--font-mono);
+  --chart-text-size: 7px;
+}
+html[data-theme="winamp-classic"] .readout { border-color: #1b1b2b #686883 #686883 #1b1b2b; }
+
+html[data-theme="winamp-classic"] {
+  /* The 4px brushed body stripe, as a tiled SVG (see --panel-bg). */
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Cpath fill='%23393950' d='M0 0h4v1H0z'/%3E%3Cpath fill='%23343450' d='M0 1h4v1H0z'/%3E%3Cpath fill='%232f2f4b' d='M0 2h4v2H0z'/%3E%3C/svg%3E") #2f2f4b;
+}
+
+/* Headings, nav and default buttons stay steel/grey-blue — the LCD green is a
+   rare, confined signature (readout digits, meters, sliders), not a
+   general theme accent splashed across every element, which is what a
+   real Winamp skin never does either. */
+html[data-theme="winamp-classic"] h1,
+html[data-theme="winamp-classic"] h2,
+html[data-theme="winamp-classic"] h3 {
+  text-transform: uppercase;
+  color: var(--text);
+}
+/* Two distinct caps steps under the h1 readout, spaced off each other. */
+html[data-theme="winamp-classic"] h2 { font-size: 1.1em; letter-spacing: 0.06em; margin-block: 0.4em; }
+html[data-theme="winamp-classic"] h3 { font-size: 0.9em; letter-spacing: 0.03em; margin-block: 0.4em; }
+
+/* h1 alone gets the LCD-readout treatment: a real Winamp skin never scales
+   a heading up into a plain bold sans headline — it puts weight into a
+   bordered display readout instead. Bigger and bolder than h2/h3 (this is
+   the one heading level that has to carry hero weight on the marketing
+   page), monospaced like the main display, and boxed with a recessed
+   bevel + accent-green rule so it reads as an LCD panel, not a tinted
+   heading. The green stays confined to the border/accent, not the fill or
+   the text itself, keeping the "rare, confined signature" rule intact. */
+html[data-theme="winamp-classic"] h1 {
+  display: inline-block;
+  font-size: 1.4em;
+  font-family: var(--font-mono);
+  letter-spacing: 0.08em;
+  color: var(--lcd);
+  background: #000;
+  padding: 0.5em 0.9em;
+  border: 2px solid;
+  border-color: #0d0e14 #8e9cad #8e9cad #0d0e14;
+  margin-block-end: 0.35rem;
+}
+/* The default action reads as the LCD: green on black, as the display
+   and playlist draw it. */
+html[data-theme="winamp-classic"] .btn-primary {
+  --btn-bg: #000000;
+  --btn-fg: var(--lcd);
+  --btn-border: var(--lcd);
+  --btn-shadow: none;
+}
+
+/* Hardware bevel, inverted on press. Raised (light top-left, dark
+   bottom-right) for anything that reads as a control sitting proud of the
+   surface; recessed (dark top-left, light bottom-right) for anything the
+   surface has been punched into — an input field, or a button held down. */
+html[data-theme="winamp-classic"] .btn { border-color: #f0ffff #414f61 #414f61 #f0ffff; }
+html[data-theme="winamp-classic"] .btn:active { border-color: #414f61 #f0ffff #f0ffff #414f61; box-shadow: inset 1px 1px 0 #8e9cad; }
+html[data-theme="winamp-classic"] :is(.btn-primary, .btn-danger, .btn-success) { border-color: var(--btn-border); }
+html[data-theme="winamp-classic"] .panel,
+html[data-theme="winamp-classic"] .modal,
+html[data-theme="winamp-classic"] .dropdown { border-color: #8e9cad #0d0e14 #0d0e14 #8e9cad; }
+/* Pressed keys (on toggles and segments) are the key held down: inverted
+   bevel. The off segments and filter chips are raised silver keys like
+   the toggle buttons beside them (ADD/REM/SEL, ON/AUTO: every key in a
+   group is a key in both states). */
+html[data-theme="winamp-classic"] .toggle-btn:has(input:checked),
+html[data-theme="winamp-classic"] .segmented-item.is-active { border-color: #414f61 #f0ffff #f0ffff #414f61; box-shadow: inset 1px 1px 0 #8e9cad; }
+html[data-theme="winamp-classic"] .segmented-item,
+html[data-theme="winamp-classic"] .badge-button { border: 1px solid; border-color: #f0ffff #414f61 #414f61 #f0ffff; }
+html[data-theme="winamp-classic"] .segmented-item:not(.is-active) { background: var(--btn-bg); color: #1b1b2b; box-shadow: inset -1px -1px 0 #8e9cad; }
+html[data-theme="winamp-classic"] .badge-button:not(.is-active) { --badge-bg: var(--btn-bg); --badge-fg: #1b1b2b; }
+html[data-theme="winamp-classic"] .badge-button.is-active { border-color: #414f61 #f0ffff #f0ffff #414f61; }
+/* KPI figures are readouts: green digits in the recessed black well of
+   the time and kbps/kHz displays. The label stays chassis caps. */
+html[data-theme="winamp-classic"] .stat-value {
+  display: inline-block;
+  align-self: flex-start;
+  color: var(--lcd);
+  background: #000;
+  border: 1px solid;
+  border-color: #0d0e14 #8e9cad #8e9cad #0d0e14;
+  /* Digits keep a 4px inset from the well's edge (as .readout). */
+  padding: 4px max(0.3em, 6px);
+}
+/* The playlist editor's ribbed gold scroll thumb on a dark track. */
+html[data-theme="winamp-classic"] :is(.list, .table-wrap, .log, .textarea, .tracklist, .dropdown) { scrollbar-color: #c7b070 #1b1b2b; }
+html[data-theme="winamp-classic"] .input,
+html[data-theme="winamp-classic"] .select,
+html[data-theme="winamp-classic"] .textarea {
+  border-color: #0d0e14 #8e9cad #8e9cad #0d0e14;
+  font-family: var(--font-mono);
+}
+html[data-theme="winamp-classic"] :is(.input, .select, .textarea):not(.input-sm, .input-lg) { font-size: max(0.9em, 0.9rem); }
+html[data-theme="winamp-classic"] .table th { font-size: max(0.78em, 0.75rem); }
+html[data-theme="winamp-classic"] .badge { font-size: max(0.75em, 0.75rem); }
+/* Sliders and switches are physical hardware in the reference skin too —
+   same recessed track, raised thumb logic as the controls above. */
+html[data-theme="winamp-classic"] .slider.is-vertical {
+  --slider-length: 6.5rem;
+  /* Drawn as a centred 0.6rem groove: in vertical writing mode core's
+     padding-inline pads top/bottom, so the content box spans the full
+     tap width. */
+  /* The EQ band: the groove is lit green at the foot through yellow to
+     red at the top, the base skin's level colours, inside the same dark
+     bevel; the fader cap is the small silver key, not the gold seek bar. */
+  --slider-bg:
+    linear-gradient(90deg, transparent calc(50% - 0.3rem), #0d0e14 0 calc(50% - 0.3rem + 2px), transparent 0 calc(50% + 0.3rem - 2px), #8e9cad 0 calc(50% + 0.3rem), transparent 0),
+    linear-gradient(0deg, #00b400, #ffe000 60%, #ff3000) center / calc(0.6rem - 4px) 100% no-repeat;
+  --slider-thumb-bg: linear-gradient(180deg, #f0ffff 0 1px, #deeff1 1px 70%, #8e9cad);
+  --slider-thumb-shadow: 0 0 0 1px #414f61, inset -1px -1px 0 #8e9cad;
+}
+/* Core clips the track to the content box; the groove's edges have to be
+   measured from it too, or they land in the clipped-away padding. */
+html[data-theme="winamp-classic"] .slider { background-origin: content-box; }
+/* The seek bar's thumb is a wide ribbed bar, the EQ fader's a short wide
+   cap across its groove. Core keeps the input's tap-sized box. */
+html[data-theme="winamp-classic"] .slider::-webkit-slider-thumb { width: 1.75rem; height: 0.85rem; }
+html[data-theme="winamp-classic"] .slider::-moz-range-thumb { width: 1.75rem; height: 0.85rem; }
+html[data-theme="winamp-classic"] :is(.scrubber, .volume) > input[type="range"]::-webkit-slider-thumb { inline-size: 1.75rem; box-shadow: inset -1px -1px 0 #414f61; }
+html[data-theme="winamp-classic"] :is(.scrubber, .volume) > input[type="range"]::-moz-range-thumb { inline-size: 1.75rem; box-shadow: inset -1px -1px 0 #414f61; }
+html[data-theme="winamp-classic"] .slider.is-vertical::-webkit-slider-thumb { width: 1.4rem; height: 0.7rem; }
+html[data-theme="winamp-classic"] .slider.is-vertical::-moz-range-thumb { width: 1.4rem; height: 0.7rem; }
+html[data-theme="winamp-classic"] .switch-track {
+  border: 2px solid;
+  border-color: #0d0e14 #8e9cad #8e9cad #0d0e14;
+}
+
+/* Tables are the playlist editor: a black field with green Arial rows
+   (the .mono cells keep the readout face for numbers and times), white
+   for the current/active row, #0000ff selection. */
+html[data-theme="winamp-classic"] .table { --row-alt-bg: #14141f; }
+html[data-theme="winamp-classic"] .table tbody { background: #000000; color: #00e000; }
+/* [class~="is-active"], not .is-active: the build widens .is-active to
+   checkbox-selected rows, and those keep their green (pledit selected). */
+html[data-theme="winamp-classic"] .table tr:is([class~="is-active"], [aria-current]) td { color: #ffffff; }
+html[data-theme="winamp-classic"] .list { --row-selected-fg: #ffffff; }
+/* The tracklist is the playlist editor too: green rows on black, the
+   playing (current) entry white, a selected row green on #0000ff. */
+html[data-theme="winamp-classic"] .tracklist {
+  --track-fg: #00e000;
+  --track-meta-fg: #00e000;
+  --track-num-fg: #00e000;
+  --track-bg-hover: #14141f;
+  --track-selected-marker: none;
+  background: #000000;
+}
+html[data-theme="winamp-classic"] .track-time { font-family: var(--font-mono); }
+html[data-theme="winamp-classic"] .track:is(.is-playing, [aria-current="true"]) { --track-fg: #ffffff; --track-meta-fg: #ffffff; --track-num-fg: #ffffff; --track-playing-fg: #ffffff; }
+/* Checkboxes and radios are small square silver keys (EQ ON/AUTO): checked
+   is the key pressed in with its dark-green lamp lit (6.3:1 on the key).
+   Forced colours keep the native control. */
+html[data-theme="winamp-classic"] :is(.checkbox, .radio) { accent-color: #00e000; }
+/* A bare radio keeps core's 44px tap box, so only labelled ones are keys. */
+html[data-theme="winamp-classic"] :is(.checkbox, .check > .radio) {
+  appearance: none;
+  min-block-size: 0;
+  border: 1px solid;
+  border-color: #f0ffff #414f61 #414f61 #f0ffff;
+  border-radius: 0;
+  background: linear-gradient(180deg, #f0ffff 0 1px, #deeff1 1px 85%, #d2dfe7);
+  box-shadow: inset -1px -1px 0 #8e9cad;
+}
+html[data-theme="winamp-classic"] :is(.checkbox, .check > .radio):is(:checked, :indeterminate) {
+  border-color: #414f61 #f0ffff #f0ffff #414f61;
+  box-shadow: inset 1px 1px 0 #8e9cad;
+  background: linear-gradient(#006400, #006400) center / 50% 50% no-repeat, var(--key-pressed-bg);
+}
+html[data-theme="winamp-classic"] .checkbox:indeterminate:not(:checked) { background: linear-gradient(#006400, #006400) center / 60% 2px no-repeat, var(--key-pressed-bg); }
+@media (forced-colors: active) {
+  html[data-theme="winamp-classic"] :is(.checkbox, .radio) { appearance: auto; }
+}
+
+/* Text buttons are the silver hardware keys too (ADD/REM/SEL, PRESETS):
+   only ghost stays bare. */
+html[data-theme="winamp-classic"] :is(.btn-secondary, .btn-tertiary) {
+  --btn-bg: linear-gradient(180deg, #f0ffff 0 1px, #deeff1 1px 85%, #d2dfe7);
+  --btn-bg-hover: linear-gradient(180deg, #ffffff 0 1px, #eaf7f9 1px 85%, #dce8ee);
+  --btn-fg: #1b1b2b;
+}
+
+/* --- Layout ------------------------------------------------------------ *
+ * A skinned player window: compact beveled titlebar, tight content, and a
+ * status strip that reads like the playlist editor's footer. */
+html[data-theme="winamp-classic"] {
+  --app-padding: 0.25rem;
+  --app-gap: 0.25rem;
+  --app-bar-bg: linear-gradient(180deg, #484861, #2f2f4b);
+  --app-bar-rule: #1b1b2b;
+  --app-bar-height: 1.8rem;
+  /* Right padding clears the dotted grip, so the last action never sits
+     on it. */
+  --app-bar-pad-top: 0.35rem; --app-bar-pad-right: 1.7rem; --app-bar-pad-bottom: 0.35rem; --app-bar-pad-left: 0.5rem;
+  --app-main-bg: var(--surface);
+  --app-main-padding: 0.5rem;
+  --app-status-bg: linear-gradient(180deg, #32324f, #2f2f4b);
+  --app-status-fg: #c8ccd8;
+  --app-status-rule: #1b1b2b;
+  --app-status-pad-block: 0.35rem; --app-status-pad-inline: 0.5rem;
+}
+/* The window: a raised two-tone outer edge (#686883 lit top-left) with
+   the dark #1b1b2b inner frame every display sits in. */
+html[data-theme="winamp-classic"] .app-main {
+  border: 2px solid;
+  border-color: #686883 #0d0e14 #0d0e14 #686883;
+  box-shadow: inset 1px 1px 0 #1b1b2b, inset -1px -1px 0 #1b1b2b;
+}
+
+/* App-bar nav text: a pale chassis grey-blue, 5.5:1 on the bar's lighter
+   top stop. */
+html[data-theme="winamp-classic"] .app-bar {
+  --nav-item-fg: #c8ccd8;
+}
+
+/* Winamp's chrome carries texture, not just color: a dotted grip on the
+   titlebar (the drag handle every classic-skin window has at its edge),
+   static decoration under the bar gradient, never intercepting input. */
+html[data-theme="winamp-classic"] .app-bar {
+  background-image:
+    radial-gradient(circle, #9a9a9a 1.4px, transparent 1.5px),
+    radial-gradient(circle, #1b1b2b 1.4px, transparent 1.5px),
+    linear-gradient(180deg, #484861, #2f2f4b);
+  background-size: 6px 6px, 6px 6px, 100% 100%;
+  background-position: right 0.9rem top calc(50% - 3px), right 0.6rem top calc(50% - 3px), 0 0;
+  background-repeat: repeat-y, repeat-y, no-repeat;
+}
+
+/* Thin, LCD-segment-style icon strokes to match the tiny numeric readouts. */
+html[data-theme="winamp-classic"] { --icon-stroke-width: 1.5; }
+
+/* --- Conversation, file chips, bar chart (v4.1) --------------------------- *
+ * playlist-style messages (green on black, yours in white) and the spectrum analyser: segmented bars green to yellow to red over the full chart height. */
+html[data-theme="winamp-classic"] {
+  --message-bg: #000000;
+  --message-fg: #00e000;
+  --message-own-bg: #000000;
+  --message-own-fg: #ffffff;
+  --message-meta-fg: #a4ff30;
+  --message-border: #686883;
+  --message-radius: 0;
+  --bar-chart-bar: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='4'%3E%3Cpath fill-opacity='.55' d='M0 3h1v1H0z'/%3E%3C/svg%3E"), linear-gradient(0deg, #00b400, #a4ff30 55%, #ffe000 80%, #ff3000) left bottom / 100% var(--bar-chart-height, 8rem);
+  --bar-chart-bar-alt: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='4'%3E%3Cpath fill-opacity='.55' d='M0 3h1v1H0z'/%3E%3C/svg%3E"), linear-gradient(0deg, #c8c8c8, #ffffff) left bottom / 100% var(--bar-chart-height, 8rem);
+  --bar-chart-radius: 0;
+  --bar-chart-gap: 3px;
+}
+
+/* --- v5 layout (PLAN.md §2–§3) -------------------------------------------
+ * One small phone rule of its own (end of file): core's tiers stack bar, main and status on
+ * phones and tablets; the compact player chrome already fits a phone.
+
+ * XL gutters: the spectrum analyser, running along the foot of the desk
+   either side of the player window. Twelve-band bars in a dim, translucent
+   analyser green, so the page's own brushed 4px ribbing shows through as
+   LED segments (~1.3:1 on the backdrop, far less on average). Still: a real analyser dances, this one is paused. */
+html[data-theme="winamp-classic"] {
+  --app-gutter-art:
+    linear-gradient(90deg, rgba(0, 224, 0, 0.12) 0 10px, transparent 10px) 0px 100% / 168px 22% repeat-x,
+    linear-gradient(90deg, rgba(0, 224, 0, 0.12) 0 10px, transparent 10px) 14px 100% / 168px 34% repeat-x,
+    linear-gradient(90deg, rgba(0, 224, 0, 0.12) 0 10px, transparent 10px) 28px 100% / 168px 28% repeat-x,
+    linear-gradient(90deg, rgba(0, 224, 0, 0.12) 0 10px, transparent 10px) 42px 100% / 168px 16% repeat-x,
+    linear-gradient(90deg, rgba(0, 224, 0, 0.12) 0 10px, transparent 10px) 56px 100% / 168px 26% repeat-x,
+    linear-gradient(90deg, rgba(0, 224, 0, 0.12) 0 10px, transparent 10px) 70px 100% / 168px 38% repeat-x,
+    linear-gradient(90deg, rgba(0, 224, 0, 0.12) 0 10px, transparent 10px) 84px 100% / 168px 30% repeat-x,
+    linear-gradient(90deg, rgba(0, 224, 0, 0.12) 0 10px, transparent 10px) 98px 100% / 168px 20% repeat-x,
+    linear-gradient(90deg, rgba(0, 224, 0, 0.12) 0 10px, transparent 10px) 112px 100% / 168px 12% repeat-x,
+    linear-gradient(90deg, rgba(0, 224, 0, 0.12) 0 10px, transparent 10px) 126px 100% / 168px 24% repeat-x,
+    linear-gradient(90deg, rgba(0, 224, 0, 0.12) 0 10px, transparent 10px) 140px 100% / 168px 32% repeat-x,
+    linear-gradient(90deg, rgba(0, 224, 0, 0.12) 0 10px, transparent 10px) 154px 100% / 168px 18% repeat-x;
+}
+
+/* Caption buttons (v5): the base skin's three matching small square keys,
+   the same silver as every other key here. */
+html[data-theme="winamp-classic"] .modal-header > :is(.btn-min, .btn-max, .btn-close) {
+  --btn-close-bg: linear-gradient(180deg, #f0ffff 0 1px, #deeff1 1px 40%, #d2dfe7);
+  --btn-close-bg-hover: linear-gradient(180deg, #ffffff 0 1px, #eaf7f9 1px 40%, #dce8ee);
+  --btn-close-border: #414f61;
+  --btn-close-border-width: 1px;
+  --btn-close-radius: 0;
+  --btn-close-width: 1.2em;
+  --btn-close-height: 1.2em;
+  --btn-close-glyph-size: 1em;
+  --modal-header-close-fg: #1b1b2b;
+  --btn-close-fg-hover: #000;
+  box-shadow: inset -1px -1px 0 #8e9cad;
+}
+
+/* --- Contrast (a11y sweep) -------------------------------------------------
+ * The skin's colours are full-brightness LED greens and amber; a tint of
+ * them mixed into the mid-grey --surface came out mid-tone, and the pale
+ * text sank to ~3.2-4.2:1 on it. Tints here mix into the near-black --bg
+ * instead, so they read as dim LED glow behind the text. */
+html[data-theme="winamp-classic"] {
+  --mark-bg: color-mix(in srgb, var(--warning) 35%, var(--bg));
+  --comment-anchor-bg-active: color-mix(in srgb, var(--warning) 32%, var(--bg));
+  --mention-self-bg: color-mix(in srgb, var(--warning) 30%, var(--bg));
+  --btn-clear-bg-active: color-mix(in srgb, var(--accent) 28%, var(--bg));
+  /* Pads and waveform markers light up over the near-black too (was
+     #d9d9c8 on #327f44, 3.45:1; now 5.5:1 at worst). */
+  --pad-bg: var(--bg);
+  --waveform-bg: var(--bg);
+}
+html[data-theme="winamp-classic"] .avatar[data-color] { --avatar-bg: color-mix(in srgb, var(--user-color) 28%, var(--bg)); }
+html[data-theme="winamp-classic"] .kanban-labels .badge[data-series] { --badge-bg: color-mix(in srgb, var(--series) 24%, var(--bg)); }
+html[data-theme="winamp-classic"] .calendar-event { --calendar-event-bg: color-mix(in srgb, var(--_ev) 24%, var(--bg)); }
+
+/* --- Title-bar ridges (polish round 1) ------------------------------------
+ * The base skin's tell-tale: a tiny bold caps title centred between gold
+ * ridge lines (#ffefa6 highlight over #c7b070, sampled). Drawn as flex
+ * pseudo-items either side of the title, so the ridges stop at the text
+ * without a chip behind it; caption buttons move after the right ridge.
+ * On the app bar one ridge runs from the end of the nav to the actions. */
+html[data-theme="winamp-classic"] {
+  --ridge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='3'%3E%3Cpath fill='%23ffefa6' d='M0 0h4v1H0z'/%3E%3Cpath fill='%23c7b070' d='M0 1h4v1H0z'/%3E%3C/svg%3E");
+}
+html[data-theme="winamp-classic"] .modal-header::before,
+html[data-theme="winamp-classic"] .modal-header::after,
+html[data-theme="winamp-classic"] .panel-header::before,
+html[data-theme="winamp-classic"] .panel-header::after,
+html[data-theme="winamp-classic"] .app-bar::after {
+  content: "";
+  flex: 1 1 0;
+  min-inline-size: 0.5rem;
+  block-size: 8px;
+  background-image: var(--ridge);
+  pointer-events: none;
+}
+html[data-theme="winamp-classic"] .app-bar::after { min-inline-size: 0; }
+/* A strip keeps a one-line title between real ridge runs. */
+html[data-theme="winamp-classic"] .modal-header { white-space: nowrap; }
+html[data-theme="winamp-classic"] .modal-header::before,
+html[data-theme="winamp-classic"] .modal-header::after { min-inline-size: 1rem; }
+html[data-theme="winamp-classic"] .app-bar > .push { order: 1; }
+html[data-theme="winamp-classic"] .modal-header > .icon { order: -1; }
+html[data-theme="winamp-classic"] .modal-header > :is(.btn-min, .btn-max, .btn-close) { order: 1; }
+html[data-theme="winamp-classic"] .modal-header > .window-title { flex: 0 1 auto; }
+/* Panel headers: title between the two runs, any badge or action after
+   the right run, like the strip's close box. */
+html[data-theme="winamp-classic"] .panel-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2xs) var(--space-xs);
+}
+html[data-theme="winamp-classic"] .panel-header > :not(:first-child) { order: 1; }
+html[data-theme="winamp-classic"] .modal-header {
+  font-size: 0.72em;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* Tiny bold caps for the chassis labels: brand, bar nav, tabs and panel
+   titles. Running text stays mixed case. */
+html[data-theme="winamp-classic"] :is(.nav-brand, .app-bar .nav-item, .app-bar [role="menuitem"], .tab, .panel-header) {
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+html[data-theme="winamp-classic"] .tab { font-size: 0.85em; }
+html[data-theme="winamp-classic"] :is(.app-bar .nav-item, .app-bar .menubar > li > [role="menuitem"]) { font-size: 0.78em; letter-spacing: 0.1em; }
+/* Strip legends are the skin's tiny tracked caps (10px at the 14px body). */
+html[data-theme="winamp-classic"] .panel-header { font-size: max(0.72em, 0.75rem); letter-spacing: 0.12em; }
+/* Inside a window the strip is a property sheet's (Winamp's own
+   Preferences are native dialogs): bold mixed case, no tracking, so a
+   fixed-height dialog's tabs keep one row and its footer stays in view. */
+html[data-theme="winamp-classic"] .modal .tab { text-transform: none; letter-spacing: 0; padding-inline: 0.35rem; }
+
+/* Icon buttons are square silver keys like the transport row, not rings.
+   Coloured variants and the clear (avatar) button keep their own fill. */
+html[data-theme="winamp-classic"] .btn-icon:not(.is-clear, .btn-primary, .btn-danger, .btn-success, .btn-go) {
+  --btn-bg: linear-gradient(180deg, #f0ffff 0 1px, #deeff1 1px 85%, #d2dfe7);
+  --btn-fg: #1b1b2b;
+}
+
+/* Signature-pattern demo (navigation-patterns): the current page selects
+   like the playlist, since the page paints --accent-text on an --accent
+   fill (cream on gold, 1.83:1). The page's rule is unlayered and this
+   bundle sits in @layer ui, so only !important reaches it. */
+html[data-theme="winamp-classic"] .pattern-nav a[aria-current="page"] { background: #0000ff !important; color: #ffffff !important; }
+
+/* Small type keeps the 24px floor and the 4px text inset: a linked brand,
+   a narrow cell input, and table cells whose em padding shrank. */
+html[data-theme="winamp-classic"] a.nav-brand { display: inline-flex; align-items: center; min-block-size: 24px; }
+html[data-theme="winamp-classic"] .input { min-inline-size: var(--tap-min); }
+/* A one-glyph key (a ‹ › pager pair in a squeezed toolbar) keeps the tap floor. */
+html[data-theme="winamp-classic"] .btn { min-inline-size: var(--tap-min); }
+html[data-theme="winamp-classic"] .table td > .field-error { padding-block-end: max(var(--space-2xs), 5px); }
+html[data-theme="winamp-classic"] .table :is(th, td) {
+  padding: max(calc(0.5em * var(--density)), 6px) max(calc(0.75em * var(--density)), 8px);
+}
+
+/* Phone: the bar wraps, so the ridge run would take a row of its own;
+   drop it, tighten the nav and close the row gaps (the 44px items carry
+   their own padding) so the player chrome stays compact. The brand keeps
+   its full name, taking its own row when the nav will not fit beside it. */
+@media (max-width: 480px) {
+  html[data-theme="winamp-classic"] .app-bar::after { display: none; }
+  /* The demo pages' unlayered .demo-topbar gap outranks this layered
+     bundle, so only !important reaches it (as for .pattern-nav above). */
+  html[data-theme="winamp-classic"] .app-bar { row-gap: 0 !important; }
+  html[data-theme="winamp-classic"] .app-bar > .nav-brand { flex: 1 0 auto; }
+  html[data-theme="winamp-classic"] :is(.app-bar .nav-item, .app-bar .menubar > li > :is([role="menuitem"], button)) { padding-inline: max(0.3em, 5px); min-inline-size: var(--tap-min, 44px); justify-content: center; text-align: center; }
+  /* No keyboard shortcut hint on a phone; the actions and avatar then
+     share one row. */
+  html[data-theme="winamp-classic"] .app-bar .btn > kbd { display: none; }
+  html[data-theme="winamp-classic"] .app-bar > .cluster { gap: 0.25rem; }
+}
+/* Stacked (phone) rows: a selected card is a #0000ff bar down its edge on
+   a deep-blue ground (green 12.7:1), not a full block of playlist blue,
+   and the cell labels keep a 0.75rem floor. */
+@media (max-width: 480px) {
+  html[data-theme="winamp-classic"] .table.is-stacked > * > tr:is(.is-selected, [aria-selected="true"]) { --row-selected-bg: #00006a; border-inline-start: 4px solid #0000ff; }
+}
+/* Stacked cell labels: one face and size whatever the cell's own (a .mono
+   cell would otherwise lend them the readout face). Core stacks on a
+   container query, so this is not inside the media block. */
+html[data-theme="winamp-classic"] .table.is-stacked > * > tr > [data-label]::before { font-family: var(--font); font-size: 0.75rem; }
+
+/* --- Polish round 3 ---------------------------------------------------- */
+/* Tabs are a native property sheet (Winamp's Preferences): each tab a 1px
+   bevelled box, the selected one raised 2px onto the page with no foot, no
+   underline. */
+html[data-theme="winamp-classic"] {
+  --tab-bg-active: var(--surface);
+  --tab-fg-active: var(--text);
+}
+html[data-theme="winamp-classic"] .tabs:not([aria-orientation="vertical"]) { gap: 2px; }
+/* Unselected tabs start 2px lower; the row stretches them, so their foot
+   still meets the rule and the selected tab stands 2px taller. */
+html[data-theme="winamp-classic"] .tabs:not([aria-orientation="vertical"]) > .tab {
+  border-color: #686883 #1b1b2b transparent #686883;
+  border-bottom-width: 0;
+  margin-block-start: 2px;
+}
+html[data-theme="winamp-classic"] .tabs:not([aria-orientation="vertical"]) > .tab.is-active {
+  border-color: #686883 #1b1b2b var(--surface) #686883;
+  border-bottom: 1px solid var(--surface);
+  margin-block: 0 -1px;
+}
+@media (max-width: 480px) {
+  html[data-theme="winamp-classic"] .tabs:not([aria-orientation="vertical"]) > .tab { letter-spacing: 0.02em; padding-inline: 0.5em; }
+}
+
+/* Meters are the analyser's LED stacks: the fill cut into 2px segments
+   with 1px gaps, the green-yellow-red stops kept. The mask is a tiny tiled
+   SVG (as the ribs), not a repeating gradient, to stay in the frame budget. */
+html[data-theme="winamp-classic"] .meter:not(.is-segmented) > .meter-fill {
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='3' height='1'%3E%3Cpath d='M0 0h2v1H0z'/%3E%3C/svg%3E") 0 0 / 3px 100%;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='3' height='1'%3E%3Cpath d='M0 0h2v1H0z'/%3E%3C/svg%3E") 0 0 / 3px 100%;
+}
+html[data-theme="winamp-classic"] .meter-v:not(.is-segmented) > .meter-fill {
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='3'%3E%3Cpath d='M0 1h1v2H0z'/%3E%3C/svg%3E") left bottom / 100% 3px;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='3'%3E%3Cpath d='M0 1h1v2H0z'/%3E%3C/svg%3E") left bottom / 100% 3px;
+}
+
+/* Carousel dots and arrows: square, like every control in the skin (core
+   rounds them with a literal 999px, no token). Arrows are silver keys. */
+html[data-theme="winamp-classic"] .carousel-nav > a { border-radius: 0; }
+html[data-theme="winamp-classic"] .carousel-nav > :is(.carousel-prev, .carousel-next) { border: 1px solid; border-color: #f0ffff #414f61 #414f61 #f0ffff; }
+@supports selector(::scroll-marker) and selector(::scroll-button(*)) {
+  html[data-theme="winamp-classic"] .carousel > .carousel-slide::scroll-marker { border-radius: 0; }
+  html[data-theme="winamp-classic"] .carousel::scroll-button(*) {
+    border-radius: 0;
+    border: 1px solid;
+    border-color: #f0ffff #414f61 #414f61 #f0ffff;
+    box-shadow: inset -1px -1px 0 #8e9cad;
+  }
+}

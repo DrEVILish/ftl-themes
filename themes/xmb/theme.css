@@ -1,0 +1,592 @@
+/* ftl-themes: XMB
+ * Theme-Name: XMB (Cross Media Bar)
+ * Navigation-Patterns: cross-media-bar
+ * Description: The PlayStation 3 / PSP dashboard — a deep-blue wave gradient, thin glowing selection bars, and translucent panels floating over it.
+ *
+ * Named for the actual UI, not the console: this is the Cross Media Bar
+ * itself (Sony's own term), the horizontal row of category icons with a
+ * vertical column of sub-items dropping from the selected one, forming
+ * the "cross" the name describes.
+ */
+
+/* The PS3 face (SCE Rodin) isn't free. M PLUS 1p (OFL, assets/fonts/NOTICE.md)
+   is a Japanese gothic of the same round, open, wide construction as Rodin's
+   Latin; Titillium Web stays as the next fallback. The metric overrides give
+   both a system-sans 1.18em content box with the caps still centred, so
+   small buttons are not crowded. */
+@font-face {
+  font-family: "XMB M PLUS";
+  src: url("assets/fonts/MPLUS1p-Light.woff2") format("woff2");
+  font-weight: 300;
+  font-display: swap;
+  ascent-override: 95%;
+  descent-override: 23%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "XMB M PLUS";
+  src: url("assets/fonts/MPLUS1p-Regular.woff2") format("woff2");
+  font-weight: 400 500;
+  font-display: swap;
+  ascent-override: 95%;
+  descent-override: 23%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "XMB M PLUS";
+  src: url("assets/fonts/MPLUS1p-Bold.woff2") format("woff2");
+  font-weight: 600 800;
+  font-display: swap;
+  ascent-override: 95%;
+  descent-override: 23%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "XMB Titillium";
+  src: url("assets/fonts/TitilliumWeb-Regular.woff2") format("woff2");
+  font-weight: 300 500;
+  font-display: swap;
+  ascent-override: 92%;
+  descent-override: 26%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "XMB Titillium";
+  src: url("assets/fonts/TitilliumWeb-Bold.woff2") format("woff2");
+  font-weight: 600 800;
+  font-display: swap;
+  ascent-override: 92%;
+  descent-override: 26%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "XMB Mono";
+  src: url("assets/fonts/ShareTechMono-Regular.woff2") format("woff2");
+  font-display: swap;
+}
+
+html[data-theme="xmb"] {
+  --motion-leave: iris;
+  color-scheme: dark;
+  /* Royal blue, sampled from the RetroArch capture (#0056b9 upper left,
+     #012e89 lower middle). */
+  --bg: #0050b0;
+  /* Glass tinted the wave's own deep blue, not white: a white tint over the
+     blue reads grey, and the deep tint keeps --muted above AA on top of the
+     brighter parts of the wave. */
+  --surface: rgba(0, 22, 80, 0.26);
+  --surface-2: rgba(110, 180, 255, 0.1);
+  --border: rgba(255, 255, 255, 0.28);
+  --hairline: rgba(255, 255, 255, 0.16);
+  --text: #f2f7ff;
+  /* Muted carries labels and table headers, so it meets AA (4.5:1) on --bg and on the glass. */
+  --muted: #dbe6f7;
+  --accent: #7ec8ff;
+  --accent-2: #bfe4ff;
+  --danger: #ff9e9e;
+  /* Near-monochrome like the reference: a pale mint, not a neon green. */
+  --success: #8fe8c0;
+  --warning: #ffd76b;
+  --on-accent: #04162e;
+  --on-danger: #2c0303;
+  --on-success: #032111;
+  /* A base radius of 999px made every surface that falls back to it — the
+     alert banner, the select/dropdown, the log panel, the code block —
+     a stadium/pill shape rather than the modestly rounded rectangle real
+     XMB info panels used. Pills stay 999px only where they're actually
+     right: buttons, nav items and badges get their own explicit
+     --*-radius overrides below (and .badge already defaults to
+     999px in core, independent of this token), while every other
+     surface now gets a soft, generously-rounded rectangle instead of a
+     stadium. */
+  --radius: 0.85rem;
+  --font: "FOT-Rodin Pro", "Rodin", "XMB M PLUS", "XMB Titillium", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  /* Logs and code: Share Tech Mono (shipped, OFL) is a narrow, light-stroked
+     mono; the system fallback on Linux is a wide, dark DejaVu that read bold
+     beside thin Titillium. Inline numerals (.mono) use the sans, below. */
+  --font-mono: "XMB Mono", Consolas, monospace;
+  --flare: #bfe4ff;
+
+  /* The selection glow: a thin, bright, pill-shaped highlight bar, never a
+     filled block — real XMB items float on the wave with only a soft glow
+     marking the current one. */
+  --btn-bg: rgba(255, 255, 255, 0.06);
+  --btn-fg: var(--text);
+  --btn-border: rgba(255, 255, 255, 0.3);
+  --btn-shadow: none;
+  --btn-shadow-hover: 0 0 10px rgba(126, 200, 255, 0.65);
+  --btn-weight: 300;
+  /* Buttons stay pill-shaped even though the base radius no longer is —
+     this is one of the surfaces where 999px is actually right. */
+  --btn-radius: 999px;
+  --focus: var(--accent);
+  --focus-ring: 0 0 0 3px rgba(126, 200, 255, 0.4);
+  --input-bg: rgba(0, 20, 70, 0.3);
+  --input-border: rgba(255, 255, 255, 0.3);
+  /* XMB content floats on the wave with no box edges: panels are smoked
+     glass with a faint hairline and a top highlight, the way the bar is,
+     not an outlined, drop-shadowed card. */
+  --panel-border: transparent;
+  --panel-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  --panel-radius: 0.9rem;
+  /* Overlays are the one exception to "nothing is a filled block". A PS3
+     system dialog (references/xmb/modalDialog*.jpg) dims the XMB nearly
+     to black and sits on it as a dark smoked-glass box with thin white
+     rules. At the old 8%-white --surface the page behind showed through,
+     and on the demo pages the inline copy of the same dialog was
+     readable *through* the open one. These are near-opaque, so whatever
+     is behind can't compete with the text. */
+  --modal-bg: rgba(14, 28, 58, 0.94);
+  --modal-border: rgba(255, 255, 255, 0.4);
+  --modal-shadow: 0 18px 60px rgba(0, 0, 0, 0.7), 0 0 24px rgba(126, 200, 255, 0.12);
+  /* The PS3 dialog is a dark band between thin white rules, not a titled
+     box: no header slab, near-square corners. */
+  --modal-header-bg: transparent;
+  --modal-radius: 0.25rem;
+  --toast-bg: rgba(8, 18, 40, 0.94);
+  --tooltip-bg: rgba(8, 18, 40, 0.96);
+  --table-head-bg: rgba(255, 255, 255, 0.06);
+  --table-head-transform: none;
+  --row-selected-bg: rgba(255, 255, 255, 0.14);
+  /* No side stripe: the current XMB sub-item is marked by light alone. */
+  --row-active-marker: none;
+  --row-active-bg: rgba(255, 255, 255, 0.1);
+  --list-active-marker: 0 0 8px rgba(191, 228, 255, 0.35);
+  --nav-rail-marker: transparent;
+  --tree-selected-marker: none;
+  /* The pricing band and its cards are glass like every other panel. */
+  --band-tint-bg: rgba(0, 22, 80, 0.18);
+  --nav-bg: transparent;
+  /* A selected nav item is lit, never filled (see the glow rules below). */
+  --nav-item-bg-active: rgba(255, 255, 255, 0.09);
+  --nav-item-fg-active: #ffffff;
+  --nav-item-radius: 999px;
+  /* The PS3 Options column (modalDialog-optionsMenu.jpg): a dark, near-
+     neutral, slightly see-through strip with a soft vertical fall, not a
+     flat navy card. */
+  --dropdown-bg: linear-gradient(180deg, rgba(20, 28, 48, 0.9), rgba(8, 12, 28, 0.94));
+  /* No blur: the overlay is already 82% opaque, and the blur cost frames. */
+  --overlay-bg: rgba(0, 4, 20, 0.82);
+  --overlay-blur: none;
+  --indicator-fg: var(--accent);
+  --indicator-track: rgba(255, 255, 255, 0.15);
+  /* The slider track is drawn by its fill alone (core keeps the border
+     transparent for the tap target): a light bar with a white, glowing knob. */
+  --slider-bg: rgba(255, 255, 255, 0.55);
+  --slider-thumb-bg: #ffffff;
+  --slider-thumb-shadow: 0 0 8px rgba(191, 228, 255, 0.85);
+  /* Numerals (KPIs, timecodes) share the thin sans, as the PS3 clock does. */
+  --readout-font: var(--font);
+  --readout-weight: 300;
+
+  /* Selection is a glow, not a fill: every "current item" state is a pale
+     glass lift with white text; the glow itself is added below. Solid
+     accent stays on .btn-primary only. */
+  --segmented-item-bg-active: rgba(255, 255, 255, 0.2);
+  --segmented-item-fg-active: #ffffff;
+  --pagination-item-bg-active: rgba(255, 255, 255, 0.2);
+  --pagination-item-fg-active: #ffffff;
+  --dropdown-item-bg-hover: rgba(255, 255, 255, 0.18);
+  --dropdown-item-fg-hover: #ffffff;
+  --listbox-option-bg-active: rgba(255, 255, 255, 0.2);
+  --listbox-option-fg-active: #ffffff;
+  --calendar-selected-bg: rgba(255, 255, 255, 0.24);
+  --calendar-selected-fg: #ffffff;
+  --badge-bg-active: rgba(255, 255, 255, 0.22);
+  --badge-fg-active: #ffffff;
+  --toggle-btn-bg-on: rgba(255, 255, 255, 0.2);
+  --toggle-btn-fg-on: #ffffff;
+  --toggle-btn-border-on: rgba(255, 255, 255, 0.6);
+  --desktop-icon-label-bg-selected: rgba(255, 255, 255, 0.14);
+  --desktop-icon-label-radius: 0.4rem;
+  /* M PLUS 1p is wide: a roomier cell keeps "Neighborhood" on one line. */
+  --desktop-icon-cell: 6.5rem;
+  --desktop-icon-label-fg-selected: #ffffff;
+  /* Keys read --muted by default; on a console's grey key that sank to 4.47:1. */
+  --key-fg: var(--text);
+  /* Rails and toolbars float on the wave instead of sitting as slabs. */
+  --nav-rail-bg: transparent;
+  --nav-rail-rule: var(--hairline);
+  --toolbar-bg: transparent;
+}
+
+html[data-theme="xmb"] :is(.segmented-item.is-active, .pagination-item.is-active,
+  .listbox [role="option"].is-active, .calendar-day:is([aria-pressed="true"], [aria-selected="true"]),
+  .badge-button.is-active, .toggle-btn:has(input:checked)) {
+  box-shadow: 0 0 10px rgba(191, 228, 255, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+}
+/* Focus is white, not a coloured fill: the primary action is a bright
+   white glass lift (modalDialog.jpg's focused "Yes"), and danger is said by
+   its text and edge, not a salmon block. */
+html[data-theme="xmb"] .btn-primary {
+  --btn-bg: rgba(255, 255, 255, 0.88);
+  --btn-border: #ffffff;
+  --btn-fg: #04162e;
+}
+html[data-theme="xmb"] .toggle-btn.is-danger {
+  --toggle-btn-bg-on: rgba(255, 158, 158, 0.14);
+  --toggle-btn-fg-on: var(--danger);
+  --toggle-btn-border-on: var(--danger);
+}
+html[data-theme="xmb"] .toggle-btn.is-danger:has(input:checked) {
+  box-shadow: 0 0 10px rgba(255, 158, 158, 0.5), inset 0 0 0 1px rgba(255, 158, 158, 0.45);
+}
+html[data-theme="xmb"] .btn-danger {
+  --btn-bg: rgba(0, 22, 80, 0.3);
+  --btn-fg: var(--danger);
+  --btn-border: var(--danger);
+}
+html[data-theme="xmb"] .btn-success {
+  --btn-bg: rgba(0, 22, 80, 0.3);
+  --btn-fg: var(--success);
+  --btn-border: var(--success);
+  --btn-shadow-hover: 0 0 10px rgba(143, 232, 192, 0.6);
+}
+/* A disabled button sinks back into the glass instead of reading as a lit pill. */
+html[data-theme="xmb"] .btn:is(:disabled, [aria-disabled="true"]) {
+  --btn-bg: rgba(255, 255, 255, 0.04);
+  --btn-border: rgba(255, 255, 255, 0.18);
+  --btn-fg: var(--muted);
+  --btn-shadow-hover: none;
+  opacity: 0.7;
+}
+/* A selected desktop icon's label is a pale glass lift with a blue-white
+   glow, as the README says, not a flat block. */
+html[data-theme="xmb"] .desktop-icon:has(input:checked) > label > span { box-shadow: 0 0 10px rgba(126, 200, 255, 0.6); }
+/* Core pads a vertical slider with padding-inline, which in its vertical
+   writing mode is top/bottom, so the whole 24px box would fill; draw the
+   track as a thin centred line instead. */
+html[data-theme="xmb"] .slider.is-vertical {
+  --slider-bg: linear-gradient(90deg, transparent calc(50% - 0.15rem), rgba(255, 255, 255, 0.55) 0 calc(50% + 0.15rem), transparent 0);
+}
+html[data-theme="xmb"] fieldset.field {
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+}
+html[data-theme="xmb"] :is(.toolbar, .nav-rail) { border-radius: var(--panel-radius); }
+/* Nothing in the XMB is a hard rectangle: a joined field rounds its outer
+   ends (core leaves .input-addon square), and boxed wrappers (the scroll
+   and table demos, the scrollspy bar, a tinted band) round and clip. */
+html[data-theme="xmb"] .input-group > .input-addon:first-child { border-start-start-radius: var(--radius); border-end-start-radius: var(--radius); }
+html[data-theme="xmb"] .input-group > .input-addon:last-child { border-start-end-radius: var(--radius); border-end-end-radius: var(--radius); }
+html[data-theme="xmb"] :is(.band.is-tinted, .scrollspy-nav) { border-radius: var(--radius); }
+/* Inline-bordered wrappers (a scroller keeps its own inline overflow). */
+html[data-theme="xmb"] [style*="border:1px solid var(--border)"] { border-radius: var(--radius); overflow: clip; }
+html[data-theme="xmb"] { --scrollspy-nav-rule: transparent; }
+/* The diverging scale's positive end is a mid blue, not the pale accent:
+   a label on a full-strength cell stays legible. */
+html[data-theme="xmb"] { --chart-div-pos: #2a7de0; }
+/* Desktop windows overlap: each is near-opaque smoked glass, like the
+   system dialog, so the window behind can't show through its text. */
+html[data-theme="xmb"] .desktop-window { --modal-bg: rgb(12, 30, 72); }
+
+/* The wave: royal blue lit from the top right and falling to navy at the
+   bottom left (sampled from xmb-retroarch-main-menu.jpg), with the
+   ribbon sweeping across the middle of the screen as three faint,
+   overlapping sheets that taper to almost nothing at the ends, edged by
+   thin 1px strands. The sheets stay under 8% white so muted text that
+   sits straight on them keeps AA. The sparkles are their own layer so
+   phones can drop them. */
+html[data-theme="xmb"] {
+  --xmb-wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='600' viewBox='0 0 1200 600' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='r'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='.02'/%3E%3Cstop offset='.55' stop-color='%23fff' stop-opacity='.05'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='.14'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 318C200 268 400 262 600 300S1000 372 1200 318L1200 336C1000 410 800 372 600 352S220 318 0 330Z' fill='%23fff' fill-opacity='.075'/%3E%3Cpath d='M0 346C250 300 430 300 620 338S980 400 1200 352L1200 362C980 422 790 392 620 370S250 340 0 352Z' fill='%23fff' fill-opacity='.045'/%3E%3Cpath d='M0 338C300 312 600 332 850 360S1100 334 1200 312L1200 360C1050 404 900 382 720 372S300 344 0 342Z' fill='url(%23r)'/%3E%3Cg fill='none' stroke='%23fff'%3E%3Cpath d='M0 318C200 268 400 262 600 300S1000 372 1200 318' stroke-opacity='.14' stroke-width='1.2'/%3E%3Cpath d='M0 360C260 318 460 324 660 356S1000 410 1200 368' stroke-opacity='.12' stroke-width='1'/%3E%3Cpath d='M0 300C300 278 620 300 860 334S1100 316 1200 296' stroke-opacity='.08' stroke-width='1'/%3E%3C/g%3E%3C/svg%3E");
+  --xmb-sparkle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='600' viewBox='0 0 1200 600' preserveAspectRatio='none'%3E%3Cg fill='%23fff' fill-opacity='.5'%3E%3Ccircle cx='140' cy='282' r='1.3'/%3E%3Ccircle cx='365' cy='262' r='1'/%3E%3Ccircle cx='520' cy='284' r='1.4'/%3E%3Ccircle cx='760' cy='330' r='1'/%3E%3Ccircle cx='905' cy='352' r='1.3'/%3E%3Ccircle cx='1080' cy='336' r='1'/%3E%3C/g%3E%3C/svg%3E");
+  background:
+    var(--xmb-sparkle) 0 32vh / 100% 46vh no-repeat,
+    var(--xmb-wave) 0 32vh / 100% 46vh no-repeat,
+    radial-gradient(ellipse 60% 40% at 100% 0%, rgba(3, 152, 246, 0.6), transparent 80%) 0 0 / 100% 100vh no-repeat,
+    linear-gradient(215deg, #0162c6 0, #0058bc 300px, #013f9f 70%, #021a6a 100%);
+  /* The highlight and the ribbon are sized to the first screen, not the
+     document, so a long scrolled page keeps them where the eye starts
+     (centred on the screen's middle, as in the captures) rather than
+     stretched down its whole length. */
+}
+
+html[data-theme="xmb"] body { font-weight: 300; }
+
+html[data-theme="xmb"] h1,
+html[data-theme="xmb"] h2,
+html[data-theme="xmb"] h3 {
+  font-weight: 300;
+  letter-spacing: 0.01em;
+}
+/* The thin voice holds for titles and numerals too: no bold cut on
+   headers, the brand, list titles or KPI values. */
+html[data-theme="xmb"] :is(h4, h5, h6, .panel-header, .card-title, .modal-header, .nav-brand, .list-item-title) { font-weight: 400; }
+html[data-theme="xmb"] .stat-value { font-family: var(--font); font-weight: 300; }
+html[data-theme="xmb"] .price { font-weight: 300; }
+
+/* Icons enlarge and glow on the active state — the one unmistakable XMB
+   interaction, applied here to the icon-button variant. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-theme="xmb"] .btn-icon:hover,
+  html[data-theme="xmb"] .btn-icon:focus-visible {
+    transform: scale(1.15);
+    transition: transform 0.15s ease;
+  }
+}
+
+/* --- Layout ------------------------------------------------------------ *
+ * The cross: a horizontal category row (the app-bar) with content dropping
+ * straight down from the selected item, no side rail, translucent over
+ * the wave. */
+html[data-theme="xmb"] {
+  --app-padding: 1rem;
+  --app-bg: transparent;
+  --app-bar-bg: transparent;
+  --app-bar-fg: var(--text);
+  --app-bar-rule-width: 0;
+  --app-bar-height: 3.5rem;
+  --app-main-padding: 1.5rem;
+  --app-status-bg: transparent;
+  --app-status-fg: var(--muted);
+  --app-status-rule: rgba(255, 255, 255, 0.12);
+}
+html[data-theme="xmb"] .app-bar {
+  justify-content: center;
+  --nav-brand-fg: var(--accent-2);
+  --nav-item-fg: #a9c2e6;
+  --nav-item-fg-active: #ffffff;
+}
+html[data-theme="xmb"] .nav {
+  /* `safe`: when the row scrolls (touch tiers), start at the first item
+     instead of centring it out of reach off the left edge. */
+  justify-content: safe center;
+  gap: 1.75rem;
+}
+/* The category row sits in the middle of the bar. The demo headers push
+   their tools right with an auto-margin spacer (`.push`, an inline
+   margin-left:auto span, `.demo-topbar-spacer`), which would pin the row
+   flush left; the theme gives that free space to the row's own margins
+   instead, so it centres between the brand and the tools. */
+html[data-theme="xmb"] .app-bar > :is(.push, .demo-topbar-spacer, [style*="margin-left:auto"], [style*="margin-left: auto"]) {
+  margin-inline-start: 0;
+  flex-grow: 0;
+}
+html[data-theme="xmb"] .app-bar > :is(nav, .nav, .demo-nav) { margin-inline: auto; }
+html[data-theme="xmb"] .app-bar :is(.nav-item, [role="menubar"] > li > [role="menuitem"]) {
+  font-size: 0.95rem;
+  font-weight: 300;
+  letter-spacing: 0.02em;
+}
+/* The selected category is the lit one, as the XMB's selected icon is twice
+   the size of its neighbours: larger, white, with a white halo. */
+html[data-theme="xmb"] .app-bar :is(.nav-item:is(.is-active, [aria-current="page"]), [role="menubar"] > li > [role="menuitem"].is-active) {
+  color: #ffffff;
+  font-size: 1.35rem;
+  text-shadow: 0 0 10px #ffffff;
+  font-weight: 400;
+}
+/* The cross's vertical arm: a short line of light falls from the selected
+   category toward the content beneath it. */
+html[data-theme="xmb"] .app-bar :is(.nav-item:is(.is-active, [aria-current="page"]):not(.has-badge), [role="menubar"] > li:has(> [role="menuitem"].is-active))::after {
+  content: "";
+  position: absolute;
+  inset-block-start: calc(100% + 0.15rem);
+  inset-inline-start: 50%;
+  inline-size: 2px;
+  margin-inline-start: -1px;
+  block-size: 2.5rem;
+  background: linear-gradient(#ffffff, rgba(191, 228, 255, 0));
+  box-shadow: 0 0 8px #ffffff;
+  pointer-events: none;
+}
+html[data-theme="xmb"] .app-bar .nav-item:is(.is-active, [aria-current="page"]) { position: relative; }
+/* Where a category carries an icon, it stacks over its label: icons over
+   words, as the cross shows them. */
+html[data-theme="xmb"] .app-bar .nav-item:has(> .icon) { flex-direction: column; gap: 0.15em; }
+html[data-theme="xmb"] .app-bar .nav-item > .icon { inline-size: 1.6em; block-size: 1.6em; }
+/* Text-only categories still read as the icon row: each label sits under a
+   small glass rounded-square tile, and the selected one under a larger
+   white tile (xmb-retroarch-main-menu.jpg). Wide screens only; touch tiers
+   keep the bar compact. */
+@media (min-width: 901px) {
+  html[data-theme="xmb"] .app-bar :is(.nav-item, [role="menubar"] > li > [role="menuitem"]):not(:has(> .icon)) {
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+  html[data-theme="xmb"] .app-bar :is(.nav-item, [role="menubar"] > li > [role="menuitem"]):not(:has(> .icon))::before {
+    content: "";
+    inline-size: 1.05rem;
+    block-size: 1.05rem;
+    border-radius: 0.3rem;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.2));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  }
+  html[data-theme="xmb"] .app-bar :is(.nav-item:is(.is-active, [aria-current="page"]), [role="menubar"] > li > [role="menuitem"].is-active):not(:has(> .icon))::before {
+    inline-size: 1.85rem;
+    block-size: 1.85rem;
+    border-radius: 0.5rem;
+    background: linear-gradient(180deg, #ffffff 60%, #dfe9f7);
+    box-shadow: 0 0 12px rgba(255, 255, 255, 0.6);
+  }
+}
+/* The selected category's icon sits on a white rounded tile, as RetroArch's
+   selected icon does; elsewhere (rails) the tile is drawn round the icon
+   with a spread shadow so the row keeps its height. */
+html[data-theme="xmb"] :is(.nav-item:is(.is-active, [aria-current="page"]), nav .list-item.is-active) > .icon:first-of-type {
+  background: #ffffff;
+  color: #0a3b8f;
+  border-radius: 0.3em;
+  box-shadow: 0 0 0 0.2em #ffffff, 0 0 10px rgba(255, 255, 255, 0.6);
+}
+html[data-theme="xmb"] .app-bar .nav-item:is(.is-active, [aria-current="page"]) > .icon {
+  inline-size: 2.6em;
+  block-size: 2.6em;
+  padding: 0.45em;
+  border-radius: 0.6em;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.6);
+}
+/* Outside the category row a selected sub-item (a rail item or a row of a
+   navigation list) is lit one way everywhere: white text with a halo, a
+   faint glass lift and a soft glow, no hard edge, its icon on the white tile. */
+html[data-theme="xmb"] .nav-item:is(.is-active, [aria-current="page"]) { text-shadow: 0 0 8px rgba(255, 255, 255, 0.8); }
+html[data-theme="xmb"] .app-bar { --nav-item-bg-active: transparent; }
+html[data-theme="xmb"] .nav-item:is(.is-active, [aria-current="page"]):not(.app-bar *) { box-shadow: var(--list-active-marker); }
+html[data-theme="xmb"] nav .list-item.is-active { text-shadow: 0 0 8px rgba(255, 255, 255, 0.8); border-radius: 999px; }
+@media (hover: hover) {
+  html[data-theme="xmb"] .nav-item:hover { text-shadow: 0 0 8px rgba(255, 255, 255, 0.6); }
+}
+/* A smoked-glass capsule: the bar sits on the brightest part of the wave,
+   so a deep tint (not a blur, which cost frames for nothing behind it)
+   keeps its labels legible. */
+html[data-theme="xmb"] .app-bar {
+  background: linear-gradient(180deg, rgba(0, 24, 84, 0.42), rgba(0, 24, 84, 0.28));
+  border-radius: 999px;
+  margin: 0.5rem 1rem 0;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+/* XMB labels are sentence case: no tracked capitals on KPI labels or
+   field-group titles. */
+html[data-theme="xmb"] :is(.stat-label, .field-group-title) { text-transform: none; letter-spacing: 0.01em; }
+/* Small labels (under 0.8rem) take the regular weight: the light cut is too
+   thin at that size over the bright part of the wave. */
+html[data-theme="xmb"] :is(.stat-label, .table th, .label, .field-hint, small) { font-weight: 400; }
+
+/* An unchecked box is blue glass, not the browser's grey square; the
+   checked state stays native (accent-color). */
+html[data-theme="xmb"] input.checkbox[type="checkbox"]:not(:checked, :indeterminate) {
+  appearance: none;
+  background: rgba(0, 22, 80, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 0.2em;
+}
+
+/* Inline numerals (order numbers, totals, timecodes) keep the thin sans
+   with tabular figures, as the PS3 clock does; only logs and code are mono. */
+html[data-theme="xmb"] .mono { font-family: var(--font); }
+
+/* A navigation list is the XMB's vertical sub-column: no box, no rules,
+   larger rows, the current one lit by its glow. */
+/* The selected row is a soft, evenly rounded halo, not a tab. */
+html[data-theme="xmb"] .list { --row-selected-bg: rgba(255, 255, 255, 0.09); }
+html[data-theme="xmb"] .list-item.is-active { border-radius: var(--radius); }
+html[data-theme="xmb"] nav .list {
+  --list-bg: transparent;
+  --list-border: transparent;
+  --list-rule: transparent;
+  font-size: 1.1rem;
+  /* The box is gone, so nothing to clip: the selected row's pill and glow show whole. */
+  overflow: visible;
+}
+
+/* The PS3 system dialog (modalDialog.jpg): a dark band bounded by thin
+   white rules above and below, the title over a rule, the choices plain
+   text with the focused one bright. Desktop windows keep their frame. */
+html[data-theme="xmb"] .modal:not(.desktop-window) { border-inline-color: transparent; }
+html[data-theme="xmb"] .modal:not(.desktop-window) > .modal-header { border-block-end: 1px solid rgba(255, 255, 255, 0.35); }
+html[data-theme="xmb"] .modal-footer .btn:not(.btn-primary, .btn-danger) {
+  --btn-bg: transparent;
+  --btn-border: transparent;
+}
+
+/* --- v5 tiers ------------------------------------------------------------ *
+ * Touch tiers: the bar wraps to two lines, and a 999px stadium round a
+ * two-line bar clips the ends of both. It becomes a rounded glass slab
+ * (still floating smoked glass) that spans the content width. Phones
+ * also trade the 1rem frame round the shell for content width. */
+@media (max-width: 900px) {
+  html[data-theme="xmb"] .app-bar {
+    border-radius: 1.25rem;
+    margin: 0.5rem 0 0;
+  }
+}
+@media (max-width: 480px) {
+  html[data-theme="xmb"] { --app-padding: 0.5rem; }
+  html[data-theme="xmb"] .nav { gap: 0.5rem; }
+  /* The brand never gives way to the selected category. */
+  html[data-theme="xmb"] .app-bar:has(> .nav-item) > .nav-brand { flex: 0 0 auto; }
+  html[data-theme="xmb"] .app-bar :is(.nav-item:is(.is-active, [aria-current="page"]), [role="menubar"] > li > [role="menuitem"].is-active) { font-size: 1.15rem; }
+  /* The tools row sits right under the categories: no room for the arm. */
+  html[data-theme="xmb"] .app-bar :is(.nav-item:is(.is-active, [aria-current="page"]):not(.has-badge), [role="menubar"] > li:has(> [role="menuitem"].is-active))::after { display: none; }
+  /* Keep the categories on one line under the brand, not a slab of rows. */
+  html[data-theme="xmb"] .app-bar > :is(nav, .nav, .demo-nav) { order: 1; flex: 1 1 100%; }
+  html[data-theme="xmb"] .app-bar > :is(nav, .nav, .demo-nav) ~ * { order: 2; }
+  html[data-theme="xmb"] .app-bar :is(.nav-item, [role="menubar"] > li > [role="menuitem"]) { padding-inline: 0.45em; }
+  html[data-theme="xmb"] .app-bar [role="menubar"] { justify-content: center; }
+  /* The tools share one row under the categories instead of wrapping the
+     bell and avatar onto a line of their own; the theme picker gives way. */
+  html[data-theme="xmb"] .app-bar > :is(nav, .nav, .demo-nav) ~ .cluster { flex: 1 1 100%; flex-wrap: nowrap; }
+  html[data-theme="xmb"] .app-bar > :is(nav, .nav, .demo-nav) ~ .cluster > .select { flex: 1 1 0; inline-size: 0; min-inline-size: 0; }
+  /* Bare categories (no nav wrapper) also take a line of their own under
+     the brand, the selected one centred in the row; the rest follow. */
+  html[data-theme="xmb"] .app-bar:has(> .nav-item) > .nav-brand { flex-basis: 100%; }
+  html[data-theme="xmb"] .app-bar > .nav-item { order: 1; }
+  html[data-theme="xmb"] .app-bar:has(> .nav-item) > :not(.nav-brand, .nav-item) { order: 2; }
+}
+/* Phones skip the sparkle layer: one less full-width image to paint. */
+@media (max-width: 600px) {
+  html[data-theme="xmb"] { --xmb-sparkle: none; }
+}
+
+/* XL gutters (v5, PLAN.md §3): the XMB wave carries on beside the
+   content: three thin translucent light ribbons crossing the gutters,
+   the same ribbon as the page background. They drift sideways once every two minutes,
+   only with motion allowed, the way the PS3 wave never sat still. */
+html[data-theme="xmb"] {
+  --app-gutter-art: var(--xmb-wave) 0 58% / 1200px 46% repeat-x;
+}
+@media (min-width: 1801px) and (prefers-reduced-motion: no-preference) {
+  html[data-theme="xmb"]:not([data-motion="reduced"])::before {
+    animation: xmb-wave 120s linear infinite;
+  }
+}
+@keyframes xmb-wave {
+  to { background-position: 1200px 0; }
+}
+
+/* --- Conversation, file chips, bar chart (v4.1) --------------------------- *
+ * soft glowing light columns. */
+html[data-theme="xmb"] {
+  --bar-chart-bar: linear-gradient(0deg, rgba(126, 200, 255, 0.18), rgba(191, 228, 255, 0.85));
+  --bar-chart-bar-alt: linear-gradient(0deg, rgba(255, 255, 255, 0.25), #ffffff);
+  --bar-chart-radius: 0.5rem 0.5rem 0 0;
+  --bar-chart-shadow: 0 0 0.6rem rgba(126, 200, 255, 0.35);
+}
+
+/* Window caption buttons sit together at the bar's right end with the
+   close button (core pushes only close). */
+html[data-theme="xmb"] .modal-header > .btn-min { margin-inline-start: auto; }
+html[data-theme="xmb"] .modal-header > :is(.btn-min, .btn-max) + .btn-close { margin-inline-start: 0; }
+html[data-theme="xmb"] .modal-header > :is(.btn-min, .btn-max):not(:hover) { color: var(--text); }
+
+/* Close (v5): the PS3 closes with the circle button: a "○ Back" hint. */
+html[data-theme="xmb"] .modal-header > .btn-close {
+  --btn-close-glyph: "\25CB  Back";
+  --btn-close-width: auto;
+  --btn-close-pad: 0 0.6em;
+  --btn-close-glyph-size: 0.85em;
+  --modal-header-close-fg: #fff;
+  white-space: pre;
+}
+
+/* A user-coloured avatar mixes into an opaque navy, not the glass
+   --surface: mixed into a translucent white it stayed see-through, and on
+   a highlighted (pale blue) listbox option its light initials sank to
+   1.5:1. */
+html[data-theme="xmb"] .avatar[data-color] { --avatar-bg: color-mix(in srgb, var(--user-color) 28%, #021a4a); }
+
+/* Titillium's narrow glyphs let an auto-layout table squeeze an inline
+   field below a usable target on a folded phone; keep it a tap wide. */
+html[data-theme="xmb"] td > .input { min-inline-size: 3rem; }

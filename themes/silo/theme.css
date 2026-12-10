@@ -1,0 +1,884 @@
+/* ftl-themes: Silo
+ * Theme-Name: Silo
+ * Description: Apple TV+'s Silo: teal phosphor on a cramped CRT set in a chunky steel monitor bezel, pale-teal header plates, and yellow-green fills that mean "authorised / selected".
+ * Variants: legacy=The Legacy (gold tablet)
+ *
+ * Sources: references/silo/RESEARCH.md (HUDS+GUIS frame grabs of the IT
+ * hard-drive browser, the Relic Database, the PACT reproduction-clearance
+ * terminal and SiloMail; Territory Studio's Season 2 Legacy tablet for the
+ * `legacy` variant).
+ *
+ * Fonts: the on-screen face is a squared, rounded-corner techno sans (caps
+ * only) for the hard-drive/relic screens and a DIN-like grotesque for PACT.
+ * Neither is identified. Oxanium (SIL OFL, vendored in assets/fonts/ as a
+ * Latin subset of its 400-700 axis, see NOTICE.md) has the same squared,
+ * rounded-corner caps at the screens' width and weight; Share Tech Mono
+ * (SIL OFL) sets the data. Like the original pick, the
+ * same squared counters and narrow caps.
+ *
+ * Colour rule: teal is the phosphor (all text and lines). Yellow-green is
+ * the only fill and means "granted / selected / primary". A pale yellow
+ * outline box is selection and focus. Amber is reserved for numerals in
+ * the countdown readouts and for warnings.
+ */
+@font-face {
+  font-family: "Oxanium";
+  src: url("assets/fonts/Oxanium-Variable.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Share Tech Mono";
+  src: url("assets/fonts/ShareTechMono-Regular.woff2") format("woff2");
+  font-display: swap;
+}
+
+html[data-theme="silo"] {
+  --motion-leave: power-off;
+  color-scheme: dark;
+  --bg: #03100e;           /* the CRT glass, near-neutral black (relic database #05070b); the teal cast lives in --silo-haze */
+  --surface: #061815;
+  --surface-2: #0a2420;
+  --border: #1c8a72;       /* teal rule lines (sampled #0a6950..#268f6c) */
+  --hairline: #0c3a2e;
+  --text: #3fd6bd;         /* phosphor teal (sampled #25c9af / #28c6aa, lifted only a step for long text) */
+  --muted: #3fb69a;
+  --accent: #9fca6e;       /* muted sage-lime "JUDICIAL: SIMS" band / capacity bar (sampled #91be6c..#95c26f) */
+  --accent-2: #e6dc8c;     /* pale yellow: selection outline, the PACT double rules */
+  --danger: #ff6b55;
+  --success: #43e08f;
+  --warning: #e5a93c;      /* amber of the SiloMail VIEW key */
+  --danger-text: #ff8a76;
+  --success-text: #5ce89f;
+  --warning-text: #f0b74e;
+  --on-accent: #06201a;
+  --on-danger: #1a0602;
+  --on-success: #021a0e;
+  --radius: 3px;
+  --font: "Oxanium", "Eurostile", "DIN Alternate", "Bahnschrift", "Arial Narrow", sans-serif;
+  --font-mono: "Share Tech Mono", "Lucida Console", "DejaVu Sans Mono", Consolas, monospace;
+  --flare: #e5a93c;
+  --link: #5fe0c8;
+  --focus: var(--accent-2);
+  --focus-ring: 0 0 0.5rem rgba(230, 220, 140, 0.45);
+
+  /* Theme hooks; the legacy variant redefines these. */
+  --silo-plate: #8fd3cc;    /* pale teal header plate (sampled #88cfcb / #83aba9) */
+  --silo-plate-fg: #052019;
+  --silo-bezel: #2b3832;    /* grey-green painted steel housing (sampled #23382f) */
+  --silo-bezel-hi: #3c4b43;
+  --silo-glow: rgba(40, 198, 170, 0.3);
+  --silo-tint: rgba(159, 202, 110, 0.12);
+  --silo-num: #f0c060;      /* amber countdown numerals */
+  --silo-field: #4a7a4c;    /* field-box outline, olive (sampled #477544; 3.6:1 on the glass) */
+  --silo-haze: rgba(40, 198, 170, 0.1);
+
+  --density: 0.9;
+  --icon-stroke-width: 1.8;
+  --label-transform: uppercase;
+  --label-tracking: 0.12em;
+
+  /* Buttons: outlined keys with tracked caps (CLEAR ALL / EDIT / SEARCH). */
+  --btn-bg: transparent;
+  --btn-fg: var(--text);
+  --btn-border: var(--border);
+  --btn-border-width: 1px;
+  --btn-border-hover: var(--accent-2);
+  --btn-bg-hover: var(--silo-tint);
+  --btn-transform: uppercase;
+  --btn-tracking: 0.16em;
+  --btn-weight: 500;
+  --btn-shadow: none;
+  --btn-shadow-hover: 0 0 0.5rem var(--silo-glow);
+  --btn-radius: 2px;
+  --btn-icon-radius: 2px;  /* icon keys are square-cornered keys too */
+
+  /* Inputs: the relic database's outlined field cells. */
+  --input-bg: transparent;
+  --input-fg: var(--text);
+  --input-border: var(--silo-field);
+  --input-radius: 0;
+  --input-shadow: none;
+  --input-placeholder: var(--muted);
+  --input-caret: var(--accent-2);
+  --input-addon-bg: var(--surface-2);
+  --input-addon-fg: var(--muted);
+  --select-arrow-fg: var(--text);
+
+  /* Panels: thin teal box on the glass. */
+  --panel-bg: var(--surface);
+  --panel-border: var(--border);
+  --panel-radius: 2px;
+  --panel-shadow: none;
+  --panel-header-bg: transparent;
+  --panel-header-fg: var(--text);
+  --card-bg: var(--surface);
+  --card-border: var(--border);
+  --card-radius: 2px;
+  --card-shadow: none;
+
+  /* Modal: SiloMail. A pale plate for a title, a bright heavy rounded frame. */
+  --modal-bg: var(--bg);
+  --modal-border: #bdeee4;
+  --modal-header-bg: var(--silo-plate);
+  --modal-header-fg: var(--silo-plate-fg);
+  --modal-radius: 6px;
+  --modal-shadow: 0 0 1.5rem var(--silo-glow);
+  --overlay-bg: rgba(0, 6, 4, 0.82);
+  --dropdown-bg: var(--bg);
+  --dropdown-border: var(--border);
+  --dropdown-radius: 0;
+  --dropdown-item-bg-hover: var(--silo-tint);
+  --dropdown-item-fg-hover: var(--accent-2);
+  --context-menu-radius: 0;
+  --popover-radius: 0;
+  --popover-bg: var(--bg);
+  --popover-border: var(--border);
+
+  /* Tables: file listing. Selected row = the yellow outline box. */
+  --table-head-bg: transparent;
+  --table-head-fg: var(--muted);
+  --table-head-transform: uppercase;
+  --table-head-tracking: 0.14em;
+  --table-head-rule: var(--border);
+  --table-head-rule-width: 3px;
+  --table-rule: var(--hairline);
+  --row-hover-bg: rgba(111, 232, 204, 0.06);
+  --row-selected-bg: rgba(230, 220, 140, 0.05);
+  /* A resolved comment pin keeps full phosphor ink: it sits over any content. */
+  --comment-pin-resolved-fg: var(--text);
+  --row-selected-fg: var(--accent-2);
+  --row-active-marker: inset 3px 0 0 var(--accent-2);
+  /* A selected desktop icon or drive is the file grid's yellow box, not a fill. */
+  --desktop-icon-label-bg-selected: transparent;
+  --desktop-icon-label-fg-selected: var(--accent-2);
+
+  --nav-bg: var(--surface);
+  --nav-brand-fg: var(--text);
+  --nav-item-fg: var(--muted);
+  --nav-item-fg-active: var(--accent-2);
+  --nav-item-bg-active: transparent;
+  --nav-item-radius: 2px;
+  --nav-radius: 0;
+
+  /* Tabs: the PACT soft-key row; the active key is outlined in yellow. */
+  --tab-fg: var(--muted);
+  --tab-fg-active: var(--accent-2);
+  --tab-bg-active: transparent;
+  --tab-border-active: var(--accent-2);
+  --tab-underline-active: var(--accent-2);
+  --tab-radius: 2px;
+  --segmented-radius: 2px;
+  --segmented-item-radius: 0;
+  --segmented-border: var(--border);
+  --segmented-item-bg-active: var(--accent);
+  --segmented-item-fg-active: var(--on-accent);
+
+  --badge-radius: 2px;
+  --badge-border: var(--border);
+  --badge-bg: transparent;
+  --badge-fg: var(--text);
+  --status-dot-radius: 0;
+  --lamp-radius: 2px;
+  --lamp-glow: 0 0 0.4rem currentColor;
+  --lamp-off: var(--surface-2);
+  --lamp-border: var(--silo-field);
+
+  --switch-radius: 2px;
+  --switch-thumb-radius: 1px;
+  --switch-bg: transparent;
+  --switch-border: var(--border);
+  --switch-thumb-bg: var(--muted);
+  --switch-bg-on: var(--accent);
+  --switch-border-on: var(--accent);
+  --switch-thumb-bg-on: var(--on-accent);
+  --slider-radius: 0;
+  --slider-thumb-radius: 1px;
+  --slider-thumb-bg: var(--accent-2);
+  /* Core clips the slider to its content box and hides the border, so the
+     teal rule is drawn as the track fill itself (4.3:1 on the glass). */
+  --slider-bg: var(--border);
+  --slider-border: var(--border);
+
+  /* Progress: the hatched yellow-green CAPACITY bar inside a teal box. */
+  --progress-radius: 0;
+  --progress-bg: transparent;
+  --progress-border: var(--border);
+  --progress-border-width: 1px;
+  --progress-fill: repeating-linear-gradient(90deg, var(--accent) 0 3px, rgba(159, 202, 110, 0.55) 3px 4px);
+  --indicator-fg: var(--accent);
+  --indicator-track: var(--hairline);
+  --spinner-fg: var(--accent);
+  --spinner-track: var(--hairline);
+  --avatar-radius: 2px;
+  --pagination-item-radius: 2px;
+  --pagination-item-bg-active: var(--accent);
+  --pagination-item-fg-active: var(--on-accent);
+  --skeleton-bg: var(--surface-2);
+  --dropzone-radius: 0;
+  --dropzone-border: var(--silo-field);
+
+  --tooltip-bg: var(--silo-plate);
+  --tooltip-fg: var(--silo-plate-fg);
+  --tooltip-border: var(--silo-plate);
+  --tooltip-radius: 0;
+  --kbd-bg: #d9d4c4;        /* the beige keycaps of the pull-out keyboards */
+  --kbd-fg: #1d1d18;
+  --kbd-border: #8f8a7a;
+  --kbd-radius: 3px;
+  --kbd-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.35);
+  --code-bg: var(--surface-2);
+  --code-fg: var(--accent-2);
+  --selection-bg: var(--accent);
+  --selection-fg: var(--on-accent);
+  --scrollbar-thumb: var(--border);
+  --scrollbar-thumb-hover: var(--text);
+  --scrollbar-track: var(--bg);
+
+  --toast-bg: var(--bg);
+  --toast-fg: var(--text);
+  --toast-border: var(--border);
+  --toast-radius: 2px;
+  --toast-shadow: 0 0 1rem rgba(0, 0, 0, 0.7);
+  --alert-bg: var(--surface);
+  --alert-fg: var(--text);
+  --alert-radius: 2px;
+  --alert-border-width: 1px;
+
+  /* Readouts: PACT's countdown pills: rounded outline, amber numerals. */
+  --readout-bg: transparent;
+  --readout-fg: var(--silo-num);
+  --readout-font: var(--font-mono);
+  --readout-weight: 400;
+  --readout-tracking: 0.04em;
+  --readout-border-width: 2px;
+  --readout-border: var(--border);
+  --readout-radius: 0.55rem;
+  --readout-padding: 0.35em 0.7em;
+  --readout-unit-fg: var(--muted);
+  --readout-glow: 0 0 0.4rem rgba(240, 192, 96, 0.5);
+  --meter-track: transparent;
+  --meter-border: var(--border);
+  --meter-radius: 0;
+  --meter-thickness: 0.8rem;
+  --meter-low: var(--accent);
+  --meter-mid: var(--warning);
+  --meter-high: var(--danger);
+  --meter-peak-fg: var(--accent-2);
+
+  /* Waveform marker chips: pale phosphor ink over every tinted chip. */
+  --waveform-marker-fg: #d4f8ee;
+  /* A lit pad keeps a lighter tint so its phosphor name stays above 4.5:1. */
+  --pad-lit-alpha: 24%;
+  /* The active comment highlight stays dark enough for phosphor text. */
+  --comment-anchor-bg-active: color-mix(in srgb, var(--warning) 30%, transparent);
+
+  /* The selection bar is the yellow-green SEARCH AUTHORIZATION band. */
+  --bulk-bar-bg: var(--accent);
+  --bulk-bar-fg: var(--on-accent);
+  --bulk-bar-border: var(--accent);
+  --bulk-bar-radius: 0;
+
+  --list-active-marker: inset 0 0 0 2px var(--accent-2);
+  --message-bg: var(--surface);
+  --message-border: var(--border);
+  --message-radius: 2px;
+  --message-own-bg: var(--surface-2);
+  --message-own-border: var(--accent);
+  --attachment-bg: transparent;
+  --attachment-border: var(--border);
+  --attachment-radius: 0;
+  --bar-chart-bar: repeating-linear-gradient(0deg, var(--accent) 0 3px, rgba(159, 202, 110, 0.55) 3px 4px);
+  --bar-chart-bar-alt: repeating-linear-gradient(0deg, var(--border) 0 3px, transparent 3px 4px);
+  --bar-chart-radius: 0;
+  --bar-chart-axis: var(--border);
+  --bar-chart-axis-width: 2px;
+  --chart-grid: var(--hairline);
+}
+
+/* --- Phosphor voice ------------------------------------------------------ *
+ * Everything is caps, the way the screens are; body copy keeps its case so
+ * long text stays readable. The bloom sits on titles and big values only:
+ * a blurred shadow on every glyph costs too much to scroll on a phone. */
+html[data-theme="silo"] :is(h1, h2, h3, h4) {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-weight: 600;
+}
+html[data-theme="silo"] :is(h1, h2, h3, h4, .stat-value) { text-shadow: 0 0 0.45em var(--silo-glow); }
+html[data-theme="silo"] h1 { font-size: 1.9rem; letter-spacing: 0.08em; }
+html[data-theme="silo"] h2 { font-size: 1.2rem; }
+html[data-theme="silo"] h3 { font-size: 0.95rem; letter-spacing: 0.18em; }
+html[data-theme="silo"] :is(.label, .badge, .tab, .nav-item, th, .toggle-btn, .segmented-item, .chip, .stat-label) { letter-spacing: 0.14em; text-transform: uppercase; }
+/* Big value under a tiny label, about 2.5:1 (DISPENSER, TOY... under
+   OBJECT DESCRIPTION); the squared face is widened by tracking. */
+html[data-theme="silo"] .stat-label { font-size: 0.68rem; }
+/* Keys in a packed row track less so the longest label fits a phone. */
+html[data-theme="silo"] :is(.segmented-item, .toggle-btn) { letter-spacing: 0.06em; }
+/* So do soft keys inside a window or dialog: the row stays one row and
+   scrolls sideways before it would wrap. */
+html[data-theme="silo"] .modal .tabs:not([aria-orientation="vertical"]) { flex-wrap: nowrap; overflow-x: auto; }
+html[data-theme="silo"] .modal .tab { flex-shrink: 0; letter-spacing: 0.06em; margin-inline-end: 0.2rem; padding-inline: 0.6em; }
+/* Titles of small surfaces are tracked caps like every other label. */
+html[data-theme="silo"] :is(:is(.popover, .card) > strong:first-child, .empty-state-title, .value-row > span:first-child) {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-weight: 600;
+}
+/* Unit suffixes and key hints stay legible at desktop scale. */
+html[data-theme="silo"] .readout-unit { font-size: max(0.45em, 0.65rem); }
+html[data-theme="silo"] .btn > kbd { font-size: max(0.85em, 0.68rem); }
+html[data-theme="silo"] .stat-value { font-size: 1.85rem; letter-spacing: 0.04em; font-weight: 600; }
+html[data-theme="silo"] .badge { font-size: 0.7rem; }
+/* Small labels outside the field cell are tracked caps too: legends, field
+   labels, accordion and tree summaries, input addons, an in-page brand,
+   scrollspy links and the entries of a status-strip taskbar. */
+html[data-theme="silo"] :is(legend, .field-label, details > summary, .input-group > .input-addon, .nav .nav-brand, .scrollspy-link, .app-status :is(button, a)) {
+  text-transform: uppercase;
+  letter-spacing: var(--label-tracking);
+}
+/* Tree nodes track less and wrap only between words in the narrow pane. */
+html[data-theme="silo"] .tree details > summary { letter-spacing: 0.04em; overflow-wrap: normal; }
+/* A bare group box is a field-cell outline, not the browser's grey groove. */
+html[data-theme="silo"] fieldset { border: 1px solid var(--silo-field); padding-inline: 0.5rem; }
+/* Menu entries and short list labels are tracked caps too (FILE / VIEW /
+   GO), as are list rows used as navigation; content lists keep their case. */
+html[data-theme="silo"] :is(.dropdown-item, .context-menu-item, :is(.context-menu, .menubar) li > :is(button, a), nav .list-item > span:not([class])) {
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+/* Header cells keep at least 0.45rem above and below their small caps at
+   this density. */
+html[data-theme="silo"] .table th { padding-block: max(0.45rem, calc(0.5em * var(--density))); }
+/* Values are set in the screens' sans. A select shows its option in caps;
+   typed values keep the case the user typed, at rest and while editing
+   (placeholders stay caps). */
+html[data-theme="silo"] :is(.input, .select, .textarea) { font-family: var(--font); letter-spacing: 0.04em; }
+html[data-theme="silo"] .select { text-transform: uppercase; }
+html[data-theme="silo"] :is(.input, .textarea)::placeholder { text-transform: uppercase; }
+/* In a table cell the control gives up its tracking and a date input
+   tightens, so a row of controls fits a narrow modal with a full-size Qty. */
+html[data-theme="silo"] td > :is(.input, .select) { letter-spacing: 0; }
+html[data-theme="silo"] td > .input[type="date"] { padding-inline: 0.4em; font-size: 0.85em; }
+html[data-theme="silo"] td > .input[type="number"] { min-inline-size: var(--tap-min, 24px); }
+
+/* The Relic Database field cell: the outlined box wraps the tiny tracked
+   label and a large bare value. The focused cell takes the yellow box. */
+html[data-theme="silo"] .field:not(.is-floating):has(> .label + :is(.input, .select, .textarea)) {
+  border: 1px solid var(--silo-field);
+  padding: 0.3rem 0.5rem 0.2rem;
+  --input-border: transparent;
+  --input-padding: 0.2em 0.15em;
+}
+html[data-theme="silo"] .field:not(.is-floating):has(> .label + :is(.input, .select, .textarea)) > .label {
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  margin-block-end: 0.1em;
+}
+html[data-theme="silo"] .field:not(.is-floating):has(> .label + :is(.input, .select, .textarea)) > :is(.input, .select, .textarea) {
+  font-size: 1.15rem;
+  min-block-size: var(--tap-min, 24px);
+  font-weight: 500;
+}
+/* The larger value font pulls core's em-placed chevron halves apart; keep
+   them exactly one 6px tile apart so the triangle stays whole. */
+html[data-theme="silo"] .field > .select { background-position: calc(100% - 0.75em - 6px) calc(50% - 3px), calc(100% - 0.75em) calc(50% - 3px); }
+html[data-theme="silo"] .field > .select:dir(rtl) { background-position: calc(0.75em + 6px) calc(50% - 3px), 0.75em calc(50% - 3px); }
+html[data-theme="silo"] .field:not(.is-floating):has(> .label + :is(.input, .select, .textarea)):focus-within { border-color: var(--accent-2); }
+html[data-theme="silo"] .field:not(.is-floating):has(> .label + :is(.input, .select, .textarea)):has(> :is(.is-invalid, [aria-invalid="true"])) { border-color: var(--danger); }
+
+/* Selection and focus are the same yellow box the hard-drive browser draws
+ * around the highlighted file. */
+html[data-theme="silo"] :focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 2px;
+}
+
+/* Section titles sit between double rules ("RELIC/SEIZED OBJECTS INVENTORY"). */
+html[data-theme="silo"] .panel-header {
+  border-block: 3px double var(--border);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+}
+html[data-theme="silo"] .panel-header::after {
+  content: "\00d7";
+  float: right;
+  color: var(--muted);
+}
+/* The × is a decoration, so it goes where it would be repeated or read as
+   a second control: on a box nested in another box (which also steps its
+   double rules down to single ones) and on a header with its own controls. */
+html[data-theme="silo"] :is(.panel, .card, .modal, .drawer) :is(.panel, .card) > .panel-header {
+  border-block: 1px solid var(--border);
+}
+html[data-theme="silo"] :is(.panel, .card, .modal, .drawer) :is(.panel, .card) > .panel-header::after,
+html[data-theme="silo"] .panel-header:has(button, input, select, .btn-close)::after { content: none; }
+html[data-theme="silo"] .modal-header {
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+}
+html[data-theme="silo"] .modal { border-width: 3px; }
+html[data-theme="silo"] .modal-header {
+  --btn-close-fg: var(--silo-plate-fg);
+  --btn-close-fg-hover: var(--silo-plate-fg);
+  --btn-fg: var(--silo-plate-fg);
+  --btn-border: var(--silo-plate-fg);
+  --text: var(--silo-plate-fg);
+  text-shadow: none;
+}
+
+/* Primary: the SEARCH key's heavier pale-yellow frame around the filled band. */
+html[data-theme="silo"] .btn-primary { box-shadow: 0 0 0 1px var(--bg), 0 0 0 3px var(--accent-2); }
+html[data-theme="silo"] .btn:active { transform: translateY(1px); }
+/* Only the yellow-green band is a fill: danger and success are outlined
+   keys in their state colour, and a disabled key is an inert teal outline. */
+html[data-theme="silo"] .btn-danger { --btn-bg: transparent; --btn-fg: var(--danger-text); --btn-border: var(--danger); }
+html[data-theme="silo"] .btn-success { --btn-bg: transparent; --btn-fg: var(--success-text); --btn-border: var(--success); }
+/* Tinted avatar chips take the pale phosphor ink, like the waveform markers. */
+html[data-theme="silo"] .avatar[data-color] { --avatar-fg: var(--waveform-marker-fg); }
+html[data-theme="silo"] .toggle-btn.is-danger { --toggle-btn-bg-on: transparent; --toggle-btn-fg-on: var(--danger-text); --toggle-btn-border-on: var(--danger); }
+html[data-theme="silo"] .btn:is(:disabled, [aria-disabled="true"]) {
+  --btn-bg: transparent;
+  --btn-fg: var(--muted);
+  --btn-border: var(--border);
+  box-shadow: none;
+}
+/* Keys on the yellow-green band take its dark ink. */
+html[data-theme="silo"] .bulk-bar {
+  --text: var(--on-accent);
+  --muted: var(--on-accent);
+  --btn-fg: var(--on-accent);
+  --btn-border: var(--on-accent);
+  --btn-bg-hover: rgba(6, 32, 26, 0.12);
+  --btn-border-hover: var(--on-accent);
+  --btn-close-fg: var(--on-accent);
+  --btn-close-fg-hover: var(--on-accent);
+  --danger: #7a1406;
+  --danger-text: #7a1406;
+  --focus: var(--on-accent);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  text-shadow: none;
+}
+html[data-theme="silo"] .bulk-bar :focus-visible { outline-color: var(--on-accent); }
+
+/* Tabs as a row of outlined soft keys with a ">" cue. */
+html[data-theme="silo"] .tab { border: 1px solid var(--border); margin-inline-end: 0.35rem; }
+html[data-theme="silo"] .tab::after { content: " \203a"; opacity: 0.7; }
+/* A key that already carries a glyph (close, add, icon-only) takes no cue. */
+html[data-theme="silo"] .tab:has(.btn-close, .btn-icon, > .icon:only-child)::after { content: none; }
+/* Short state cells are tracked caps like the headers above them. */
+html[data-theme="silo"] .status { text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.85em; }
+html[data-theme="silo"] .tab[aria-selected="true"],
+html[data-theme="silo"] .tab.is-active { border-color: var(--accent-2); }
+
+/* A count badge in a section title keeps a gap from the title text. */
+html[data-theme="silo"] .panel-header > .badge { margin-inline-start: 0.6em; }
+
+/* Check boxes are outlined field cells on the glass; checked is the
+   yellow-green fill with a dark tick, a radio a filled square pip. */
+html[data-theme="silo"] :is(.checkbox, .radio) {
+  appearance: none;
+  display: inline-grid;
+  place-content: center;
+  border: 1px solid var(--border);
+  border-radius: 1px;
+}
+html[data-theme="silo"] .checkbox:is(:checked, :indeterminate) { background: var(--accent); border-color: var(--accent); }
+html[data-theme="silo"] .checkbox:checked::before {
+  content: "";
+  width: 0.55em;
+  height: 0.3em;
+  border: solid var(--on-accent);
+  border-width: 0 0 2px 2px;
+  transform: translateY(-0.08em) rotate(-45deg);
+}
+html[data-theme="silo"] .checkbox:indeterminate::before { content: ""; width: 0.55em; height: 2px; background: var(--on-accent); }
+html[data-theme="silo"] .radio:checked::before { content: ""; width: 0.45em; height: 0.45em; background: var(--accent); }
+html[data-theme="silo"] :is(.checkbox, .radio):disabled { border-color: var(--hairline); }
+
+/* Selection is the file grid's pale-yellow box: on a selected desktop
+   icon or drive, and around a selected table row (a faint wash, no bar). */
+html[data-theme="silo"] .desktop-icon:has(input:checked) > label > span { outline: 1px solid var(--accent-2); outline-offset: -1px; }
+html[data-theme="silo"] .table tr:is(.is-selected, [aria-selected="true"], :has(> td:first-child input[type="checkbox"]:checked)) { outline: 1px solid var(--accent-2); outline-offset: -1px; }
+html[data-theme="silo"] .table tr:is(.is-selected, [aria-selected="true"], :has(> td:first-child input[type="checkbox"]:checked)) > td:first-child { box-shadow: none; }
+
+/* --- CRT: static scanlines on the glass, inner vignette ------------------- *
+ * Static only, so prefers-reduced-motion needs nothing. */
+html[data-theme="silo"] {
+  --silo-scan: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.28) 0 1px, transparent 1px 3px);
+}
+html[data-theme="silo"] :is(.readout, .meter) { position: relative; }
+html[data-theme="silo"] .meter::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(90deg, transparent 0 3px, rgba(1, 13, 10, 0.75) 3px 4px);
+}
+html[data-theme="silo"] .meter-v::after {
+  background-image: repeating-linear-gradient(0deg, transparent 0 3px, rgba(1, 13, 10, 0.75) 3px 4px);
+}
+
+/* --- Layout: the monitor -------------------------------------------------- *
+ * The whole shell is one CRT set in a chunky steel bezel. The top bar is
+ * PACT's header between pale-yellow double rules, numbered nav entries
+ * ("01 STATUS"); the right rail is the screen's scroll track; the status
+ * strip is the pale teal plate ("DISK 10% RAM 40% 33911 BYTES FREE"). */
+html[data-theme="silo"] {
+  --app-bg:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.05), transparent 30%, rgba(0, 0, 0, 0.25)),
+    var(--silo-bezel);
+  --app-padding: 1.4rem 1.6rem 1.8rem;
+  --app-gap: 0;
+  --app-areas: "bar bar" "main rail" "status status";
+  --app-columns: minmax(0, 1fr) 1.4rem;
+  --app-bar-bg: var(--bg);
+  --app-bar-fg: var(--text);
+  --app-bar-rule: var(--accent-2);
+  --app-bar-rule-width: 4px;
+  --app-bar-height: 3.2rem;
+  --app-bar-pad-block: 0.35rem; --app-bar-pad-inline: 1.25rem;
+  --app-bar-font: var(--font);
+  --app-rail-display: flex;
+  --app-rail-empty-display: flex;
+  --app-rail-bg:
+    linear-gradient(var(--border), var(--border)) center 0.6rem / 0.55rem 9rem no-repeat,
+    repeating-linear-gradient(180deg, transparent 0 0.9rem, var(--hairline) 0.9rem calc(0.9rem + 1px)) center / 0.9rem 100% no-repeat,
+    var(--bg);
+  --app-main-bg:
+    var(--silo-scan),
+    radial-gradient(ellipse at 50% 40%, var(--silo-haze), transparent 70%),
+    var(--bg);
+  --app-main-padding: 1.5rem 1.75rem;
+  --app-status-bg: var(--silo-plate);
+  --app-status-fg: var(--silo-plate-fg);
+  --app-status-rule: var(--bg);
+  --app-status-pad-block: 0.25rem; --app-status-pad-inline: 1.25rem;
+  /* v5 tiers: the CRT keeps its bezel on every screen, thinner on touch
+     tiers; the scroll-track rail goes (core hides it up to 900px). */
+  --app-main-padding-mobile: 0.75rem;
+  --app-main-padding-tablet: 1rem 1.25rem;
+}
+html[data-theme="silo"] .app {
+  border-radius: 0.6rem;
+  box-shadow: inset 0 2px 0 var(--silo-bezel-hi), inset 0 -3px 0 rgba(0, 0, 0, 0.4);
+}
+html[data-theme="silo"] .app-bar {
+  border-top: 4px double var(--accent-2);
+  border-bottom-style: double;
+  border-radius: 0.9rem 0.9rem 0 0;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 0.9rem;
+  counter-reset: silo-nav;
+  --nav-bg: transparent;
+  --menubar-item-bg-active: var(--silo-tint);
+  --menubar-item-fg-active: var(--accent-2);
+}
+/* The brand is a pale plate, like the "RELIC DATABASE" title block. */
+html[data-theme="silo"] .app-bar .nav-brand {
+  --nav-brand-fg: var(--silo-plate-fg);
+  background: var(--silo-plate);
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  padding: 0.3rem 1.4rem;
+  border-radius: 2px;
+  letter-spacing: 0.18em;
+  text-shadow: none;
+}
+/* PACT's numbered entries, on nav items and on the demo bar's menubar. */
+html[data-theme="silo"] .app-bar :is(.nav-item, .menubar > li > [role="menuitem"]) { letter-spacing: 0.06em; text-transform: uppercase; }
+html[data-theme="silo"] .app-bar :is(.nav-item, .menubar > li > [role="menuitem"])::before {
+  counter-increment: silo-nav;
+  content: counter(silo-nav, decimal-leading-zero);
+  margin-inline-end: 0.45em;
+  color: var(--accent-2);
+  font-family: var(--font-mono);
+}
+html[data-theme="silo"] .nav-item:is(.is-active, [aria-current]),
+html[data-theme="silo"] .app-bar .menubar > li > [role="menuitem"]:is(.is-active, [aria-current], [aria-expanded="true"]) { box-shadow: inset 0 0 0 1px var(--accent-2); }
+html[data-theme="silo"] .app-main { box-shadow: inset 0 0 3rem rgba(0, 0, 0, 0.75); }
+html[data-theme="silo"] .app-rail { border-left: 1px solid var(--border); }
+html[data-theme="silo"] .app-status {
+  border-radius: 0 0 0.9rem 0.9rem;
+  border-top-width: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-size: 0.72rem;
+  text-shadow: none;
+  /* Status text on the pale plate: re-point state text to dark inks. */
+  --success-text: #0b4a28;
+  --warning-text: #5a3a00;
+  --danger-text: #7a1406;
+  --muted: #1d4a40;
+}
+/* The strip is three plates, like the Relic Database's bottom band: dark
+   glass notches after the first entry and before the last one. Text
+   entries (spans) only: a toolbar of controls keeps the core layout. */
+html[data-theme="silo"] .app-status > span { align-self: stretch; display: flex; align-items: center; margin-block: -0.25rem; }
+html[data-theme="silo"] .app-status > :is(span, .taskbar-start):first-child:not(:only-child) { border-inline-end: 0.45rem solid var(--bg); padding-inline-end: 1rem; }
+html[data-theme="silo"] .app-status > span:last-child:not(:only-child) { margin-inline-start: auto; border-inline-start: 0.45rem solid var(--bg); padding-inline-start: 1rem; }
+/* Desktop tiers: the chunky housing of the workbench monitor, with the
+   glass recessed in it on four rounded corners, and the bar's controls on
+   a third header plate (SYSTEM / RUN), cut off from the dark glass by a
+   notch like the status strip's. */
+@media (min-width: 901px) {
+  html[data-theme="silo"] { --app-padding: 2.2rem 2.6rem 2.6rem; }
+  html[data-theme="silo"]:not([data-variant="legacy"]) .app { border-radius: 1.6rem; }
+  html[data-theme="silo"]:not([data-variant="legacy"]) .app-bar { border-radius: 1.1rem 1.1rem 0 0; box-shadow: inset 2px 2px 0 #0008, inset -2px 0 0 #0008; }
+  html[data-theme="silo"]:not([data-variant="legacy"]) .app-status { border-radius: 0 0 1.1rem 1.1rem; }
+  html[data-theme="silo"]:not([data-variant="legacy"]) .app-main { box-shadow: inset 0 0 3rem rgba(0, 0, 0, 0.75), inset 2px 0 0 #0008; }
+  html[data-theme="silo"]:not([data-variant="legacy"]) .app-rail { box-shadow: inset -2px 0 0 #0008; }
+  html[data-theme="silo"]:not([data-variant="legacy"]) .app-bar > .cluster:last-child {
+    align-self: stretch;
+    align-items: center;
+    margin-block: -0.35rem;
+    margin-inline-end: -1.25rem;
+    padding: 0.3rem 1.25rem 0.3rem 0.9rem;
+    border-inline-start: 0.45rem solid var(--bg);
+    border-start-end-radius: 0.9rem;
+    background: var(--silo-plate);
+    --text: var(--silo-plate-fg);
+    --muted: var(--silo-plate-fg);
+    --btn-fg: var(--silo-plate-fg);
+    --btn-border: var(--silo-plate-fg);
+    --btn-border-hover: var(--silo-plate-fg);
+    --btn-bg-hover: rgba(5, 32, 25, 0.12);
+    --input-fg: var(--silo-plate-fg);
+    --input-border: var(--silo-plate-fg);
+    --select-arrow-fg: var(--silo-plate-fg);
+    --kbd-fg: var(--silo-plate-fg);
+    --kbd-border: var(--silo-plate-fg);
+    --kbd-bg: transparent;
+    text-shadow: none;
+  }
+  html[data-theme="silo"]:not([data-variant="legacy"]) .app-bar > .cluster:last-child :focus-visible { outline-color: var(--silo-plate-fg); }
+  html[data-theme="silo"]:not([data-variant="legacy"]) .app-bar > .cluster:last-child > .btn { --btn-fg: var(--silo-plate-fg); --btn-bg-hover: rgba(5, 32, 25, 0.12); }
+  html[data-theme="silo"]:not([data-variant="legacy"]) .app-bar > .cluster:last-child > .btn:not(.btn-ghost, .is-clear) { --btn-border: var(--silo-plate-fg); }
+}
+/* Touch tiers: core lets the brand flex to fill the first line so it can
+   truncate; this brand is a filled plate, so cap it at its own width. */
+@media (max-width: 900px) {
+  html[data-theme="silo"] .app-bar > .nav-brand { flex: 0 0 auto; max-width: 100%; }
+}
+@media (max-width: 480px) {
+  /* Scanlines and the stat bloom are dropped on a phone: a full-screen
+     repeating gradient and blurred glyphs cost too much to scroll. */
+  html[data-theme="silo"] {
+    --app-padding: 0.8rem;
+    --app-main-bg: var(--bg);
+  }
+  /* The vignette and the title bloom go too: they repaint on every scroll. */
+  html[data-theme="silo"] .app-main { box-shadow: none; }
+  html[data-theme="silo"] :is(h1, h2, h3, h4, .stat-value) { text-shadow: none; }
+  /* A tab row that scrolls fades at its far edge until scrolled to the end. */
+  @supports (animation-timeline: scroll()) {
+    html[data-theme="silo"] .tabs:not([aria-orientation="vertical"]) {
+      mask: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent) 0 0 / calc(100% + 2.5rem) 100% no-repeat;
+      animation: silo-tabs-fade linear both;
+      animation-timeline: scroll(self inline);
+    }
+  }
+  /* Numbered entries stay on one line at phone width. */
+  html[data-theme="silo"] .app-bar .menubar > li > [role="menuitem"] { padding-inline: 0.35em; letter-spacing: 0; font-size: 0.75rem; }
+  /* Oxanium is wider than the old face: a packed key row drops its tracking. */
+  html[data-theme="silo"] :is(.segmented-item, .toggle-btn) { letter-spacing: 0; }
+  html[data-theme="silo"] .toggle-group > .toggle-btn { font-size: 0.82rem; padding-inline: 0.6em; }
+  /* Keep the bar's controls on one row: the picker gives up width and the
+     keyboard hint (no keyboard on a phone) goes, so the header stays short. */
+  html[data-theme="silo"] .app-bar .cluster > .select { flex: 0 1 4.75rem; inline-size: auto; min-inline-size: 0; padding-inline: 0.5em 1.7em; }
+  html[data-theme="silo"] .app-bar .btn > kbd { display: none; }
+  /* Brand plate and actions share the first row (the plate truncates
+     before it wraps); the numbered nav is the second row. */
+  html[data-theme="silo"] .app-bar { --app-bar-pad-block: 0.35rem; --app-bar-pad-inline: 0.6rem; column-gap: 0.4rem; }
+  html[data-theme="silo"] .app-bar > .nav-brand { flex: 1 1 0; min-width: 2.5rem; max-width: max-content; display: block; align-content: center; min-block-size: var(--tap-min, 2.75rem); padding: 0.3rem 0.6rem; letter-spacing: 0.06em; font-size: 0.75rem; align-self: stretch; }
+  html[data-theme="silo"] .app-bar > .cluster { flex: 0 0 auto; flex-wrap: nowrap; gap: 0.25rem; }
+  /* The search key keeps its icon and its accessible name, not its label. */
+  html[data-theme="silo"] .app-bar .cluster > .btn:has(> kbd) { font-size: 0; padding-inline: 0.7rem; }
+  html[data-theme="silo"] .app-bar .cluster > .btn:has(> kbd) > .icon { width: 1rem; height: 1rem; min-width: 1rem; }
+  html[data-theme="silo"] .app-bar > nav:not(.breadcrumbs) { order: 10; flex: 1 0 100%; }
+}
+@media (min-width: 481px) and (max-width: 900px) {
+  html[data-theme="silo"] { --app-padding: 0.75rem 0.9rem 1rem; }
+}
+
+/* XL gutters (v5, PLAN.md §3): the silo's poured concrete around the
+   monitor. Formwork board seams (a horizontal joint every 96px, butt
+   joints staggered every 288px) and the tie-rod holes left in a 144px
+   grid, in near-black greys a step off --bg; within about 1.1:1. Still. */
+html[data-theme="silo"] {
+  --app-gutter-art:
+    radial-gradient(circle, #000 0 3px, rgba(120, 140, 130, 0.08) 3.5px 4.5px, transparent 5px) 36px 24px / 144px 96px,
+    linear-gradient(rgba(150, 170, 160, 0.06) 1px, transparent 1px) 0 0 / 100% 96px,
+    conic-gradient(from 270deg at 1px 50%, rgba(150, 170, 160, 0.05) 0 25%, transparent 0) 0 0 / 288px 192px,
+    conic-gradient(from 270deg at 1px 50%, rgba(150, 170, 160, 0.05) 0 25%, transparent 0) 144px 96px / 288px 192px,
+    var(--bg);
+}
+
+/* --- The Legacy (Season 2): Territory Studio's gold tablet ---------------- *
+ * The one "advanced" interface in the silo: gold light on black glass in a
+ * brushed-metal frame. Same structure, warm palette. */
+html[data-theme="silo"][data-variant="legacy"] {
+  --bg: #0a0705;
+  --surface: #120d08;
+  --surface-2: #1b140c;
+  --border: #9a7a3e;
+  --hairline: #3a2c17;
+  --text: #f1dcae;
+  --muted: #c4a46a;
+  --accent: #f2b84b;
+  --accent-2: #ffe6a8;
+  --success: #b8d36a;
+  --success-text: #c6dc7e;
+  --on-accent: #1a1004;
+  --on-success: #141a04;
+  --link: #ffd27a;
+  --silo-plate: #e6c98d;
+  --silo-plate-fg: #1c1206;
+  --silo-bezel: #6b6862;
+  --silo-bezel-hi: #a3a09a;
+  --silo-glow: rgba(242, 184, 75, 0.45);
+  --silo-tint: rgba(242, 184, 75, 0.12);
+  --silo-num: #ffd27a;
+  --silo-field: #6e5630;
+  --silo-haze: rgba(242, 184, 75, 0.06);
+  --waveform-marker-fg: #fff4dc;
+  --modal-border: #f1dcae;
+  --row-hover-bg: rgba(241, 220, 174, 0.06);
+  --progress-fill: repeating-linear-gradient(90deg, var(--accent) 0 3px, rgba(242, 184, 75, 0.55) 3px 4px);
+  --bar-chart-bar: repeating-linear-gradient(0deg, var(--accent) 0 3px, rgba(242, 184, 75, 0.55) 3px 4px);
+  --readout-glow: 0 0 0.4rem rgba(255, 210, 122, 0.5);
+}
+/* The tablet is not a CRT: no steel bezel, plates, scanlines or double
+   rules. A hairline gold frame on warm black with bokeh glow, a cream pill
+   for the brand ("LIBRARY INTEL UNIT"), circular numbered nodes, single
+   1px rules with a ring glyph, and small tracked labels in the margins. */
+html[data-theme="silo"][data-variant="legacy"] {
+  --app-bg: var(--bg);
+  --app-padding: 0.6rem;
+  --app-bar-rule: var(--border);
+  --app-bar-rule-width: 1px;
+  --app-main-bg:
+    radial-gradient(circle at 12% 35%, rgba(242, 184, 75, 0.1), transparent 28%),
+    radial-gradient(circle at 85% 75%, rgba(242, 184, 75, 0.07), transparent 32%),
+    radial-gradient(circle at 60% 10%, rgba(241, 220, 174, 0.05), transparent 25%),
+    var(--bg);
+  --app-status-bg: transparent;
+  --app-status-fg: var(--muted);
+  --app-status-rule: var(--hairline);
+  --modal-header-bg: transparent;
+  --modal-header-fg: var(--accent-2);
+  --modal-border: var(--border);
+  --modal-radius: 0.5rem;
+  --tooltip-bg: var(--silo-plate);
+  --table-head-rule-width: 1px;
+  --tab-radius: 999px;
+  --badge-radius: 999px;
+  --readout-radius: 999px;
+  --readout-border-width: 1px;
+  --pagination-item-radius: 50%;
+  --avatar-radius: 50%;
+  --status-dot-radius: 50%;
+  --lamp-radius: 50%;
+  --btn-icon-radius: 50%;
+  --app-gutter-art:
+    radial-gradient(circle at 20% 30%, rgba(242, 184, 75, 0.06), transparent 30%),
+    radial-gradient(circle at 80% 70%, rgba(242, 184, 75, 0.05), transparent 30%),
+    var(--bg);
+}
+html[data-theme="silo"][data-variant="legacy"] .app {
+  border-radius: 0.5rem;
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+html[data-theme="silo"][data-variant="legacy"] .app-bar {
+  border-top: 1px solid var(--hairline);
+  border-bottom-style: solid;
+  border-radius: 0;
+}
+html[data-theme="silo"][data-variant="legacy"] .app-bar .nav-brand {
+  align-self: center;
+  border-radius: 999px;
+  padding: 0.3rem 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+/* Numbered nav entries become the cipher graph's circular nodes. */
+html[data-theme="silo"][data-variant="legacy"] .app-bar :is(.nav-item, .menubar > li > [role="menuitem"])::before {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.7em;
+  block-size: 1.7em;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-size: 0.8em;
+  letter-spacing: 0;
+  vertical-align: middle;
+}
+html[data-theme="silo"][data-variant="legacy"] :is(.nav-item, .menubar > li > [role="menuitem"]) { border-radius: 999px; }
+html[data-theme="silo"][data-variant="legacy"] .panel-header {
+  border-block: 0;
+  border-bottom: 1px solid var(--border);
+}
+html[data-theme="silo"][data-variant="legacy"] .panel-header::before {
+  content: "\25c9";
+  margin-inline-end: 0.6em;
+  color: var(--accent);
+}
+html[data-theme="silo"][data-variant="legacy"] .panel-header::after { content: none; }
+html[data-theme="silo"][data-variant="legacy"] .modal { border-width: 1px; }
+html[data-theme="silo"][data-variant="legacy"] .modal-header {
+  --btn-close-fg: var(--muted);
+  --btn-close-fg-hover: var(--accent-2);
+  --btn-fg: var(--accent-2);
+  --btn-border: var(--border);
+  --text: var(--accent-2);
+  border-bottom: 1px solid var(--border);
+}
+html[data-theme="silo"][data-variant="legacy"] .field:not(.is-floating):has(> .label + :is(.input, .select, .textarea)):not(:focus-within, :has(> :is(.is-invalid, [aria-invalid="true"]))) {
+  border-color: transparent transparent var(--silo-field);
+}
+html[data-theme="silo"][data-variant="legacy"] .tab::after { content: none; }
+/* Status strip: small tracked mono labels in the margin, not a plate. */
+html[data-theme="silo"][data-variant="legacy"] .app-status {
+  --muted: #c4a46a;
+  --success-text: #c6dc7e;
+  --warning-text: #f0b74e;
+  --danger-text: #ff8a76;
+  border-radius: 0;
+  border-top-width: 1px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+}
+html[data-theme="silo"][data-variant="legacy"] .app-status > * { border-inline-color: transparent; }
+/* The scroll-track ladder becomes one hairline with a vertical mono edge
+   label, and small labels take the tablet's typewriter mono. */
+html[data-theme="silo"][data-variant="legacy"] {
+  --app-rail-bg: var(--bg);
+}
+html[data-theme="silo"][data-variant="legacy"] .app-rail:empty::before {
+  content: "STRUCTURE 02.45" / "";
+  writing-mode: vertical-rl;
+  margin: 1rem auto 0;
+  padding-block: 0.4rem;
+  background: var(--bg);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.2em;
+  color: var(--muted);
+}
+html[data-theme="silo"][data-variant="legacy"] :is(.stat-label, .label, .field-label, th, .badge) { font-family: var(--font-mono); }
+
+@media print {
+  html[data-theme="silo"] :is(h1, h2, h3, h4, .stat-value) { text-shadow: none; }
+  html[data-theme="silo"] .meter::after { content: none; }
+  html[data-theme="silo"] {
+    --app-main-bg: #ffffff;
+    --app-bg: #ffffff;
+    --readout-glow: none;
+  }
+}
+
+@keyframes silo-tabs-fade { from { mask-position: 100% 0; } to { mask-position: 0 0; } }

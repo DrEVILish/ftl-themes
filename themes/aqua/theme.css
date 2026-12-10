@@ -1,0 +1,907 @@
+/* ftl-themes: Aqua (Snow Leopard)
+ * Theme-Name: Aqua
+ * Navigation-Patterns: dock
+ * Description: macOS X 10.6 Snow Leopard: candy-gloss buttons, flat grey group boxes, source lists, brushed-metal chrome.
+ *
+ * The first light theme in the catalog, so it's the one that proves the
+ * --on-* tokens: without them core would paint filled controls with
+ * --bg, i.e. near-white text on a light blue button.
+ */
+
+/* Aqua sets its UI in 13px Lucida Grande (11px for small labels). With a
+   mouse, an 81.25% root (13px from the browser default, so user font
+   settings and data-text-size still scale it) brings every rem-sized part
+   to that scale; touch screens keep the browser size so text and targets
+   stay large. Window chrome (traffic lights) is sized in px so it holds
+   the reference's 14px discs either way. */
+@media (pointer: fine) {
+  html[data-theme="aqua"] { --root-font-size: 81.25%; font-size: 81.25%; }
+}
+/* The smaller root shrinks core's rem paddings under 4px; these keep text
+   off the edge of its box (same guards as winxp-luna). */
+html[data-theme="aqua"] .chart-tooltip { padding-block: max(5px, var(--space-2xs)); }
+html[data-theme="aqua"] { --divide-y-pad: max(4.5px, var(--space-2xs)); }
+html[data-theme="aqua"] .table td.is-editing > .field-error { padding-block-end: max(5px, var(--space-2xs)); }
+
+html[data-theme="aqua"] {
+  --motion-leave: genie;
+  color-scheme: light;
+  --bg: #e3e3e3;
+  --surface: #ececec;
+  --surface-2: #ffffff;
+  --border: #a8a8a8;
+  --hairline: #c8c8c8;
+  --text: #1c1c1e;
+  /* Muted carries labels and table headers, so it meets AA (4.5:1) on both surfaces; was #6e7075, 4.2:1; checked against the darker panel gradient too. */
+  --muted: #58595e;
+  --accent: #2a74d0;
+  --accent-2: #5aa6ff;
+  --danger: #c8321f;
+  --success: #3a7d2f;
+  --warning: #b0741a;
+  /* Text-weight variants of the state colors, for .status, trends,
+     colored badges and danger menu items: same hue, adjusted to 4.5:1 on
+     this theme's surfaces. The fills above stay as-is for lamps/buttons. */
+  /* Darkened so they also hold 4.5:1 on their own 20% badge tints and on
+     the diff-line tints (were #37762c / #915f15, ~3.7:1 there). */
+  --success-text: #2c6024;
+  --warning-text: #764d10;
+  --danger-text: #a02818;
+  --on-accent: #ffffff;
+  --on-danger: #ffffff;
+  --on-success: #ffffff;
+  /* Snow Leopard group boxes, sheets and menus have ~4-5px corners; the
+     window shell keeps its own larger radius (--app-bar-radius, .app). */
+  --radius: 0.35rem;
+  /* A humanist Vera/DejaVu fallback before the grotesques: closer to
+     Lucida's open apertures than Arial-metric Liberation Sans. */
+  --font: "Lucida Grande", "Lucida Sans Unicode", "Lucida Sans", "DejaVu Sans", "Bitstream Vera Sans", "Helvetica Neue", Helvetica, Arial, "Liberation Sans", Arimo, "Nimbus Sans", sans-serif;
+  --font-mono: Monaco, Menlo, "DejaVu Sans Mono", Consolas, monospace;
+  /* Mac OS X set figures (KPIs, iTunes-style readouts) in Lucida Grande. */
+  --readout-font: var(--font);
+  --flare: #5aa6ff;
+
+  /* The Snow Leopard push button, measured on
+     references/aqua/31db2b68338d1ae9.png (a 2x capture; column x=560):
+     a flat #f2f2f2 upper 37%, a hard step to #e5e5e5, then lighter to
+     white at the bottom (the gel's lit underside), in a #5d5d5d rim. */
+  --aqua-push-gel: linear-gradient(180deg, #f2f2f2 0 37%, #e5e5e5 37%, #ffffff);
+  --aqua-push-gel-hover: linear-gradient(180deg, #e8e8e8 0 37%, #d9d9d9 37%, #f6f6f6);
+  /* The selected tab segment, same capture ('Tab', column x=480): #d7e3f2
+     to #bfd8f2 over the upper half, a step to #7db0e4, lighter below. */
+  --aqua-blue-gel: linear-gradient(180deg, #d7e3f2, #bfd8f2 50%, #7db0e4 50%, #a9d0f5 80%, #d4ecfc);
+  --btn-bg: var(--aqua-push-gel);
+  --btn-border: #5d5d5d;
+  --btn-fg: var(--text);
+  --btn-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 1px 2px rgba(0, 0, 0, 0.15);
+  /* Push and default buttons are full capsules (same capture: the corner
+     radius is half the height); latched toggle buttons keep the small
+     'Textured' corner. */
+  --btn-radius: 999px;
+  --toggle-btn-radius: 4px;
+  --input-bg: #ffffff;
+  /* The square Snow Leopard text field with its inset top shadow. */
+  --input-radius: 2px;
+  --input-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
+  --focus-ring: 0 0 0 3px rgba(42, 116, 208, 0.35);
+  /* Neutral greys (the capture's window body and group box are R=G=B). A
+     group box sits flat in a 1px rim; only floating surfaces (sheet, menu,
+     popover, toast, drawer) keep the large soft shadow. */
+  /* Measured on references/aqua/31db2b68338d1ae9.png (x=155-915,
+     y=145-592): a flat #e4e4e4 box in a #c6c6c6 rim, a faint darker line
+     under its top edge, no pinstripe and no lift. */
+  --panel-bg: #e4e4e4;
+  --panel-border: #c6c6c6;
+  --panel-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.05);
+  /* A group box's title is bold near-black, with no window controls. */
+  --panel-header-fg: #1c1c1e;
+  --aqua-float-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 4px 14px rgba(0, 0, 0, 0.18);
+  --modal-shadow: var(--aqua-float-shadow);
+  --popover-shadow: var(--aqua-float-shadow);
+  --context-menu-shadow: var(--aqua-float-shadow);
+  --toast-shadow: var(--aqua-float-shadow);
+  --drawer-shadow: var(--aqua-float-shadow);
+  --modal-header-bg: linear-gradient(180deg, #eaeaea, #d2d2d2);
+  --table-head-bg: linear-gradient(180deg, #f4f4f4, #dddddd);
+  /* Finder list-view headers: mixed-case regular Lucida, not web caps. */
+  --table-head-transform: none;
+  --table-head-tracking: 0;
+  --table-head-fg: var(--text);
+
+  /* The Aqua scroller: a blue gel thumb (lit across its width) in a pale
+     grey trough. Chromium only honours ::-webkit-scrollbar while
+     scrollbar-color/-width stay auto; a gradient token leaves core's
+     scrollbar-color invalid, so it does. Firefox gets a flat colour below. */
+  --scrollbar-width: auto;
+  --scrollbar-size: 15px;
+  --scrollbar-radius: 999px;
+  --scrollbar-thumb-border: 2px solid transparent;
+  --scrollbar-track: linear-gradient(90deg, #d4d4d4, #f4f4f4 40%, #f4f4f4 60%, #e2e2e2);
+  --scrollbar-thumb: linear-gradient(90deg, #5a8fd8, #9ccaf6 35%, #cde6fd 50%, #8fc1f3 70%, #6a9fe2);
+  --scrollbar-thumb-hover: linear-gradient(90deg, #4c82cf, #8ebfef 35%, #bfdcf9 50%, #80b5ec 70%, #5b92da);
+  /* Source-list selection (Panther/Snow Leopard sidebar, references/aqua/
+     01.png): a vertical blue gradient under a 1px lighter top line. Every
+     stop keeps white text at 4.6:1 or better (#3a75c8 is the lightest). */
+  --aqua-select-bg:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0 1px, transparent 1px),
+    linear-gradient(180deg, #3a75c8, #2a68c4 60%, #1f56b0);
+  --row-selected-bg: var(--aqua-select-bg);
+  --row-selected-fg: #ffffff;
+  --nav-bg: linear-gradient(180deg, #f4f4f4, #d6d6d6);
+  /* A standalone nav's brand is accent text (#2a74d0 was 3.9:1 here). */
+  --nav-brand-fg: var(--accent-text);
+  --dropdown-bg: #ffffff;
+  --overlay-bg: rgba(0, 0, 0, 0.28);
+  --indicator-fg: var(--accent);
+  --indicator-track: var(--border);
+  --skeleton-bg: #e4e4e4;
+  --skeleton-shine: #f4f4f4;
+
+  /* Slider: a ~5px dark grey groove (same capture, y=472) painted on the
+     content box, so the 24/44px hit area core gives the input is kept, and
+     a blue gel knob. Core's border would eat 2px of the groove and can't
+     be seen anyway, so it is zeroed and the rim drawn as a top layer. */
+  --slider-bg:
+    linear-gradient(180deg, #5f5f5f 0 1px, transparent 1px calc(100% - 1px), #bdbdbd calc(100% - 1px)),
+    linear-gradient(180deg, #8a8a8a, #c4c4c4);
+  --slider-height: 0.35rem;
+  --slider-radius: 999px;
+  --slider-border-width: 0;
+  --slider-thumb-bg: radial-gradient(circle at 50% 30%, #fff 0 18%, transparent 40%), linear-gradient(180deg, #4a7fd0, #9cc8f6);
+  --slider-thumb-shadow: 0 0 0 1px #1f3f86, 0 1px 2px rgba(0, 0, 0, 0.35);
+
+  /* Segmented control ('Test | One | Two'): joined grey gel segments in
+     one #5d5d5d rim, the selected one the blue tab gel with a black label. */
+  --segmented-bg: var(--aqua-push-gel);
+  --segmented-border: #5d5d5d;
+  --segmented-padding: 0;
+  --segmented-radius: 6px;
+  --segmented-item-radius: 0;
+  --segmented-item-fg: #1c1c1e;
+  --segmented-item-fg-hover: #000000;
+  --segmented-item-bg-active: var(--aqua-blue-gel);
+  --segmented-item-fg-active: #000000;
+  /* A latched toggle button (and a group of them) takes the same blue gel. */
+  --toggle-btn-bg-on: var(--aqua-blue-gel);
+  --toggle-btn-fg-on: #000000;
+  --toggle-btn-border-on: #2a2190;
+  /* Pagination's current page and an active filter chip are the same
+     latched blue gel, black label. */
+  --pagination-item-bg-active: var(--aqua-blue-gel);
+  --pagination-item-fg-active: #000000;
+  --badge-bg-active: var(--aqua-blue-gel);
+  --badge-fg-active: #000000;
+  /* Switch: grey push gel off, blue gel on, a white gel knob in a grey rim
+     (the rim is the knob's top layer: core has no knob border token). */
+  --switch-bg: var(--aqua-push-gel);
+  --switch-bg-on: var(--aqua-blue-gel);
+  --switch-border: #7a7a7a;
+  --switch-border-on: #45508a;
+  --switch-thumb-bg:
+    radial-gradient(circle closest-side, transparent calc(100% - 1.5px), #7a7a7a calc(100% - 1px), transparent),
+    radial-gradient(circle at 50% 30%, #ffffff 0 22%, transparent 55%),
+    linear-gradient(180deg, #f6f6f6, #c9c9c9);
+  --switch-thumb-bg-on: var(--switch-thumb-bg);
+  /* Alerts and toasts are grey sheets; the state is the 3px start bar. */
+  --alert-bg: linear-gradient(180deg, #f4f4f4, #e4e4e4);
+  --toast-bg: linear-gradient(180deg, #f4f4f4, #e4e4e4);
+
+  /* Progress: the capture's ~16px, nearly square-ended gel bar. The fill
+     and track stay plain colours (core also uses them in colour-only
+     places); the gloss is an overlay further down. */
+  --progress-fill: #3b86e0;
+  --progress-border: #9a9a9a;
+  --progress-bg: #e4e4e4;
+  --progress-height: 1rem;
+  --progress-radius: 3px;
+
+  /* Source-list selection (Finder sidebar): a blue gradient bar with a
+     white label, deepened from #5d94d6/#2a62c0 so white holds 4.5:1. */
+  --nav-item-bg-active: var(--aqua-select-bg);
+  --nav-item-fg-active: #ffffff;
+  --nav-rail-marker: transparent;
+  /* Source-list rows have no side marker either. */
+  --list-active-marker: inset 0 0 0 transparent;
+  /* The default button gel (see .btn-primary below), shared with GO. */
+  --aqua-default-gel: linear-gradient(180deg, #d8ecff, #c2e1fd 37%, #8bc5f9 37%, #a5d6fe 65%, #d9fdfe);
+  --aqua-default-gel-hover: linear-gradient(180deg, #cfe6ff, #b6daf9 37%, #7cbcf5 37%, #98cefb 65%, #cdf6fb);
+}
+
+html[data-theme="aqua"] { background: linear-gradient(180deg, #eef1f4, #c9ced4); }
+
+/* The traffic lights, measured on references/aqua/31db2b68338d1ae9.png
+   (a 2x capture of a Snow Leopard window; red column x=143, yellow
+   x=185, green x=226): about 13-14px across on a 21px pitch, each a dark
+   rim (#680000 / #792800 / #0e5200), a white specular cap at the top, and
+   a body that lightens downward (red #de2a2a > #f66d6d > #fb9999 >
+   #efbfbf). Layers repeat in threes (red, yellow, green), so three
+   background-position values cover all nine; the mask cuts each tile to a
+   disc. */
+html[data-theme="aqua"] {
+  --aqua-lights:
+    radial-gradient(ellipse 42% 24% at 50% 22%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0)),
+    radial-gradient(ellipse 42% 24% at 50% 22%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0)),
+    radial-gradient(ellipse 42% 24% at 50% 22%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0)),
+    radial-gradient(circle closest-side, rgba(104, 0, 0, 0) 74%, rgba(104, 0, 0, 0.75)),
+    radial-gradient(circle closest-side, rgba(121, 40, 0, 0) 74%, rgba(121, 40, 0, 0.75)),
+    radial-gradient(circle closest-side, rgba(14, 82, 0, 0) 74%, rgba(14, 82, 0, 0.75)),
+    linear-gradient(#de2a2a 33%, #f66d6d 55%, #fb9999 70%, #efbfbf 88%),
+    linear-gradient(#d69928 33%, #f6cc5d 55%, #f6f282 78%, #e4e07f 90%),
+    linear-gradient(#89c648 33%, #baf07f 55%, #d6f69d 78%, #cee1a2 90%);
+  --aqua-lights-mask:
+    radial-gradient(circle closest-side, #000 calc(100% - 0.75px), transparent),
+    radial-gradient(circle closest-side, #000 calc(100% - 0.75px), transparent),
+    radial-gradient(circle closest-side, #000 calc(100% - 0.75px), transparent);
+}
+
+html[data-theme="aqua"] h1,
+html[data-theme="aqua"] h2,
+html[data-theme="aqua"] h3 { text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7); }
+/* Aqua titles are small and bold, never display type. */
+html[data-theme="aqua"] h1 { font-size: 1.75rem; font-weight: 700; }
+html[data-theme="aqua"] h2 { font-size: 1.35rem; font-weight: 700; }
+
+/* A Mail.app reading pane (a panel used as a master-detail pane) is a
+   white page, not a group box. */
+html[data-theme="aqua"] .master-detail-pane { --panel-bg: var(--surface-2); }
+/* Leopard/Snow Leopard source lists (Finder, Mail and System Preferences
+   sidebars, references/aqua/02.png x=166-257): a pale blue-grey #e6ebf0
+   column, no box or dividers, the selection a full-width square gradient
+   bar. A master-detail's list pane is one when no folder rail precedes it
+   (with a rail, the list is the message list). */
+html[data-theme="aqua"] {
+  --nav-rail-bg: #e6ebf0;
+  --nav-rail-rule: #b8b8b8;
+  --nav-rail-pad: var(--space-xs) 0;
+  --band-tint-bg: #e2e6ec;
+}
+html[data-theme="aqua"] .nav-rail { --nav-item-radius: 0; }
+html[data-theme="aqua"] .master-detail:not(:has(> .nav-rail)) > .master-detail-list > .list {
+  --list-bg: #e6ebf0;
+  --list-border-width: 0;
+  --list-radius: 0;
+  --list-rule: transparent;
+}
+/* A Mac sheet's title is centred: core's header is a flex row, so centre
+   the row and balance the lights' start padding at the end. */
+html[data-theme="aqua"] .modal-header {
+  justify-content: center;
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+}
+html[data-theme="aqua"] .modal-header:has(.btn-close, .btn-min, .btn-max) { padding-inline-end: 74px; }
+
+/* Traffic lights belong to windows only: a group box (.panel-header) or a
+   sheet (a modal header with no window buttons) never carries them. A
+   modal header that has close/minimize/zoom buttons is a window title bar,
+   so it gets the same full-size set as the main window (document windows
+   don't shrink them; only HUD panels do), and the buttons sit over them. */
+html[data-theme="aqua"] .panel-header { font-weight: 700; }
+html[data-theme="aqua"] .modal-header { position: relative; }
+/* A window title is regular-weight 13px Lucida in dark grey, engraved
+   (references/aqua/31db2b68338d1ae9.png); a sheet header stays bold. */
+html[data-theme="aqua"] :is(.modal-header:has(.btn-close, .btn-min, .btn-max), .modal-header:has(.btn-close, .btn-min, .btn-max) > :is(h1, h2, h3, h4, .window-title)) {
+  font-weight: 400;
+  font-size: 1rem;
+  color: #3c3c3c;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+html[data-theme="aqua"] .modal-header:has(.btn-close, .btn-min, .btn-max) { padding-left: 74px; }
+html[data-theme="aqua"] .modal-header:has(.btn-close, .btn-min, .btn-max)::before {
+  content: "";
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 56px;
+  height: 14px;
+  background: var(--aqua-lights);
+  background-size: 14px 14px;
+  background-repeat: no-repeat;
+  background-position: 0 0, 21px 0, 42px 0;
+  mask: var(--aqua-lights-mask);
+  mask-size: 14px 14px;
+  mask-repeat: no-repeat;
+  mask-position: 0 0, 21px 0, 42px 0;
+}
+
+/* Nesting steps down to an Aqua group box: a panel or card inside another
+   surface is a lighter, flat translucent-white inset
+   with no drop shadow. Full-strength gloss at every level stacked
+   windows inside windows. */
+html[data-theme="aqua"] :is(.panel, .card, .modal, .drawer) :is(.panel, .card) {
+  --panel-bg: rgba(255, 255, 255, 0.4);
+  --card-bg: rgba(255, 255, 255, 0.4);
+  --panel-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+  --card-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+  background-image: none;
+}
+/* Glossy candy fills for the semantic variants. */
+/* The default button, same capture (column x=760): pale Aqua blue with
+   black text, not a saturated fill with white text. #d8ecff to #c2e1fd
+   over the upper 37%, a hard step to #8bc5f9, then up to #d9fdfe at the
+   bottom; rim #212a95 at the top, #6d737b at the bottom (the side colour
+   is derived between them). */
+html[data-theme="aqua"] .btn-primary {
+  --btn-bg: var(--aqua-default-gel);
+  --btn-bg-hover: var(--aqua-default-gel-hover);
+  --btn-border: #45508a;
+  --btn-fg: #000000;
+  --btn-weight: 400;
+  border-color: #212a95 #45508a #6d737b;
+}
+/* The pulsing default button — Aqua's own signature affordance for "the
+   button Enter activates." A soft breathing halo, not a color change, so
+   it reads as "this one" without vibrating the whole row; gated like
+   matrix's flicker, never the sole way the primary action is marked. */
+/* Only the default button of a sheet or form pulses (Enter activates one
+   button, not every primary on the page), and the halo is a pre-blurred
+   pseudo that fades by opacity, so it composites instead of repainting. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-theme="aqua"]:not([data-motion="reduced"], [data-motion="none"]) :is(.modal-footer, form) .btn-primary:last-of-type:not(.is-armed) { position: relative; }
+  html[data-theme="aqua"]:not([data-motion="reduced"], [data-motion="none"]) :is(.modal-footer, form) .btn-primary:last-of-type:not(.is-armed)::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    box-shadow: 0 0 10px 3px rgba(42, 116, 208, 0.5);
+    opacity: 0;
+    pointer-events: none;
+    will-change: opacity;
+    animation: var(--aqua-pulse, aqua-pulse 2.2s ease-in-out infinite);
+  }
+}
+@keyframes aqua-pulse { 50% { opacity: 1; } }
+/* GO is the default button too: the same blue gel capsule, mixed case. */
+html[data-theme="aqua"] {
+  --go-bg: var(--aqua-default-gel);
+  --go-bg-hover: var(--aqua-default-gel-hover);
+  --go-fg: #000000;
+  --go-border: #45508a;
+  --go-border-width: 1px;
+  --go-radius: 999px;
+  --go-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 1px 2px rgba(0, 0, 0, 0.15);
+}
+html[data-theme="aqua"] .btn-go {
+  --btn-weight: 400;
+  --btn-tracking: normal;
+  --btn-transform: none;
+  border-color: #212a95 #45508a #6d737b;
+}
+/* A latched danger toggle is the red gel, never a flat fill. */
+html[data-theme="aqua"] .toggle-btn.is-danger {
+  --toggle-btn-bg-on: linear-gradient(180deg, #ef7b68, #c8321f 55%, #97200f);
+  --toggle-btn-border-on: #97200f;
+}
+/* KPI figures are Lucida Grande, tabular, like the readouts. */
+html[data-theme="aqua"] .stat-value { font-family: var(--font); }
+/* So is a window's status-strip text: Lucida with tabular figures (the
+   wider DejaVu Sans Mono also ran a phone tray's text into the edge). */
+html[data-theme="aqua"] .app-status .mono { font-family: var(--font); }
+/* The touch pencil follows a selected row's white label. */
+html[data-theme="aqua"] .table tr:is(.is-selected, [aria-selected="true"]) { --cell-edit-glyph-fg: currentColor; }
+/* Every Snow Leopard push button is regular weight; the darker engraving
+   keeps the white label legible on the red gel. */
+html[data-theme="aqua"] .btn-danger { --btn-bg: linear-gradient(180deg, #ef7b68, #c8321f 55%, #97200f); --btn-border: #97200f; --btn-weight: 400; text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.35); }
+html[data-theme="aqua"] .btn-success { --btn-bg: linear-gradient(180deg, #74c266, #3a7d2f 55%, #2a5f22); --btn-border: #2a5f22; }
+
+/* Tables inside a pinstriped panel/card sit on their own opaque surface
+   rather than showing the 3px pinstripe through every row: the tight
+   repeating lines behind dense tabular text read as noise, and fighting
+   the zebra stripe below made both patterns harder to read. A flat
+   surface-2 backdrop is itself period-accurate (Mac list views were
+   plain white insets, not pinstriped), and it's what the alternating
+   row tint below is meant to sit on. */
+html[data-theme="aqua"] .panel .table,
+html[data-theme="aqua"] .card .table {
+  background: var(--surface-2);
+}
+/* Core layers the selection over a frozen cell's base as
+   linear-gradient(token 0 0), which can't take a gradient, so a table's
+   selection is the gradient's mid stop with the lit top line as a shadow. */
+html[data-theme="aqua"] .table { --row-selected-bg: #2a68c4; }
+html[data-theme="aqua"] .table tr:is(.is-selected, [aria-selected="true"]) td { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3); }
+html[data-theme="aqua"] .table tr:nth-child(even):not(.is-selected, [aria-selected="true"]) td { background: #edf3fe; }
+/* List-view column separators on the header gel. */
+html[data-theme="aqua"] .table th:not(:last-child) { border-inline-end: 1px solid #c8c8c8; }
+/* Finder list-view headers are regular 11px Lucida, not bold. */
+html[data-theme="aqua"] .table th { font-weight: 400; font-size: 0.85rem; }
+html[data-theme="aqua"] .stat-label { text-transform: none; letter-spacing: 0; }
+
+/* Scroller details core's tokens can't carry: the thumb's dark-blue rim,
+   and the horizontal bar lit top-to-bottom instead of across. */
+html[data-theme="aqua"]::-webkit-scrollbar-thumb,
+html[data-theme="aqua"] ::-webkit-scrollbar-thumb { box-shadow: inset 0 0 0 1px #3d6fb8; }
+html[data-theme="aqua"]::-webkit-scrollbar-thumb:horizontal,
+html[data-theme="aqua"] ::-webkit-scrollbar-thumb:horizontal { background-image: linear-gradient(180deg, #5a8fd8, #9ccaf6 35%, #cde6fd 50%, #8fc1f3 70%, #6a9fe2); }
+html[data-theme="aqua"]::-webkit-scrollbar-track:horizontal,
+html[data-theme="aqua"] ::-webkit-scrollbar-track:horizontal { background: linear-gradient(180deg, #d4d4d4, #f4f4f4 40%, #f4f4f4 60%, #e2e2e2); }
+html[data-theme="aqua"]::-webkit-scrollbar-corner,
+html[data-theme="aqua"] ::-webkit-scrollbar-corner { background: #e8e8e8; }
+@supports not selector(::-webkit-scrollbar) {
+  html[data-theme="aqua"] { scrollbar-color: #6aa6e8 #ececec; }
+}
+
+/* --- Layout ------------------------------------------------------------ *
+ * A Mac window: brushed-metal titlebar with rounded top corners, floating
+ * on the desktop gradient with a drop shadow. */
+html[data-theme="aqua"] {
+  --app-padding: 0.75rem;
+  /* The active title bar, same capture (column x=300): a 1px #e2e2e2
+     highlight, then #cdcdcd down to #a8a8a8, over a #5f5f5f rule. */
+  --app-bar-bg: linear-gradient(180deg, #e2e2e2 0 1px, #cdcdcd 1px, #a8a8a8);
+  --app-bar-rule: #5f5f5f;
+  --app-bar-radius: 0.75rem 0.75rem 0 0;
+  --app-bar-height: 2.75rem;
+  /* The neutral grey window body (#ececec on the capture); white stays for
+     fields, tables and list views. */
+  --app-main-bg: #ececec;
+  --app-main-padding: 1.1rem;
+  --app-status-bg: linear-gradient(180deg, #eeeeee, #dcdcdc);
+  --app-status-fg: #3a3c40;
+  --app-status-radius: 0 0 0.75rem 0.75rem;
+}
+html[data-theme="aqua"] .app {
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.25);
+  border-radius: 0.75rem;
+}
+
+/* App-bar nav text. Darker text on the pale brushed toolbar: the accent-blue brand
+   (3.8:1) and muted items (4.0:1) sat under the floor against its lower
+   gradient stop. */
+html[data-theme="aqua"] .app-bar {
+  /* Near-black on the measured grey title bar (the accent-blue brand fell
+     to 3.5:1 on its #a8a8a8 foot). */
+  --nav-brand-fg: #1c1c1e;
+  --nav-item-fg: #2a2b2e;
+  /* Accent text (a secondary button) on the bar: #20589d was 3.7:1. */
+  --accent-text: #0f3260;
+  position: relative;
+  /* Room for the traffic lights on the left, same as a real Mac window. */
+  padding-left: max(82px, env(safe-area-inset-left, 0px));
+}
+/* The traffic lights: THE single most recognizable Aqua/OS X window-chrome
+   detail, drawn from --aqua-lights (measured, see the top of this file)
+   so no extra markup is needed in the app shell. Full size here: 14px
+   discs on a 21px pitch, as on the reference window. */
+html[data-theme="aqua"] .app-bar:not(:has(> .nav-brand))::before,
+html[data-theme="aqua"] .app-bar > .nav-brand::before {
+  content: "";
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 56px;
+  height: 14px;
+  background: var(--aqua-lights);
+  background-size: 14px 14px;
+  background-repeat: no-repeat;
+  background-position: 0 0, 21px 0, 42px 0;
+  mask: var(--aqua-lights-mask);
+  mask-size: 14px 14px;
+  mask-repeat: no-repeat;
+  mask-position: 0 0, 21px 0, 42px 0;
+}
+
+/* With a brand, the lights hang off it: the brand isn't positioned, so the
+   bar stays their containing block (the brand's overflow clip on touch
+   tiers doesn't reach them), and top:auto leaves them at the brand's
+   static position, centred on its first line whichever row the bar wraps
+   it onto. */
+html[data-theme="aqua"] .app-bar > .nav-brand::before {
+  top: auto;
+  transform: none;
+  margin-top: calc((1lh - 14px) / 2);
+}
+
+/* --- v5 tiers --------------------------------------------------------------
+ * Phone and tablet: the window goes nearly full-screen (a thinner desktop
+ * margin), and the traffic lights stay level with the bar's first line
+ * (brand and actions) instead of centring on the wrapped two-line bar,
+ * where they landed beside the nav. No rail on any tier. */
+@container style(--tier: mobile) or style(--tier: tablet) {
+  html[data-theme="aqua"] .app-bar:not(:has(> .nav-brand))::before { top: calc(0.6rem + var(--tap-min, 44px) / 2); }
+}
+@container style(--tier: mobile) {
+  html[data-theme="aqua"] .app { padding: 0.35rem; }
+  /* Smaller lights leave the brand room to show on a phone; with a brand
+     only the brand steps clear of them, so the wrapped rows below start
+     at the bar's normal edge. */
+  html[data-theme="aqua"] .app-bar { padding-left: max(58px, env(safe-area-inset-left, 0px)); }
+  html[data-theme="aqua"] .app-bar:has(> .nav-brand) { padding-left: max(0.75rem, env(safe-area-inset-left, 0px)); }
+  html[data-theme="aqua"] .app-bar > .nav-brand { margin-inline-start: 50px; }
+  /* Scroll cost on a phone: tight shadows instead of large blurs, and a
+     still default button. */
+  html[data-theme="aqua"] .app { box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); }
+  html[data-theme="aqua"] {
+    --panel-shadow: none;
+    --btn-shadow: none;
+    --aqua-float-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+  }
+  html[data-theme="aqua"] { --aqua-pulse: none; }
+  html[data-theme="aqua"] .app-bar:not(:has(> .nav-brand))::before {
+    left: 12px;
+    transform: translateY(-50%) scale(0.75);
+    transform-origin: left center;
+  }
+  html[data-theme="aqua"] .app-bar > .nav-brand::before {
+    left: 12px;
+    transform: scale(0.75);
+    transform-origin: left center;
+  }
+  /* The tray gives way before it runs under the strip's rounded corner. */
+  html[data-theme="aqua"] .app-status > .taskbar-tray { flex-shrink: 1; min-width: 0; }
+  html[data-theme="aqua"] .app-status > .taskbar-tray > :last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+/* XL gutters (v5, PLAN.md §3): the original Aqua pinstripe, the desktop
+   texture of 10.0-10.2, carried out across the gradient desktop either
+   side of the window. White lines on the light gradient stay within
+   ~1.2:1; still. */
+html[data-theme="aqua"] {
+  --app-gutter-art:
+    repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.5) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.25), rgba(255, 255, 255, 0) 70%);
+}
+
+/* Accent as text (active tab, secondary button) sits on
+   the brushed gradients, darker than --surface; the primary gel's top
+   stop is deepened so its white label holds 4.5:1 across the button. */
+html[data-theme="aqua"] {
+  --accent-text: #20589d;
+  --tab-fg-active: var(--accent-text);
+  /* Links and readouts are accent text too: raw #2a74d0 fell to 3.5:1 on
+     the light panels. */
+  --link: var(--accent-text);
+  --readout-fg: var(--accent-text);
+}
+/* Every push button is gel: flat is the one thing Aqua never was. Quieter
+   buttons keep the gel with a lighter rim. */
+html[data-theme="aqua"] :is(.btn-secondary, .btn-tertiary, .btn-ghost) {
+  --btn-bg: var(--aqua-push-gel);
+  --btn-bg-hover: var(--aqua-push-gel-hover);
+  --btn-border: #5d5d5d;
+  /* Aqua push buttons always have black labels; the rim carries rank. */
+  --btn-fg: #000000;
+}
+html[data-theme="aqua"] :is(.btn-tertiary, .btn-ghost) { --btn-border: #9a9a9a; }
+
+/* Tabs: Aqua's tab view is a centred row of joined gel segments, not an
+   underline. Horizontal tabs only; a vertical rail keeps core's shape. */
+html[data-theme="aqua"] .tabs:not([aria-orientation="vertical"]) {
+  --tab-bg: var(--aqua-push-gel);
+  --tab-bg-hover: var(--aqua-push-gel-hover);
+  --tab-bg-active: var(--aqua-blue-gel);
+  --tab-fg: #1c1c1e;
+  --tab-fg-hover: #000000;
+  --tab-fg-active: #000000;
+  --tab-border-hover: #5d5d5d;
+  --tab-border-active: #2a2190;
+  --tab-underline-active: #2a2190;
+  --tab-radius: 0;
+  justify-content: safe center;
+  gap: 0;
+  border-bottom: 0;
+}
+html[data-theme="aqua"] .tabs:not([aria-orientation="vertical"]) > .tab {
+  border-color: #5d5d5d;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+}
+html[data-theme="aqua"] .tabs:not([aria-orientation="vertical"]) > .tab + .tab { margin-inline-start: -1px; }
+html[data-theme="aqua"] .tabs:not([aria-orientation="vertical"]) > .tab:first-child { border-start-start-radius: 6px; border-end-start-radius: 6px; }
+html[data-theme="aqua"] .tabs:not([aria-orientation="vertical"]) > .tab:last-child { border-start-end-radius: 6px; border-end-end-radius: 6px; }
+html[data-theme="aqua"] .tabs:not([aria-orientation="vertical"]) > .tab.is-active { border-bottom-width: 1px; position: relative; }
+html[data-theme="aqua"] .segmented { inline-size: fit-content; max-inline-size: 100%; gap: 0; overflow: hidden; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15); }
+html[data-theme="aqua"] .segmented-item + .segmented-item { border-inline-start: 1px solid #8a8a8a; }
+
+/* Core clips the slider's background to the content box but sizes it on
+   the padding box, so only the middle of the groove gradient (and none of
+   its rim) showed; size it on the content box too. */
+html[data-theme="aqua"] .slider:not(.is-range > .slider) { background-origin: content-box; }
+/* The groove runs across a vertical fader too. */
+html[data-theme="aqua"] .slider.is-vertical {
+  --slider-bg:
+    linear-gradient(90deg, #5f5f5f 0 1px, transparent 1px calc(100% - 1px), #bdbdbd calc(100% - 1px)),
+    linear-gradient(90deg, #8a8a8a, #c4c4c4);
+}
+/* Core pads a vertical slider with logical padding, which writing-mode
+   turns sideways (the groove filled the whole 24px box); physical padding
+   narrows it back to the groove. */
+html[data-theme="aqua"] .slider.is-vertical:not(.is-range > .slider) {
+  padding: 0 calc((var(--tap-min) - var(--slider-height)) / 2);
+}
+
+/* Pop-up menu: the blue gel cap with its double arrow at the right end. */
+html[data-theme="aqua"] .select {
+  padding-inline-end: 2.4em;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='12'%3E%3Cpath d='M1 4.5 4 1.5 7 4.5M1 7.5 4 10.5 7 7.5' fill='none' stroke='%23000' stroke-width='1.5'/%3E%3C/svg%3E"),
+    linear-gradient(90deg, #5d6d8a 0 1px, transparent 1px),
+    var(--aqua-blue-gel);
+  background-position: calc(100% - 0.6em) 50%, 100% 0, 100% 0;
+  background-size: 8px 12px, 1.6em 100%, 1.6em 100%;
+  background-repeat: no-repeat;
+}
+html[data-theme="aqua"] .select:dir(rtl) { background-position: 0.6em 50%, 0 0, 0 0; }
+
+/* Checkboxes and radios: white gel wells in a grey rim; checked, the blue
+   gel with a black mark. */
+html[data-theme="aqua"] :is(.checkbox, .radio) {
+  appearance: none;
+  display: inline-grid;
+  place-content: center;
+  border: 1px solid #7a7a7a;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #ffffff, #e8e8e8);
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.15);
+  min-block-size: 0;
+}
+html[data-theme="aqua"] .radio { border-radius: 50%; }
+html[data-theme="aqua"] :is(.checkbox, .radio):is(:checked, :indeterminate) { background: var(--aqua-blue-gel); border-color: #45508a; }
+html[data-theme="aqua"] .checkbox:checked::before {
+  content: "";
+  width: 0.55em;
+  height: 0.3em;
+  border: solid #000000;
+  border-width: 0 0 2px 2px;
+  transform: translateY(-0.08em) rotate(-45deg);
+}
+html[data-theme="aqua"] .checkbox:indeterminate::before { content: ""; width: 0.55em; height: 2px; background: #000000; }
+html[data-theme="aqua"] .radio:checked::before {
+  content: "";
+  width: 0.4em;
+  height: 0.4em;
+  border-radius: 50%;
+  background: #000000;
+}
+
+/* Progress: the gel gloss over the fill and a recessed grey trough; an
+   indeterminate bar is the blue barber pole. */
+html[data-theme="aqua"] .progress:not(:indeterminate) {
+  background-image: linear-gradient(180deg, #f4f4f4, #e8e8e8 50%, #dcdcdc 50%, #e8e8e8);
+}
+html[data-theme="aqua"] progress.progress:not(:indeterminate)::-webkit-progress-bar {
+  background-image: linear-gradient(180deg, #f4f4f4, #e8e8e8 50%, #dcdcdc 50%, #e8e8e8);
+}
+/* The blue gel fill: a light band over the upper half, a darker step, and
+   the faint vertical ripple of the capture's bar. */
+html[data-theme="aqua"] .progress-bar,
+html[data-theme="aqua"] progress.progress::-webkit-progress-value {
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.25) 48%, rgba(0, 0, 0, 0.06) 52%, rgba(255, 255, 255, 0.4)),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.14) 0 3px, transparent 3px 7px);
+}
+
+/* A filled busy dot is the slider's blue gel ball; skeletons shimmer
+   light grey. */
+html[data-theme="aqua"] .spinner.is-grow { background: radial-gradient(circle at 50% 30%, #ffffff 0 18%, transparent 45%), linear-gradient(180deg, #2a68c4, #7db0e4); }
+html[data-theme="aqua"] .skeleton { background-image: linear-gradient(90deg, transparent, var(--skeleton-shine), transparent); }
+
+/* Switch knob sits under a soft drop, as the capture's radio does. */
+html[data-theme="aqua"] .switch-thumb { box-shadow: 0 1px 1px rgba(0, 0, 0, 0.25); }
+/* Latched pagination and chips carry the toggle's #2a2190 rim. */
+html[data-theme="aqua"] .pagination-item.is-active { border-color: #2a2190; }
+/* Badges keep their tints with a gel highlight on top. */
+html[data-theme="aqua"] .badge { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), inset 0 -0.45em 0.4em rgba(0, 0, 0, 0.05); }
+/* An off filter chip is a small grey push gel in the tertiary rim (drawn
+   as a ring: core gives .badge-button no border). */
+html[data-theme="aqua"] .badge-button { font-weight: 400; --badge-bg: var(--aqua-push-gel); box-shadow: inset 0 0 0 1px #9a9a9a, 0 1px 1px rgba(0, 0, 0, 0.12); }
+html[data-theme="aqua"] .badge-button:not(.badge-accent, .badge-danger, .badge-success, .badge-warning) { --badge-fg: #1c1c1e; }
+html[data-theme="aqua"] .badge-button.is-active { box-shadow: inset 0 0 0 1px #2a2190, 0 1px 1px rgba(0, 0, 0, 0.12); }
+
+/* Alerts and toasts: a neutral rim, the state carried by a 3px start bar
+   in its text colour. */
+html[data-theme="aqua"] :is(.alert-info, .alert-success, .alert-warning, .alert-danger) { --alert-border: var(--border); }
+html[data-theme="aqua"] :is(.toast-success, .toast-danger, .toast-warning) { --toast-border: var(--border); }
+html[data-theme="aqua"] .alert-info { border-inline-start: 3px solid var(--accent-text); }
+html[data-theme="aqua"] :is(.alert-success, .toast-success) { border-inline-start: 3px solid var(--success-text); }
+html[data-theme="aqua"] :is(.alert-warning, .toast-warning) { border-inline-start: 3px solid var(--warning-text); }
+html[data-theme="aqua"] :is(.alert-danger, .toast-danger) { border-inline-start: 3px solid var(--danger-text); }
+html[data-theme="aqua"] progress.progress:indeterminate {
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 50%, rgba(0, 0, 0, 0.08)),
+    repeating-linear-gradient(-45deg, #4a8fe6 0 0.5rem, #e8f2fd 0.5rem 1rem);
+  background-size: 100% 100%, 1.42rem 100%;
+  background-repeat: no-repeat, repeat;
+}
+
+/* In the title bar the selected nav item is a darker inset, not the
+   source-list blue. */
+html[data-theme="aqua"] .app-bar {
+  --nav-item-bg-active: linear-gradient(180deg, #9c9c9c, #b8b8b8);
+  --nav-item-fg-active: #000000;
+}
+html[data-theme="aqua"] .app-bar :is(.nav-item.is-active, .nav-item[aria-current="page"]) { box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35); }
+/* Window titles are regular-weight Lucida. */
+html[data-theme="aqua"] .app-bar > .nav-brand { font-weight: 400; }
+/* A standalone nav bar's current item is a toolbar segment: blue gel,
+   black label, a dark rim (not a flat Bootstrap pill). */
+html[data-theme="aqua"] .nav:not(.app-bar .nav) {
+  --nav-item-bg-active: var(--aqua-blue-gel);
+  --nav-item-fg-active: #000000;
+}
+html[data-theme="aqua"] .nav:not(.app-bar .nav) :is(.nav-item.is-active, .nav-item[aria-current="page"]) { box-shadow: inset 0 0 0 1px #2a2190; }
+
+/* --- Conversation, file chips, bar chart (v4.1) --------------------------- *
+ * iChat gel bubbles (yours glossy blue) and Aqua gel columns, graphite for the highlight. */
+html[data-theme="aqua"] {
+  --message-radius: 1rem;
+  --message-tail-radius: 0.3rem;
+  --message-bg: linear-gradient(180deg, #ffffff, #e9ebee);
+  --message-border: #a9adb2;
+  --message-own-bg: linear-gradient(180deg, #e3f1ff 0%, #b9dcff 49%, #9fceff 51%, #c6e3ff 100%);
+  --message-own-border: #6fa5e0;
+  --attachment-radius: 0.6rem;
+  --bar-chart-bar: linear-gradient(90deg, #1d5fb8, #6fb2ff 35%, #c3e1ff 50%, #3d8ae6 65%, #1d5fb8);
+  --bar-chart-bar-alt: linear-gradient(90deg, #4f5b67, #a9b6c2 35%, #dfe5ea 50%, #7c8896 65%, #4f5b67);
+  --bar-chart-radius: 0.5rem 0.5rem 0 0;
+}
+
+/* Close (v5): in Aqua the close IS the red traffic light. The real button
+   sits over the header's red light (drawn by .modal-header::before), clear
+   until hovered, when it shows the dark ×, as Mac OS X did. */
+html[data-theme="aqua"] .modal-header .btn-close {
+  --btn-close-glyph: "";
+  --btn-close-bg: transparent;
+  --btn-close-order: -1;
+  --btn-close-push: 0;
+  --btn-close-bg-hover: transparent;
+  --btn-close-radius: 50%;
+  --btn-close-glyph-size: 0.6rem;
+  --btn-close-fg-hover: #4d0000;
+  position: absolute;
+  left: 23px;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+html[data-theme="aqua"] .modal-header .btn-close:is(:hover, :focus-visible) { --btn-close-glyph: "\00d7"; }
+
+/* --- Desktop shell (v5 §23) ----------------------------------------------- *
+ * core/components/desktop.css drawn as Mac OS X: the app bar becomes the
+ * menu bar across the top (a generic mark opens the Start menu as its
+ * first menu; the clock sits at its right end), the desktop is the blue
+ * 10.5/10.6 Aurora wallpaper with its icons down the right edge, windows keep their
+ * traffic lights (grey when inactive) and lose their menu bars, and the
+ * Dock is the 10.5/10.6 glass shelf (bright front edge) of gel tiles that
+ * magnify under the pointer, with a glowing blue-white dot under each
+ * running app. */
+html[data-theme="aqua"] {
+  --desktop-shell: dock;
+  --desktop-bg:
+    radial-gradient(ellipse 55% 14% at 22% 82%, rgba(255, 255, 255, 0.4), transparent 70%),
+    radial-gradient(ellipse 70% 45% at 30% 75%, rgba(192, 74, 154, 0.75), transparent 70%),
+    radial-gradient(ellipse 80% 60% at 75% 40%, rgba(90, 58, 154, 0.8), transparent 70%),
+    radial-gradient(ellipse 60% 40% at 60% 95%, rgba(150, 60, 170, 0.6), transparent 70%),
+    linear-gradient(170deg, #120a26 0%, #2a1a4a 50%, #1a0f30 100%);
+  --desktop-menubar-height: max(1.55rem, var(--tap-min));
+  --desktop-tray-room: 8rem;
+  --desktop-icon-fg: #ffffff;
+  --desktop-icon-text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+  --desktop-icon-glyph: #e8edf3;
+  --desktop-icon-filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.45));
+  /* Icons sit on a blue gel tile (the Leopard folder blue under the Dock's
+     gloss): the nearest a line glyph gets to Aqua's glossy icons. */
+  --desktop-icon-tile: var(--dock-tile-gloss), linear-gradient(180deg, #8cc0f2, #3f7fd6 55%, #2a62bc);
+  --desktop-icon-tile-pad: 0.55rem;
+  --desktop-icon-tile-radius: 22%;
+  --desktop-icon-tile-shadow: inset 0 0 0 1px rgba(20, 50, 110, 0.5);
+  --window-icon-glyph: #ffffff;
+  --desktop-icon-size: 3.5rem;
+  --desktop-icon-cell: 7rem;
+  --desktop-icon-row: 6.5rem;
+  --desktop-icon-label-bg-selected: #3069c9;
+  --desktop-icon-label-radius: 0.6rem;
+  --desktop-icon-glyph-selected: #ffffff;
+  --desktop-icon-filter-selected: drop-shadow(0 0 0.15rem rgba(0, 0, 0, 0.7)) brightness(0.8);
+  --window-pad: 0px;
+  --window-header-pad: 0.3rem 0.5rem;
+  --window-header-filter-inactive: grayscale(1) opacity(0.85);
+  --window-pane-bg: #ffffff;
+  --window-pane-border: var(--border);
+  /* The glass shelf: clear over the icons' upper part, then a light glass
+     floor (lit at its far edge) ending in a bright front lip; the ends are
+     tapered by clip-path below. */
+  --dock-bg:
+    linear-gradient(180deg, transparent 0 calc(45% + 1px), rgba(255, 255, 255, 0.85) calc(45% + 1px) calc(45% + 2px), rgba(255, 255, 255, 0.35) calc(45% + 2px), rgba(200, 210, 225, 0.55) calc(100% - 4px), #ffffff calc(100% - 4px) calc(100% - 2px), rgba(120, 130, 145, 0.7) calc(100% - 2px));
+  --dock-border: transparent;
+  --dock-radius: 0;
+  --dock-gap-below: 0;
+  --dock-shadow: none;
+  --dock-blur: none;
+  --dock-tile-gloss: radial-gradient(ellipse 85% 55% at 50% 0%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0) 70%);
+  --dock-glyph: #ffffff;
+  --dock-tile-radius: 24%;
+  --dock-indicator: radial-gradient(circle, #ffffff 0 25%, rgba(120, 190, 255, 0.9) 45%, transparent 70%);
+  --dock-indicator-size: 0.5rem;
+  --dock-indicator-radius: 50%;
+  --dock-indicator-shape: none;
+  --dock-label-bg: rgba(20, 20, 20, 0.75);
+  --home-dock-bg: var(--dock-bg);
+  --home-label-fg: #ffffff;
+}
+html[data-theme="aqua"]:has(.desktop-screen) {
+  --app-padding: 0;
+  --app-main-bg: transparent;
+  --app-main-padding: 0;
+  --app-status-bg: transparent;
+  --app-status-radius: 0;
+  --app-status-rule: transparent;
+  --app-bar-radius: 0;
+  --app-bar-height: var(--desktop-menubar-height);
+  --app-bar-pad-block: 0px; --app-bar-pad-inline: 0.6rem;
+  --app-bar-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(236, 238, 241, 0.94));
+  --app-bar-rule: #8d9096;
+}
+html[data-theme="aqua"] .app:has(.desktop-screen) { box-shadow: none; border-radius: 0; }
+html[data-theme="aqua"] .desktop > .app-bar {
+  --nav-brand-fg: #000000;
+  --nav-item-fg: #000000;
+  --menubar-item-radius: 0;
+  font-size: 1.05rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  z-index: 1;
+}
+html[data-theme="aqua"] .desktop > .app-bar::before,
+html[data-theme="aqua"] .desktop > .app-bar > .nav-brand::before { content: none; }
+html[data-theme="aqua"] .desktop > .app-bar .select { padding-block: 0; min-block-size: 0; font-size: 1rem; }
+/* The frontmost application's name is the bold first menu. */
+html[data-theme="aqua"] .desktop > .app-bar > .nav-brand { font-weight: 700; }
+html[data-theme="aqua"] .desktop-bar > .taskbar-start { font-size: 1rem; }
+html[data-theme="aqua"] .desktop-bar > .taskbar-tray { font-size: 1rem; }
+html[data-theme="aqua"]:has(.desktop-screen) {
+  --app-bar-fg: #000000;
+  --taskbar-start-bg-open: #2a74d0;
+  --taskbar-start-fg-open: #ffffff;
+}
+/* Minimize and zoom sit on the yellow and green lights, as close sits on
+   the red one: clear until pointed at. */
+html[data-theme="aqua"] .modal-header :is(.btn-min, .btn-max) {
+  --btn-min-glyph: "";
+  --btn-max-glyph: "";
+  --btn-close-bg: transparent;
+  --btn-close-bg-hover: transparent;
+  --btn-close-radius: 50%;
+  --btn-close-glyph-size: 0.6rem;
+  --btn-close-fg-hover: #5a3a00;
+  position: absolute;
+  top: 50%;
+  margin: 0;
+  transform: translate(-50%, -50%);
+}
+html[data-theme="aqua"] .modal-header .btn-min { left: 44px; }
+html[data-theme="aqua"] .modal-header .btn-max { left: 65px; --btn-close-fg-hover: #0d4a00; }
+html[data-theme="aqua"] .modal-header .btn-min:is(:hover, :focus-visible) { --btn-min-glyph: "\2212"; }
+html[data-theme="aqua"] .modal-header .btn-max:is(:hover, :focus-visible) { --btn-max-glyph: "+"; }
+html[data-theme="aqua"] .desktop-window .modal-header > .icon { display: none; }
+html[data-theme="aqua"] .desktop-window .window-status { justify-content: center; text-align: center; border-color: var(--border); }
+html[data-theme="aqua"] .desktop-window .window-status > * { flex: none; border: 0; }
+html[data-theme="aqua"] .desktop-window > .modal { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); }
+html[data-theme="aqua"] .start-menu-header .avatar { border-radius: 0.35rem; }
+/* Perspective: the shelf's floor narrows toward the back. Above the floor
+   the clip reaches far out, so magnified tiles and their labels pass. */
+html[data-theme="aqua"] .desktop-dock {
+  clip-path: polygon(-50% -400%, 150% -400%, 150% 45%, calc(100% - 1.25rem) 45%, 100% 100%, 0 100%, 1.25rem 45%, -50% 45%);
+  padding-inline: 1.6rem;
+  /* Lay the shelf under the (clear) border too, so it doesn't tile into it. */
+  background-origin: border-box;
+}
+
+/* Frozen first-column header: core layers --table-head-bg over the cell's
+   opaque base as linear-gradient(colour 0 0), which can't wrap this theme's
+   gradient (the whole background drops out). The gradient is opaque, so it
+   paints the corner on its own. */
+html[data-theme="aqua"] .table:not(.is-stacked) > thead > tr > th:is(:first-child, :nth-child(2)) { background: var(--table-head-bg); }
+
+/* Menus float (core's dropdown only reads --panel-shadow). */
+html[data-theme="aqua"] .dropdown { box-shadow: var(--aqua-float-shadow); }
+
+/* Finder source-list sidebar for .window-tasks. */
+html[data-theme="aqua"] {
+  --window-tasks-bg: #d6dde5;
+  --window-tasks-border: #a8b2bd;
+  --window-task-bg: rgba(255, 255, 255, 0.72);
+  --window-task-border: #b4bec9;
+  --window-task-header-bg: linear-gradient(180deg, #e8edf2, #cfd7e0);
+  --window-task-header-fg: #3b4754;
+  --window-task-header-border: #b4bec9;
+}

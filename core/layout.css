@@ -1,0 +1,420 @@
+/* ftl-themes: the app shell.
+ *
+ * A theme is not only a palette — LCARS and a telemetry HUD are different
+ * LAYOUTS, and switching theme has to move the furniture, not just recolor
+ * it. This file defines ONE shell markup contract that an app adopts once:
+ *
+ *   <body class="app">
+ *     <header class="app-bar">brand, nav, actions</header>
+ *     <aside   class="app-rail" aria-hidden="true"></aside>
+ *     <main    class="app-main">…the app…</main>
+ *     <footer  class="app-status">status readouts</footer>
+ *   </body>
+ *
+ * Every theme then re-arranges that same markup through the --app-*
+ * properties below: a theme can move the bar, open or close the rail,
+ * change the elbow radii, and inset the content. The app never learns a
+ * theme's name, and no theme needs app-specific markup.
+ *
+ * The rail is DECORATION, generated entirely in CSS (see each theme's
+ * layout block) and `aria-hidden` in the markup above, so a theme that
+ * wants a candy-bar sidebar gets one without the app shipping an empty
+ * element's worth of content. Themes with no rail collapse it to nothing.
+ *
+ * Adopting the shell is optional: an app that keeps its own layout still
+ * gets every component and token. It just won't re-lay-out per theme.
+ */
+
+.app {
+  display: grid;
+  grid-template-areas: var(--app-areas, "bar bar" "rail main" "status status");
+  grid-template-columns: var(--app-columns, 0 minmax(0, 1fr));
+  grid-template-rows: var(--app-rows, auto minmax(0, 1fr) auto);
+  gap: var(--app-gap, 0);
+  min-height: 100vh;
+  /* dvh tracks the actually-visible viewport on mobile browsers, where vh
+     is the largest possible one and hides content behind the toolbar. */
+  min-height: 100dvh;
+  padding: var(--app-padding, 0);
+  background: var(--app-bg, transparent);
+}
+
+/* An app that never adds the rail element at all (not even an empty one),
+   or marks it `hidden`, has no box for :empty to match, so a theme's
+   --app-columns would still reserve a blank gutter next to .app-main. Collapse the column
+   track itself in that case. Browsers without :has() just keep the blank
+   gutter — a graceful degrade, not a break. */
+.app:not(:has(> .app-rail:not([hidden]))) {
+  grid-template-areas: var(--app-areas-no-rail, "bar" "main" "status");
+  grid-template-columns: var(--app-columns-no-rail, minmax(0, 1fr));
+}
+
+.app-bar {
+  grid-area: bar;
+  position: relative;
+  display: flex;
+  /* A bar that doesn't fit wraps its last items onto a second line rather
+     than overflowing the screen. */
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+  /* Safe-area insets (iPhone Dynamic Island / notch / landscape edges):
+     block-start adds env(safe-area-inset-top) so the bar's background fills
+     behind translucent status bars while its content sits below; inline sides
+     take at least the physical left/right safe-area inset. Themes override
+     per-side --app-bar-pad-* tokens to keep safe-area handling automatically;
+     the --app-bar-padding shorthand still works if set directly. */
+  padding: var(
+    --app-bar-padding,
+    calc(var(--app-bar-pad-top, var(--app-bar-pad-block, 0.6rem)) + env(safe-area-inset-top, 0px))
+    max(var(--app-bar-pad-right, var(--app-bar-pad-inline, 1rem)), env(safe-area-inset-right, 0px))
+    var(--app-bar-pad-bottom, var(--app-bar-pad-block, 0.6rem))
+    max(var(--app-bar-pad-left, var(--app-bar-pad-inline, 1rem)), env(safe-area-inset-left, 0px))
+  );
+  background: var(--app-bar-bg, var(--nav-bg, var(--surface)));
+  /* Plain text on the bar (a clock, a title) follows the bar, not the page:
+     --app-bar-fg, else --nav-item-fg, which check.py holds to 4.5:1 here. */
+  color: var(--app-bar-fg, var(--nav-item-fg, inherit));
+  border-bottom: var(--app-bar-rule-width, 1px) solid var(--app-bar-rule, var(--border));
+  border-radius: var(--app-bar-radius, 0);
+  min-height: var(--app-bar-height, auto);
+  font-family: var(--app-bar-font, inherit);
+}
+/* A nav inside the bar sits on the bar: it does not paint --nav-bg (tuned
+   for a free-standing nav) as a second box inside it. Nav text tokens are
+   already checked against the bar background, not --nav-bg, so this is
+   what the contrast lint assumes. A theme that does want a distinct strip
+   inside its bar sets --app-bar-nav-bg. */
+.app-bar .nav {
+  background: var(--app-bar-nav-bg, transparent);
+  border-bottom-width: var(--app-bar-nav-rule-width, 0);
+  border-radius: var(--app-bar-nav-radius, 0);
+}
+
+/* Decorative only. Themes that use it set --app-rail-display and paint
+   it with a gradient/pseudo-elements; the default is no rail at all. */
+/* An empty rail is always hidden: decorative rails are painted by themes
+   that opt in, but no theme may leave a stray gutter for apps that ship an
+   empty slot (the L0 graceful-degradation rule). A theme that paints its
+   rail purely decoratively opts back in with --app-rail-empty-display. */
+.app-rail:empty {
+  display: var(--app-rail-empty-display, none);
+}
+/* `hidden` drops the rail in every theme, decorative or not. */
+.app-rail[hidden] { display: none !important; }
+.app-rail {
+  grid-area: rail;
+  display: var(--app-rail-display, none);
+  flex-direction: column;
+  gap: var(--app-rail-gap, 0.4rem);
+  padding: var(--app-rail-padding, 0);
+  background: var(--app-rail-bg, transparent);
+  border-radius: var(--app-rail-radius, 0);
+  pointer-events: none;
+}
+
+.app-main {
+  grid-area: main;
+  min-width: 0;
+  min-height: 0;
+  /* The page scrolls, not main: the shell has a minimum height, not a
+     fixed one. v4's overflow:auto turned main into an inner scroller the
+     moment anything (an open menu near the bottom) stuck out of it, so the
+     wheel scrolled main a little and then the page. clip keeps sideways
+     spill hidden without making a scroll container, and sticky elements
+     inside main now stick to the screen. */
+  overflow-x: clip;
+  overflow-y: visible;
+  padding: var(--app-main-padding, 1rem);
+  background: var(--app-main-bg, transparent);
+  border-radius: var(--app-main-radius, 0);
+}
+
+.app-status {
+  grid-area: status;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: var(
+    --app-status-padding,
+    var(--app-status-pad-top, var(--app-status-pad-block, 0.4rem))
+    max(var(--app-status-pad-right, var(--app-status-pad-inline, 1rem)), env(safe-area-inset-right, 0px))
+    calc(var(--app-status-pad-bottom, var(--app-status-pad-block, 0.4rem)) + env(safe-area-inset-bottom, 0px))
+    max(var(--app-status-pad-left, var(--app-status-pad-inline, 1rem)), env(safe-area-inset-left, 0px))
+  );
+  background: var(--app-status-bg, var(--surface));
+  color: var(--app-status-fg, var(--muted));
+  border-top: 1px solid var(--app-status-rule, var(--hairline));
+  border-radius: var(--app-status-radius, 0);
+  font-size: 0.82em;
+}
+
+/* --- v5 tiers (PLAN.md §2) ------------------------------------------------
+ * The only place tier widths appear. Custom properties can't be used in
+ * @media, so these four numbers are written once here; themes set per-tier
+ * tokens instead of breakpoints. --tier is also readable by components
+ * through container style queries: @container style(--tier: mobile).
+ *
+ *   mobile   250–480px   touch     single column, bottom status
+ *   tablet   481–900px   touch     single column, roomier
+ *   desktop  901–1800px  mouse     the full shell (rail, bar, status)
+ *   xl       1801px+     mouse     desktop shell capped at --app-max, centred,
+ *                                  theme art in the side gutters
+ *
+ * The v4 `-sm` tokens (--app-areas-sm, --app-rows-sm, --app-rail-display-sm,
+ * --app-main-padding-sm) still work: they are the fallback for both the
+ * mobile and tablet tokens, so a v4 theme keeps its small-screen layout.
+ */
+:root { --tier: desktop; }
+
+@media (max-width: 900px) {
+  .app {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* Bar on touch tiers: brand and actions share the first line; the nav
+     takes its own full-width line and scrolls sideways in one row rather
+     than wrapping into a stack of rows. */
+  .app-bar { flex-wrap: wrap; row-gap: var(--space-2xs); }
+  .app-bar > .nav {
+    order: 10;
+    flex: 1 0 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .app-bar > .nav > * { flex-shrink: 0; }
+  /* The brand gives way first: it truncates so the app's actions keep
+     their place on the first line. */
+  .app-bar > .nav-brand {
+    flex: 1 1 0;  /* zero basis: shrink on the first line rather than wrap */
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* A free-standing nav bar (no app shell) scrolls sideways the same way. */
+  .nav { overflow-x: auto; scrollbar-width: none; }
+  .nav > * { flex-shrink: 0; }
+  /* A nav-collapse in the bar keeps its own toggle behaviour instead. */
+}
+@media (max-width: 480px) {
+  :root { --tier: mobile; }
+  .app {
+    grid-template-areas: var(--app-areas-mobile, var(--app-areas-sm, "bar" "main" "status"));
+    grid-template-columns: var(--app-columns-mobile, minmax(0, 1fr));
+    grid-template-rows: var(--app-rows-mobile, var(--app-rows-sm, auto minmax(0, 1fr) auto));
+  }
+  .app-rail, .app-rail:empty { display: var(--app-rail-display-mobile, var(--app-rail-display-sm, none)); }
+  .app-main { padding: var(--app-main-padding-mobile, var(--app-main-padding-sm, var(--space-s))); }
+}
+@media (min-width: 481px) and (max-width: 900px) {
+  :root { --tier: tablet; }
+  .app {
+    grid-template-areas: var(--app-areas-tablet, var(--app-areas-sm, "bar" "main" "status"));
+    grid-template-columns: var(--app-columns-tablet, minmax(0, 1fr));
+    grid-template-rows: var(--app-rows-tablet, var(--app-rows-sm, auto minmax(0, 1fr) auto));
+  }
+  .app-rail, .app-rail:empty { display: var(--app-rail-display-tablet, var(--app-rail-display-sm, none)); }
+  .app-main { padding: var(--app-main-padding-tablet, var(--app-main-padding-sm, var(--space-m))); }
+}
+
+/* XL: the shell stops growing at --app-max and centres. The side gutters
+   show the theme's --app-gutter-art on a fixed layer masked to the gutters
+   only, so it is never behind content and the theme's own page background
+   is untouched. The art fades in from the content edge outwards. */
+@media (min-width: 1801px) {
+  :root { --tier: xl; }
+  .app {
+    max-inline-size: var(--app-max, 1800px);
+    margin-inline: auto;
+  }
+  html::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: var(--app-gutter-art, none);
+    --gutter: calc((100vw - var(--app-max, 1800px)) / 2);
+    mask-image: linear-gradient(90deg,
+      #000 0, #000 calc(var(--gutter) - var(--app-gutter-fade, 8rem)),
+      transparent var(--gutter),
+      transparent calc(100vw - var(--gutter)),
+      #000 calc(100vw - var(--gutter) + var(--app-gutter-fade, 8rem)), #000 100%);
+  }
+}
+
+/* Cover screens (280–360px, e.g. Z Fold / Flip outer displays): keep the bar
+   compact and allow non-tabbar status strips to wrap instead of clipping. */
+@media (max-width: 360px) {
+  .app-bar {
+    gap: 0.5rem;
+    padding:
+      calc(0.45rem + env(safe-area-inset-top, 0px))
+      max(0.65rem, env(safe-area-inset-right, 0px))
+      0.45rem
+      max(0.65rem, env(safe-area-inset-left, 0px));
+  }
+  .app-status:not(.tabbar) {
+    flex-wrap: wrap;
+    gap: 0.35rem 0.6rem;
+    padding:
+      0.35rem
+      max(0.65rem, env(safe-area-inset-right, 0px))
+      calc(0.35rem + env(safe-area-inset-bottom, 0px))
+      max(0.65rem, env(safe-area-inset-left, 0px));
+  }
+}
+
+/* Foldable & multi-screen enhancement: works in both installed PWAs and
+   regular browser windows on Chromium 138+ / WebKit preview. Unsupported
+   browsers ignore these blocks and keep the standard tier layout.
+   Hinges remain actual grid gaps, and overlays stay inside a single segment
+   so controls and dialogs never straddle a physical crease.
+   Themes may tune these layouts with --app-fold-* properties. */
+@media (horizontal-viewport-segments: 2) {
+  :root {
+    --folding-mode: book;
+    --fold-hinge-x: max(0px, calc(env(viewport-segment-left 1 0) - env(viewport-segment-right 0 0)));
+  }
+  .app {
+    grid-template-areas: var(--app-fold-book-areas, "bar bar" "rail main");
+    grid-template-columns: env(viewport-segment-width 0 0) env(viewport-segment-width 1 0);
+    grid-template-rows: auto minmax(0, 1fr);
+    column-gap: var(--fold-hinge-x);
+  }
+  .app-rail:not([hidden]):not(:empty) { display: flex; }
+  /* Physical left/width matches physical env(viewport-segment-left) in both LTR and RTL. */
+  .app-status {
+    position: fixed;
+    left: env(viewport-segment-left 1 0);
+    inset-block-end: 0;
+    width: env(viewport-segment-width 1 0);
+  }
+  .app-main { padding-block-end: var(--app-fold-status-space, calc(3.25rem + env(safe-area-inset-bottom, 0px))); }
+  /* Without a visible non-empty rail, let .app-main span both segments instead
+     of leaving the left screen empty beneath a horizontal .app-bar. */
+  .app:not(:has(> .app-rail:not([hidden]):not(:empty))) {
+    grid-template-areas: var(--app-fold-book-areas-no-rail, "bar bar" "main main");
+    grid-template-columns: env(viewport-segment-width 0 0) env(viewport-segment-width 1 0);
+  }
+  /* Align two-pane content layouts to the physical segments and hinge gap. */
+  .master-detail:not(:has(> .nav-rail)) {
+    grid-template-columns: env(viewport-segment-width 0 0) env(viewport-segment-width 1 0);
+    column-gap: var(--fold-hinge-x);
+  }
+  .columns:not(.is-stacked) {
+    grid-template-columns: env(viewport-segment-width 0 0) env(viewport-segment-width 1 0);
+    column-gap: var(--fold-hinge-x);
+  }
+  /* Confine overlays to segment (1, 0) so dialogs/palettes never straddle the hinge. */
+  .modal-overlay,
+  .command,
+  .sheet {
+    left: env(viewport-segment-left 1 0);
+    right: auto;
+    width: env(viewport-segment-width 1 0);
+  }
+  .drawer { max-inline-size: env(viewport-segment-width 1 0); }
+  .drawer.is-start { max-inline-size: env(viewport-segment-width 0 0); }
+}
+
+@media (vertical-viewport-segments: 2) {
+  :root {
+    --folding-mode: tabletop;
+    --app-fold-hinge-y: max(0px, calc(env(viewport-segment-top 0 1) - env(viewport-segment-bottom 0 0)));
+  }
+  .app {
+    grid-template-areas: var(--app-fold-tabletop-areas, "bar" "main");
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    row-gap: 0;
+  }
+  /* Opt-in split-screen tabletop layout (e.g. media viewer top, controls bottom). */
+  .app.is-tabletop-split {
+    grid-template-rows: env(viewport-segment-height 0 0) env(viewport-segment-height 0 1);
+    row-gap: var(--app-fold-hinge-y);
+  }
+  .app-rail { display: none !important; }
+  .app-status { position: fixed; left: 0; inset-block-end: 0; width: 100%; }
+  .app-main { padding-block-end: var(--app-fold-status-space, calc(3.25rem + env(safe-area-inset-bottom, 0px))); }
+  .app:not(:has(> .app-rail:not([hidden]))) {
+    grid-template-areas: var(--app-fold-tabletop-areas, "bar" "main");
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .app.is-tabletop-split:not(:has(> .app-rail:not([hidden]))) {
+    grid-template-rows: env(viewport-segment-height 0 0) env(viewport-segment-height 0 1);
+  }
+  /* Confine overlays to the lower interactive segment (0, 1) so dialogs never cross the fold. */
+  .modal-overlay,
+  .command,
+  .sheet,
+  .drawer {
+    top: env(viewport-segment-top 0 1);
+    max-block-size: env(viewport-segment-height 0 1);
+  }
+}
+
+/* Tri-fold horizontal (e.g. Mate XT / Galaxy Z TriFold): 3 horizontal segments
+   with two independent hinge tracks. */
+@media (horizontal-viewport-segments: 3) {
+  :root {
+    --folding-mode: trifold;
+    --fold-hinge-x1: max(0px, calc(env(viewport-segment-left 1 0) - env(viewport-segment-right 0 0)));
+    --fold-hinge-x2: max(0px, calc(env(viewport-segment-left 2 0) - env(viewport-segment-right 1 0)));
+  }
+  .app {
+    grid-template-areas: var(--app-fold-trifold-areas, "bar bar bar bar bar" "rail . main main main");
+    grid-template-columns:
+      env(viewport-segment-width 0 0)
+      var(--fold-hinge-x1)
+      env(viewport-segment-width 1 0)
+      var(--fold-hinge-x2)
+      env(viewport-segment-width 2 0);
+    grid-template-rows: auto minmax(0, 1fr);
+    column-gap: 0;
+  }
+  .app-rail:not([hidden]):not(:empty) { display: flex; }
+  .app:not(:has(> .app-rail:not([hidden]):not(:empty))) {
+    grid-template-areas: var(--app-fold-trifold-areas-no-rail, "bar bar bar bar bar" "main main main main main");
+  }
+  /* 3-pane master-detail (rail + list + detail) maps cleanly across the 3 segments. */
+  .master-detail:has(> .nav-rail) {
+    grid-template-columns:
+      env(viewport-segment-width 0 0)
+      env(viewport-segment-width 1 0)
+      env(viewport-segment-width 2 0);
+    column-gap: max(var(--fold-hinge-x1), var(--fold-hinge-x2));
+  }
+  /* Confine overlays to the center segment (1, 0), clear of both hinges. */
+  .modal-overlay,
+  .command,
+  .sheet {
+    left: env(viewport-segment-left 1 0);
+    right: auto;
+    width: env(viewport-segment-width 1 0);
+  }
+  .drawer { max-inline-size: env(viewport-segment-width 2 0); }
+  .drawer.is-start { max-inline-size: env(viewport-segment-width 0 0); }
+}
+
+/* Tri-fold vertical: 3 vertical segments. Keep header compact and confine
+   overlays to the bottom interactive segment (0, 2). */
+@media (vertical-viewport-segments: 3) {
+  :root {
+    --folding-mode: trifold-vertical;
+    --fold-hinge-y1: max(0px, calc(env(viewport-segment-top 0 1) - env(viewport-segment-bottom 0 0)));
+    --fold-hinge-y2: max(0px, calc(env(viewport-segment-top 0 2) - env(viewport-segment-bottom 0 1)));
+  }
+  .app-rail { display: none !important; }
+  .modal-overlay,
+  .command,
+  .sheet,
+  .drawer {
+    top: env(viewport-segment-top 0 2);
+    max-block-size: env(viewport-segment-height 0 2);
+  }
+}

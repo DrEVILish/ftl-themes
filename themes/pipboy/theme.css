@@ -1,0 +1,381 @@
+/* ftl-themes: Fallout Pip-Boy
+ * Theme-Name: Pip-Boy 3000
+ * Navigation-Patterns: category-tabs
+ * Description: Fallout's Pip-Boy 3000: monochrome phosphor green with a scanline overlay — every state reads as one green, on purpose.
+ *
+ * Note on fonts: Fallout 4's Pip-Boy sets its lists, stats and headers in
+ * Roboto Condensed ($MAIN_Font); it is OFL now, so a Latin subset is vendored.
+ * Share Tech Mono (OFL, vendored) stays for code and kbd; numbers use Roboto.
+ */
+@font-face {
+  font-family: "Roboto Condensed";
+  src: url("assets/fonts/RobotoCondensed-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Roboto Condensed";
+  src: url("assets/fonts/RobotoCondensed-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Share Tech Mono";
+  src: url("assets/fonts/ShareTechMono-Regular.woff2") format("woff2");
+  font-display: swap;
+}
+
+html[data-theme="pipboy"] {
+  --motion-leave: power-off;
+  color-scheme: dark;
+  --bg: #04140a;
+  --surface: #051a0c;
+  --surface-2: #082511;
+  --border: #1f7a3f;
+  --hairline: #123d1e;
+  --text: #1aff80;   /* Fallout 4 default Pip-Boy colour, RGB 26,255,128 */
+  /* Muted carries labels and table headers, so it meets AA (4.5:1) on both
+     surfaces and on tinted rows/bubbles under the glow; was #1fa43f (2.9:1
+     on a tinted row once the glow is counted). */
+  --muted: #1fc463;
+  --accent: #1aff80;
+  --accent-text: #1aff80;  /* labels read this, so an app that sets --accent keeps them legible */
+  --accent-2: #8dffc0;
+  --danger: #ffb15c;
+  --success: #1aff80;
+  --warning: #ffe45c;
+  --on-accent: #04140a;
+  --on-danger: #221200;
+  --on-success: #04140a;
+  --radius: 0;
+  --font: "Roboto Condensed", "Arial Narrow", "Liberation Sans Narrow", sans-serif;
+  --font-mono: "Share Tech Mono", Consolas, monospace;
+  --flare: #1aff80;
+
+  --btn-bg: transparent;
+  --btn-fg: var(--accent-text);
+  --btn-transform: uppercase;
+  --btn-tracking: 0.04em;
+  --btn-shadow-hover: 0 0 8px rgba(26, 255, 128, 0.6);
+  --input-bg: #04140a;
+  /* Dimmed phosphor: an empty field reads unlit next to a typed value. */
+  --input-placeholder: #15994d;
+  /* Window minimise: a centred bar, level with the max box and BACK. */
+  --btn-min-glyph: "\2212";
+  --focus-ring: 0 0 8px rgba(26, 255, 128, 0.5);
+  --panel-shadow: inset 0 0 24px rgba(26, 255, 128, 0.06);
+  --table-head-fg: var(--accent);
+  --table-head-rule: var(--accent);
+  /* The Pip-Boy cursor: a solid phosphor bar with the text knocked out. */
+  --row-selected-bg: var(--accent);
+  --row-selected-fg: var(--on-accent);
+  --row-active-marker: inset 0 0 0 transparent;
+  --nav-item-bg-active: var(--accent);
+  --nav-item-fg-active: var(--on-accent);
+  --context-menu-item-bg-hover: var(--accent);
+  --context-menu-item-fg-hover: var(--on-accent);
+  /* Core draws the track on the content box; the --border green keeps it
+     at 3:1 on bg and surface without shrinking the --tap-min hit area. */
+  --slider-bg: var(--border);
+  /* Rectangular, pixel-snapped hardware: no pills, circles or teardrops. */
+  --badge-radius: 0;
+  --avatar-radius: 0;
+  --switch-radius: 0;
+  --switch-thumb-radius: 0;
+  --slider-thumb-radius: 0;
+  --scrubber-thumb-radius: 0;
+  --comment-pin-radius: 0;
+  --btn-icon-radius: 0;
+  --status-dot-radius: 0;
+  --lamp-radius: 0;
+  --presence-radius: 0;
+  --fab-radius: 0;
+  --steps-marker-radius: 0;
+  --calendar-date-radius: 0;
+  --scrollbar-radius: 0;
+  --comment-pin-resolved-fg: var(--text);
+  --waveform-marker-fg: #e0ffec;
+  /* Tabs: the Pip-Boy header (see the .tabs rules below). */
+  --tab-fg-active: var(--accent);
+  --tab-underline-active: transparent;
+  --tab-bg-active:
+    linear-gradient(var(--accent) 0 0) left bottom / 2px 70% no-repeat border-box,
+    linear-gradient(var(--accent) 0 0) right bottom / 2px 70% no-repeat border-box;
+  --nav-bg: #04140a;
+  --overlay-bg: rgba(2, 10, 5, 0.85);
+  --indicator-fg: var(--accent);
+  --indicator-track: var(--hairline);
+  /* Core's 40% warning tint lifts the glow-lit text under 4.5:1. */
+  --comment-anchor-bg-active: color-mix(in srgb, var(--warning) 28%, transparent);
+
+  --app-bg: #04140a;
+  --app-bar-bg: #04140a;
+  /* The bar rule doubles as the STAT / INV / DATA header rule. */
+  --app-bar-rule: var(--accent);
+  --app-bar-rule-width: 2px;
+  --app-status-rule: var(--accent);
+  /* Peak segments stay in the phosphor (brighter); amber is the clip only. */
+  --meter-mid: var(--accent-2);
+
+  /* Native controls (bare checkboxes, radios, ranges) take the phosphor. */
+  accent-color: var(--accent);
+  /* Real Regular and Bold faces only: never a smeared faux weight. */
+  font-synthesis-weight: none;
+
+  /* Little boxing: Fallout 4's Pip-Boy content is unboxed. Panels and
+     cards are a flat surface on a dim hairline, with no frame corners;
+     grouped figures (KPI cards, .stat) are the dim stat-row block below. */
+  --panel-border: var(--hairline);
+  --panel-bg: var(--surface);
+  /* Numbers read in the label face, as FO4's stat values do; Share Tech
+     Mono stays for code and kbd. */
+  --readout-font: var(--font);
+  --list-card-bg: var(--surface);
+  /* INV / DATA lists: an unboxed column of rows on faint rules; only the
+     cursor bar marks the selection. */
+  --list-bg: transparent;
+  --list-border: transparent;
+  --ranked-item-bg: var(--surface);
+
+  /* HUD: rarity is brightness of the one phosphor, HP reads green as in
+     Fallout 4 (the low state still turns amber via --danger). */
+  --rarity-common: #0f7a3d;
+  --rarity-uncommon: #12b85c;
+  --rarity-rare: #1aff80;
+  --rarity-epic: #8dffc0;
+  --rarity-legendary: #e0ffec;
+  --hud-health: var(--accent);
+  --hud-achievement-icon-radius: 0;
+  /* A phosphor CRT cannot show colour: photos go through the green. */
+  --hud-scene-filter: var(--pipboy-phosphor);
+  --pipboy-phosphor: grayscale(1) contrast(0.9) brightness(0.8) sepia(1) hue-rotate(95deg) saturate(4.5);
+}
+
+/* The glow is the glyph's own phosphor (currentColor), so dim text glows dim
+   instead of sitting in a bright-green halo that eats its contrast. */
+html[data-theme="pipboy"] { text-shadow: 0 0 3px color-mix(in srgb, currentColor 35%, transparent); }
+html[data-theme="pipboy"] .btn-primary { --btn-bg: rgba(26, 255, 128, 0.12); --btn-fg: var(--accent-text); }
+/* Drawn, not painted: danger/success are outlines too. Solid fill means
+   "selected" (the cursor bar), never a button's resting state. */
+html[data-theme="pipboy"] .btn-danger {
+  --btn-bg: color-mix(in srgb, var(--danger) 12%, transparent);
+  --btn-fg: var(--danger);
+  --btn-bg-hover: color-mix(in srgb, var(--danger) 26%, transparent);
+}
+html[data-theme="pipboy"] .btn-success {
+  --btn-bg: color-mix(in srgb, var(--success) 12%, transparent);
+  --btn-fg: var(--success);
+  --btn-bg-hover: color-mix(in srgb, var(--success) 26%, transparent);
+}
+
+/* STAT / INV / DATA header: uppercase tracked labels on one phosphor rule
+   that breaks under the active tab, whose ends rise as short ticks
+   (--tab-bg-active). The rule is drawn per tab plus a filler so it can
+   break; tab gaps are closed so it stays continuous. */
+html[data-theme="pipboy"] :is(.tab, .panel-header, .modal-header, .sheet-header, .window-title, .popover > strong:first-child) { text-transform: uppercase; letter-spacing: 0.04em; }
+html[data-theme="pipboy"] .tabs:not([aria-orientation="vertical"]) { gap: 0; border-bottom: 0; }
+html[data-theme="pipboy"] .tabs:not([aria-orientation="vertical"]) > .tab:not(.is-active) { border-inline-width: 0; border-bottom: 2px solid var(--accent); }
+html[data-theme="pipboy"] .tabs:not([aria-orientation="vertical"])::before,
+html[data-theme="pipboy"] .tabs:not([aria-orientation="vertical"])::after { content: ""; flex: 1 0 1rem; border-bottom: 2px solid var(--accent); }
+html[data-theme="pipboy"] .tabs:not([aria-orientation="vertical"])::before { flex: 0 0 0.75rem; }
+html[data-theme="pipboy"] .tabs:not([aria-orientation="vertical"]) > .tab-add { border-bottom: 2px solid var(--accent); }
+/* Narrow windows and dialogs: tighter tracking keeps the header on one rule. */
+html[data-theme="pipboy"] :is(.window, .modal) .tabs:not([aria-orientation="vertical"]) > .tab { letter-spacing: 0.03em; }
+
+/* The app bar nav is the same header: uppercase tracked labels, the active
+   one bracketed by the rising ticks. The solid cursor bar stays for list
+   and sidebar selection. */
+html[data-theme="pipboy"] .app-bar {
+  --nav-item-bg-active: var(--tab-bg-active);
+  --nav-item-fg-active: var(--accent);
+  --menubar-item-bg-active: var(--tab-bg-active);
+  --menubar-item-fg-active: var(--accent);
+}
+html[data-theme="pipboy"] .app-bar :is(.nav-brand, .nav-item, .menubar > li > :is(button, a)) { text-transform: uppercase; }
+/* The brand never gives up its width to the nav; the nav wraps instead. */
+html[data-theme="pipboy"] .app-bar > .nav-brand { flex-basis: auto; flex-shrink: 0; }
+/* Tracked only where the bar has room; on phones it would wrap the nav. */
+@media (min-width: 481px) {
+  html[data-theme="pipboy"] .app-bar :is(.nav-brand, .nav-item, .menubar > li > :is(button, a)) { letter-spacing: 0.04em; }
+}
+
+/* Media through the phosphor: no second hue sneaks in via photos. */
+html[data-theme="pipboy"] :is(img, video):not(.icon),
+html[data-theme="pipboy"] :is(.card-media, .map) > svg { filter: var(--pipboy-phosphor); }
+
+/* Rectangular hardware on the map too. */
+html[data-theme="pipboy"] .map.hud-minimap.is-round { border-radius: 0; }
+html[data-theme="pipboy"] .map-pin::before { border-radius: 0; rotate: 45deg; }
+/* The presence LED: a small square pip outside the avatar's corner, so it
+   never covers the initials. */
+html[data-theme="pipboy"] .avatar[data-status] { --presence-dot-size: 0.45rem; }
+html[data-theme="pipboy"] .avatar[data-status]::after { inset-block-end: -3px; inset-inline-end: -3px; }
+/* Current carousel slide: a double-width lit bar, not just a brighter dot. */
+html[data-theme="pipboy"] .carousel > .carousel-slide::scroll-marker:target-current { inline-size: calc(var(--tap-min) + 0.49em); }
+html[data-theme="pipboy"] .carousel-nav > a[aria-current="true"] { min-width: 1.4em; }
+/* Square LEDs where core hardcodes a circle (no token). */
+html[data-theme="pipboy"] :is(.avatar[data-status], .presence-status)::after,
+html[data-theme="pipboy"] .carousel-nav > a,
+html[data-theme="pipboy"] .carousel > .carousel-slide::scroll-marker,
+html[data-theme="pipboy"] .btn[aria-pressed]::before { border-radius: 0; }
+/* Core's typing dots are radial circles (no shape token): square LEDs. */
+html[data-theme="pipboy"] .typing::before {
+  background:
+    linear-gradient(var(--typing-dot, currentColor) 0 0) 0 50% / 0.4em 0.4em no-repeat,
+    linear-gradient(var(--typing-dot, currentColor) 0 0) 50% 50% / 0.4em 0.4em no-repeat,
+    linear-gradient(var(--typing-dot, currentColor) 0 0) 100% 50% / 0.4em 0.4em no-repeat;
+}
+/* Core's carousel arrows hard-code a 999px radius: a drawn square key. */
+@supports selector(::scroll-button(*)) {
+  html[data-theme="pipboy"] .carousel::scroll-button(*) { border-radius: 0; border: 1px solid var(--border); background: transparent; }
+}
+/* Unchecked boxes: the dark-scheme UA box is grey; draw a phosphor outline.
+   Checked keeps the native glyph, tinted by accent-color. */
+html[data-theme="pipboy"] :is(.checkbox, .radio):not(:checked, :indeterminate) {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: transparent;
+}
+html[data-theme="pipboy"] .radio:not(:checked) { border-radius: 50%; }
+
+/* FO4 stat rows: grouped figures sit in dim-filled blocks (22% phosphor)
+   with no frame, the same block as the HP | LEVEL | AP strip. */
+html[data-theme="pipboy"] .card:has(> .stat-value) {
+  --card-bg: color-mix(in srgb, var(--accent) 20%, var(--bg));
+  --card-border: transparent;
+}
+html[data-theme="pipboy"] .stat { padding: 0.4rem 0.6rem; background: color-mix(in srgb, var(--accent) 20%, var(--bg)); }
+/* Labels in the block are full phosphor, as in FO4 (muted fell under 4.5:1). */
+html[data-theme="pipboy"] :is(.stat, .card:has(> .stat-value)) > .stat-label { color: var(--text); }
+html[data-theme="pipboy"] :is(.stat-value, .table .mono) { font-family: var(--font); font-variant-numeric: tabular-nums; }
+/* A checked danger toggle is a lit amber outline, not a solid block: a
+   solid fill means only the cursor bar. */
+html[data-theme="pipboy"] .toggle-btn.is-danger {
+  --toggle-btn-bg-on: color-mix(in srgb, var(--danger) 22%, transparent);
+  --toggle-btn-fg-on: var(--danger);
+}
+
+/* HP | LEVEL | AP: solid dim-green blocks with bright uppercase text,
+   under the same 2px phosphor rule as the bar. */
+html[data-theme="pipboy"] .app-status:not(.taskbar) { border-top-width: 2px; gap: 4px; }
+/* A filler block before the last readout: the strip reads as one
+   segmented bar (HP | LEVEL | AP), not two badges over empty space. */
+html[data-theme="pipboy"] .app-status:not(.taskbar)::after {
+  content: "";
+  order: 1;
+  flex: 1;
+  align-self: stretch;
+  background: color-mix(in srgb, var(--accent) 22%, var(--bg));
+}
+html[data-theme="pipboy"] .app-status:not(.taskbar) > :last-child:not(:first-child) { order: 2; }
+html[data-theme="pipboy"] .app-status:not(.taskbar) > * {
+  padding: 0.3rem 0.6rem;
+  border: 1px solid transparent;
+  background: color-mix(in srgb, var(--accent) 22%, var(--bg));
+  color: var(--text);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+html[data-theme="pipboy"] h1,
+html[data-theme="pipboy"] h2,
+html[data-theme="pipboy"] h3 { text-transform: uppercase; letter-spacing: 0.04em; }
+/* Headings glow a little more than body text, still crisp. */
+html[data-theme="pipboy"] :is(h1, h2, h3) { text-shadow: 0 0 4px color-mix(in srgb, currentColor 40%, transparent); }
+html[data-theme="pipboy"] :is(.input, .textarea)::placeholder { text-shadow: none; }
+
+/* Wide mono cells: at the phone tier, tables set smaller so inputs inside
+   cells keep a usable width. Badges keep an 11px floor through the
+   scanlines. */
+@media (max-width: 480px) {
+  html[data-theme="pipboy"] .table { font-size: 0.85em; }
+  html[data-theme="pipboy"] td > :is(.input, .select) { min-inline-size: var(--tap-min); }
+  html[data-theme="pipboy"] .badge { font-size: max(0.75em, 0.7rem); }
+}
+/* A blurred shadow on every glyph costs a throttled phone its frame budget:
+   there, and for slow or reduced-transparency displays, only headings and
+   the bar keep the glow. */
+@media (max-width: 480px), (update: slow), (prefers-reduced-transparency: reduce) {
+  html[data-theme="pipboy"] { text-shadow: none; }
+  html[data-theme="pipboy"] .app-bar { text-shadow: 0 0 3px color-mix(in srgb, currentColor 35%, transparent); }
+  /* Scanlines only: the vignette layer costs a throttled phone frames. */
+  html[data-theme="pipboy"] .app::after { background-image: repeating-linear-gradient(180deg, rgba(0,0,0,0.2) 0 1px, transparent 1px 3px); }
+}
+
+/* Disabled pager keys: unlit phosphor, still readable through the
+   scanlines (core's 0.4 opacity dropped the chevrons under 3:1). */
+html[data-theme="pipboy"] .pagination-item.is-disabled { opacity: 1; color: var(--input-placeholder); }
+/* Chart points shrink toward pixel pips (SVG cannot square a circle). */
+html[data-theme="pipboy"] .chart-point { r: 2.5px; stroke-width: 1; }
+/* Colour emoji in reaction chips go through the phosphor too. A picked
+   reaction is a lit outline on the dim block, not the solid cursor bar:
+   the filtered emoji would vanish into a solid-green fill. */
+html[data-theme="pipboy"] .message-reactions {
+  --badge-bg-active: color-mix(in srgb, var(--accent) 22%, var(--bg));
+  --badge-fg-active: var(--accent);
+}
+html[data-theme="pipboy"] .message-reactions > :is(.is-active, [aria-pressed="true"]) { box-shadow: inset 0 0 0 1px var(--accent); }
+html[data-theme="pipboy"] .message-reactions > .badge-button { filter: var(--pipboy-phosphor); }
+
+/* CRT scanlines: a repeating horizontal gradient over the whole app,
+   pointer-events:none so it never intercepts clicks. Static, not animated —
+   an animated flicker would fight prefers-reduced-motion for no real gain. */
+html[data-theme="pipboy"] .app::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  /* Over the whole app, under modals and other floating layers. */
+  z-index: calc(var(--z-modal) - 1);
+  pointer-events: none;
+  /* Own layer: scrolling never repaints the overlay. */
+  will-change: transform;
+  contain: strict;
+  /* Scanlines, plus the curved CRT glass: edges fall off a little (a
+     gradient, not a blurred inset shadow, which costs a frame budget). */
+  background-image:
+    repeating-linear-gradient(180deg, rgba(0,0,0,0.2) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at center, transparent 65%, rgba(0, 0, 0, 0.3));
+}
+
+/* XL gutters (v5, PLAN.md §3): the Pip-Boy's MAP tab with the lamp
+   turned down. A world-map graticule (major lines every 128px, minor
+   every 32px) and scattered location pips in dim phosphor, under the
+   same scanlines as the screen; within about 1.2:1 of --bg. Still. */
+html[data-theme="pipboy"] {
+  --app-gutter-art:
+    radial-gradient(circle, rgba(26, 255, 128, 0.22) 0 3px, transparent 3.5px) 41px 77px / 256px 224px,
+    radial-gradient(circle, rgba(26, 255, 128, 0.16) 0 2px, transparent 2.5px) 170px 13px / 320px 288px,
+    linear-gradient(rgba(26, 255, 128, 0.09) 1px, transparent 1px) 0 0 / 100% 128px,
+    linear-gradient(90deg, rgba(26, 255, 128, 0.09) 1px, transparent 1px) 0 0 / 128px 100%,
+    linear-gradient(rgba(26, 255, 128, 0.04) 1px, transparent 1px) 0 0 / 100% 32px,
+    linear-gradient(90deg, rgba(26, 255, 128, 0.04) 1px, transparent 1px) 0 0 / 32px 100%,
+    var(--bg);
+}
+
+/* Chart palette: a monochrome phosphor display has one hue, so series are
+   told apart by brightness, not colour. */
+html[data-theme="pipboy"] {
+  --chart-series-1: #1aff80;
+  --chart-series-2: #12b85c;
+  --chart-series-3: #8dffc0;
+  --chart-series-4: #7fb894;
+  --chart-series-5: #0f7a3d;
+  --chart-series-6: #4fa877;
+}
+
+/* --- Conversation, file chips, bar chart (v4.1) --------------------------- *
+ * segmented phosphor columns with a glow. */
+html[data-theme="pipboy"] {
+  --message-own-border: var(--accent);
+  --bar-chart-bar: repeating-linear-gradient(0deg, var(--accent) 0 6px, transparent 6px 9px);
+  --bar-chart-bar-alt: repeating-linear-gradient(0deg, var(--accent-2) 0 6px, transparent 6px 9px);
+  --bar-chart-radius: 0;
+  --bar-chart-shadow: 0 0 0.45rem rgba(26, 255, 128, 0.3);
+}
+
+/* Close (v5): Pip-Boy menus back out with a BACK key hint. */
+html[data-theme="pipboy"] .modal-header > .btn-close {
+  --btn-close-glyph: "BACK";
+  --btn-close-width: auto;
+  --btn-close-pad: 0 0.5em;
+  --btn-close-glyph-size: 0.85em;
+}

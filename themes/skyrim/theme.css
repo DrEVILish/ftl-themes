@@ -1,0 +1,873 @@
+/* ftl-themes: Skyrim
+ * Theme-Name: Skyrim
+ * Navigation-Patterns: section-constellation
+ * Description: The Elder Scrolls V: Skyrim menus with SkyUI's column tables: smoke-black translucent panels in thin silver rules with knotwork corners, condensed white type, chevron-capped title bars, and health/magicka/stamina bars with diamond end caps.
+ *
+ * Primary direction: vanilla Skyrim menu chrome (character-creation and
+ * skills bars, journal tab bar, attribute bars, key-hint strip) with SkyUI
+ * for everything tabular (column heads, right-aligned numbers, the
+ * fading selected-row band with an arrow tip). See
+ * references/skyrim/RESEARCH.md for the frames each rule follows.
+ *
+ * Note on fonts: the game sets every menu in a condensed Futura (Futura
+ * Condensed / Futura Std Condensed Light-Medium, per the SkyUI and modding
+ * community; not verified from the game files). Futura is not free, so this
+ * theme vendors Sofia Sans Condensed (Lettersoup, SIL OFL 1.1, a Latin
+ * subset of the variable font, assets/fonts/, see NOTICE.md): condensed,
+ * with Futura's round O/C/G bowls and a light stroke. Antonio (already in
+ * the repo) is the squarer fallback. Futura PT Cond / Futura Condensed are
+ * still named first so a machine that has them uses them.
+ */
+
+@font-face {
+  font-family: "Sofia Sans Condensed";
+  src: url("assets/fonts/SofiaSansCondensed.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Antonio";
+  src: url("assets/fonts/Antonio-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Antonio";
+  src: url("assets/fonts/Antonio-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+html[data-theme="skyrim"] {
+  --motion-leave: iris;
+  color-scheme: dark;
+  /* Sampled from references/skyrim (see RESEARCH.md "Palette"). */
+  --bg: #101213;          /* cold slate night behind the menus */
+  --surface: #161512;     /* SkyUI list smoke, sampled #161512-#24231f */
+  --surface-2: #0d0d0c;   /* recessed: filter box, tracks */
+  --border: #6f6f6c;      /* the thin silver frame rule */
+  --hairline: #2c2b27;
+  --text: #ecebe6;        /* menu white, a touch warm */
+  --muted: #a7a7a5;       /* column heads, inactive tabs: sampled #a7a7a7 */
+  --accent: #aec0d5;      /* the level / XP bar's frost blue, sampled */
+  --accent-2: #8f9fe6;    /* magicka highlight */
+  --danger: #b33e3f;      /* health bar, sampled */
+  --success: #2a7a4b;     /* stamina bar, sampled #1f6636-#338d5c, tuned for white text */
+  --warning: #e3c35a;     /* SkyUI's legendary star */
+  --danger-text: #e8787a;
+  --success-text: #74c795;
+  --warning-text: #e3c35a;
+  --accent-text: #aec0d5;
+  --on-accent: #111110;
+  --on-danger: #ffffff;
+  --on-success: #ffffff;
+  --radius: 0;
+  --font: "Futura PT Cond", "Futura Condensed", "Futura Std Condensed", "Sofia Sans Condensed", "Antonio", "Roboto Condensed", "Arial Narrow", "Nimbus Sans Narrow", sans-serif;
+  --font-mono: "Consolas", "DejaVu Sans Mono", "Liberation Mono", monospace;
+  --flare: #e3c35a;       /* legendary gold: stars, the one warm note */
+
+  /* Translucent: the mist behind reads through, as the world does in game. */
+  --sky-smoke: linear-gradient(90deg, rgba(8, 8, 7, 0.86), rgba(24, 23, 20, 0.78) 55%, rgba(14, 14, 12, 0.86));
+  --sky-line: #6f6f6c;
+  --sky-line-hi: #b9b9b5;
+  --sky-diamond: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='%230b0b0a' stroke='%23b9b9b5' stroke-width='1.2'%3E%3Cpath d='M6 1 11 6 6 11 1 6Z'/%3E%3C/svg%3E");
+  /* SkyUI's band: clear on the left, brightest past the middle, held to the tip. */
+  --sky-select: linear-gradient(90deg, rgba(255, 255, 255, 0) 15%, rgba(255, 255, 255, 0.22) 75%, rgba(255, 255, 255, 0.22));
+  /* Knotwork corner: two offset silver Ls (the outer one bevelled, with a
+     light top edge) joined at their tails by small curls, and a looped
+     strand in the corner that passes over the outer L and under the inner
+     one; every strand has a dark under-stroke, so the under-crossings read
+     as gaps. One 70px image holds all four corners plus the outer rule and
+     the faint inner rule; it is the panels' 9-slice border-image (one paint,
+     not eight background layers). -sm is the phone cut: knots at 16px with
+     the rules redrawn thicker so they still land at 1px.
+     The app bar's ends: a chevron outline (stretched, 1px non-scaling
+     stroke) and the interlaced double-diamond knot inside each point. */
+  --sky-frame-img: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='70' height='70' fill='none' stroke-linecap='round'%3E%3Crect x='2.5' y='2.5' width='65' height='65' stroke='%236f6f6c' stroke-opacity='.35' stroke-width='1'/%3E%3Cg id='k'%3E%3Cpath d='M2.5 27V2.5H27' stroke='%230b0b0a' stroke-width='4'/%3E%3Cpath d='M2.5 27V2.5H27' stroke='%23b9b9b5' stroke-width='2.2'/%3E%3Cpath d='M1.6 27V1.6H27' stroke='%23d0d0cc' stroke-width='.7'/%3E%3Cpath d='M12 7a5 5 0 1 1-10 0 5 5 0 1 1 10 0' stroke='%230b0b0a' stroke-width='3.3'/%3E%3Cpath d='M12 7a5 5 0 1 1-10 0 5 5 0 1 1 10 0' stroke='%23d0d0cc' stroke-width='1.5'/%3E%3Cpath d='M7 22V7H22M22 7q4 0 4-4.5M7 22q0 4-4.5 4' stroke='%230b0b0a' stroke-width='3.3'/%3E%3Cpath d='M7 22V7H22M22 7q4 0 4-4.5M7 22q0 4-4.5 4' stroke='%23a9a9a5' stroke-width='1.5'/%3E%3C/g%3E%3Cuse href='%23k' transform='matrix(-1 0 0 1 70 0)'/%3E%3Cuse href='%23k' transform='matrix(1 0 0 -1 0 70)'/%3E%3Cuse href='%23k' transform='rotate(180 35 35)'/%3E%3Crect x='0.5' y='0.5' width='69' height='69' stroke='%236f6f6c' stroke-width='1'/%3E%3C/svg%3E");
+  --sky-frame-img-sm: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='70' height='70' fill='none' stroke-linecap='round'%3E%3Crect x='4.375' y='4.375' width='61.25' height='61.25' stroke='%236f6f6c' stroke-opacity='.35' stroke-width='1.75'/%3E%3Cg id='k'%3E%3Cpath d='M2.5 27V2.5H27' stroke='%230b0b0a' stroke-width='4'/%3E%3Cpath d='M2.5 27V2.5H27' stroke='%23b9b9b5' stroke-width='2.2'/%3E%3Cpath d='M1.6 27V1.6H27' stroke='%23d0d0cc' stroke-width='.7'/%3E%3Cpath d='M12 7a5 5 0 1 1-10 0 5 5 0 1 1 10 0' stroke='%230b0b0a' stroke-width='3.3'/%3E%3Cpath d='M12 7a5 5 0 1 1-10 0 5 5 0 1 1 10 0' stroke='%23d0d0cc' stroke-width='1.5'/%3E%3Cpath d='M7 22V7H22M22 7q4 0 4-4.5M7 22q0 4-4.5 4' stroke='%230b0b0a' stroke-width='3.3'/%3E%3Cpath d='M7 22V7H22M22 7q4 0 4-4.5M7 22q0 4-4.5 4' stroke='%23a9a9a5' stroke-width='1.5'/%3E%3C/g%3E%3Cuse href='%23k' transform='matrix(-1 0 0 1 70 0)'/%3E%3Cuse href='%23k' transform='matrix(1 0 0 -1 0 70)'/%3E%3Cuse href='%23k' transform='rotate(180 35 35)'/%3E%3Crect x='0.875' y='0.875' width='68.25' height='68.25' stroke='%236f6f6c' stroke-width='1.75'/%3E%3C/svg%3E");
+  --sky-chev-l: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 28' preserveAspectRatio='none'%3E%3Cpath d='M14 0.5 1.4 14 14 27.5' fill='none' stroke='%239a9a96' stroke-width='1' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  --sky-chev-r: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 28' preserveAspectRatio='none'%3E%3Cpath d='M0 0.5 12.6 14 0 27.5' fill='none' stroke='%239a9a96' stroke-width='1' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  --sky-bar-knot: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 14' fill='none'%3E%3Cpath d='M7 1.5 12.5 7 7 12.5 1.5 7Z' stroke='%230b0b0a' stroke-width='3'/%3E%3Cpath d='M7 1.5 12.5 7 7 12.5 1.5 7Z' stroke='%23b9b9b5' stroke-width='1.3'/%3E%3Cpath d='M15 1.5 20.5 7 15 12.5 9.5 7Z' stroke='%230b0b0a' stroke-width='3'/%3E%3Cpath d='M15 1.5 20.5 7 15 12.5 9.5 7Z' stroke='%23b9b9b5' stroke-width='1.3'/%3E%3Cpath d='M11.4 8.1 8.6 10.9' stroke='%230b0b0a' stroke-width='3'/%3E%3Cpath d='M11.4 8.1 8.6 10.9' stroke='%23b9b9b5' stroke-width='1.3'/%3E%3C/svg%3E");
+
+  --label-transform: none;
+  --label-tracking: 0.02em;
+  --density: 1;
+  --focus: #ffffff;
+  --focus-ring: 0 0 0.6rem rgba(255, 255, 255, 0.45);
+  --link: #c9d6e5;
+
+  /* Buttons: bare uppercase menu entries (the key-hint strip), lit by the
+     white band on hover. Primary is the plate with chevron caps. */
+  --btn-bg: transparent;
+  --btn-fg: var(--text);
+  --btn-border: transparent;
+  --btn-border-hover: transparent;
+  --btn-bg-hover: var(--sky-select);
+  --btn-radius: 0;
+  --btn-tracking: 0.04em;
+  --btn-transform: uppercase;
+  --btn-padding: calc(0.4em * var(--density)) calc(1.2em * var(--density));
+  --btn-shadow-hover: 0 0 0.6rem rgba(255, 255, 255, 0.12);
+
+  /* Inputs: SkyUI's black filter box. */
+  --input-bg: #0b0b0a;
+  --input-border: var(--sky-line);
+  --input-radius: 0;
+  --input-placeholder: #8c8c89;
+  --input-caret: #ffffff;
+  --select-arrow-fg: var(--text);
+
+  /* Panels: smoke behind a thin silver frame, knotwork in the corners. */
+  /* The frame (rules + knots) is a border-image on .panel/.modal, below;
+     the background is only the smoke, translucent so the page shows through. */
+  --sky-knot-size: 28px;
+  --panel-bg: var(--sky-smoke);
+  --panel-border: var(--sky-line);
+  --panel-shadow: 0 6px 12px rgba(0, 0, 0, 0.5);
+  --panel-header-bg: transparent;
+  --panel-header-fg: var(--text);
+  --card-bg: var(--sky-smoke);
+  --card-border: var(--sky-line);
+  --card-radius: 0;
+  --card-shadow: 0 6px 12px rgba(0, 0, 0, 0.45);
+
+  /* Modal: the spell/item info card from SkyUI. */
+  --modal-bg: var(--sky-smoke), var(--surface);  /* opaque: windows stack */
+  --modal-border: var(--sky-line);
+  --modal-header-bg: transparent;
+  --modal-header-fg: var(--text);
+  --modal-header-pad: 0.35rem 1.9rem;  /* title and Exit clear the corner knots */
+  --modal-radius: 0;
+  --modal-shadow: 0 16px 48px rgba(0, 0, 0, 0.75);
+  --overlay-bg: rgba(5, 6, 7, 0.72);
+  --overlay-blur: blur(2px);
+  --dropdown-bg: #121210;
+  --dropdown-border: var(--sky-line);
+  --dropdown-radius: 0;
+  --dropdown-item-bg-hover: rgba(255, 255, 255, 0.14);
+  --dropdown-item-fg-hover: #ffffff;
+  --context-menu-bg: #121210;
+  --context-menu-radius: 0;
+  --context-menu-item-bg-hover: rgba(255, 255, 255, 0.14);
+  --popover-bg: #121210;
+  --popover-radius: 0;
+
+  /* Tables: SkyUI's columns. Tiny gray heads over a thin rule, no row
+     rules, the selected row a fading white band. */
+  --table-head-bg: transparent;
+  --table-head-fg: var(--muted);
+  --table-head-transform: uppercase;
+  --table-head-tracking: 0.08em;
+  --table-head-rule: var(--sky-line);
+  --table-head-rule-width: 1px;
+  --table-head-fg-hover: #ffffff;
+  --table-rule: rgba(255, 255, 255, 0.045);  /* reads as SkyUI's "no rules" */
+  --row-hover-bg: rgba(255, 255, 255, 0.07);
+  --row-selected-bg: rgba(255, 255, 255, 0.18);  /* flat across cells; the ends fade, see below */
+  --row-selected-fg: #ffffff;
+  --row-alt-bg: transparent;
+  --row-active-marker: none;
+
+  /* Nav and tabs: the journal / creation-menu title bar. */
+  --nav-bg: transparent;
+  --nav-brand-fg: var(--text);
+  --nav-item-fg: var(--muted);
+  --nav-item-fg-active: #ffffff;
+  --nav-item-bg: transparent;
+  --nav-item-bg-active: transparent;
+  --nav-item-radius: 0;
+  --tab-fg: var(--muted);
+  --tab-fg-active: #ffffff;
+  --tab-bg-active: transparent;
+  --tab-underline-active: transparent;
+  --tab-radius: 0;
+  --segmented-bg: transparent;
+  --segmented-border: transparent;
+  --segmented-radius: 0;
+  --segmented-item-radius: 0;
+  --segmented-item-bg-active: var(--sky-select);
+  --segmented-item-fg-active: #ffffff;
+  --toggle-btn-bg-on: rgba(255, 255, 255, 0.18);
+  --toggle-btn-fg-on: #ffffff;
+  --toggle-btn-border-on: var(--sky-line-hi);
+  --toggle-btn-border-hover: var(--sky-line-hi);
+  --badge-bg-active: rgba(255, 255, 255, 0.18);
+  --badge-fg-active: #ffffff;
+  --nav-rail-marker: transparent;
+  --tree-selected-marker: inset 3px 0 0 var(--sky-line-hi);
+  --menubar-item-bg-active: rgba(255, 255, 255, 0.18);
+  --menubar-item-fg-active: #ffffff;
+  --bulk-bar-bg: rgba(255, 255, 255, 0.1);
+  --bulk-bar-border: var(--sky-line-hi);
+  --desktop-icon-label-bg-selected: rgba(255, 255, 255, 0.2);
+  --desktop-icon-label-fg-selected: #ffffff;
+  --desktop-icon-glyph-selected: #ffffff;
+  --pagination-item-radius: 0;
+  --pagination-item-bg-active: var(--sky-select);
+  --pagination-item-fg-active: #ffffff;
+  --pagination-item-fg: var(--text);  /* only .is-disabled dims (core's opacity) */
+  --breadcrumb-separator: "\25C7";
+
+  --badge-radius: 0;
+  --badge-border: var(--sky-line);
+  --badge-bg: #0b0b0a;
+  --badge-fg: var(--text);
+  --status-dot-radius: 0;
+  --avatar-radius: 0;
+
+  /* Attribute bars: health / magicka / stamina, diamond end caps. */
+  --progress-height: 0.7rem;
+  --progress-radius: 0;
+  --progress-bg: #0b0b0a;
+  --progress-border: var(--sky-line);
+  --progress-fill: linear-gradient(180deg, #5d6c7c, #dfe8f2 45%, #aec0d5 55%, #5d6c7c);
+  --meter-track: #0b0b0a;
+  --meter-border: var(--sky-line);
+  --meter-radius: 0;
+  --meter-thickness: 0.7rem;
+  --meter-low: #2a7a4b;
+  --meter-mid: #c9a640;
+  --meter-high: #b33e3f;
+  --meter-peak-fg: #ffffff;
+  --indicator-fg: #ffffff;
+  --indicator-track: var(--hairline);
+  --spinner-fg: #ffffff;
+  --spinner-track: var(--hairline);
+  --skeleton-bg: rgba(255, 255, 255, 0.06);
+
+  /* Switches: MCM's diamond toggles, so the thumb is a square turned 45deg. */
+  --switch-radius: 0;
+  --switch-thumb-radius: 0;
+  --switch-bg: #0b0b0a;
+  --switch-border: var(--sky-line);
+  --switch-thumb-bg: var(--muted);
+  --switch-bg-on: rgba(174, 192, 213, 0.18);
+  --switch-border-on: var(--sky-line-hi);
+  --switch-thumb-bg-on: #ffffff;
+  --slider-radius: 0;
+  /* The creation-menu slider: a thin silver line with a small diamond at
+     each end, and a white pointer riding on it. Drawn in the content box,
+     so core's transparent border keeps the full --tap-min hit area. */
+  --slider-height: 0.55rem;
+  --slider-bg:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0 10 5 5 10 0 5Z' fill='%23b9b9b5'/%3E%3C/svg%3E") left center / 0.55rem 0.55rem no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0 10 5 5 10 0 5Z' fill='%23b9b9b5'/%3E%3C/svg%3E") right center / 0.55rem 0.55rem no-repeat,
+    linear-gradient(#9a9a96, #9a9a96) center / calc(100% - 0.55rem) 2px no-repeat;
+  --slider-border: var(--sky-line);
+  --slider-thumb-radius: 0;
+  --slider-thumb-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1.5 15 14.5H1Z' fill='%23ffffff' stroke='%230b0b0a' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  --slider-thumb-size: 1rem;
+
+  /* Key hints: "[E] Select  [Tab] Back". */
+  --kbd-bg: #0b0b0a;
+  --kbd-fg: #ffffff;
+  --kbd-border: #cfcfcb;
+  --kbd-radius: 0.2rem;
+  --kbd-shadow: none;
+  --code-bg: #0b0b0a;
+  --code-block-bg: #0b0b0a;
+  --code-block-border: var(--sky-line);
+
+  --tooltip-bg: #0b0b0a;
+  --tooltip-fg: var(--text);
+  --tooltip-border: var(--sky-line);
+  --tooltip-radius: 0;
+  --toast-bg: var(--sky-smoke), var(--surface);
+  --toast-fg: var(--text);
+  --toast-border: var(--sky-line);
+  --toast-radius: 0;
+  --toast-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+  --alert-bg: var(--sky-smoke);
+  --alert-border: var(--sky-line);
+  --alert-fg: var(--text);
+  --alert-radius: 0;
+  --drawer-bg: var(--sky-smoke), var(--surface);
+  --drawer-border: var(--sky-line);
+  --dropzone-radius: 0;
+  --dropzone-border: var(--sky-line);
+  --list-bg: transparent;
+  --list-border: var(--sky-line);
+  --list-radius: 0;
+  --list-rule: transparent;
+  --list-active-marker: none;
+
+  --selection-bg: rgba(255, 255, 255, 0.85);
+  --selection-fg: #111110;
+  --scrollbar-thumb: var(--sky-line);
+  --scrollbar-thumb-hover: var(--sky-line-hi);
+  --scrollbar-track: #0b0b0a;
+  --scrollbar-size: 6px;
+
+  --readout-bg: #0b0b0a;
+  --readout-fg: #ffffff;
+  --readout-border: var(--sky-line);
+  --readout-unit-fg: var(--muted);
+  --readout-font: var(--font);
+  --readout-padding: calc(0.13em + 4px) 0.45em;  /* the condensed face overhangs the 1.1 line box; core's 0.1em let it touch the frame */
+  --lamp-radius: 0;
+  --lamp-off: #0b0b0a;
+  --lamp-border: var(--sky-line);
+  --lamp-glow: none;
+  --lamp-on: var(--success-text);
+  --connection-live: var(--success-text);
+  --connection-offline: var(--danger-text);
+  --connection-attention: var(--warning-text);
+  --connection-reconnecting: var(--warning-text);
+
+  --message-bg: rgba(12, 12, 11, 0.9);
+  --message-border: var(--hairline);
+  --message-radius: 0;
+  --message-own-bg: #24231f;
+  --message-own-border: var(--sky-line);
+  --attachment-bg: #0b0b0a;
+  --attachment-border: var(--sky-line);
+  --attachment-radius: 0;
+  --bar-chart-bar: linear-gradient(90deg, #5d6c7c, #dfe8f2 50%, #5d6c7c);
+  --bar-chart-bar-alt: linear-gradient(90deg, #121a5a, #8f9fe6 50%, #121a5a);
+  --bar-chart-radius: 0;
+  --bar-chart-axis: var(--sky-line);
+  --chart-series-1: #aec0d5;
+  --chart-series-2: #8f9fe6;
+  --chart-series-5: #97bba5;  /* stamina highlight; core maps 5 to --accent-2, the same as 2 */
+}
+
+/* --- Page: cold mist behind the menu ------------------------------------- */
+html[data-theme="skyrim"] {
+  /* Three layers (was five): less to rasterise over a long page. */
+  background:
+    radial-gradient(ellipse 70% 55% at 25% 0%, rgba(130, 142, 150, 0.3), transparent 70%),
+    radial-gradient(ellipse 60% 50% at 85% 100%, rgba(80, 92, 100, 0.24), transparent 70%),
+    linear-gradient(180deg, #1a1d1f, var(--bg) 60%);
+  background-color: var(--bg);
+  font-family: var(--font);
+}
+/* The game sets tight: no extra tracking or word space, small text included
+   (the condensed face already has open sidebearings at small sizes). Small
+   grey text floors at 13px: the face has a low x-height. */
+html[data-theme="skyrim"] body { font-size: 1.06rem; }
+html[data-theme="skyrim"] :is(small, .field-hint, .text-sm, figcaption, .qa-note) { font-size: max(0.8125rem, 0.8em); }
+html[data-theme="skyrim"] .nav-brand { letter-spacing: 0.01em; }
+
+/* --- Voice: condensed, white, uppercase titles with no tracking ---------- */
+html[data-theme="skyrim"] :is(h1, h2, h3) {
+  text-transform: uppercase;
+  font-weight: 500;  /* the title face is a medium condensed */
+  letter-spacing: 0.02em;
+  color: #ffffff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+}
+html[data-theme="skyrim"] .stat-value { font-family: var(--font); font-weight: 400; }
+html[data-theme="skyrim"] h4 { font-weight: 400; color: #ffffff; }
+html[data-theme="skyrim"] :focus-visible {
+  outline: 1px solid var(--focus);
+  outline-offset: 2px;
+  box-shadow: var(--focus-ring);
+}
+
+/* Panel title: white caps with the MCM section rule running out to the
+   right, ending in a small open diamond. */
+html[data-theme="skyrim"] .panel-header {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  font-size: 1.05em;
+  font-weight: 500;
+  text-transform: uppercase;
+  border-bottom: 0;
+}
+/* With controls in the header (filter box, select) the title keeps its
+   width; the section rule after it is the part that gives way. */
+html[data-theme="skyrim"] .panel-header { flex-wrap: wrap; }
+html[data-theme="skyrim"] .panel-header > :first-child { flex-shrink: 0; max-width: 100%; }
+/* The title clears the knotwork in the top-left corner. */
+html[data-theme="skyrim"] :is(.panel, .modal) > .panel-header {
+  padding-inline-start: max(var(--surface-pad, 1rem), 1.7rem);
+}
+/* Nested frames step down: a panel inside a panel, card, modal or drawer
+   keeps its silver rule but drops the knotwork corners and the drop
+   shadow, so a three-deep stack isn't three sets of corners. */
+/* The frame: silver rule, faint inner rule and the four knots, one
+   9-slice image painted in place of the 1px border. */
+html[data-theme="skyrim"] :is(.panel, .modal) { border-image: var(--sky-frame-img) 30 / calc(var(--sky-knot-size) * 30 / 28); }
+html[data-theme="skyrim"] :is(.panel, .card, .modal, .drawer) .panel {
+  border-image: none;
+  --panel-shadow: inset 0 0 0 3px rgba(0, 0, 0, 0.4);
+}
+html[data-theme="skyrim"] :is(.panel, .card, .modal, .drawer) .panel > .panel-header {
+  padding-inline-start: var(--surface-pad, 1rem);
+}
+html[data-theme="skyrim"] .panel-header::after {
+  content: "";
+  flex: 1;
+  height: 0.6em;
+  background:
+    linear-gradient(var(--sky-line), var(--sky-line)) left center / calc(100% - 0.7em) 1px no-repeat,
+    var(--sky-diamond) right center / 0.6em 0.6em no-repeat;
+}
+html[data-theme="skyrim"] .modal-header {
+  text-align: center;
+  text-transform: uppercase;
+  font-size: 1.2em;
+  font-weight: 400;
+  border-bottom: 1px solid var(--sky-line);
+  margin-inline: 0;
+  justify-content: center;
+  position: relative;
+}
+/* Info-card title: centred over its rule; the Exit key sits at the end. */
+html[data-theme="skyrim"] .modal-header:not(.desktop-window *):not(:has(.btn-min, .btn-max)) > :first-child:not(.btn-close) { flex: 1; text-align: center; }
+html[data-theme="skyrim"] .modal-header:not(.desktop-window *):not(:has(.btn-min, .btn-max)) > .btn-close { position: absolute; inset-inline-end: 0.4rem; top: 50%; translate: 0 -50%; }
+
+/* --- Tabs: the chevron-flanked title bar ---------------------------------- *
+ * The active tab sits between two bold silver arrowheads, each with a dark
+ * notch (the journal's ◁ GENERAL STATS ▷); the rest are the same size,
+ * only dimmer. */
+html[data-theme="skyrim"] {
+  --sky-tab-chev-l: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 14'%3E%3Cpath d='M11 1 1.5 7 11 13Z' fill='%23d0d0cc' stroke='%230b0b0a' stroke-width='1' stroke-linejoin='round'/%3E%3Cpath d='M8.6 4.6 4.8 7 8.6 9.4Z' fill='%230b0b0a'/%3E%3C/svg%3E");
+  --sky-tab-chev-r: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 14'%3E%3Cpath d='M1 1 10.5 7 1 13Z' fill='%23d0d0cc' stroke='%230b0b0a' stroke-width='1' stroke-linejoin='round'/%3E%3Cpath d='M3.4 4.6 7.2 7 3.4 9.4Z' fill='%230b0b0a'/%3E%3C/svg%3E");
+}
+html[data-theme="skyrim"] .tabs { border-bottom-color: var(--sky-line); gap: 0.25rem; }
+html[data-theme="skyrim"] .tab { font-size: 1em; text-transform: uppercase; }
+html[data-theme="skyrim"] :is(.tab.is-active, :is(.nav, .app-bar) > .nav-item:is(.is-active, [aria-current]:not([aria-current="false"])))::before,
+html[data-theme="skyrim"] :is(.tab.is-active, :is(.nav, .app-bar) > .nav-item:is(.is-active, [aria-current]:not([aria-current="false"])))::after {
+  content: "" / "";
+  display: inline-block;
+  inline-size: 0.78em;
+  block-size: 0.92em;
+  vertical-align: -0.1em;
+  background: var(--sky-tab-chev-l) center / contain no-repeat;
+  margin-inline-end: 0.4em;
+}
+html[data-theme="skyrim"] :is(.tab.is-active, :is(.nav, .app-bar) > .nav-item:is(.is-active, [aria-current]:not([aria-current="false"])))::after {
+  background-image: var(--sky-tab-chev-r);
+  margin-inline: 0.4em 0;
+}
+html[data-theme="skyrim"] .tabs[aria-orientation="vertical"] > .tab { text-align: end; }
+html[data-theme="skyrim"] .tabs[aria-orientation="vertical"] > .tab.is-active { border-inline-end-color: var(--sky-line-hi); }
+html[data-theme="skyrim"] :is(.list, .master-detail-list) { --row-selected-bg: var(--sky-select); }
+html[data-theme="skyrim"] .nav-rail { --nav-item-bg-active: var(--sky-select); }
+html[data-theme="skyrim"] .nav-item.is-active { text-shadow: 0 0 0.5rem rgba(255, 255, 255, 0.5); }
+
+/* --- Selected row: the band ends in an arrow tip (SkyUI) ------------------ */
+/* The band is painted once on the row (cells stay clear), so it is one
+   strip with no seams: transparent at the start, brightest past the middle,
+   and it ends in an arrow tip. Cell-state tints keep only
+   their leading bar while the row is lit, so they don't box the band. */
+html[data-theme="skyrim"] .table td { font-size: 1.05em; }
+html[data-theme="skyrim"] .table tr:is(.is-selected, [aria-selected="true"]) {
+  --row-selected-bg: transparent;
+  --cell-dirty-bg: transparent;
+  --cell-saved-bg: transparent;
+  --row-editing-bg: transparent;
+  /* The tip is two half-height triangles at the end, not a clip: a
+     clipped cell repaints the row's band from its own edge (a seam). */
+  background:
+    linear-gradient(to top right, rgba(255, 255, 255, 0.22) 50%, transparent 50%) right top / 0.7em 50% no-repeat,
+    linear-gradient(to bottom right, rgba(255, 255, 255, 0.22) 50%, transparent 50%) right bottom / 0.7em 50% no-repeat,
+    linear-gradient(90deg, rgba(255, 255, 255, 0) 15%, rgba(255, 255, 255, 0.22) 75%) left top / calc(100% - 0.7em) 100% no-repeat;
+}
+html[data-theme="skyrim"] .table tr:is(.is-selected, [aria-selected="true"]) > td:last-child { padding-inline-end: 1.4em; }
+/* A stacked phone card is many rows tall: no arrow tip (it would stretch
+   into a wedge), just the fading band and a bright leading rule. */
+@media (max-width: 480px) {
+  html[data-theme="skyrim"] .table.is-stacked > * > tr > td:nth-child(n) { text-align: start; }  /* a card's labels line up */
+  html[data-theme="skyrim"] .table.is-stacked > * > tr:is(.is-selected, [aria-selected="true"]) {
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.2) 60%, rgba(255, 255, 255, 0.1));
+    box-shadow: inset 2px 0 0 var(--sky-line-hi);
+  }
+}
+@container (max-width: 480px) {
+  html[data-theme="skyrim"] .table.is-stacked > * > tr > td:nth-child(n) { text-align: start; }
+  html[data-theme="skyrim"] .table.is-stacked > * > tr:is(.is-selected, [aria-selected="true"]) {
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.2) 60%, rgba(255, 255, 255, 0.1));
+    box-shadow: inset 2px 0 0 var(--sky-line-hi);
+  }
+}
+/* Column heads and stacked-card labels: small grey caps, never under 12px. */
+html[data-theme="skyrim"] .table th { font-size: max(0.75rem, 0.85em); }
+html[data-theme="skyrim"] .table.is-stacked > * > tr > [data-label]::before { font-size: max(0.75rem, 0.78em); }
+/* SkyUI has no monospace: data cells, log times and the status strip use the condensed face
+   with tabular figures, and a trailing value column sits flush right.
+   `code` and pre keep the mono stack. */
+html[data-theme="skyrim"] :is(.table, .log, .app-status, .qa-row, .value-row, .meter-bank) .mono,
+html[data-theme="skyrim"] .attachment-name,
+html[data-theme="skyrim"] :is(kbd, .log) { font-family: var(--font); font-variant-numeric: tabular-nums; }
+/* Inline inputs in a phone-width table keep a full touch target. */
+@media (max-width: 900px) {
+  html[data-theme="skyrim"] .table td :is(.input, .select) { min-inline-size: var(--tap-min); }
+}
+html[data-theme="skyrim"] .table td:is([data-num], .num, .is-num, .mono:last-child),
+html[data-theme="skyrim"] .table th:is([data-num], .num, .is-num),
+html[data-theme="skyrim"] .table:has(tbody td.mono:last-child) thead th:last-child { text-align: end; }
+
+/* --- Bars: diamond end caps on progress, meters and sliders --------------- */
+html[data-theme="skyrim"] :is(.progress, .meter:not(.meter-v)) {
+  clip-path: polygon(0.45rem 0, calc(100% - 0.45rem) 0, 100% 50%, calc(100% - 0.45rem) 100%, 0.45rem 100%, 0 50%);
+  padding-inline: 0.45rem;
+}
+html[data-theme="skyrim"] .meter-fill { box-shadow: inset 0 0.18rem 0 rgba(255, 255, 255, 0.28), inset 0 -0.15rem 0 rgba(0, 0, 0, 0.35); }
+
+/* --- Buttons --------------------------------------------------------------- */
+html[data-theme="skyrim"] .btn:hover { text-shadow: 0 0 0.4rem rgba(255, 255, 255, 0.6); }
+/* Primary is the lit menu entry: white light in a bright silver rule,
+   never a colour fill. Frost blue stays in bars, progress and focus. */
+html[data-theme="skyrim"] .btn-primary {
+  --btn-bg: rgba(255, 255, 255, 0.18);
+  --btn-fg: #ffffff;
+  --btn-border: var(--sky-line-hi);
+  --btn-bg-hover: rgba(255, 255, 255, 0.26);
+}
+/* A lone primary is the lit plate with chevron end caps (the skills
+   menu's "Perks to increase"): the caps are filled points in the
+   background and the top/bottom rules stop where they start, so nothing
+   is clipped (the focus ring stays whole). */
+html[data-theme="skyrim"] .btn-primary {
+  --sky-cap: 0.45rem;
+  --btn-bg:
+    var(--sky-cap-l) left top / var(--sky-cap) 100% no-repeat,
+    var(--sky-cap-r) right top / var(--sky-cap) 100% no-repeat,
+    linear-gradient(#b9b9b5, #b9b9b5) center top / calc(100% - 2 * var(--sky-cap)) 1px no-repeat,
+    linear-gradient(#b9b9b5, #b9b9b5) center bottom / calc(100% - 2 * var(--sky-cap)) 1px no-repeat,
+    linear-gradient(rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.18)) center / calc(100% - 2 * var(--sky-cap)) 100% no-repeat;
+  --btn-bg-hover: var(--btn-bg);
+  --btn-border: transparent;
+  --btn-border-hover: transparent;
+  --btn-shadow-hover: none;
+  --btn-border-width: 0;
+  --btn-padding: calc(0.4em * var(--density) + 1px) calc(1.2em * var(--density) + 1px);
+}
+html[data-theme="skyrim"] {
+  --sky-cap-l: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 28' preserveAspectRatio='none'%3E%3Cpath d='M8 0 0.6 14 8 28Z' fill='%23ffffff' fill-opacity='.18'/%3E%3Cpath d='M8 0.5 0.6 14 8 27.5' fill='none' stroke='%23b9b9b5' stroke-width='1' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  --sky-cap-r: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 28' preserveAspectRatio='none'%3E%3Cpath d='M0 0 7.4 14 0 28Z' fill='%23ffffff' fill-opacity='.18'/%3E%3Cpath d='M0 0.5 7.4 14 0 27.5' fill='none' stroke='%23b9b9b5' stroke-width='1' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+}
+/* Grouped choices (range chips, toggle groups, segmented controls) are
+   bare menu entries: no box, the chosen one lit by the fading band. */
+html[data-theme="skyrim"] :is(.btn-group, .toggle-group) {
+  --btn-bg: transparent;
+  --btn-border: transparent;
+  --btn-border-hover: transparent;
+  --btn-bg-hover: var(--sky-select);
+  --toggle-btn-bg: transparent;
+  --toggle-btn-border: transparent;
+  --toggle-btn-border-hover: transparent;
+  --toggle-btn-bg-on: var(--sky-select);
+  --toggle-btn-border-on: transparent;
+}
+html[data-theme="skyrim"] .btn-group > .btn-primary { --btn-bg: var(--sky-select); --btn-padding: calc(0.4em * var(--density)) calc(1.2em * var(--density)); --btn-border-width: 1px; }
+html[data-theme="skyrim"] .btn-ghost { --btn-bg-hover: var(--sky-select); }
+/* State buttons are bare too: the state is the text colour only. */
+html[data-theme="skyrim"] :is(.btn-danger, .btn-success) { --btn-bg: transparent; --btn-border: transparent; --btn-border-hover: transparent; --btn-bg-hover: var(--sky-select); --btn-weight: 400; }
+html[data-theme="skyrim"] .btn-danger { --btn-fg: var(--danger-text); }
+html[data-theme="skyrim"] .btn-success { --btn-fg: var(--success-text); }
+html[data-theme="skyrim"] .btn-secondary { --btn-fg: var(--text); --btn-border: transparent; }
+/* A key joined to a field keeps the field's silver rule, so it reads as one control. */
+html[data-theme="skyrim"] .input-group > .btn:not(.btn-primary) { --btn-border: var(--sky-line); --btn-border-hover: var(--sky-line-hi); }
+/* A lit danger toggle is the Delete key's smoke plate: red label, red rule. */
+html[data-theme="skyrim"] .toggle-btn.is-danger {
+  --toggle-btn-bg-on: rgba(12, 12, 11, 0.85);
+  --toggle-btn-fg-on: var(--danger-text);
+  --toggle-btn-border-on: var(--danger);
+}
+
+/* --- Slider: the pointer rides the silver line ------------------------------ */
+html[data-theme="skyrim"] .slider::-webkit-slider-thumb { border-color: transparent; }
+html[data-theme="skyrim"] .slider::-moz-range-thumb { border-color: transparent; }
+html[data-theme="skyrim"] .slider.is-vertical { --slider-bg: linear-gradient(#9a9a96, #9a9a96) center / 2px 100% no-repeat; }
+html[data-theme="skyrim"] .slider.is-range { --slider-border: transparent; }
+
+/* --- Alerts and toasts: a smoke plate in the silver rule; the state colour
+   is only a small leading diamond (the README keeps state out of chrome). */
+html[data-theme="skyrim"] :is(.alert-info, .alert-success, .alert-warning, .alert-danger) { --alert-border: var(--sky-line); }
+html[data-theme="skyrim"] :is(.toast-success, .toast-danger, .toast-warning) { --toast-border: var(--sky-line); }
+html[data-theme="skyrim"] .alert-info { --sky-state: var(--accent); }
+html[data-theme="skyrim"] :is(.alert-success, .toast-success) { --sky-state: var(--success-text); }
+html[data-theme="skyrim"] :is(.alert-warning, .toast-warning) { --sky-state: var(--warning-text); }
+html[data-theme="skyrim"] :is(.alert-danger, .toast-danger) { --sky-state: var(--danger-text); }
+html[data-theme="skyrim"] :is(.alert-info, .alert-success, .alert-warning, .alert-danger, .toast-success, .toast-danger, .toast-warning)::before {
+  content: "\25C6" / "";
+  flex: none;
+  color: var(--sky-state, var(--sky-line-hi));
+  font-size: 0.75em;
+  line-height: 1.6;
+}
+
+/* --- Diamond checkboxes (MCM) ---------------------------------------------- */
+html[data-theme="skyrim"] .checkbox {
+  appearance: none;
+  border: 1px solid var(--sky-line-hi);
+  transform: rotate(45deg) scale(0.78);
+}
+html[data-theme="skyrim"] .checkbox:checked {
+  background: #ffffff;
+  box-shadow: inset 0 0 0 3px #0b0b0a;
+}
+html[data-theme="skyrim"] .switch-thumb { transform-origin: center; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+
+/* --- Badges: SkyUI's boxed favourites-group numbers ----------------------- */
+html[data-theme="skyrim"] .badge { font-weight: 400; letter-spacing: 0.04em; }
+/* The accent badge is a group number too: white on black in a bright rule. */
+html[data-theme="skyrim"] .badge-accent:not(.badge-solid) { --badge-bg: #0b0b0a; --badge-fg: #ffffff; --badge-border: var(--sky-line-hi); }
+
+/* --- Layout ----------------------------------------------------------------- *
+ * The menu screen: a chevron-capped title bar inset across the top, a slim
+ * smoke column on the left with the vanilla category divider (a vertical
+ * silver rule with a diamond on it), the list in the middle, and the
+ * key-hint strip along the bottom edge. */
+html[data-theme="skyrim"] {
+  --app-bg: transparent;
+  --app-columns: 3.25rem minmax(0, 1fr);
+  --app-gap: 0;
+  --app-padding: 0;
+  --sky-chev: 1.4rem;
+  --sky-bar-knot-in: 0.45rem;
+  --sky-bar-knot-size: 1.4rem 0.9rem;
+  --app-bar-bg:
+    var(--sky-chev-l) left top / var(--sky-chev) 100% no-repeat,
+    var(--sky-chev-r) right top / var(--sky-chev) 100% no-repeat,
+    var(--sky-bar-knot) left var(--sky-bar-knot-in) center / var(--sky-bar-knot-size) no-repeat,
+    var(--sky-bar-knot) right var(--sky-bar-knot-in) center / var(--sky-bar-knot-size) no-repeat,
+    linear-gradient(90deg, rgba(10, 10, 9, 0.95), rgba(30, 30, 27, 0.92) 50%, rgba(10, 10, 9, 0.95));
+  --app-bar-fg: var(--text);
+  --app-bar-rule: transparent;
+  --app-bar-rule-width: 0;
+  --app-bar-height: 2.8rem;
+  --app-bar-pad-top: 0.3rem; --app-bar-pad-inline: 2.5rem; --app-bar-pad-bottom: 0.3rem;
+  --app-rail-display: flex;
+  --app-rail-empty-display: flex;
+  --app-rail-bg:
+    var(--sky-diamond) right 0 top 6rem / 0.75rem 0.75rem no-repeat,
+    linear-gradient(var(--sky-line), var(--sky-line)) right 0.37rem top 0 / 1px 100% no-repeat,
+    linear-gradient(90deg, rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0.25));
+  --app-main-bg: transparent;
+  --app-main-padding: 1.5rem 2rem;
+  --app-status-bg: linear-gradient(90deg, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.55) 50%, rgba(0, 0, 0, 0.85));
+  --app-status-fg: #c8c8c4;
+  --app-status-rule: var(--sky-line);
+  --app-status-pad-block: 0.45rem; --app-status-pad-inline: 1.25rem;
+}
+html[data-theme="skyrim"] .app-bar {
+  margin: 0.6rem 1rem 0;
+  box-shadow: inset 0 1px 0 #9a9a96, inset 0 -1px 0 #9a9a96;
+  clip-path: polygon(1.4rem 0, calc(100% - 1.4rem) 0, 100% 50%, calc(100% - 1.4rem) 100%, 1.4rem 100%, 0 50%);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 1.05rem;
+}
+html[data-theme="skyrim"] .app-bar { --nav-item-fg: #c4c4c1; }
+html[data-theme="skyrim"] .app-rail { overflow: visible; }
+/* The key-hint strip: items spaced by an open diamond, like the vanilla footer. */
+html[data-theme="skyrim"] .app-status > span + span::before { content: "\25C7" / ""; margin-inline-end: 0.9em; color: var(--sky-line-hi); font-size: 0.75em; }
+/* Buttons and links in the strip get the same diamond, hung in the gap
+   before them (not inside the key's own frame). The desktop taskbar is
+   the shell's, not a key-hint strip, so it keeps plain spacing. */
+@media (min-width: 481px) {  /* a phone strip has no room to spare for it */
+  html[data-theme="skyrim"] .app-status:not(.desktop-bar) > :is(span, a, button, .btn) + :is(a, button, .btn),
+  html[data-theme="skyrim"] .app-status:not(.desktop-bar) > :is(a, button, .btn) + span {
+    position: relative;
+    margin-inline-start: 0.9rem;
+    overflow: visible;  /* a task key clips its label in its own inner span */
+  }
+  html[data-theme="skyrim"] .app-status:not(.desktop-bar) > :is(span, a, button, .btn) + :is(a, button, .btn)::after,
+  html[data-theme="skyrim"] .app-status:not(.desktop-bar) > :is(a, button, .btn) + span::after {
+    content: "\25C7" / "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 100%;
+    inline-size: 1.65rem;
+    display: grid;
+    place-items: center;
+    color: var(--sky-line-hi);
+    font-size: 0.75em;
+    pointer-events: none;
+  }
+}
+/* Desktop windows: min / max / Exit stay in the title row's flex line
+   (the info card's absolute Exit is for dialogs only), and the row is
+   padded by a knot's width so the icon and Exit clear the corner knots. */
+html[data-theme="skyrim"] .desktop-window { --window-header-pad: 0.25rem calc(var(--sky-knot-size) + 0.3rem); }
+
+/* --- v5 tiers ---------------------------------------------------------------- *
+ * The rail goes up to 900px (core default: the content needs the width).
+ * On touch tiers the chevron-capped bar keeps its caps but shallower, with
+ * less inset, so the brand and actions share the first line. Display
+ * headings step down so "OVERVIEW" doesn't dominate a phone. */
+@media (max-width: 900px) {
+  html[data-theme="skyrim"] {
+    --app-bar-pad-top: 0.3rem; --app-bar-pad-inline: 1.6rem; --app-bar-pad-bottom: 0.3rem;
+    --app-main-padding-tablet: 1.25rem 1.5rem;
+    --sky-chev: 0.9rem;
+    --sky-bar-knot-in: 0.3rem;
+    --sky-bar-knot-size: 0.85rem 0.55rem;
+  }
+  html[data-theme="skyrim"] .app-bar {
+    margin: 0.4rem 0.5rem 0;
+    clip-path: polygon(0.9rem 0, calc(100% - 0.9rem) 0, 100% 50%, calc(100% - 0.9rem) 100%, 0.9rem 100%, 0 50%);
+  }
+}
+@media (max-width: 480px) {
+  html[data-theme="skyrim"] {
+    --app-bar-pad-top: 0.6rem; --app-bar-pad-inline: 1.1rem; --app-bar-pad-bottom: 0.4rem;  /* the first line sits centred in the 2.6rem strip */
+    --app-bar-height: 0;
+    /* Only the first line is the chevron strip (smoke, top and bottom
+       rules, points); the lines a phone bar wraps onto sit below it on
+       the page, closed by a plain hairline, not inside the frame. */
+    --app-bar-bg:
+      var(--sky-chev-l) left top / 0.8rem 2.6rem no-repeat,
+      var(--sky-chev-r) right top / 0.8rem 2.6rem no-repeat,
+      linear-gradient(#9a9a96, #9a9a96) left 0.8rem top 0 / calc(100% - 1.6rem) 1px no-repeat,
+      linear-gradient(#9a9a96, #9a9a96) left 0.8rem top calc(2.6rem - 1px) / calc(100% - 1.6rem) 1px no-repeat,
+      linear-gradient(var(--hairline), var(--hairline)) left bottom / 100% 1px no-repeat,
+      linear-gradient(90deg, rgba(10, 10, 9, 0.95), rgba(30, 30, 27, 0.92) 50%, rgba(10, 10, 9, 0.95)) left top / 100% 2.6rem no-repeat;
+  }
+  html[data-theme="skyrim"] .app-bar {
+    box-shadow: none;
+    clip-path: polygon(0.8rem 0, calc(100% - 0.8rem) 0, 100% 1.3rem, calc(100% - 0.8rem) 2.6rem, 100% 2.6rem, 100% 100%, 0 100%, 0 2.6rem, 0.8rem 2.6rem, 0 1.3rem);
+  }
+  /* The desktop's phone home screen puts its status row (clock, tray) at
+     the top of the bar, so its strip is that much deeper. */
+  html[data-theme="skyrim"] .desktop > .app-bar {
+    --sky-strip: calc(var(--desktop-statusbar-height, 1.6rem) + 2.8rem);
+    --app-bar-bg:
+      var(--sky-chev-l) left top / 0.8rem var(--sky-strip) no-repeat,
+      var(--sky-chev-r) right top / 0.8rem var(--sky-strip) no-repeat,
+      linear-gradient(#9a9a96, #9a9a96) left 0.8rem top 0 / calc(100% - 1.6rem) 1px no-repeat,
+      linear-gradient(#9a9a96, #9a9a96) left 0.8rem top calc(var(--sky-strip) - 1px) / calc(100% - 1.6rem) 1px no-repeat,
+      linear-gradient(var(--hairline), var(--hairline)) left bottom / 100% 1px no-repeat,
+      linear-gradient(90deg, rgba(10, 10, 9, 0.95), rgba(30, 30, 27, 0.92) 50%, rgba(10, 10, 9, 0.95)) left top / 100% var(--sky-strip) no-repeat;
+    clip-path: polygon(0.8rem 0, calc(100% - 0.8rem) 0, 100% calc(var(--sky-strip) / 2), calc(100% - 0.8rem) var(--sky-strip), 100% var(--sky-strip), 100% 100%, 0 100%, 0 var(--sky-strip), 0.8rem var(--sky-strip), 0 calc(var(--sky-strip) / 2));
+  }
+  /* The bar's title keeps a readable stub instead of collapsing to "N…". */
+  html[data-theme="skyrim"] .app-bar > .nav-brand { min-width: min(9ch, 40%); }
+  /* Phone spacing is tighter than the corner knots are wide: smaller
+     knots, and panels keep a full 1rem pad so text clears them. */
+  html[data-theme="skyrim"] {
+    --panel-pad: 1rem;
+    --sky-knot-size: 16px;
+    --sky-frame-img: var(--sky-frame-img-sm);
+  }
+  html[data-theme="skyrim"] h1 { font-size: 1.75rem; }
+}
+
+/* XL gutters (v5, PLAN.md §3): knotwork border bands, very low contrast.
+   Down each gutter runs a Nordic band: a woven lattice (two diagonal
+   strand sets) between a pair of silver rules, with a chain of open
+   diamonds alongside, all at a few percent over --bg so it reads as
+   carving in the dark, not as chrome; within about 1.1:1. Still. */
+html[data-theme="skyrim"] {
+  --app-gutter-art:
+    repeating-linear-gradient(45deg, rgba(185, 185, 181, 0.07) 0 2px, transparent 2px 14px) 96px 0 / 56px 100% no-repeat,
+    repeating-linear-gradient(-45deg, rgba(185, 185, 181, 0.07) 0 2px, transparent 2px 14px) 96px 0 / 56px 100% no-repeat,
+    linear-gradient(rgba(185, 185, 181, 0.1), rgba(185, 185, 181, 0.1)) 90px 0 / 1px 100% no-repeat,
+    linear-gradient(rgba(185, 185, 181, 0.1), rgba(185, 185, 181, 0.1)) 157px 0 / 1px 100% no-repeat,
+    repeating-linear-gradient(-45deg, rgba(185, 185, 181, 0.07) 0 2px, transparent 2px 14px) right 96px top 0 / 56px 100% no-repeat,
+    repeating-linear-gradient(45deg, rgba(185, 185, 181, 0.07) 0 2px, transparent 2px 14px) right 96px top 0 / 56px 100% no-repeat,
+    linear-gradient(rgba(185, 185, 181, 0.1), rgba(185, 185, 181, 0.1)) right 90px top 0 / 1px 100% no-repeat,
+    linear-gradient(rgba(185, 185, 181, 0.1), rgba(185, 185, 181, 0.1)) right 157px top 0 / 1px 100% no-repeat,
+    conic-gradient(from 45deg at 50% 50%, rgba(185, 185, 181, 0.08) 0 25%, transparent 0 50%, rgba(185, 185, 181, 0.08) 0 75%, transparent 0) 196px 0 / 10px 10px repeat-y,
+    conic-gradient(from 45deg at 50% 50%, rgba(185, 185, 181, 0.08) 0 25%, transparent 0 50%, rgba(185, 185, 181, 0.08) 0 75%, transparent 0) right 196px top 0 / 10px 10px repeat-y,
+    var(--bg);
+}
+
+/* --- Print ------------------------------------------------------------------ */
+@media print {
+  html[data-theme="skyrim"] { background: #ffffff; }
+  html[data-theme="skyrim"] {
+    --panel-bg: #ffffff;
+    --panel-shadow: none;
+    --app-bar-bg: #ffffff;
+    --app-rail-bg: none;
+    --app-status-bg: #ffffff;
+  }
+  html[data-theme="skyrim"] .app-bar,
+  html[data-theme="skyrim"] :is(.progress, .meter) { clip-path: none; }
+  html[data-theme="skyrim"] :is(.panel, .modal) { border-image: none; }
+}
+
+/* Close (v5): Skyrim's menus close with an "Exit" key hint. */
+html[data-theme="skyrim"] .modal-header > .btn-close {
+  --btn-close-glyph: "Exit";
+  --btn-close-width: auto;
+  --btn-close-pad: 0 0.6em;
+  --btn-close-glyph-size: 0.9em;
+  --btn-close-border: currentColor;
+  --btn-close-border-width: 1px;
+  --btn-close-radius: 0;
+}
+
+/* Alert level (data-alert): the screen edges darken like a dragon is
+   overhead, with the warning as a subtitle on a smoky band at the bottom. */
+html[data-theme="skyrim"][data-alert]::after {
+  content: "You hear a roar in the distance" / "";
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  padding-bottom: 1.25rem;
+  font: 1.4rem/1 var(--font);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #ecebe6;
+  text-shadow: 0 0 6px #000;
+  box-shadow: none;
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.8)) bottom / 100% 5rem no-repeat,
+    radial-gradient(ellipse at center, transparent 50%, rgb(20 10 5 / 0.7) 100%);
+}
+html[data-theme="skyrim"][data-alert="red"]::after {
+  content: "A dragon approaches" / "";
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.8)) bottom / 100% 5rem no-repeat,
+    radial-gradient(ellipse at center, transparent 40%, rgb(90 10 0 / 0.75) 100%);
+}
+
+/* Easter egg (data-easter-eggs + assets/js/eggs.js): the tenth failed
+   form check earns the guard's line. */
+@keyframes skyrim-knee { 0%, 100% { opacity: 0; } 10%, 85% { opacity: 1; } }
+html[data-theme="skyrim"][data-easter-eggs][data-egg-knee] body::after {
+  content: "I used to be an adventurer like you. Then I took an arrow in the knee." / "";
+  position: fixed;
+  inset: auto 0 5rem;
+  z-index: var(--z-toast);
+  text-align: center;
+  font: 1.1rem var(--font);
+  color: #ecebe6;
+  text-shadow: 0 0 6px #000, 0 0 2px #000;
+  pointer-events: none;
+  animation: skyrim-knee 6s ease both;
+}
+
+/* --- Round-2 polish -------------------------------------------------------- */
+/* One weight: hierarchy is size, case and white vs grey, never bold. */
+html[data-theme="skyrim"] { --list-item-title-weight: 400; }
+html[data-theme="skyrim"] :is(.popover strong, .message-meta strong, .panel-header strong, summary, .nav-brand, .taskbar-start, .taskbar-start-label, .price, .price *, .empty-state-title, .field-group-title, .bulk-bar-count, .table th) { font-weight: 400; }
+/* A name in a grey byline is white, not bold. */
+html[data-theme="skyrim"] :is(.text-muted > strong, .avatar + div > strong) { font-weight: 400; color: var(--text); }
+/* State lamps are the ◆ diamond: the square turned, so off, dotted and
+   dashed states keep their rule. */
+html[data-theme="skyrim"] .lamp,
+html[data-theme="skyrim"] .connection::before,
+html[data-theme="skyrim"] .status::before { rotate: 45deg; scale: 0.8; }
+/* Cards and the message list get the frame too, at the small knot size. */
+html[data-theme="skyrim"] :is(.card, .master-detail-list > .list):not(:is(.panel, .card, .modal, .drawer) *) { border-image: var(--sky-frame-img-sm) 30 / calc(16px * 30 / 28); }
+/* The condensed face has a low x-height: state labels never go under 12px. */
+html[data-theme="skyrim"] .status { font-size: max(0.75rem, 0.85em); }
+html[data-theme="skyrim"] .badge { font-size: max(0.75rem, 0.75em); }
+/* The game has no monospace face: Notepad's prose is the condensed face. */
+html[data-theme="skyrim"] .desktop-window textarea { font-family: var(--font); font-variant-numeric: tabular-nums; }
+
+/* --- Round-3 polish -------------------------------------------------------- */
+/* State badges keep the grey chrome: the state is the text colour only. */
+html[data-theme="skyrim"] .badge:is(.badge-danger, .badge-success, .badge-warning):not(.badge-solid) { --badge-bg: transparent; --badge-border: var(--sky-line); }
+/* Filter chips are bare menu entries, the chosen one lit by the row band. */
+html[data-theme="skyrim"] .badge.badge-button { --badge-bg: transparent; --badge-border: transparent; --badge-bg-active: var(--sky-select); }
+/* Carousel markers and the typing dots are diamonds, not circles. */
+html[data-theme="skyrim"] { --carousel-dot: var(--sky-line); --carousel-dot-active: #ffffff; }
+html[data-theme="skyrim"] .carousel-nav > a:not(.carousel-prev, .carousel-next) { min-width: 0.7em; padding: 0; border-radius: 0; rotate: 45deg; scale: 0.8; }
+html[data-theme="skyrim"] .carousel > .carousel-slide::scroll-marker { border-radius: 0; rotate: 45deg; }
+html[data-theme="skyrim"] .typing::before {
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 4' preserveAspectRatio='none'%3E%3Cpath d='M2 0 4 2 2 4 0 2ZM8 0 10 2 8 4 6 2ZM14 0 16 2 14 4 12 2Z'/%3E%3C/svg%3E") 0 0 / 100% 100%;
+}
+/* Phone: cards drop the knotwork image (the 1px silver rule stays, as
+   nested panels do) and the smoke is opaque, so scrolling does not
+   re-composite translucent layers over the mist. */
+@media (max-width: 480px) {
+  html[data-theme="skyrim"] { --sky-smoke: linear-gradient(90deg, #0f0f0e, #1b1a17 55%, #121210); }
+  html[data-theme="skyrim"] :is(.card, .master-detail-list > .list):not(:is(.panel, .card, .modal, .drawer) *) { border-image: none; }
+}

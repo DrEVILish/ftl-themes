@@ -1,0 +1,469 @@
+/* ftl-themes: Bloomberg Terminal
+ * Theme-Name: Bloomberg Terminal
+ * Description: Black-and-amber terminal density — a narrow proportional screen sans with tabular figures, mono for code and readouts, at --density: 0.7.
+ *
+ * An extreme-density stress test as much as a theme: --density is
+ * turned down hard and the whole palette is functional color-coding,
+ * not decoration.
+ */
+
+/* Roboto Condensed (SIL OFL, vendored Latin 400/700): the terminal screen
+   sets labels, names and figures in a narrow humanist sans with open bowls
+   and a real bold ('BIO', 'EC'), not a mono or a squared techno face. */
+@font-face {
+  font-family: "Roboto Condensed";
+  src: url("assets/fonts/RobotoCondensed-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Roboto Condensed";
+  src: url("assets/fonts/RobotoCondensed-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+/* Share Tech Mono (SIL OFL, already vendored for other themes) is a
+   narrow screen mono (0.54em advance against DejaVu Sans Mono's 0.60),
+   so dense columns, the bar and table inputs keep their width everywhere,
+   not only where Consolas happens to be installed. */
+@font-face {
+  font-family: "Share Tech Mono";
+  src: url("assets/fonts/ShareTechMono-Regular.woff2") format("woff2");
+  font-display: swap;
+}
+
+html[data-theme="bloomberg"] {
+  --motion-leave: power-off;
+  color-scheme: dark;
+  --bg: #000000;
+  --surface: #0a0a0a;
+  --surface-2: #141414;
+  --border: #3a3a3a;
+  --hairline: #222222;
+  --text: #ff9900;
+  /* Muted carries labels, table headers and schedule/notification meta, so
+     it meets AA (4.5:1) on both surfaces and on the tinted schedule and
+     unread fills; was #b36b00, then #b86e00 (3.98:1 on a tinted block). */
+  --muted: #cc7a00;
+  --accent: #ffcc00;
+  --accent-text: #ffcc00;  /* labels read this, so an app that sets --accent keeps them legible */
+  --accent-2: #00ccff;
+  --danger: #ff3333;
+  --success: #33ff66;
+  --warning: #ffcc00;
+  /* Text-weight variants of the state colors, for .status, trends,
+     colored badges and danger menu items: same hue, adjusted to 4.5:1 on
+     this theme's surfaces. The fills above stay as-is for lamps/buttons. */
+  --danger-text: #ff4d4d;
+  --on-accent: #000000;
+  --on-danger: #000000;
+  --on-success: #000000;
+  --radius: 0;
+  /* The screen's narrow proportional sans (labels, names, headers and
+     figures); mono stays for code and readouts. Figures are tabular. */
+  --font: "Bloomberg Terminal", "Roboto Condensed", "Arial Narrow", "Liberation Sans Narrow", sans-serif;
+  --font-mono: "Share Tech Mono", Consolas, "Liberation Mono", monospace;
+  --flare: #ffcc00;
+
+  /* Extreme density: this is the catalog's tightest theme on purpose, a
+     stress test for how small .table/.btn padding can go and
+     still hit a usable target. */
+  --density: 0.7;
+
+  --btn-bg: #000000;
+  --btn-fg: var(--accent-text);
+  --btn-border: var(--accent);
+  --btn-radius: 0;
+  --btn-bg-hover: var(--accent);
+  /* White, so cyan stays a data colour and yellow the function key. */
+  --focus: #ffffff;
+  --focus-ring: none;
+  --input-bg: #000000;
+  /* Command-line and reading text is the screen's light grey ('Enter all
+     values and hit <GO>'); amber stays for names, labels and options. */
+  --input-fg: #e0e0e0;
+  --prose-fg: #e0e0e0;
+  /* Row names are regular weight; bold is only for function mnemonics. */
+  --list-item-title-weight: 400;
+  /* The command line's blue rule ('Enter all values and hit <GO>'): the
+     screen's third structural colour, at 3.1:1 on black. */
+  --input-border: #2a52c8;
+  --panel-bg: #000000;
+  /* Every terminal window has a thin amber outer frame; inputs, cards and
+     hairlines stay grey. */
+  --panel-border: #e0983f;
+  --modal-border: #e0983f;
+  --card-border: var(--border);
+  --panel-pad: 0.25rem;
+  --tab-panel-pad: 0.35rem;
+  /* Column headers: mixed case at data size, like 'Index' / '2 Day'. */
+  --table-head-transform: none;
+  --table-head-tracking: 0;
+  /* Column rules carry the grid; the row rule is the panel's own near-black
+     (1.1:1 on black), so rows read as the terminal's unruled grid while
+     each cell keeps its edge. */
+  --table-rule: #0a0a0a;
+  /* Body cells keep the 4px text-to-edge floor; core's in-cell editors and
+     tree toggles read the same token, so their hit areas stay aligned. */
+  --cell-pad-y: 0.25rem;
+  --row-selected-bg: rgba(255, 204, 0, 0.15);
+  /* A selected row's own text is the full amber: inherited --muted (e.g. in
+     an accordion) fell to 3.7:1 on the yellow tint. */
+  --row-selected-fg: var(--text);
+  /* Yellow highlight tints are kept at about 22%: amber text on core's
+     30-40% yellow fell to 3.5-4.4:1. */
+  --mark-bg: color-mix(in srgb, var(--warning) 22%, transparent);
+  --mention-self-bg: color-mix(in srgb, var(--warning) 22%, transparent);
+  --comment-anchor-bg: color-mix(in srgb, var(--warning) 14%, transparent);
+  --comment-anchor-bg-active: color-mix(in srgb, var(--warning) 22%, transparent);
+  /* The selection bar is the yellow function key; cyan stays a data colour. */
+  --row-active-marker: inset 0.2rem 0 0 var(--accent);
+  --nav-bg: #000000;
+  --nav-rule: var(--border);
+  --badge-radius: 0;
+  --overlay-bg: rgba(0, 0, 0, 0.9);
+  --indicator-fg: var(--accent);
+  --indicator-track: var(--hairline);
+
+  /* Zero radius everywhere: core's round defaults (icon buttons, switches,
+     avatars, dots, thumbs, pins) all go square, like terminal key caps. */
+  --btn-icon-radius: 0;
+  --switch-radius: 0;
+  --switch-thumb-radius: 0;
+  --avatar-radius: 0;
+  --status-dot-radius: 0;
+  --lamp-radius: 0;
+  --presence-radius: 0;
+  --fab-radius: 0;
+  --steps-marker-radius: 0;
+  --swatch-radius: 0;
+  --calendar-date-radius: 0;
+  --comment-pin-radius: 0;
+  --scrubber-thumb-radius: 0;
+  --desktop-monitor-radius: 0;
+  --skeleton-radius: 0;
+
+  /* Slider: core draws the track on the content box of a --tap-min box.
+     A dim-amber track (3.6:1 on black) and a square yellow block thumb. */
+  --slider-bg: #8a5c00;
+  --slider-thumb-radius: 0;
+  /* A full 1rem block cursor, with a track thick enough to read beside it. */
+  --slider-thumb-size: 1rem;
+  --slider-height: 0.3rem;
+
+  /* Lit pads and waveform markers: core's 30% yellow mix put amber text
+     at 3.99:1. A lighter lit tint, and marker labels in data white. */
+  --pad-lit-alpha: 18%;
+  --waveform-marker-fg: #ffffff;
+  --comment-pin-resolved-fg: var(--text);
+
+  /* Chart series: --warning equals --accent, so series 3 would repeat
+     series 1. The function-key purple from the reference's key row takes
+     its place (white mixed into avatar tints left amber at 4.27:1). */
+  --chart-series-3: #b05cff;
+  /* Diverging maps read as net change: green up, red down, never the
+     yellow function-key colour. */
+  --chart-div-pos: #2ecc40;
+  --chart-div-neg: #ff3333;
+  --chart-div-mid: #141414;
+
+  /* Role colors from the terminal screen: grey column-header bar with
+     light text, dark-red section bars with white text. */
+  --table-head-bg: #1a1a1a;
+  --table-head-fg: #c8c8c8;
+  --panel-header-bg: #800414;
+  --panel-header-fg: #ffffff;
+  --panel-header-pad: 0.25rem 0.5rem;
+  --modal-header-bg: #800414;
+  --modal-header-fg: #ffffff;
+  --card-pad: 0.4rem;
+  --toolbar-pad: 0.25rem;
+  --toggle-btn-padding: 0.25rem 0.45rem;
+  /* Sunken panes (explorer tree, file list) are grey wells; the blue rule
+     belongs to the command line's inputs only. */
+  --window-pane-border: var(--border);
+
+  /* The green <GO> key from the real keyboard, filled with black text. */
+  --go-bg: #2ecc40;
+  --go-fg: #000000;
+  --go-border: #2ecc40;
+  --go-bg-hover: #33ff66;
+}
+
+/* Muted amber falls under 4.5:1 on the red section bar; meta text there
+   reads in a light tone instead. */
+html[data-theme="bloomberg"] :is(.panel-header, .modal-header) { --muted: #f0c8a0; }
+
+/* Data values are white on the terminal; amber stays for labels and names.
+   Figures are the same narrow sans as the labels at regular weight, set
+   tabular, not the mono. */
+html[data-theme="bloomberg"] .stat-value { --text: #e8e8e8; }
+html[data-theme="bloomberg"] :is(.stat-value, .table td.mono) { font-family: var(--font); font-weight: 400; }
+html[data-theme="bloomberg"] body { font-variant-numeric: tabular-nums; }
+/* Up/down cells keep core's green/red net-change colour. */
+html[data-theme="bloomberg"] .table td.mono:not(.is-up, .is-down) { color: #e8e8e8; }
+
+/* Running text is light grey like the command line and function
+   descriptions; headings, names and labels keep the amber. */
+html[data-theme="bloomberg"] :is(section, .panel, .card, .stack, .modal, .window-body) > p:not([class]) { color: #e0e0e0; }
+
+/* Section bars and window titles are regular weight ('News', 'Indices'),
+   their <strong> titles too. */
+html[data-theme="bloomberg"] :is(.panel-header, .modal-header, .panel-title, .modal-title),
+html[data-theme="bloomberg"] :is(.panel-header, .modal-header) > :is(strong, b) { font-weight: 400; }
+
+/* Screen titles are small and regular weight, the same family and close
+   to the size of the data, not code-editor headlines. */
+html[data-theme="bloomberg"] :is(h1, h2, h3) { font-weight: 400; }
+html[data-theme="bloomberg"] h1 { font-size: 1.3rem; }
+html[data-theme="bloomberg"] h2 { font-size: 1.1rem; }
+html[data-theme="bloomberg"] h3 { font-size: 1rem; }
+
+/* Header cells keep at least 4px around their text at --density 0.7; data
+   rows are as tight as the terminal's grid (touch tiers reach --tap-min
+   through the controls inside the row, not padding). */
+html[data-theme="bloomberg"] .table thead th { padding-block: 0.3rem; }
+html[data-theme="bloomberg"] .table th { font-size: inherit; }
+html[data-theme="bloomberg"] .table tbody th { line-height: 1.15; }
+html[data-theme="bloomberg"] .table td { line-height: 1.15; }
+/* Stacked phone rows keep core's leading: a status chip in a filled
+   stacked cell otherwise sits under the 4px edge floor. */
+@container style(--tier: mobile) {
+  html[data-theme="bloomberg"] .table.is-stacked td { line-height: 1.25; }
+}
+/* A row checkbox's --tap-min label overlaps the cell padding, as core's
+   tree toggle does, so the control alone sets the row height. */
+html[data-theme="bloomberg"] .table td > .check { margin-block: calc(-1 * var(--cell-pad-y)); }
+/* A wide fallback face must never squeeze a cell input under the target. */
+html[data-theme="bloomberg"] .table td > :is(.input, .select) { min-inline-size: calc(var(--tap-min) + 1ch); }
+
+/* Dropdowns are the terminal's filled amber key-like fields with black
+   text (the reference's "Standard" select, about 10:1). */
+html[data-theme="bloomberg"] .select {
+  --input-bg: #ff9900;
+  --input-fg: #000000;
+  --input-border: #ff9900;
+  --select-arrow-fg: #000000;
+}
+
+/* Function keys: grouped buttons are filled key caps at rest (green
+   navigation keys, the selected one yellow), black text, like the
+   terminal's MSG / PgFd / PgBk row. */
+html[data-theme="bloomberg"] .btn-group > .btn:not(.btn-primary, .btn-danger) {
+  --btn-bg: #2ecc40;
+  --btn-fg: #000000;
+  --btn-border: #2ecc40;
+  --btn-bg-hover: var(--accent);
+}
+
+/* Secondary keys keep the outline, a step down in dim amber. */
+html[data-theme="bloomberg"] .btn-secondary { --btn-border: var(--muted); }
+
+/* Horizontal tabs are labels on the red section bar ('News / Settings'),
+   the current one a filled yellow key; no underline. */
+html[data-theme="bloomberg"] .tabs:not([aria-orientation="vertical"]) {
+  --tab-bg: #800414;
+  --tab-fg: #ffffff;
+  --tab-bg-hover: #a0061a;
+  --tab-fg-hover: #ffffff;
+  --tab-bg-active: var(--accent);
+  --tab-fg-active: #000000;
+  --tab-border-active: var(--accent);
+  --tab-underline-active: var(--accent);
+  /* One continuous crimson section bar across the panel, thin dividers
+     between items. */
+  gap: 0;
+  border-bottom: 0;
+  background: #800414;
+}
+html[data-theme="bloomberg"] .tabs:not([aria-orientation="vertical"]) > .tab { border-inline-end: 1px solid rgba(255, 255, 255, 0.25); }
+
+/* Labels keep the terminal's voice: mixed case, no tracking ('Index',
+   '2 Day', '%YTD'), not core's uppercase eyebrow. */
+html[data-theme="bloomberg"] :is(.stat-label, .field-group-title, .strip-label) { text-transform: none; letter-spacing: 0; }
+
+/* Every content region sits under a crimson section bar, as panels do:
+   the settings and reading-pane titles become that bar. */
+html[data-theme="bloomberg"] .master-detail-pane.panel > :is(.cluster:first-child, h2) {
+  margin-inline: calc(-1 * var(--surface-pad));
+  margin-block-start: calc(-1 * var(--surface-pad));
+  padding: var(--panel-header-pad);
+  background: var(--panel-header-bg);
+  color: var(--panel-header-fg);
+  --text: var(--panel-header-fg);
+  --muted: #f0c8a0;
+}
+html[data-theme="bloomberg"] .master-detail-pane.panel > .toolbar:first-child + h2 { margin-block-start: 0; }
+
+/* The status strip is one cyan data row; its right-hand meta too. */
+html[data-theme="bloomberg"] .app-status { --muted: var(--app-status-fg); }
+
+/* Secondary text never falls under 12px at --density 0.7. */
+html[data-theme="bloomberg"] :is(.status, .field-hint, .hint, .stat-trend) { font-size: max(0.75em, 0.75rem); }
+
+/* Windows (desktop and draggable): a black top row inside the amber frame
+   with a white title and white min/max/close glyphs; crimson stays for
+   in-content section bars. Inactive windows dim to muted amber, without
+   core's desaturating filter (which turned the title tan). */
+html[data-theme="bloomberg"] :is(.desktop-window, .modal[data-drag]) {
+  --modal-header-bg: #000000;
+  --modal-header-fg: #e8e8e8;
+  --modal-header-close-fg: #ffffff;
+  --window-header-fg-inactive: var(--muted);
+  --window-header-filter-inactive: none;
+}
+
+/* Disabled arrows stay readable as present-but-off: a dim amber at about
+   2.6:1, not core's 40% opacity (about 1.5:1). */
+html[data-theme="bloomberg"] .pagination-item.is-disabled { opacity: 1; color: #6b4400; }
+html[data-theme="bloomberg"] .carousel::scroll-button(*):disabled { opacity: 1; color: #6b4400; }
+
+/* Presence dots are square like everything else (core hard-codes 50%). */
+html[data-theme="bloomberg"] :is(.avatar[data-status], .presence-status)::after { border-radius: 0; }
+/* Initials are data white, not amber on an amber tint, and never tiny. */
+html[data-theme="bloomberg"] .avatar { --avatar-fg: #e8e8e8; }
+html[data-theme="bloomberg"] .avatar-sm { font-size: max(0.7em, 0.7rem); }
+
+/* Carousel dots and arrows are hard-coded pills in core. */
+html[data-theme="bloomberg"] .carousel-nav > a,
+html[data-theme="bloomberg"] .carousel > .carousel-slide::scroll-marker,
+html[data-theme="bloomberg"] .carousel::scroll-button(*) { border-radius: 0; }
+
+/* Skeletons: no gradient shimmer, a flat stepped blink. */
+html[data-theme="bloomberg"] .skeleton { background-image: none; animation: none; }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-theme="bloomberg"]:not([data-motion="reduced"], [data-motion="none"]) .skeleton {
+    animation: bloomberg-blink 1.2s steps(1) infinite;
+  }
+}
+@keyframes bloomberg-blink { 50% { opacity: 0.55; } }
+
+html[data-theme="bloomberg"] .btn:hover { color: #000000; }
+
+/* The physical keyboard's colored function-key row (HELP red, MENU yellow,
+   <GO> green...) is as much a Bloomberg signature as the amber screen —
+   every <kbd> here reads as one of those keys, not a generic gray one,
+   cycling through the row's actual colors by position. */
+html[data-theme="bloomberg"] kbd {
+  --kbd-radius: 0;
+  --kbd-shadow: none;
+  color: #000000;
+  font-weight: 700;
+}
+html[data-theme="bloomberg"] kbd:nth-of-type(5n+1) { background: #ff4136; }
+html[data-theme="bloomberg"] kbd:nth-of-type(5n+2) { background: #ffcc00; }
+html[data-theme="bloomberg"] kbd:nth-of-type(5n+3) { background: #2ecc40; }
+html[data-theme="bloomberg"] kbd:nth-of-type(5n+4) { background: #00ccff; color: #000; }
+html[data-theme="bloomberg"] kbd:nth-of-type(5n+5) { background: #e8e8e8; }
+
+/* Function-key color coding: amber body text, yellow accent, cyan as a
+   second data category — never decorative, always meaning something on a
+   real terminal (this is the closest the catalog gets to codifying that
+   convention generically). */
+html[data-theme="bloomberg"] .status-ready { --state-fg: var(--accent-2); }
+
+html[data-theme="bloomberg"] .table th,
+html[data-theme="bloomberg"] .table td { border-right: 1px solid var(--hairline); }
+html[data-theme="bloomberg"] .table th:last-child,
+html[data-theme="bloomberg"] .table td:last-child { border-right: none; }
+
+/* --- Layout ------------------------------------------------------------ *
+ * A data wall: a thin function-key bar up top, no decorative rail (density
+ * over chrome), and a status strip that reads as another data row, not a
+ * status bar. */
+html[data-theme="bloomberg"] {
+  --app-padding: 0.25rem;
+  --app-gap: 0.25rem;
+  --app-bar-bg: #0a0a0a;
+  --app-bar-fg: var(--accent);
+  --app-bar-rule: var(--accent);
+  --app-bar-rule-width: 1px;
+  --app-bar-height: 1.8rem;
+  --app-bar-pad-block: 0.25rem; --app-bar-pad-inline: 0.5rem;
+  --app-main-padding: 0.35rem;
+  --app-status-bg: #0a0a0a;
+  --app-status-fg: var(--accent-2);
+  --app-status-rule: var(--border);
+  --app-status-pad-block: 0.25rem; --app-status-pad-inline: 0.5rem;
+
+  /* Thin strokes at extreme density — the wireframe look of a data wall,
+     never a heavy glyph competing with the numbers around it. */
+  --icon-stroke-width: 1.4;
+}
+/* The colored function-key row (HELP red, MENU yellow, <GO> green, cyan,
+   grey) is as much a Bloomberg signature as the amber screen — drawn as a
+   persistent strip on the status bar so it's always visible, not only
+   when a page happens to render a <kbd>. */
+html[data-theme="bloomberg"] .app-status:not(.taskbar, .desktop-bar)::before {
+  content: "";
+  flex: 0 0 7.4rem;
+  height: 0.9rem;
+  background-image: linear-gradient(90deg,
+    #ff4136 0 18%, #0a0a0a 18% 20%,
+    #ffcc00 20% 38%, #0a0a0a 38% 40%,
+    #2ecc40 40% 58%, #0a0a0a 58% 60%,
+    #00ccff 60% 78%, #0a0a0a 78% 80%,
+    #9a9a9a 80% 98%, #0a0a0a 98% 100%
+  );
+}
+
+/* No rail: no reference shows a vertical key strip, and density wins over
+   chrome. The function-key row lives in the bar instead: nav links are
+   small filled key caps (green, the current one yellow) like the
+   reference's MSG / PgFd / PgBk row. */
+html[data-theme="bloomberg"] {
+  /* Rail and in-page nav lists are amber text rows with a yellow selected
+     cap; only the bar's horizontal row is green caps. */
+  --nav-item-fg: var(--text);
+  --nav-item-bg-active: #ffcc00;
+  --nav-item-fg-active: #000000;
+  --desktop-icon-font-size: 0.8rem;
+}
+html[data-theme="bloomberg"] .app-bar { --nav-item-bg: #2ecc40; --nav-item-fg: #000000; }
+html[data-theme="bloomberg"] .app-bar .nav-item { padding: 0.25rem 0.45em; min-inline-size: var(--tap-min); justify-content: center; text-align: center; }
+/* The bar's menubar items are the same caps at rest; hover, focus and an
+   open menu fall through to core's yellow active key. */
+html[data-theme="bloomberg"] .app-bar .menubar { --menubar-gap: 3px; --menubar-item-fg-active: #000000; }
+html[data-theme="bloomberg"] .app-bar .menubar > li > :is(button, a) { padding: 0.25rem 0.5em; }
+html[data-theme="bloomberg"] .app-bar .menubar > li:not(:hover, :focus-within) > :is(button, a):not([aria-expanded="true"]) {
+  background: #2ecc40;
+  color: #000000;
+}
+/* The bar's select is a small filled field at cap height, like the
+   reference's 'Standard' select, so the green key row leads the bar. */
+html[data-theme="bloomberg"] .app-bar .select { --input-padding: 0.1em 0.45em; font-size: 0.85rem; inline-size: auto; }
+/* Phone: tighter bar gaps keep the actions on one line under the brand. */
+@container style(--tier: mobile) {
+  html[data-theme="bloomberg"] :is(.app-bar, .app-bar > .cluster) { gap: 0.35rem; }
+  html[data-theme="bloomberg"] .app-bar > .cluster > .select { inline-size: 8.5rem; }
+  /* Narrow caps leave the brand room beside the key row. */
+  html[data-theme="bloomberg"] .app-bar .menubar { --menubar-gap: 2px; }
+  html[data-theme="bloomberg"] .app-bar :is(.menubar > li > :is(button, a), .nav-item) { padding-inline: 0.3em; }
+}
+
+/* XL gutters (v5, PLAN.md §3): more of the data wall, out of focus. Rows
+   of dim amber readout cells on the terminal's row rules, like
+   neighbouring monitors in a trading-floor bank. Within ~1.3:1 of black;
+   still. */
+html[data-theme="bloomberg"] {
+  --app-gutter-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='168' height='48'%3E%3Cg fill='%232a1d00'%3E%3Crect x='0' y='9' width='46' height='13'/%3E%3Crect x='104' y='9' width='24' height='13'/%3E%3Crect x='44' y='33' width='52' height='13'/%3E%3C/g%3E%3Cg fill='%231f1500'%3E%3Crect x='58' y='9' width='34' height='13'/%3E%3Crect x='0' y='33' width='30' height='13'/%3E%3Crect x='120' y='33' width='30' height='13'/%3E%3C/g%3E%3Cpath d='M0 4.5h168M0 28.5h168' stroke='%23141414'/%3E%3C/svg%3E") 0 0 / 168px 48px;
+}
+
+/* --- Conversation, file chips, bar chart (v4.1) --------------------------- *
+ * flat terminal rows and solid amber columns. */
+html[data-theme="bloomberg"] {
+  --message-bg: #000000;
+  --message-border: #3a3a3a;
+  --message-own-bg: #141414;
+  --message-own-border: var(--accent);
+  --message-meta-fg: var(--accent-2);
+  --bar-chart-bar: #ff9900;
+  --bar-chart-bar-alt: var(--accent);
+  --bar-chart-gap: 2px;
+  --bar-chart-radius: 0;
+}
+
+/* Badges never fall under 12px: the narrow sans reads smaller than a mono
+   at the same size. */
+html[data-theme="bloomberg"] .badge { font-size: max(0.75em, 0.75rem); }

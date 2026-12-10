@@ -1,0 +1,1356 @@
+/* ftl-themes: iOS (Flat)
+ * Theme-Name: iOS (Flat)
+ * Extends: ios-skeuomorphic
+ * Inherit: none
+ * Navigation-Patterns: home-grid, bottom-tabs
+ * Description: Apple iOS 7 to iOS 18, the flat era: system colours on grouped grey, inset grouped lists with chevrons, a frosted large-title nav bar and tab bar, the green toggle and centred alerts.
+ * Variants: dark=Dark Mode
+ *
+ * The flat era, between iOS 6's leather (ios-skeuomorphic) and iOS 26's
+ * Liquid Glass (liquid-glass). Three materials and nothing else:
+ *   1. grouped grey (#f2f2f7), the page every screen sits on;
+ *   2. white inset-grouped cells, radius 10px, no border, no shadow,
+ *      separated by hairlines that start 16px in;
+ *   3. the bar material: a translucent, saturated blur (backdrop-filter)
+ *      for the nav bar, tab bar, alerts and menus, and only for those.
+ * No gradients, no gloss, no bevels, no drop shadows on resting surfaces.
+ * The only shadows are on things that float (switch thumb, segmented
+ * pill, slider knob, alerts, menus).
+ *
+ * Note on fonts: SF Pro is not vendored and must not be (Apple's licence
+ * forbids redistribution). -apple-system / BlinkMacSystemFont reach it on
+ * Apple platforms; elsewhere Helvetica Neue (the iOS 7-8 system face),
+ * then Inter (vendored, OFL: a Latin subset, weights 400-700, optical
+ * sizes 14-32), the closest open match to SF Pro, then Liberation Sans /
+ * Arimo (Helvetica's metrics). Mono: SF Mono, Menlo, then DejaVu Sans
+ * Mono, the face Menlo was drawn from.
+ *
+ * Colour deviations (all for the contrast floors, all documented in the
+ * README): systemBlue #007aff with white text is 4.0:1, so the accent is
+ * #0071e3 (Apple's own web button blue, 4.7:1). Red and green fills use
+ * the HIG's "Increase Contrast" values; secondaryLabel is darkened to
+ * systemGray's accessible value. The pure HIG values survive where no
+ * text sits on them: the switch green, badge red, meter bands.
+ */
+
+@font-face {
+  font-family: "Inter";
+  src: url("assets/fonts/Inter-Variable.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+html[data-theme="ios-flat"] {
+  color-scheme: light;
+  /* --- Required tokens ---------------------------------------------- */
+  --bg: #f2f2f7;          /* systemGroupedBackground */
+  --surface: #ffffff;     /* secondarySystemGroupedBackground: the cell */
+  --surface-2: #eeeeef;   /* tertiarySystemFill over white: search field */
+  --border: #c6c6c8;      /* opaqueSeparator */
+  --hairline: #d8d8dc;
+  --text: #000000;        /* label */
+  --muted: #5f5f63;       /* systemGray, accessible (secondaryLabel 60% is 3.3:1; #6c6c70 is 4.1:1 on fills) */
+  --accent: #0071e3;      /* systemBlue nudged to 4.7:1 with white */
+  --accent-2: #5856d6;    /* systemIndigo */
+  --danger: #d70015;      /* systemRed, Increase Contrast */
+  --success: #1e7e34;     /* systemGreen, darkened for white text */
+  --warning: #ff9500;     /* systemOrange */
+  --success-text: #1b722f;
+  --warning-text: #bf3100; /* systemOrange, Increase Contrast, a shade deeper for fills */
+  --danger-text: #be0013;
+  --accent-text: #005ebc;  /* tint as small text on a tinted wash or grey fill: 4.8:1+ */
+  --on-accent: #ffffff;
+  --on-danger: #ffffff;
+  --on-success: #ffffff;
+  --on-surface: var(--text);
+  --radius: 10px;         /* the inset-grouped cell corner */
+  --font: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Inter", "Liberation Sans", Arimo, Arial, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, "DejaVu Sans Mono", Consolas, "Liberation Mono", monospace;
+  --flare: #34c759;       /* systemGreen: the toggle, the one colour iOS 7 made famous */
+  /* Tint as text on white, the bar and the alert (which composites to
+     #eeeeee): as near systemBlue as 4.5:1 on the alert allows (4.65:1).
+     --accent-text stays the deeper blue for text on tinted washes. */
+  --ios-tint-text: #0068d0;
+  --link: var(--ios-tint-text);
+  --focus: #0071e3;
+  --focus-ring: 0 0 0 4px rgba(0, 113, 227, 0.25);
+  --overlay-bg: rgba(0, 0, 0, 0.4);
+  --overlay-blur: none;
+  --selection-bg: rgba(0, 113, 227, 0.25);
+  --input-caret: #0071e3;
+  --input-placeholder: #8e8e93;
+
+  /* --- iOS palette (own namespace) ------------------------------------ */
+  --ios-blue: #007aff;
+  --ios-green: #34c759;
+  --ios-red: #ff3b30;
+  --ios-orange: #ff9500;
+  --ios-teal: #5ac8fa;
+  --ios-pink: #ff2d55;
+  --ios-gray: #8e8e93;
+  --ios-gray4: #d1d1d6;
+  --ios-gray5: #e5e5ea;
+  --ios-fill: rgba(118, 118, 128, 0.12);   /* tertiarySystemFill */
+  --ios-cell-highlight: #d1d1d6;           /* the grey a tapped cell flashes */
+  --ios-separator: rgba(60, 60, 67, 0.29);
+  /* The bar material: chrome's frosted translucency. Opaque enough that
+     the contrast lint (which can't see blur) still measures true. */
+  --ios-bar: rgba(249, 249, 249, 0.94);
+  --ios-bar-blur: saturate(180%) blur(20px);
+  --ios-menu-blur: blur(14px);   /* menus: a cheaper frost, same 94% fill */
+  --ios-alert: rgba(242, 242, 242, 0.96);
+  --ios-thumb-shadow: 0 3px 8px rgba(0, 0, 0, 0.15), 0 3px 1px rgba(0, 0, 0, 0.06), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+
+  /* --- Buttons: iOS 15 "filled" / "tinted" / "plain" ---------------- */
+  --btn-bg: var(--ios-fill);              /* "gray" style */
+  --btn-fg: var(--accent-text);
+  --btn-border: transparent;
+  --btn-border-width: 0;
+  --btn-border-hover: transparent;
+  --btn-radius: 10px;
+  --btn-weight: 600;
+  --btn-padding: calc(0.55em * var(--density)) calc(1.15em * var(--density));
+  --btn-padding-sm: 0.42em 0.9em;   /* the 28pt capsule round 15pt text */
+  --btn-shadow: none;
+  --btn-icon-radius: 50%;
+  --btn-clear-fg: var(--ios-tint-text);   /* a text button is a bar button: tint means tappable */
+  --btn-clear-bg-active: color-mix(in srgb, var(--accent-text) 10%, var(--surface));   /* opaque, light enough for the tint text at 4.5:1 */
+
+  /* --- Inputs: the search-field fill, no border ----------------------- *
+   * tertiarySystemFill itself, translucent: #eeeeef over a white cell,
+   * #e3e3e9 on the grouped grey page, so a free-standing field still shows. */
+  --input-bg: var(--ios-fill);
+  --input-fg: var(--text);
+  --input-border: transparent;
+  --input-radius: 10px;
+  --input-shadow: none;
+  --select-arrow-fg: var(--accent);
+  --input-error-bg: var(--input-bg);   /* no pink box: the red footnote carries the error */
+  --list-featured-border-width: 0;
+  --ios-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3.2L13 4.5' fill='none' stroke='%230071e3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --input-addon-bg: var(--surface-2);
+  --input-addon-fg: var(--muted);
+  --input-readonly-bg: transparent;
+  --input-mirror-bg: transparent;
+
+  /* --- Surfaces: inset grouped cells ---------------------------------- */
+  --panel-bg: var(--surface);
+  --panel-border: transparent;
+  --panel-border-width: 0;
+  --panel-radius: 10px;
+  --panel-shadow: none;
+  --panel-header-fg: var(--muted);
+  --card-bg: var(--surface);
+  --card-border: transparent;
+  --card-border-width: 0;
+  --card-radius: 10px;
+  --card-shadow: none;
+  --field-row-bg: var(--surface);
+  --field-row-border: transparent;
+  --field-row-border-hover: transparent;
+  --field-row-radius: 10px;
+  --field-row-padding: calc(0.62em * var(--density)) 1em;
+  --list-bg: var(--surface);
+  --list-border: transparent;
+  --list-border-width: 0;
+  --list-radius: 10px;
+  --list-rule: var(--hairline);
+  --list-item-padding: calc(0.7em * var(--density)) 1em;
+  --list-item-title-weight: 400;
+  --list-active-marker: none;
+
+  /* Alerts are centred, frosted, 14px, buttons edge to edge. */
+  --modal-bg: var(--ios-alert);
+  --modal-border: transparent;
+  --modal-radius: 14px;
+  --modal-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+  --modal-header-fg: var(--text);
+  --btn-close-bg: var(--ios-gray5);
+  --btn-close-bg-hover: var(--ios-gray4);
+  --btn-close-fg: #6c6c70;
+  --btn-close-fg-hover: #3c3c43;
+  --btn-close-border: transparent;
+  --btn-close-radius: 50%;
+  --btn-close-glyph: "\2715";
+
+  /* Context menus (iOS 13) and dropdowns: frosted, 13px. */
+  --dropdown-bg: var(--ios-alert);
+  --dropdown-border: transparent;
+  --dropdown-border-width: 0;
+  --dropdown-radius: 13px;
+  --dropdown-item-bg-hover: var(--ios-cell-highlight);
+  --dropdown-item-fg-hover: var(--text);
+  --context-menu-bg: var(--ios-alert);
+  --context-menu-border: transparent;
+  --context-menu-border-width: 0;
+  --context-menu-radius: 13px;
+  --context-menu-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+  --context-menu-item-bg-hover: var(--ios-cell-highlight);
+  --context-menu-item-fg-hover: var(--text);
+  --popover-bg: var(--surface);
+  --popover-border: transparent;
+  --popover-border-width: 0;
+  --popover-radius: 13px;
+  --popover-shadow: 0 10px 40px rgba(0, 0, 0, 0.18);
+  --tooltip-bg: #1c1c1e;
+  --tooltip-fg: #ffffff;
+  --tooltip-border: transparent;
+  --tooltip-radius: 8px;
+  --toast-bg: var(--ios-alert);
+  /* The parent (ios-skeuomorphic) has navy toasts with white, shadowed
+     text; the flat banner is light, so its text follows --text. */
+  --toast-fg: var(--text);
+  --toast-border: transparent;
+  --toast-border-width: 0;
+  --toast-radius: 14px;
+  --toast-shadow: 0 8px 30px rgba(0, 0, 0, 0.16);
+  --drawer-bg: var(--bg);
+  --drawer-border: transparent;
+  --drawer-shadow: 0 0 40px rgba(0, 0, 0, 0.2);
+  --alert-border: transparent;
+  --alert-border-width: 0;
+  --alert-radius: 10px;
+  --alert-bg: var(--surface);
+
+  /* Tables read as plain lists: no head fill, uppercase footnote heads,
+     the grey cell-highlight for selection. */
+  --table-head-bg: transparent;
+  --table-head-fg: var(--muted);
+  --table-head-rule: var(--hairline);
+  --table-head-tracking: 0;
+  --table-rule: var(--hairline);
+  --row-hover-bg: rgba(118, 118, 128, 0.08);
+  --row-selected-bg: var(--ios-gray5);   /* #d1d1d6 drops tinted text under 4.5:1 */
+  --row-alt-bg: #f7f7f9;
+  --row-active-bg: transparent;
+  --row-active-marker: none;   /* the trailing checkmark and the fill carry it */
+
+  /* Navigation */
+  --nav-bg: var(--ios-bar);
+  --nav-rule: var(--ios-separator);
+  --nav-rule-width: 0.5px;
+  --nav-brand-fg: var(--text);
+  --nav-item-fg: var(--ios-tint-text);
+  --nav-item-bg-active: transparent;
+  --nav-item-fg-active: var(--text);
+  --nav-item-radius: 8px;
+  --tab-fg: var(--muted);
+  --tab-fg-active: var(--accent-text);
+  --tab-underline-active: transparent;
+  --tab-radius: 10px;
+  --breadcrumb-separator: "\203A";
+  --breadcrumb-current-fg: var(--text);
+  --pagination-item-fg: var(--ios-tint-text);
+  --pagination-item-bg-hover: var(--ios-fill);
+  --pagination-item-bg-active: var(--accent);
+  --pagination-item-fg-active: #ffffff;
+  --pagination-item-radius: 50%;
+  --scrollspy-link-active-fg: var(--ios-tint-text);
+
+  /* Tab bar: 49pt, glyph over a 10pt medium label, the current item tint. */
+  --tabbar-bg: var(--ios-bar);
+  --tabbar-rule: var(--ios-separator);
+  --tabbar-rule-width: 0.5px;
+  --tabbar-fg: var(--muted);
+  --tabbar-fg-active: var(--ios-tint-text);   /* #0071e3 was 4.46:1 on the bar */
+  --tabbar-indicator: transparent;
+  --tabbar-height: 49px;
+  --tabbar-icon-size: 26px;
+  --tabbar-label-size: 10px;
+
+  /* Segmented control, iOS 13+: grey track, a white sliding pill. */
+  --segmented-bg: var(--surface-2);
+  --segmented-border: transparent;
+  --segmented-border-width: 0;
+  --segmented-radius: 9px;
+  --segmented-padding: 2px;
+  --segmented-item-radius: 7px;
+  --segmented-item-fg: var(--text);
+  --segmented-item-fg-hover: var(--text);
+  --segmented-item-bg-active: #ffffff;
+  --segmented-item-fg-active: var(--text);
+
+  /* The switch: 51 x 31 pt, green when on, white thumb, no border. */
+  --switch-bg: #e9e9ea;
+  --switch-bg-on: var(--ios-green);
+  --switch-border: transparent;
+  --switch-border-on: var(--ios-green);
+  --switch-border-width: 0;
+  --switch-thumb-bg: #ffffff;
+  --switch-thumb-bg-on: #ffffff;
+
+  /* Slider: 4pt track, 28pt white knob. Progress: 4pt bar. */
+  --ios-slider-track: var(--ios-gray5);   /* UISlider's maximum track */
+  --slider-bg: var(--ios-slider-track);
+  --slider-border: transparent;
+  --slider-border-width: 0;
+  --slider-height: 4px;
+  --slider-radius: 2px;
+  --slider-thumb-size: 28px;
+  --slider-thumb-bg: #ffffff;
+  --slider-thumb-shadow: 0 0.5px 4px rgba(0, 0, 0, 0.12), 0 6px 13px rgba(0, 0, 0, 0.12), 0 0 0 0.5px rgba(0, 0, 0, 0.06);
+  --progress-bg: var(--ios-gray5);
+  --progress-border: transparent;
+  --progress-border-width: 0;
+  --progress-height: 4px;
+  --progress-radius: 2px;
+  --progress-fill: var(--accent);
+  --spinner-fg: #8e8e93;
+  --spinner-track: transparent;
+  --indicator-fg: #8e8e93;
+  --indicator-track: transparent;
+  --skeleton-bg: var(--ios-gray5);
+
+  /* Badges: capsules; the notification badge is systemRed. */
+  --badge-bg: var(--ios-fill);
+  --badge-fg: var(--muted);
+  --badge-radius: 999px;
+
+  /* Contacts monogram: grey gradient disc, white initials. */
+  --avatar-bg: linear-gradient(180deg, #a5abb8, #858994);
+  --avatar-fg: #ffffff;
+
+  --kbd-bg: #ffffff;
+  --kbd-fg: var(--text);
+  --kbd-border: transparent;
+  --kbd-radius: 5px;
+  --kbd-shadow: 0 1px 0 #898a8d;
+  --code-bg: var(--ios-fill);
+  --code-block-bg: var(--surface);
+  --code-block-border: transparent;
+  --log-bg: var(--bg);
+  --log-border: transparent;
+  --log-border-width: 0;
+  --log-radius: 8px;
+  /* No leading stripes: a dirty cell keeps its wash and gains a trailing
+     dot; the bulk bar is a flat wash with no outline. */
+  --cell-dirty-marker: transparent;
+  --bulk-bar-border: transparent;
+  --scrollbar-thumb: rgba(0, 0, 0, 0.35);
+  --scrollbar-thumb-hover: rgba(0, 0, 0, 0.5);
+  --scrollbar-track: transparent;
+  --scrollbar-radius: 999px;
+
+  --label-fg: var(--text);
+  --field-group-title-fg: var(--muted);
+  --hero-bg: transparent;
+
+  /* --- Instruments: Settings > Storage, Clock, Voice Memos ------------ */
+  --readout-bg: transparent;
+  --readout-border: transparent;
+  --readout-border-width: 0;
+  --readout-fg: var(--text);
+  --readout-font: var(--font);
+  --readout-weight: 300;      /* the Stopwatch's thin tabular digits */
+  --readout-tracking: 0;
+  --readout-unit-fg: var(--muted);
+  --meter-track: var(--ios-gray5);
+  --meter-border: transparent;
+  --meter-border-width: 0;
+  --meter-radius: 3px;
+  --meter-low: var(--ios-green);
+  --meter-mid: var(--ios-orange);
+  --meter-high: var(--ios-red);
+  --meter-peak-fg: #000000;
+  --meter-unlit: var(--ios-gray5);
+  --lamp-off: var(--ios-gray5);
+  --lamp-on: var(--ios-green);
+  --lamp-border: transparent;
+  --lamp-glow: none;
+  --transport-bg: var(--surface);
+  --transport-border: transparent;
+  --transport-border-width: 0;
+  --transport-radius: 14px;
+  --transport-shadow: none;
+  --go-bg: var(--danger);   /* systemRed, Increase Contrast: white is 5:1 */
+  --go-bg-hover: #be0013;
+  --go-fg: #ffffff;
+  --go-border: transparent;
+  --go-radius: 999px;
+  --go-shadow: 0 0 0 3px #ffffff, 0 0 0 4.5px var(--ios-gray4);
+  --chart-series-1: var(--ios-blue);
+  --chart-series-2: var(--ios-green);
+  --chart-grid: var(--hairline);
+
+  /* Mixer pieces as Control Center slabs and keyboard keys. */
+  --mixer-bg: var(--bg);
+  --mixer-border: transparent;
+  --mixer-radius: 14px;
+  --strip-bg: var(--surface);
+  --strip-border: transparent;
+  --strip-radius: 10px;
+  --strip-label-fg: var(--muted);
+  --knob-color: #ffffff;
+  --knob-arc: var(--accent);
+  --knob-track: var(--ios-gray5);
+  --knob-border: transparent;
+  --knob-shadow: var(--ios-thumb-shadow);
+  --knob-pointer: #8e8e93;
+  --fader-track: linear-gradient(0deg, #ffffff calc(var(--value, var(--ios-slider-at)) * 100%), transparent 0) center / 2.2rem 100% no-repeat, linear-gradient(#c7c7cc, #c7c7cc) center / 2.2rem 100% no-repeat;
+  --fader-cap-bg: transparent;
+  --fader-cap-border: transparent;
+  --fader-cap-shadow: none;
+  --fader-cap-width: 2.2rem;
+  --fader-cap-height: 0.5rem;
+  --fader-cap-line: transparent;
+  --key-bg: #ffffff;
+  --key-fg: var(--text);
+  --key-border: transparent;
+  --key-radius: 5px;
+  --key-shadow: 0 1px 0 #898a8d;
+  --key-glow: none;
+  --key-on: var(--ios-green);
+  --key-on-fg: #000000;
+  --key-mute: var(--danger);
+  --key-mute-fg: #ffffff;
+  --key-solo: #ffcc00;
+  --key-solo-fg: #000000;
+  --key-sel: var(--accent);
+  --key-sel-fg: #ffffff;
+  --scribble-bg: var(--surface-2);
+  --scribble-fg: var(--text);
+  --scribble-num-fg: var(--muted);
+  --scribble-radius: 8px;
+  --eq-bg: var(--surface);
+  --eq-grid: var(--ios-gray5);
+  --eq-zero: var(--ios-gray4);
+  --eq-line: var(--accent);
+  --eq-fill: rgba(0, 113, 227, 0.12);
+  --eq-border: transparent;
+  --eq-radius: 10px;
+
+  /* iMessage bubbles, Screen Time bars. */
+  --message-bg: #e9e9eb;
+  --message-fg: #000000;
+  --message-border: transparent;
+  --message-radius: 18px;
+  --message-tail-radius: 4px;
+  --message-own-bg: var(--accent);
+  --message-own-fg: #ffffff;
+  --message-own-meta-fg: #ffffff;
+  --message-own-border: transparent;
+  --message-meta-fg: var(--muted);
+  --attachment-bg: var(--surface);
+  --attachment-border: transparent;
+  --attachment-radius: 10px;
+  --bar-chart-bar: var(--ios-blue);
+  --bar-chart-bar-alt: var(--ios-teal);
+  --bar-chart-radius: 3px 3px 0 0;
+  --bar-chart-axis: var(--hairline);
+  --bar-chart-axis-width: 1px;
+
+  /* iPadOS dock for the taskbar. */
+  --taskbar-bg: rgba(255, 255, 255, 0.55);
+  --taskbar-task-bg: transparent;
+  --taskbar-task-bg-active: #ffffff;
+  --taskbar-task-radius: 12px;
+  --taskbar-start-bg: var(--accent);
+  --taskbar-start-fg: #ffffff;
+  --taskbar-start-radius: 12px;
+  --taskbar-start-padding: 0.45em 0.9em;
+  --taskbar-tray-fg: var(--text);
+
+  /* --- Layout: nav bar on top, tab bar at the foot ------------------- *
+   * Both bars are sticky so content scrolls *under* the blur, which is
+   * the whole point of the material. No rail: the flat era's iPhone
+   * shell has none (an iPad sidebar would need real content). */
+  --app-bg: var(--bg);
+  --app-bar-bg: var(--ios-bar);
+  --app-bar-fg: var(--text);
+  --app-bar-rule: var(--ios-separator);
+  --app-bar-rule-width: 0.5px;
+  --app-bar-pad-top: 0.35rem; --app-bar-pad-inline: 1.25rem; --app-bar-pad-bottom: 0.5rem;
+  --app-rail-display: none;
+  --app-main-bg: transparent;
+  --app-main-padding: 1.25rem 1.25rem 2rem;
+  --app-main-padding-sm: 1rem;
+  --app-status-bg: var(--ios-bar);
+  --app-status-fg: var(--muted);
+  --app-status-rule: var(--ios-separator);
+  --app-status-pad-block: 0.45rem; --app-status-pad-inline: 1.25rem;
+}
+
+/* --- Dark Mode (iOS 13+) -------------------------------------------- *
+ * The iOS dark system colours: true black page, elevated #1c1c1e cells,
+ * #2c2c2e fills. Tinted text uses the dark systemBlue #0a84ff; fills
+ * keep the darker blue so white button text still reads. */
+html[data-theme="ios-flat"][data-variant="dark"] {
+  color-scheme: dark;
+  --bg: #000000;
+  --surface: #1c1c1e;
+  --surface-2: #2c2c2e;
+  --border: #38383a;
+  --hairline: #38383a;
+  --text: #ffffff;
+  --muted: #9d9da3;
+  --accent: #0071e3;
+  --accent-2: #5e5ce6;
+  --danger: #d70015;
+  --success: #1e7e34;
+  --warning: #ff9f0a;
+  --success-text: #30d158;
+  --warning-text: #ff9f0a;
+  --danger-text: #ff6961;
+  --accent-text: #4da3ff;
+  --link: #0a84ff;
+  --focus: #0a84ff;
+  --focus-ring: 0 0 0 4px rgba(10, 132, 255, 0.35);
+  --flare: #30d158;
+  --input-caret: #0a84ff;
+  --input-placeholder: #8d8d93;
+  --overlay-bg: rgba(0, 0, 0, 0.55);
+
+  --ios-blue: #0a84ff;
+  --ios-green: #30d158;
+  --ios-red: #ff453a;
+  --ios-orange: #ff9f0a;
+  --ios-teal: #64d2ff;
+  --ios-gray: #8e8e93;
+  --ios-gray4: #3a3a3c;
+  --ios-gray5: #2c2c2e;
+  --ios-slider-track: #48484a;   /* #2c2c2e vanished on the black page */
+  --input-bg: var(--surface-2);  /* the translucent fill over black is ~1.2:1 */
+  --ios-fill: rgba(118, 118, 128, 0.24);
+  --ios-cell-highlight: #3a3a3c;
+  --ios-separator: rgba(84, 84, 88, 0.65);
+  --ios-bar: rgba(22, 22, 23, 0.92);
+  --ios-alert: rgba(37, 37, 39, 0.96);
+
+  --btn-fg: var(--accent-text);   /* #0a84ff is 3.5:1 on the grey fill */
+  --select-arrow-fg: var(--ios-blue);
+  --ios-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3.2L13 4.5' fill='none' stroke='%230a84ff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --nav-item-fg: var(--ios-blue);
+  --tab-fg-active: var(--ios-blue);
+  --pagination-item-fg: var(--ios-blue);
+  --scrollspy-link-active-fg: var(--ios-blue);
+  --ios-tint-text: var(--accent-text);
+  --segmented-item-bg-active: #636366;
+  --switch-bg: #39393d;
+  --btn-close-fg: #aeaeb2;
+  --btn-close-fg-hover: #ffffff;
+  --tooltip-bg: #3a3a3c;
+  --row-alt-bg: #232325;
+  --row-hover-bg: rgba(118, 118, 128, 0.16);
+  --avatar-bg: linear-gradient(180deg, #6e7380, #4e525c);
+  --kbd-bg: #6b6b6b;
+  --kbd-fg: #ffffff;
+  --kbd-shadow: 0 1px 0 #000000;
+  --key-bg: #6b6b6b;
+  --key-fg: #ffffff;
+  --key-shadow: 0 1px 0 #000000;
+  --eq-fill: rgba(10, 132, 255, 0.18);
+  --eq-line: #0a84ff;
+  --knob-color: #636366;
+  --message-bg: #26252a;
+  --message-fg: #ffffff;
+  --taskbar-bg: rgba(40, 40, 42, 0.6);
+  --taskbar-task-bg-active: #3a3a3c;
+  --fader-track: linear-gradient(0deg, #ffffff calc(var(--value, var(--ios-slider-at)) * 100%), transparent 0) center / 2.2rem 100% no-repeat, linear-gradient(#3a3a3c, #3a3a3c) center / 2.2rem 100% no-repeat;
+  --go-shadow: 0 0 0 3px #1c1c1e, 0 0 0 4.5px #48484a;
+  --scrollbar-thumb: rgba(255, 255, 255, 0.35);
+  --scrollbar-thumb-hover: rgba(255, 255, 255, 0.5);
+  --meter-peak-fg: #ffffff;
+}
+
+/* --- Type: the SF Pro text styles ------------------------------------ *
+ * Body 17, Large Title 34 bold, Title 1 28, Title 2 22, Headline 17
+ * semibold, Footnote 13. */
+html[data-theme="ios-flat"] {
+  font-size: 17px;
+  line-height: 1.29;
+  -webkit-font-smoothing: antialiased;
+}
+html[data-theme="ios-flat"] h1 { font-size: 34px; font-weight: 700; letter-spacing: 0.011em; line-height: 1.2; }
+html[data-theme="ios-flat"] h2 { font-size: 22px; font-weight: 700; letter-spacing: 0.016em; }
+html[data-theme="ios-flat"] h3 { font-size: 17px; font-weight: 600; letter-spacing: -0.024em; }
+html[data-theme="ios-flat"] :is(h1, h2, h3) { color: var(--text); }
+
+/* --- Buttons --------------------------------------------------------- *
+ * Flat: no lift, no outline on hover. A tap dims to 0.55 as UIButton's
+ * highlighted state does. Secondary is iOS 15's "tinted" (accent wash),
+ * ghost is "plain" (tint-coloured text only). */
+html[data-theme="ios-flat"] .btn:hover { filter: brightness(0.96); }
+html[data-theme="ios-flat"] .btn:active { transform: none; opacity: 0.55; }
+html[data-theme="ios-flat"] .btn-secondary {
+  --btn-bg: color-mix(in srgb, var(--accent-text) 14%, var(--surface));
+  --btn-fg: var(--accent-text);
+  --btn-border: transparent;
+}
+html[data-theme="ios-flat"] .btn-ghost {
+  --btn-bg: transparent;
+  --btn-fg: var(--link);
+  --btn-bg-hover: var(--ios-fill);
+  --btn-weight: 400;
+}
+html[data-theme="ios-flat"] .btn-sm { border-radius: 999px; }
+html[data-theme="ios-flat"] .btn-clear:not(.btn-icon) { --btn-weight: 400; }
+/* A tinted drop zone leaves the tint text under 4.5:1; its text buttons go black. */
+html[data-theme="ios-flat"] .is-drop-target { --btn-clear-fg: var(--text); }
+html[data-theme="ios-flat"] .btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; box-shadow: var(--focus-ring); }
+
+/* --- Inputs ---------------------------------------------------------- */
+html[data-theme="ios-flat"] :is(.input, .select, .textarea):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 0;
+  box-shadow: var(--focus-ring);
+}
+/* No checkboxes on iOS: the round Mail/Reminders edit-mode check. */
+html[data-theme="ios-flat"] :is(.checkbox, .radio) {
+  appearance: none;
+  -webkit-appearance: none;
+  width: calc(1.3em * var(--density));
+  height: calc(1.3em * var(--density));
+  border: 1.5px solid #c7c7cc;
+  border-radius: 50%;
+  display: inline-grid;
+  place-content: center;
+}
+html[data-theme="ios-flat"] :is(.checkbox, .radio):checked {
+  border-color: var(--accent);
+  background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.4l2.6 2.6L12 5.4' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 80% no-repeat;
+}
+html[data-theme="ios-flat"] :is(.checkbox, .radio):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+html[data-theme="ios-flat"] :is(.checkbox, .radio):disabled { opacity: 0.4; }
+
+/* The switch: 51 x 31, thumb 27, shift 20. */
+html[data-theme="ios-flat"] :is(.switch:not(button), button.switch .switch-track) {
+  width: calc(1.65em * var(--density));
+  height: calc(1em * var(--density));
+  font-size: 31px;
+}
+html[data-theme="ios-flat"] .switch { --switch-shift: calc(0.645em * var(--density)); }
+html[data-theme="ios-flat"] .switch:dir(rtl) { --switch-shift: calc(-0.645em * var(--density)); }
+html[data-theme="ios-flat"] .switch-thumb {
+  top: 2px;
+  inset-inline-start: 2px;
+  width: calc(1em * var(--density) - 4px);
+  height: calc(1em * var(--density) - 4px);
+  box-shadow: var(--ios-thumb-shadow);
+  transition: transform 0.25s cubic-bezier(0.3, 1.3, 0.6, 1), background 0.2s ease;
+}
+html[data-theme="ios-flat"] button.switch .switch-thumb { font-size: 31px; }
+html[data-theme="ios-flat"] .switch-label { font-size: 17px; }
+/* UISwitch is a fixed 51pt; a long hint beside it gives way instead. */
+html[data-theme="ios-flat"] :is(.switch, .switch-track) { flex-shrink: 0; }
+html[data-theme="ios-flat"] .field-row > .field-hint { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+html[data-theme="ios-flat"] .slider::-webkit-slider-thumb { border: 0; }
+html[data-theme="ios-flat"] .slider::-moz-range-thumb { border: 0; }
+html[data-theme="ios-flat"] .slider:focus-visible { outline-offset: 8px; }
+/* UISlider's blue minimum track. Firefox draws it natively; elsewhere it
+   follows --value (0-1) when the page or core exposes it, else the value
+   attribute. shortcut: the attribute is the initial value, so a dragged
+   slider's fill stays where it started until core keeps --value on every
+   .slider (controls.js); drop the attr() fallback then. The fill sits on the content box, so the hit area keeps
+   core's --tap-min. */
+html[data-theme="ios-flat"] .slider::-moz-range-progress { height: var(--slider-height); border-radius: var(--slider-radius); background: var(--ios-blue); }
+html[data-theme="ios-flat"] .slider { --ios-slider-at: calc((attr(value type(<number>), 50) - attr(min type(<number>), 0)) / (attr(max type(<number>), 100) - attr(min type(<number>), 0))); }
+html[data-theme="ios-flat"] .slider:not(.is-bipolar, .is-vertical, .fader) { --slider-bg: linear-gradient(90deg, var(--ios-blue) calc(var(--value, var(--ios-slider-at)) * 100%), var(--ios-slider-track) 0); }
+/* Vertical: the same 4px track stood upright and centred, blue from the
+   bottom; the 24/44px box around it stays the hit area. */
+html[data-theme="ios-flat"] .slider.is-vertical:not(.fader) { --slider-bg: linear-gradient(0deg, var(--ios-blue) calc(var(--value, var(--ios-slider-at)) * 100%), var(--ios-slider-track) 0) center / var(--slider-height) 100% no-repeat; }
+html[data-theme="ios-flat"] .slider:not(.is-bipolar, .is-vertical, .fader):dir(rtl) { --slider-bg: linear-gradient(270deg, var(--ios-blue) calc(var(--value, var(--ios-slider-at)) * 100%), var(--ios-slider-track) 0); }
+
+/* --- Segmented control ----------------------------------------------- */
+html[data-theme="ios-flat"] .segmented { gap: 0; }
+html[data-theme="ios-flat"] .segmented-item {
+  position: relative;
+  padding: 0.45em 1.1em;
+  font-size: 13px;
+  font-weight: 500;
+}
+html[data-theme="ios-flat"] .segmented-item.is-active {
+  font-weight: 600;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12), 0 3px 1px rgba(0, 0, 0, 0.04), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+}
+/* The short hairline divider between two unselected segments. */
+html[data-theme="ios-flat"] .segmented-item:not(.is-active) + .segmented-item:not(.is-active)::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 25%;
+  height: 50%;
+  border-inline-start: 1px solid var(--ios-separator);
+}
+html[data-theme="ios-flat"] .segmented-item:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+
+/* --- Inset grouped sections ------------------------------------------ *
+ * A panel's header is the section header: uppercase footnote text that
+ * sits ABOVE the white cell on the grey page, not inside it. */
+html[data-theme="ios-flat"] .panel { position: relative; }
+html[data-theme="ios-flat"] .panel:has(> .panel-header) { margin-top: 1.9rem; }
+html[data-theme="ios-flat"] .panel-header {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 100%;
+  margin: 0;
+  padding: 0 1rem 0.4rem;
+  border: 0;
+  border-radius: 0;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: -0.006em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+/* Inside a modal or on a dark surface the header has no grey page to sit on. */
+html[data-theme="ios-flat"] .card { box-shadow: none; }
+
+/* Consecutive field rows merge into one inset group: corners only at the
+   ends, hairlines that start 16px in (the cell's text inset). */
+html[data-theme="ios-flat"] .field-row { margin-block-end: 0; border-radius: 0; min-height: 44px; box-sizing: border-box; }
+html[data-theme="ios-flat"] .field-row:not(.field-row + .field-row) { border-start-start-radius: 10px; border-start-end-radius: 10px; }
+html[data-theme="ios-flat"] .field-row:not(:has(+ .field-row)) { border-end-start-radius: 10px; border-end-end-radius: 10px; margin-block-end: 1.25rem; }
+html[data-theme="ios-flat"] .field-row + .field-row {
+  --field-row-bg: linear-gradient(var(--hairline), var(--hairline)) 1rem 0 / calc(100% - 1rem) 1px no-repeat, var(--surface);
+}
+html[data-theme="ios-flat"] .panel .field-row,
+html[data-theme="ios-flat"] .card .field-row { margin-inline: calc(-1 * var(--surface-pad, 1rem)); --field-row-bg: transparent; }
+html[data-theme="ios-flat"] .panel .field-row + .field-row,
+html[data-theme="ios-flat"] .card .field-row + .field-row {
+  --field-row-bg: linear-gradient(var(--hairline), var(--hairline)) 1rem 0 / calc(100% - 1rem) 1px no-repeat;
+}
+/* Rows inside a cell reach its edges (text stays 1rem in, as the hairline
+   does); the last row adds no gap below the group. */
+html[data-theme="ios-flat"] :is(.panel, .card) .field-row:not(:has(+ .field-row)) { margin-block-end: 0; }
+html[data-theme="ios-flat"] .field-row > .label { font-size: 17px; font-weight: 400; }
+
+/* A grey button on a state-washed row would mix its translucent fill
+   into the wash (tint text fell to 4.46:1); it sits on a white chip. */
+html[data-theme="ios-flat"] :is(.is-success, .is-warning, .is-danger) > .btn:not(.btn-primary, .btn-danger, .btn-success) { --btn-bg: var(--surface); }
+
+/* Lists: inset grouped rows, a disclosure chevron on every tappable one,
+   the grey highlight (never a coloured bar) for the selected row. */
+html[data-theme="ios-flat"] .list:not(.list-cards) > :not(:first-child) { border-block-start: 0; box-shadow: inset 1rem 0 0 var(--surface), inset 0 1px 0 var(--list-rule); }
+html[data-theme="ios-flat"] .list-item { min-height: 44px; box-sizing: border-box; }
+html[data-theme="ios-flat"] :is(a, button).list-item:not(:has(> .list-item-title))::after {
+  content: "";
+  flex: none;
+  margin-inline-start: auto;
+  width: 8px;
+  height: 13px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 13'%3E%3Cpath d='M1.5 1.5L6.5 6.5L1.5 11.5' fill='none' stroke='%23c4c4c7' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+html[data-theme="ios-flat"] :is(a, button).list-item:not(:has(> .list-item-title)):dir(rtl)::after { transform: scaleX(-1); }
+html[data-theme="ios-flat"] .list-item.is-active { color: inherit; }
+html[data-theme="ios-flat"] .list-item:focus-visible { outline-offset: -2px; }
+/* A row with a leading glyph insets its separator to the label, past the
+   icon, as UITableView does for a cell with an image. */
+html[data-theme="ios-flat"] .list:not(.list-cards) > :not(:first-child):has(> .list-item > .icon + :not(.icon)) { box-shadow: inset 2.8em 0 0 var(--surface), inset 0 1px 0 var(--list-rule); }
+/* A disclosure group: the grey chevron, turned down when open. */
+html[data-theme="ios-flat"] .accordion-trigger::after {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 13px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 13'%3E%3Cpath d='M1.5 1.5L6.5 6.5L1.5 11.5' fill='none' stroke='%23c4c4c7' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+html[data-theme="ios-flat"] .accordion-trigger:dir(rtl)::after { transform: scaleX(-1); }
+html[data-theme="ios-flat"] .accordion-item { background-color: var(--surface); border: 0; border-radius: var(--panel-radius); }
+html[data-theme="ios-flat"] .accordion-trigger { min-height: 44px; box-sizing: border-box; padding-inline: 1rem; font-weight: 400; }
+html[data-theme="ios-flat"] .accordion-panel { padding-inline: 1rem; }
+/* Consecutive disclosures merge into one group, an inset hairline between. */
+html[data-theme="ios-flat"] .accordion-item:has(+ .accordion-item) { border-end-start-radius: 0; border-end-end-radius: 0; }
+html[data-theme="ios-flat"] .accordion-item + .accordion-item { border-start-start-radius: 0; border-start-end-radius: 0; box-shadow: inset 1rem 0 0 var(--surface), inset 0 0.5px 0 var(--ios-separator); }
+html[data-theme="ios-flat"] .accordion-item[open] > .accordion-trigger::after { transform: rotate(90deg); }
+/* Pagination's prev/next chevrons drawn large, as the bar's chevrons are. */
+html[data-theme="ios-flat"] a.pagination-item:is(:first-child, :last-child) { font-size: 22px; height: 1.3em; min-width: max(1.3em, var(--tap-min)); }
+/* Code: SF Mono at footnote size, as Xcode and Notes set it. */
+html[data-theme="ios-flat"] pre { font-size: 13px; }
+
+/* Tables as plain lists. Headers in footnote caps; the active row gets
+   the trailing blue checkmark a selected cell carries. */
+html[data-theme="ios-flat"] .table th { font-size: 13px; font-weight: 400; border-bottom-width: 0.5px; }
+/* A table is one white rounded group; row rules start 1rem in, as a
+   cell's separator does, and the last row has none. clip, not hidden, so
+   a sticky header still sticks. */
+html[data-theme="ios-flat"] .table { background-color: var(--surface); border-radius: var(--panel-radius); overflow: clip; }
+html[data-theme="ios-flat"] .table td:first-child {
+  border-bottom-width: 0;
+  background-image: linear-gradient(var(--table-rule), var(--table-rule));
+  background-size: calc(100% - 1rem) 1px;
+  background-origin: border-box;
+  background-position: right bottom;
+  background-repeat: no-repeat;
+}
+html[data-theme="ios-flat"] .table td:first-child:dir(rtl) { background-position: left bottom; }
+html[data-theme="ios-flat"] .table tbody tr:last-child td { border-bottom-width: 0; background-image: none; }
+/* An in-cell editor: a rounded field ringed in the tint, not a square box. */
+html[data-theme="ios-flat"] .table :is(td.is-editing, tr.is-editing > td) { --input-border-width: 2px; --cell-input-radius: 6px; }
+html[data-theme="ios-flat"] .table tr.is-active td:last-child {
+  padding-inline-end: 2.2em;
+  /* longhands: the selected row's grey fill shows through */
+  background-image: var(--ios-check);
+  background-position: right 0.6em center;
+  background-size: 1em;
+  background-repeat: no-repeat;
+}
+/* Figures in tables stay in the text face with tabular digits, as iOS's
+   monospacedDigit does; SF Mono is for code. */
+html[data-theme="ios-flat"] .table .mono { font-family: var(--font); }
+
+/* A band inside the grouped page is a rounded group like every surface. */
+html[data-theme="ios-flat"] .band.is-tinted { border-radius: var(--panel-radius); }
+
+/* A featured card: a tinted wash, not a thick ring. */
+html[data-theme="ios-flat"] .list-cards > .list-item.is-featured:not(.is-success, .is-warning, .is-danger, .is-info) { background-color: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
+
+/* Mail's unread mark: a blue dot in the leading gutter, the word kept for
+   screen readers. */
+html[data-theme="ios-flat"] .list-item:has(> .list-item-meta > .badge-accent) { position: relative; }
+/* A mailbox keeps the dot's gutter on every row, read or not, and insets
+   its separators to the text. */
+html[data-theme="ios-flat"] .list:has(> li > .list-item > .list-item-meta > .badge-accent) > li > .list-item { padding-inline-start: 1.6rem; }
+html[data-theme="ios-flat"] .list:has(> li > .list-item > .list-item-meta > .badge-accent) > li:not(:first-child) { box-shadow: inset 1.6rem 0 0 var(--surface), inset 0 1px 0 var(--list-rule); }
+html[data-theme="ios-flat"] .list-item-meta > .badge-accent {
+  position: absolute;
+  inset-inline-start: 0.4rem;
+  inset-block-start: 17px;   /* centred on the title line (font-size is 0 here) */
+  width: 9px;
+  height: 9px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  font-size: 0;
+  background-color: var(--ios-blue);
+}
+
+/* A "Search" label before a search field becomes the field's magnifier,
+   so the group reads as one search field, not a two-part input group. */
+html[data-theme="ios-flat"] .input-group > .input-addon:has(+ .input[type="search"]) { font-size: 0; padding-inline: 0.6rem 0; border-start-start-radius: var(--input-radius); border-end-start-radius: var(--input-radius); }
+html[data-theme="ios-flat"] .input-group > .input-addon:has(+ .input[type="search"])::before {
+  content: "";
+  width: 15px;
+  height: 15px;
+  background-color: var(--muted);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='6.8' cy='6.8' r='5' fill='none' stroke='%23000' stroke-width='1.8'/%3E%3Cpath d='M10.5 10.5L14.5 14.5' stroke='%23000' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='6.8' cy='6.8' r='5' fill='none' stroke='%23000' stroke-width='1.8'/%3E%3Cpath d='M10.5 10.5L14.5 14.5' stroke='%23000' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+html[data-theme="ios-flat"] .input-group > .input-addon + .input[type="search"] { padding-inline-start: 0.4rem; margin-inline-start: 0; }   /* no overlap: two translucent fills would draw a seam */
+
+/* Section headers have no rule: the white group below separates them. */
+html[data-theme="ios-flat"] .field-group-title { border-bottom: 0; }
+
+/* An invalid field keeps its fill and has no outline; its value turns red
+   and the red footnote under it says why. */
+html[data-theme="ios-flat"] :is(.input, .select, .textarea):is(.is-invalid, [aria-invalid="true"]):not(:focus-visible) { border-color: transparent; color: var(--danger-text); }
+
+/* The select's disclosure: chevron.up.chevron.down in thin strokes, drawn
+   from --select-arrow-fg (four half-chevrons, each a diagonal band). */
+html[data-theme="ios-flat"] .select {
+  --_c: var(--select-arrow-fg, var(--muted));
+  --_up: transparent calc(50% - 1.1px), var(--_c) calc(50% - 0.6px) calc(50% + 0.6px), transparent calc(50% + 1.1px);
+  background-image: linear-gradient(to top left, var(--_up)), linear-gradient(to top right, var(--_up)),
+    linear-gradient(to top right, var(--_up)), linear-gradient(to top left, var(--_up));
+  background-size: 4.5px 4px;
+  background-position: calc(100% - 0.8em - 4.5px) calc(50% - 3px), calc(100% - 0.8em) calc(50% - 3px),
+    calc(100% - 0.8em - 4.5px) calc(50% + 3px), calc(100% - 0.8em) calc(50% + 3px);
+}
+html[data-theme="ios-flat"] .select:dir(rtl) {
+  background-position: calc(0.8em + 4.5px) calc(50% - 3px), 0.8em calc(50% - 3px),
+    calc(0.8em + 4.5px) calc(50% + 3px), 0.8em calc(50% + 3px);
+}
+
+/* --- Alerts (modal) -------------------------------------------------- *
+ * Title centred, 17 semibold; body 13 centred; buttons span the bottom
+ * edge, divided by hairlines, tint-coloured, the preferred one bold. */
+html[data-theme="ios-flat"] .modal {
+  -webkit-backdrop-filter: var(--ios-bar-blur);
+  backdrop-filter: var(--ios-bar-blur);
+  text-align: center;
+  font-size: 13px;
+  padding: 1.25rem 1rem 0;
+  min-width: min(270px, calc(100vw - 2rem));
+}
+html[data-theme="ios-flat"] .modal-header {
+  margin: 0 0 0.3rem;
+  padding: 0;
+  font-size: 17px;
+  font-weight: 600;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.4rem;
+}
+/* With window controls the header becomes an iPad sheet's bar: title
+   leading, round grey buttons trailing. */
+html[data-theme="ios-flat"] .modal-header:has(> :is(.btn-close, .btn-min, .btn-max)) { justify-content: flex-end; }
+html[data-theme="ios-flat"] .modal-header:has(> :is(.btn-close, .btn-min, .btn-max)) > :first-child:not(.btn-close, .btn-min, .btn-max) { margin-inline-end: auto; }
+html[data-theme="ios-flat"] .modal:not(:has(> .modal-footer)) { padding-bottom: 1.25rem; }
+/* An iPad sheet (window controls) reads as a page, not an alert: body
+   text leading at 17pt. Its width follows its container, not the screen. */
+html[data-theme="ios-flat"] .modal:has(.btn-min, .btn-max) { text-align: start; font-size: 17px; width: min(32rem, calc(100vw - 2rem), 100%); }
+html[data-theme="ios-flat"] .modal :is(.field, .label, .input, .select, .textarea, .input-group) { text-align: start; }
+html[data-theme="ios-flat"] .modal .input { --input-bg: var(--surface); }
+html[data-theme="ios-flat"] .modal-footer {
+  margin: 1.1rem -1rem 0;
+  gap: 0;
+  flex-wrap: nowrap;
+  border-top: 0.5px solid var(--ios-separator);
+}
+html[data-theme="ios-flat"] .modal-footer .btn {
+  --btn-bg: transparent;
+  --btn-bg-hover: rgba(118, 118, 128, 0.12);
+  --btn-fg: var(--ios-tint-text);
+  --btn-weight: 400;
+  flex: 1 1 0;
+  min-height: 44px;
+  border-radius: 0;
+  font-size: 17px;
+}
+html[data-theme="ios-flat"] .modal-footer .btn + .btn { box-shadow: inset 0.5px 0 0 var(--ios-separator); }
+html[data-theme="ios-flat"] .modal-footer .btn:last-child { border-end-end-radius: 14px; }
+html[data-theme="ios-flat"] .modal-footer .btn:first-child { border-end-start-radius: 14px; }
+html[data-theme="ios-flat"] .modal-footer .btn-primary { --btn-weight: 600; }
+html[data-theme="ios-flat"] .modal-footer .btn-danger { --btn-fg: var(--danger-text); }
+html[data-theme="ios-flat"] .modal-footer .btn:focus-visible { outline-offset: -3px; }
+html[data-theme="ios-flat"] :is(.btn-close, .btn-min, .btn-max) { width: 30px; height: 30px; font-size: 13px; font-weight: 700; }
+
+/* Context menu / dropdown rows: 17pt, hairline between. */
+html[data-theme="ios-flat"] :is(.dropdown, .context-menu) {
+  padding: 0;
+  overflow: hidden;
+  -webkit-backdrop-filter: var(--ios-menu-blur);
+  backdrop-filter: var(--ios-menu-blur);
+  min-width: 14rem;
+}
+html[data-theme="ios-flat"] .dropdown { box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2); }
+html[data-theme="ios-flat"] :is(.dropdown-item, .context-menu-item) { border-radius: 0; padding: 0.6em 1em; }
+html[data-theme="ios-flat"] :is(.dropdown-item, .context-menu-item) + :is(.dropdown-item, .context-menu-item) { box-shadow: inset 0 0.5px 0 var(--ios-separator); }
+html[data-theme="ios-flat"] .context-menu-divider { height: 8px; margin: 0; border: 0; background: rgba(0, 0, 0, 0.08); }
+html[data-theme="ios-flat"] .toast { text-shadow: none; }
+/* Notification banner: state shown as a small coloured app-icon tile. */
+html[data-theme="ios-flat"] .toast::before {
+  content: "";
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 5px;
+  background: var(--toast-icon, var(--accent));
+}
+html[data-theme="ios-flat"] .toast-success { --toast-icon: var(--ios-green); }
+html[data-theme="ios-flat"] .toast-danger { --toast-icon: var(--ios-red); }
+html[data-theme="ios-flat"] .toast-warning { --toast-icon: var(--ios-orange); }
+/* Inline alerts: a white cell led by the same coloured icon tile. */
+html[data-theme="ios-flat"] .alert::before {
+  content: "";
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-block-start: 0.1em;
+  border-radius: 5px;
+  background: var(--alert-mark, var(--ios-gray));
+}
+html[data-theme="ios-flat"] .alert-info { --alert-mark: var(--ios-blue); }
+html[data-theme="ios-flat"] .alert-success { --alert-mark: var(--ios-green); }
+html[data-theme="ios-flat"] .alert-warning { --alert-mark: var(--ios-orange); }
+html[data-theme="ios-flat"] .alert-danger { --alert-mark: var(--ios-red); }
+
+/* Badges: tinted capsules; the danger one is the red notification badge. */
+html[data-theme="ios-flat"] .badge { font-weight: 600; }
+/* Filter chips: the 13pt semibold of the neighbouring small capsules and
+   segments, so a toolbar row keeps one text style. */
+html[data-theme="ios-flat"] .badge-button { font-size: 13px; font-weight: 600; }
+html[data-theme="ios-flat"] .badge-danger { --badge-bg: var(--danger); --badge-fg: #ffffff; }
+
+/* --- Navigation ------------------------------------------------------ */
+html[data-theme="ios-flat"] .nav {
+  min-height: 44px;
+  box-sizing: border-box;
+}
+html[data-theme="ios-flat"] .nav-brand { font-size: 17px; font-weight: 600; }
+html[data-theme="ios-flat"] .nav-item:hover:not(.is-active) { --nav-item-bg-active: var(--ios-fill); --nav-item-fg-active: var(--nav-item-fg); }
+html[data-theme="ios-flat"] .nav-item.is-active { font-weight: 600; }
+/* A nav bar in content is a rounded bar, not a ruled strip: tint items,
+   the current one semibold tint, as the app bar's menubar draws it. */
+html[data-theme="ios-flat"] .nav:not(.app-bar .nav) { --nav-rule-width: 0; --nav-radius: var(--panel-radius); --nav-item-fg-active: var(--nav-item-fg); }
+
+/* Horizontal tabs in content are a segmented control (grey track, white
+   pill, 13pt); there is no in-page tab strip on iOS. Vertical tabs are the
+   iPadOS sidebar. */
+html[data-theme="ios-flat"] .tabs:not([aria-orientation="vertical"]),
+html[data-theme="ios-flat"] .toggle-group:not(.is-stacked) {
+  gap: 0;
+  width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: var(--segmented-padding);
+  border: 0;
+  border-radius: var(--segmented-radius);
+  background: var(--segmented-bg);
+}
+html[data-theme="ios-flat"] .tabs:not([aria-orientation="vertical"]) > .tab {
+  --tab-fg: var(--segmented-item-fg);
+  --tab-fg-hover: var(--segmented-item-fg);
+  --tab-fg-active: var(--segmented-item-fg-active);
+  --tab-bg-active: var(--segmented-item-bg-active);
+}
+html[data-theme="ios-flat"] .toggle-group:not(.is-stacked) > .toggle-btn {
+  --toggle-btn-bg: transparent;
+  --toggle-btn-fg: var(--segmented-item-fg);
+  --toggle-btn-border: transparent;
+  --toggle-btn-border-hover: transparent;
+  --toggle-btn-bg-on: var(--segmented-item-bg-active);
+  --toggle-btn-fg-on: var(--segmented-item-fg-active);
+  --toggle-btn-border-on: transparent;
+  margin: 0;
+}
+html[data-theme="ios-flat"] .toggle-group:not(.is-stacked) > .toggle-btn.is-danger { --toggle-btn-fg-on: var(--danger-text); }
+html[data-theme="ios-flat"] :is(.tabs:not([aria-orientation="vertical"]) > .tab, .toggle-group:not(.is-stacked) > .toggle-btn) {
+  position: relative;
+  flex: none;
+  border: 0;
+  border-radius: var(--segmented-item-radius);
+  padding: 0.45em 1.1em;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+html[data-theme="ios-flat"] .toggle-group.is-block > .toggle-btn { flex: 1 1 0; white-space: normal; }
+html[data-theme="ios-flat"] :is(.tabs > .tab.is-active, .toggle-group > .toggle-btn:has(input:checked)) {
+  font-weight: 600;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12), 0 3px 1px rgba(0, 0, 0, 0.04), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+}
+html[data-theme="ios-flat"] .tabs[aria-orientation="vertical"] > .tab.is-active { box-shadow: none; }
+/* The hairline divider between two unselected segments. */
+html[data-theme="ios-flat"] :is(.tabs:not([aria-orientation="vertical"]) > .tab:not(.is-active) + .tab:not(.is-active), .toggle-group:not(.is-stacked) > .toggle-btn:not(:has(input:checked)) + .toggle-btn:not(:has(input:checked)))::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 25%;
+  height: 50%;
+  border-inline-start: 1px solid var(--ios-separator);
+}
+html[data-theme="ios-flat"] .tab:focus-visible { outline-offset: -2px; }
+html[data-theme="ios-flat"] .tabs[aria-orientation="vertical"] { border-top: 0; border-inline-end: 0; gap: 2px; padding: 0; }
+html[data-theme="ios-flat"] .tabs[aria-orientation="vertical"] > .tab { flex: none; font-size: 17px; font-weight: 400; padding: 0.5em 0.8em; }
+html[data-theme="ios-flat"] .tabs[aria-orientation="vertical"] > .tab.is-active { --tab-bg-active: var(--accent); --tab-fg-active: #ffffff; border-inline-end: 0; font-weight: 600; }
+
+html[data-theme="ios-flat"] .breadcrumb-item:not(.is-current) { color: var(--link); }
+
+/* Sidebar (Mail's mailbox list): black labels, tint glyphs, the selected
+   row as a grey fill rather than a leading bar. */
+html[data-theme="ios-flat"] .nav-rail {
+  --nav-item-fg: var(--text);
+  --nav-item-fg-active: var(--text);
+  --nav-item-bg-active: var(--ios-gray5);
+  --nav-rail-marker: transparent;
+}
+html[data-theme="ios-flat"] .nav-rail > .nav-item > .icon { color: var(--accent-text); }
+/* In the content area the sidebar is an inset grouped card like its
+   neighbours, not a slab with a hairline. */
+/* The iPad Settings sidebar: white glyphs on coloured squircle tiles, and
+   (beside its pane) the selected row a blue fill with white text. */
+html[data-theme="ios-flat"] .master-detail-list .list-item > .icon:first-of-type {
+  width: 1.7em;   /* a 29pt tile round a 17pt glyph */
+  min-width: 1.7em;
+  height: 1.7em;
+  padding: 0.3em;
+  border-radius: 7px;
+  background: var(--ios-tile, var(--ios-blue));
+  color: #ffffff;
+}
+html[data-theme="ios-flat"] .master-detail-list li:nth-child(4n+2) { --ios-tile: var(--ios-gray); }
+html[data-theme="ios-flat"] .master-detail-list li:nth-child(4n+3) { --ios-tile: var(--ios-red); }
+html[data-theme="ios-flat"] .master-detail-list li:nth-child(4n+4) { --ios-tile: var(--accent-2); }
+@container (min-width: 481px) {
+  html[data-theme="ios-flat"] .master-detail-list .list-item.is-active { --row-selected-bg: var(--accent); color: var(--on-accent); border-radius: 10px; }
+  /* On the blue fill the unread dot turns white; elsewhere it stays blue. */
+  html[data-theme="ios-flat"] .master-detail-list .list-item.is-active > .list-item-meta > .badge-accent { background-color: var(--on-accent); }
+}
+/* On a phone the list drills in and keeps no selection, as iPhone Settings. */
+@container (max-width: 480px) {
+  html[data-theme="ios-flat"] .master-detail-list .list-item.is-active { --row-selected-bg: transparent; }
+}
+html[data-theme="ios-flat"] .app-main .nav-rail { --nav-rail-rule-width: 0; border-radius: var(--panel-radius); }
+
+/* navigation-patterns' current link pairs --accent-text with an --accent
+   fill; on that fill the tint text is white. */
+html[data-theme="ios-flat"] .pattern-nav a[aria-current="page"] { --accent-text: var(--on-accent); }
+
+/* Readouts: Stopwatch digits. Stats: widget numbers in SF Rounded. */
+html[data-theme="ios-flat"] .readout { font-variant-numeric: tabular-nums; }
+html[data-theme="ios-flat"] .stat-value { font-family: ui-rounded, var(--font); font-weight: 700; letter-spacing: 0; }
+html[data-theme="ios-flat"] .stat-label { text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 600; }
+html[data-theme="ios-flat"] .lamp { box-shadow: none; }
+html[data-theme="ios-flat"] .btn-go { font-weight: 600; }
+html[data-theme="ios-flat"] .fader::-webkit-slider-thumb { opacity: 0; }
+
+/* --- The shell ------------------------------------------------------- *
+ * The bar is a large-title navigation bar: controls on the top row, the
+ * brand as a 34pt bold large title beneath. The page nav becomes a
+ * segmented control in that top row. The status strip is a tab bar. */
+html[data-theme="ios-flat"] :is(.app-bar, .app-status) {
+  position: sticky;
+  z-index: var(--z-sticky);
+  -webkit-backdrop-filter: var(--ios-bar-blur);
+  backdrop-filter: var(--ios-bar-blur);
+}
+html[data-theme="ios-flat"] .app-bar { top: 0; flex-wrap: wrap; }
+html[data-theme="ios-flat"] .app-status > .taskbar-tray { margin-inline-start: 0; }
+/* Caption 2 (11pt) is the floor for tab-bar text. */
+html[data-theme="ios-flat"] .app-status .status { font-size: 11px; }
+html[data-theme="ios-flat"] .app-status { bottom: 0; justify-content: space-around; min-height: 49px; box-sizing: border-box; font-size: 12px; font-weight: 500; }
+html[data-theme="ios-flat"] .app-bar .nav { flex: 1 1 100%; flex-wrap: wrap; padding: 0; min-height: 0; gap: 0.5rem 0.75rem; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-theme="ios-flat"] .app-bar .nav-brand {
+  order: 99;
+  flex: 1 0 100%;
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: 0.011em;
+  line-height: 1.2;
+}
+/* The run of nav items reads as one iOS 13 segmented control. A .nav that
+   holds only items carries the grey track itself; loose items in the bar
+   (or a nav that also holds other things) each carry the track as a 2px
+   spread, the later ones reaching back over the joint so the strip has no
+   notches. The active item is the white pill. */
+html[data-theme="ios-flat"] .app-bar {
+  --nav-item-bg: var(--surface-2);
+  --nav-item-fg: var(--text);
+  --nav-item-bg-active: var(--segmented-item-bg-active);
+  --nav-item-fg-active: var(--text);
+  --nav-brand-fg: var(--text);
+}
+html[data-theme="ios-flat"] .app-bar .nav-item {
+  position: relative;
+  margin-inline: 0;
+  padding: 0.45em 0.95em;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  outline-offset: 0;
+  box-shadow: 0 0 0 2px var(--surface-2);
+}
+html[data-theme="ios-flat"] .app-bar > .nav-item:first-of-type { margin-inline-start: 2px; }
+html[data-theme="ios-flat"] .app-bar > .nav-item + .nav-item { margin-inline-start: -1rem; }
+html[data-theme="ios-flat"] .app-bar .nav:has(> :not(.nav-item)) > .nav-item + .nav-item { margin-inline-start: -0.75rem; }
+html[data-theme="ios-flat"] :is(.app-bar > .nav-item, .app-bar .nav:has(> :not(.nav-item)) > .nav-item) + .nav-item { box-shadow: 0 0 0 2px var(--surface-2), -8px 0 0 2px var(--surface-2); }
+html[data-theme="ios-flat"] .app-bar .nav:not(:has(> :not(.nav-item))) {
+  flex: 0 1 auto;
+  gap: 0;
+  padding: var(--segmented-padding);
+  border-radius: var(--segmented-radius);
+  --app-bar-nav-bg: var(--segmented-bg);
+}
+html[data-theme="ios-flat"] .app-bar .nav:not(:has(> :not(.nav-item))) > .nav-item { --nav-item-bg: transparent; box-shadow: none; }
+html[data-theme="ios-flat"] .app-bar .nav:not(:has(> :not(.nav-item))) > .nav-item:not(.is-active) + .nav-item:not(.is-active)::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 25%;
+  height: 50%;
+  border-inline-start: 1px solid var(--ios-separator);
+}
+html[data-theme="ios-flat"] .app-bar .nav-item:hover:not(.is-active) { --nav-item-bg-active: var(--ios-gray5); }
+html[data-theme="ios-flat"] .app-bar .nav-item.is-active {
+  z-index: 1;
+  font-weight: 600;
+  box-shadow: 0 0 0 2px var(--surface-2), 0 3px 8px 2px rgba(0, 0, 0, 0.12);
+}
+html[data-theme="ios-flat"] .app-bar .nav:not(:has(> :not(.nav-item))) > .nav-item.is-active { box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12), 0 3px 1px rgba(0, 0, 0, 0.04), 0 0 0 0.5px rgba(0, 0, 0, 0.04); }
+html[data-theme="ios-flat"] .app-bar .select { width: auto; }
+/* A page with its own large title (the h1) keeps the bar compact: the
+   brand drops to the 17pt semibold inline title, so a screen shows one
+   large title, as iOS does. */
+html[data-theme="ios-flat"] .app:has(.app-main h1) .app-bar { --ios-bar-title: 17px; }
+@media (min-width: 901px) {
+  html[data-theme="ios-flat"] .app:has(.app-main h1) .app-bar .nav-brand { order: 0; flex: 0 1 auto; font-size: 17px; font-weight: 600; letter-spacing: 0; }
+}
+html[data-theme="ios-flat"] .app:has(.app-main h1) .app-bar .nav-brand { font-weight: 600; letter-spacing: 0; }
+/* Menubar items are bar buttons: tint text, the current section bold. */
+html[data-theme="ios-flat"] .app-bar .menubar { --menubar-fg: var(--ios-tint-text); }
+html[data-theme="ios-flat"] .app-bar .menubar > li > :is(.is-active, [aria-current="page"]) { font-weight: 600; }
+
+/* --- v5 tiers (PLAN.md §2) -------------------------------------------------
+ * Phone and tablet: a bar without a button cluster keeps the brand beside
+ * its controls (truncating); the segmented nav takes its own line and
+ * scrolls sideways instead of wrapping into a second row of segments. */
+@media (max-width: 900px) {
+  /* The scroll-away offset below counts these 4px gaps, so a page's own
+     bar gap (unlayered) must not move them. */
+  html[data-theme="ios-flat"] .app-bar { --ios-bar-title: 30px; row-gap: 4px !important; }
+  html[data-theme="ios-flat"] .app-bar .nav-brand { order: 0; flex: 1 1 0; min-width: min(50%, 12ch); font-size: var(--ios-bar-title); line-height: 1.2; }
+  /* Large-title bar: one 44pt row of bar buttons (the search button drops
+     to its glass, the shortcut hint has no key to press), the title under
+     it, the nav last. On scroll the button and title rows go and only the
+     nav row stays pinned, as the large title collapses on iOS. */
+  html[data-theme="ios-flat"] .app-bar:has(> .cluster) > .nav-brand { flex: 1 0 100%; min-width: 0; }
+  html[data-theme="ios-flat"] .app-bar > .cluster { order: -1; flex: 1 0 100%; flex-wrap: nowrap; justify-content: flex-end; gap: 0.5rem; block-size: 44px; margin: 0; }
+  html[data-theme="ios-flat"] .app-bar > .cluster > :is(.select, .input) { flex: 0 1 auto; min-width: 0; }
+  html[data-theme="ios-flat"] .app-bar > .cluster kbd { display: none; }
+  html[data-theme="ios-flat"] .app-bar > .cluster > .btn:has(> .icon + kbd) { font-size: 0; gap: 0; padding-inline: 0; min-inline-size: var(--tap-min); justify-content: center; }
+  html[data-theme="ios-flat"] .app-bar > .cluster > .btn:has(> .icon + kbd) > .icon { width: 20px; height: 20px; min-width: 20px; }
+  html[data-theme="ios-flat"] .app-bar:has(> .cluster) { top: calc(-0.35rem - 52px - 1.2 * var(--ios-bar-title)); }
+  html[data-theme="ios-flat"] .app-bar .nav { flex: 1 0 100%; flex-wrap: nowrap; overflow-x: auto; padding: 2px 0.4rem 4px 2px; }
+  html[data-theme="ios-flat"] .app-bar .nav:not(:has(> :not(.nav-item))) { padding: var(--segmented-padding); }
+  html[data-theme="ios-flat"] .app-bar .nav:not(:has(> :not(.nav-item))) > .nav-item { flex: 1 0 auto; justify-content: center; }
+  html[data-theme="ios-flat"] .app-bar .nav-item { display: inline-flex; align-items: center; }
+  /* Loose items in the bar and a menubar nav take their own last line, so
+     the large title keeps its room beside the bar's buttons. */
+  html[data-theme="ios-flat"] .app-bar > .nav-item { order: 10; }
+  html[data-theme="ios-flat"] .app-bar:has(> .nav-item)::after { content: ""; order: 9; flex: 1 0 100%; }
+  html[data-theme="ios-flat"] .app-bar > nav:has(> .menubar) { order: 10; flex: 1 0 100%; }
+  html[data-theme="ios-flat"] .app-bar .menubar { font-size: 15px; }
+  html[data-theme="ios-flat"] .app-bar .menubar > li > :is(button, a) { padding-inline: 0.6em; }
+  /* Segments keep their labels on one line and the control scrolls. */
+  html[data-theme="ios-flat"] .toggle-group:not(.is-stacked, .is-block) { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  html[data-theme="ios-flat"] .toggle-group > .toggle-btn:has(input:focus-visible) { outline-offset: -2px; }
+}
+@media (max-width: 480px) {
+  html[data-theme="ios-flat"] .app-bar { --ios-bar-title: 26px; }
+  /* A tab bar of tasks: the tray drops to its own line rather than
+     squeezing every task label to an ellipsis. */
+  html[data-theme="ios-flat"] .app-status.taskbar { flex-wrap: wrap; row-gap: 0.25rem; }
+  /* A free-standing nav bar wraps its few items instead of cutting one
+     mid-word at the scroll edge. */
+  html[data-theme="ios-flat"] .nav:not(.app-bar .nav) { flex-wrap: wrap; overflow-x: visible; gap: 0.25rem 0.5rem; }
+}
+
+/* XL gutters: the home screen beside the app, its icon grid reduced to
+   faint squircles (within ~1.1:1 of the grouped background). */
+html[data-theme="ios-flat"] {
+  --app-gutter-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='100'%3E%3Crect x='14' y='14' width='60' height='60' rx='14' fill='%23000' fill-opacity='.045'/%3E%3Crect x='28' y='82' width='32' height='6' rx='3' fill='%23000' fill-opacity='.035'/%3E%3C/svg%3E") 0 0 / 88px 100px;
+}
+html[data-theme="ios-flat"][data-variant="dark"] {
+  --app-gutter-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='100'%3E%3Crect x='14' y='14' width='60' height='60' rx='14' fill='%23fff' fill-opacity='.07'/%3E%3Crect x='28' y='82' width='32' height='6' rx='3' fill='%23fff' fill-opacity='.05'/%3E%3C/svg%3E") 0 0 / 88px 100px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme="ios-flat"] .switch-thumb { transition: none; }
+}
+
+/* Phones: the sticky bars drop the live blur (re-rendered every scroll
+   frame); at 94% opacity the bar reads the same. Menus and alerts keep it. */
+@media (max-width: 900px), (pointer: coarse) {
+  html[data-theme="ios-flat"] :is(.app-bar, .app-status) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* Paper has no blur and no translucency. */
+@media print {
+  html[data-theme="ios-flat"] :is(.app-bar, .app-status) { position: static; backdrop-filter: none; }
+}
+
+/* A badge inside your own (blue) bubble: a white pill, not grey on blue. */
+html[data-theme="ios-flat"] .message.is-own .message-meta > .badge { --badge-bg: #ffffff; --badge-fg: #005ebc; }
+
+/* --- Desktop shell (v5 §23) ----------------------------------------------- *
+ * core/components/desktop.css drawn as the iOS 7+ home screen: flat
+ * colour app tiles on a soft blurred wallpaper with white captions and
+ * page dots, a frosted floating Dock of four launchers, the status bar
+ * above the navigation bar, and each window opening as a full-screen app
+ * (a centred sheet on wide screens) with the home indicator to go back. */
+html[data-theme="ios-flat"] {
+  --desktop-shell: home;
+  --desktop-bg:
+    radial-gradient(circle at 18% 22%, rgba(255, 158, 139, 0.85), transparent 45%),
+    radial-gradient(circle at 85% 30%, rgba(110, 182, 255, 0.9), transparent 50%),
+    radial-gradient(circle at 60% 95%, rgba(167, 123, 255, 0.85), transparent 55%),
+    linear-gradient(160deg, #4a86e0, #7b68d9 60%, #c56cb8);
+  --desktop-icon-fg: #ffffff;
+  --desktop-icon-text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --home-icon-size: 3.75rem;
+  --home-tile-radius: 23%;
+  --home-tile-shadow: none;
+  --home-tile-gloss: linear-gradient(transparent, transparent);
+  --home-dock-icon-size: 3.75rem;
+  --home-dock-bg: rgba(255, 255, 255, 0.32);
+  --home-label-fg: #ffffff;
+  --home-label-size: 0.72rem;
+  --home-dot: rgba(255, 255, 255, 0.45);
+  --home-dot-active: #ffffff;
+  --home-statusbar-fg: var(--text);
+  --home-sheet-max: 46rem;
+  --home-sheet-radius: 12px 12px 0 0;
+  --home-indicator: var(--text);
+  --dock-radius: 1.75rem;
+  --window-pad: 0px;
+  --window-header-pad: 0.6rem 1rem;
+}
+html[data-theme="ios-flat"]:has(.desktop-screen) {
+  --taskbar-bg: transparent;
+  --app-main-padding: 0;
+  --app-status-bg: transparent;
+  --app-status-rule: transparent;
+}
+/* The tab bar stays in the flow so the status bar can rise to the top. */
+html[data-theme="ios-flat"] .desktop > .desktop-bar {
+  position: static;
+  min-block-size: 0;
+  padding-block: 0.4rem calc(0.6rem + env(safe-area-inset-bottom, 0px));
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html[data-theme="ios-flat"] .desktop-launchers { -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+html[data-theme="ios-flat"] .desktop-bar > .taskbar-tray { font-size: 0.85rem; }
+html[data-theme="ios-flat"] .desktop-window .modal-header {
+  font-size: 1.05rem;
+  border-block-end: 0.5px solid var(--ios-separator);
+}
+
+/* Mention chips: core's 16% accent wash left the tint text at 4.25:1;
+   a lighter wash keeps the chip and clears 4.5:1. */
+html[data-theme="ios-flat"] { --mention-bg: color-mix(in srgb, var(--accent) 8%, transparent); }
+/* Dark: the bulk bar's 14% accent wash took the tint-text buttons on it to
+   4.3:1; a fainter wash clears 4.5:1. */
+html[data-theme="ios-flat"][data-variant="dark"] { --bulk-bar-bg: color-mix(in srgb, var(--accent) 8%, var(--surface)); }
+
+/* --- Polish: state without side stripes ------------------------------ *
+ * iOS marks state with a dot or glyph, never a leading bar. */
+html[data-theme="ios-flat"] :is(.table tr > td, .editable).is-dirty::after {
+  content: "\25CF" / "";
+  margin-inline-start: 0.4em;
+  font-size: 0.6em;
+  vertical-align: 0.15em;
+  color: var(--ios-orange);
+}
+html[data-theme="ios-flat"] :is(.log-line, .feed > li) { border-inline-start-width: 0; }
+html[data-theme="ios-flat"] .log-line:is([data-level="warn"], [data-level="error"])::before {
+  content: "\25CF" / "";
+  flex: none;
+  margin-inline-end: -0.4em;
+  font-size: 0.7em;
+}
+
+/* A toolbar in content is an inset grouped cell, not a ruled strip. */
+html[data-theme="ios-flat"] .app-main .toolbar:not(.is-plain) { border-bottom: 0; border-radius: var(--radius); }
+
+/* Compact text boxes keep 4px+ round their text. */
+html[data-theme="ios-flat"] .taskbar-task { padding-block: 0.45em; }
+html[data-theme="ios-flat"] .chart-tooltip { padding-block: 5px; }
+
+/* Home-screen labels: one line, truncated, as SpringBoard draws them. */
+html[data-theme="ios-flat"] .desktop-icon > label > span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The selected iPad sidebar row: the tile keeps its squircle on the blue. */
+@container (min-width: 481px) {
+  html[data-theme="ios-flat"] .master-detail-list .list-item.is-active > .icon:first-of-type {
+    background: var(--ios-tile, #3395ff);
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.5);
+  }
+}
+
+@media (max-width: 900px) {
+  /* A page with its own large title shows only that title, as iOS does
+     until you scroll; the bar keeps its buttons and segments. */
+  html[data-theme="ios-flat"] .app:has(.app-main h1) .app-bar .nav-brand { display: none; }
+  html[data-theme="ios-flat"] .app:has(.app-main h1) .app-bar:has(> .cluster) { top: calc(-0.35rem - 48px); }
+}
+
+/* A table filling a pane with blank rows is one grouped cell: white,
+   rounded, unboxed (the pane's own border follows --border), with no
+   spreadsheet stripes below the last row. */
+html[data-theme="ios-flat"] :has(> .table-blank-rows) { --border: transparent; border-radius: 10px; overflow: hidden; background-color: var(--surface); }
+html[data-theme="ios-flat"] .table-blank-rows { --stripe-b: transparent; border-top-width: 0.5px; }
