@@ -5,6 +5,13 @@ changes are called out explicitly here.
 
 ## Unreleased
 
+### Fixed
+- Core spacing & cascade fixes across all 54 themes:
+  - Scoped `.stack`/`.cluster`/`.grid` child margin reset to `:where(.stack, .cluster, .grid) > :not(.panel-header, .modal-header, .modal-footer, .divider)` so `class="panel stack"` / `class="modal stack"` no longer detach headers/footers or strip `.divider` margins.
+  - Changed `.stack-sm`/`.stack-lg`/`.cluster-sm`/`.cluster-lg`/`.grid-gap-sm`/`.grid-gap-lg` to set `gap` directly instead of inheriting custom properties into nested containers.
+  - Added default bottom margin (`--tabs-margin-end`, `var(--space-s)`) to standalone `.tabs` (kept `0` inside `.tabset`), `flex-wrap: wrap; max-inline-size: 100%` + `white-space: nowrap` on `.segmented`/`.segmented-item`, roomier `.accordion-trigger`/`.accordion-panel` padding, `env(safe-area-inset-bottom)` on `.sticky-bottom`, and `--surface-pad`-scaled `.modal-footer` top margin.
+  - Per-theme spacing fixes: `liquid-glass` `.modal-header` uses `var(--surface-pad)`, `teenage-engineering` & `bloomberg` main/panel padding, `winxp-luna`/`alienware` headerless modal top padding & `--surface-pad`, and `lcars` `.panel-header` button vertical padding.
+
 ### Added
 - Modern CSS progressive enhancements & optimisations in core:
   - `interpolate-size: allow-keywords` on `:root` with smooth `::details-content` +
