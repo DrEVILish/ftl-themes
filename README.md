@@ -1,29 +1,19 @@
 # ftl-themes
 
 An app-agnostic design system and theme library for Go + HTMX (or any
-server-rendered, htmx-swapped) application. It is a small component class
-vocabulary plus a `--*` design-token contract, and it ships a catalogue of
-46 fully switchable themes, from LCARS to Windows 95 to a Matrix terminal,
-Skyrim, Liquid Glass and black leather with gold. You write one set of
-markup, link one stylesheet, and switch the whole look (layout included)
-with one attribute. No JavaScript framework is needed.
+server-rendered, htmx-swapped) application. It provides a small component
+class vocabulary and `--*` design-token contract across a catalogue of
+**54 fully switchable themes**, from LCARS and Windows 95 to Matrix,
+Skyrim, Liquid Glass, Fluent, Adwaita, and Game Boy. Write one set of
+markup, link one stylesheet, and switch the entire look (layout included)
+with a single attribute — no JavaScript framework required.
 
-**Live examples:** https://drevilish.github.io/ftl-themes/ (the gallery, the
-component QA pages, demo apps and page templates, published from `main`).
+**Live examples:** https://drevilish.github.io/ftl-themes/ (gallery,
+component QA pages, demo apps, and templates, published from `main`).
 
-> **Versions.** `main` follows the latest work. v5.3.0 adds metering (VU,
-> LED and arc meters, VFD, an EQ with RTA and spectrogram), tape-deck
-> components (seven-segment, transport keys, deck lamps, telemetry graphs)
-> and a tertiary button level. v5.2.0 added cursor role
-> tokens, build-time Windows and iOS theme families, box-selection feedback
-> reports, and CSS-led foldable metadata. v5.1.0 added screen tiers, touch
-> support, CSS-only state, component groups, templates, icons, favicons,
-> emails, and the feature extensions documented in
-> [`CHANGELOG.md`](CHANGELOG.md).
-> v4.0.0 was **breaking**: the `ftl-` prefix was removed everywhere and
-> every bundle sits in `@layer ui`. Migrate with the codemod described in
-> [`docs/MIGRATING-v4.md`](docs/MIGRATING-v4.md). The last v3 release
-> lives on the `v3` branch.
+> **Versions.** `main` tracks the latest v5 work (see [`CHANGELOG.md`](CHANGELOG.md)).
+> Upgrading from v3? v4 removed the `ftl-` prefix and moved all bundles into
+> `@layer ui` — see [`docs/MIGRATING-v4.md`](docs/MIGRATING-v4.md).
 
 ## Quick start
 
@@ -256,164 +246,50 @@ theme.
   - [`onboarding.html`](onboarding.html)
   - [`pricing.html`](pricing.html)
   - [`404.html`](404.html)
-- **[`gallery.html`](gallery.html)**: start here. A whole desktop in
+- **[`gallery.html`](gallery.html)**: start here. A full desktop in
   Windows XP Luna (or any theme via `?theme=`), built only from ftl-themes
-  markup: an XP boot screen and logon screen, desktop icons, a Start menu,
-  and eleven windows (a Theme Browser that applies any of the 46 themes to
-  the whole desktop, a media player with waveform regions, Messenger, a
-  volume mixer, an online shop, Task Manager, every example page, and a
-  readme of what's new and what's missing). Aqua turns it into a Dock, iOS
-  into a home screen.
+  markup: boot/logon screens, desktop icons, a Start menu, and eleven
+  windows (including a Theme Browser that applies any of the 54 themes to
+  the whole desktop). Aqua turns it into a Dock; iOS turns it into a home
+  screen.
 - **[`share-card.html`](share-card.html)**: the Open Graph card template.
 
-## Component list
+## Components
 
-Every component every theme styles. Core components are documented in
-[`CONTRACT.md`](CONTRACT.md) ("Component vocabulary", "Instrument
-primitives", "Mixing-console primitives"); each v5 group links its own
-docs. [`docs/components/index.json`](docs/components/index.json) lists
-every class, token and source file for tools and agents.
+Every component is styled by every theme. Core components are documented in
+[`CONTRACT.md`](CONTRACT.md), and [`docs/components/index.json`](docs/components/index.json)
+provides a machine-readable index of every class, token, and source file.
 
-### Core
-
-- **Buttons:** `.btn` (primary, secondary, tertiary, ghost, danger, sizes
-  incl. `.btn-lg` and `.btn-block`, two-tap `.is-armed`, server-confirmed
-  `aria-pressed` with `aria-busy`), `.btn-icon`, `.btn-close`, `.toggle-btn`, `.badge-button`, `.segmented`.
-- **Forms:** `.field`, `.label`, `.field-hint`, `.field-error`,
-  `.field-row`, `.field-group`, `.field-valid`, `.input`, `.select`,
-  `.textarea` (readonly, mirror, valid, invalid and size states; native
-  `:user-valid` in `.is-validated` forms), floating labels
-  (`.field.is-floating`), `.input-group`, `.check`,
-  `.radio-group`, `.switch`, `.slider` (and `.is-vertical`), `.dropzone`.
-- **Surfaces:** `.panel`, `.card`, `.modal` (dialog and popover, sizes,
-  window states: maximise, minimise, resize, focus stacking), `.drawer`,
-  `.popover`, `.dropdown`, `.context-menu`, `.accordion`, `.tooltip`
-  (`[data-tooltip]`), `.toast`, `.alert`.
-- **Navigation:** `.app` shell (`.app-bar`, `.app-rail`, `.app-main`,
-  `.app-status`), `.nav`, `.nav-item`, `.nav-brand`, `.nav-collapse`,
-  `.tabs`/`.tab`, `.breadcrumbs`, `.pagination`, `.scrollspy`, `.taskbar`,
-  `.toolbar`.
-- **Tables and lists:** `.table` (sticky header, zebra, blank rows, sort
-  indicator, row hover and selection, `.is-matrix`), `.list` and
-  two-line `.list-item`s (`.list-item-body`), card lists (`.list-cards`
-  with featured and status tones), `.log`.
-- **Status and feedback:** `.badge` (`.badge-solid`, `.badge-outline`), `.status` (`.status-rec`), `.progress` and
-  `.progress-stack`, `.meter`, `.spinner` (and `.is-grow`), `.skeleton`, `.empty-state`, `.schedule`, htmx request
-  states (`.htmx-request`, `.indicator`).
-- **Content:** `.avatar`, `.stat`, `.divider`, `.icon`, `.carousel`,
-  `.thread`/`.message`, `.thread-divider`, `.typing`, `.attachment`,
-  `.bar-chart`, `.value-row`, `.meter-bank`, `.hero`, `.band`, `.price`,
-  `.figure`, `.img-thumbnail`, `.thumb`, `.glyph-legend`, `.color-dot`, `.vr`, `kbd`,
-  text tones (`.text-danger/-warning/-success/-info`).
-- **Instruments:** `.meter` (vertical, segmented LED ladder, gain
-  reduction), `.readout`, `.transport`, `.lamp`.
-- **Mixing console:** `.mixer`, `.strip`, `.knob`, `.fader`, `.scale`,
-  `.key`, `.scribble`, `.eq-curve`.
-- **Layout:** `.stack`, `.cluster`, `.grid` (`.is-fill`, gap steps), `.container`
-  (`-narrow`, `-wide`, `.is-page`), `.anchor`, `.ratio` (`.is-canvas` layout previews),
-  `.tabs.is-sticky`, `.card-dismiss`, `.divide-y`, `.stretched-link`, `.sticky-top`/`-bottom`,
-  `.fixed-top`/`-bottom`, gap and margin steps,
-  truncation, `.visually-hidden`, themed scrollbars.
-
-### v5 component groups
-
-- **Forms** ([docs](docs/components/forms.md)): `.btn-clear`,
-  `.btn-split`, `.fab`, `.toggle-group`, `.has-badge`, `.input-icon` and
-  `.input-clear`, search field, native date and time pickers, date range,
-  `.calendar`, `.combobox`/`.listbox`, `.tag-input`, `.stepper`, range
-  `.slider.is-range`, `.rating`, `.swatches`, `.file-list`.
-- **Tables** ([docs](docs/components/tables.md)): editable cells, small-screen
-  stacking, frozen columns, column resize and reorder, row groups, tree rows,
-  selection column and bulk-action bar, loading, empty and load-more rows,
-  density.
-- **Navigation** ([docs](docs/components/navigation.md)): closable and
-  scrolling tabs, `ul.menubar` with nested menus, `ul.tree`, `.tabbar`,
-  `.sheet`, `nav.nav-rail`, `ol.steps`, `.command` palette, `.split`
-  pane, keyboard layer.
-- **Surfaces** ([docs](docs/components/surfaces.md)): image cards
-  `.card.has-media`, draggable windows `.modal[data-drag]`, brand sign-in
-  buttons `.btn-brand`.
-- **Instruments** ([docs](docs/components/instruments.md)): `.gauge-dial`,
-  `.gauge-arc`, `.gauge-linear`, `.compass` and `.compass-strip`, `.map`
-  with pins and legend, `.progress-ring`, `.sparkline`, `.donut`,
-  `.legend`, `.heatmap`, `.timeline`, `dl.props`, `.battery`, `.signal`,
-  `.clock`, `.countdown`, the library-neutral chart contract.
-- **Metering** ([docs](docs/components/metering.md)): analogue `.vu`,
-  `.ledbar` bargraphs, `.ledarc` loudness meter, `.meter-panel`, VFD
-  `.vfd`, EQ display (`.eq-graph`, `.rta`, `.spectrogram`, `.eq-node`).
-- **Media** ([docs](docs/components/media.md)): `.tracklist`/`.track`,
-  play queue, `.equaliser`, `.media-toggle`, `.scrubber`, `.volume`,
-  `.waveform` (bars, bottom and envelope variants, loading, hover time)
-  with `.waveform-region`s and `.waveform-marker`s, `.now-playing`,
-  `.album-grid`, `.lyrics`.
-- **Audio controls** ([docs](docs/components/audio.md), AudioCN parity):
-  `.meter-rms`, `.meter.is-gradient`, `.meter-pair`, `.clip`,
-  `.visualizer` (mirror, idle, loading, electric), `.trace` (live, smooth,
-  electric), `.param`, `.slider.is-bipolar`, `.device-select`, `.channel`
-  rows, `.pad` and `.soundboard`, `.scrubber.has-buffer`, `.rta.is-area`.
-- **Media devices** ([docs](docs/components/media-devices.md)):
-  `.media-deck` reels and states, `[data-when]` state text, deck lamps and
-  HUD band, `.transport-keys`, `.seg7` seven-segment digits.
-- **Graphs** ([docs](docs/components/graphs.md)): `.graph-grid`/`.graph-card`,
-  uPlot bridge, `.system-pane`.
-- **Live data** ([docs](docs/components/live.md)): `.is-updated`,
-  `.is-up`/`.is-down`/`.is-flat`, `.is-stale`, `.connection`,
-  `time.updated`, `.feed`, `.depth-bar`, page alert level `data-alert`,
-  `.dashboard` of `.widget`s.
-- **Experience** ([docs](docs/components/experience.md)): display settings
-  (`data-text-size`, `-density`, `-contrast`, `-motion`, `-transparency`,
-  `-underline-links`), forced colours, the `.prefs` panel, motion tokens
-  and themed theme-switch exits (`--motion-leave`), accent swatches,
-  seasons, `.splash`, foldable layouts, themed empty, error, offline and
-  404 states.
-- **Social** ([docs](docs/components/social.md)): per-user colours,
-  avatar status, `.presence`, live cursors, comment anchors and
-  `details.comment-thread`, `.mention`, `.typing`, `.notifications`,
-  activity feed.
-- **Prose** ([docs](docs/components/prose.md)): `.prose`, code palette,
-  callouts, template pieces.
-- **Planner** ([docs](docs/components/planner.md)): `.kanban`,
-  `.calendar.is-planner`, `.gantt`, `.schedule-list`.
-- **Game HUD** ([docs](docs/components/hud.md)): `.hud`, `.hud-bar`,
-  `.hud-minimap`, `.hud-quests`, `.hud-slot`, `.hud-float`,
-  `.hud-achievement`, `.hud-prompt`.
-- **Vehicles** ([docs](docs/components/vehicles.md)): `.attitude`, `.tape`,
-  `.radar` (with `.radar-line`, `.radar-vrm`, `.ownship`),
-  `.annunciator` and `.annunciator-switch`, `.telltale`, `.tyres`,
-  `.mfd`, `.guard`, `.checklist`, `.throttle`, `.pfd`, `.flight-hud`,
-  `.dial-bug`, `.waterfall`, `.orbit`.
-- **Operations** ([docs](docs/components/ops.md)): `[data-status]`
-  colours, shaped `.map-pin`s, sketch map hooks, `.map-route`,
-  `.camera-feed`, `.barcode`.
-- **Event displays and signage** ([docs](docs/components/signage.md)):
-  `.countdown` timer states, `.timeline-bar`, `.stage-edge`, `.lower-third`,
-  `.qr-card`, `.word-cloud`, `.ranked-list`, `.count` count-up,
-  `[data-enter]`/`[data-exit]`, the signage surface (`html[data-surface]`,
-  `.safe-area`) and `html[data-motion="always"]` for unattended screens.
-- **Console** ([docs](docs/components/console.md)): channel name tags,
-  `.sends`, `.dyn-graph`, `.rack`/`.rack-unit`, `.faceplate`, `.assignable`,
-  `.geq`, `.patchbay`; `assets/js/console.js` draws EQ and dynamics curves.
-- **Page sections** ([docs](docs/components/sections.md)):
-  `.page-heading`, `.section-heading`, `.action-panel`, `.media-object`,
-  `.features`, `.banner`, `.bento`, `.faq`, `.logo-cloud`, `.testimonial`,
-  `.newsletter`, `.people`/`.person`, `.post-meta`, `.contact-list`,
-  `.site-footer`, `.menu-feature` and `.mega-menu`.
-- **Shop** ([docs](docs/components/shop.md)): `.product-grid`/`.product`,
-  sale prices, `.stars`, `.review-summary`, `.review`, `.product-detail`
-  with gallery, `.choice-card`s, `.filters`, `.cart`/`.cart-line`,
-  `.order-summary`, `.order` history, `.shop-layout`.
-- **Desktop** ([docs](docs/components/desktop.md)): `.desktop` shells
-  (icons, dock, launchers, monitor), `.start-menu`, taskbar tasks and
-  tray, `.desktop-window`s.
-
-The "v5 component groups" table in CONTRACT.md maps each group to its
-docs and example page.
+- **Core** ([`CONTRACT.md`](CONTRACT.md)): buttons, forms, surfaces (`.panel`, `.card`, `.modal`, `.drawer`, `.popover`, `.dropdown`, `.context-menu`, `.toast`, `.alert`), app shell & navigation, tables & lists, status/feedback & htmx states, content, instruments, mixing-console primitives, and layout utilities.
+- **Component groups** ([`docs/components/`](docs/components/)):
+  [Forms](docs/components/forms.md) ·
+  [Tables](docs/components/tables.md) ·
+  [Navigation](docs/components/navigation.md) ·
+  [Surfaces](docs/components/surfaces.md) ·
+  [Instruments](docs/components/instruments.md) ·
+  [Metering](docs/components/metering.md) ·
+  [Media](docs/components/media.md) ·
+  [Audio](docs/components/audio.md) ·
+  [Media devices](docs/components/media-devices.md) ·
+  [Graphs](docs/components/graphs.md) ·
+  [Live data](docs/components/live.md) ·
+  [Experience](docs/components/experience.md) ·
+  [Social](docs/components/social.md) ·
+  [Prose](docs/components/prose.md) ·
+  [Planner](docs/components/planner.md) ·
+  [Game HUD](docs/components/hud.md) ·
+  [Vehicles](docs/components/vehicles.md) ·
+  [Operations](docs/components/ops.md) ·
+  [Signage](docs/components/signage.md) ·
+  [Console](docs/components/console.md) ·
+  [Sections](docs/components/sections.md) ·
+  [Shop](docs/components/shop.md) ·
+  [Desktop](docs/components/desktop.md)
 
 ## Building a theme
 
 Read [`docs/authoring-a-theme.md`](docs/authoring-a-theme.md), then follow
-[`docs/contributing-a-theme.md`](docs/contributing-a-theme.md) (to hand
-the job to an agent, use [`docs/agent-theme-brief.md`](docs/agent-theme-brief.md)).
+[`docs/contributing-a-theme.md`](docs/contributing-a-theme.md).
 
 - **Start:** `scripts/new-theme.sh <slug>`.
 - **Before review:** `scripts/theme-ready.sh <slug>` runs the build, lint,
