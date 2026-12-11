@@ -5,6 +5,11 @@ changes are called out explicitly here.
 
 ## Unreleased
 
+### Added
+- Eleven new `superhero` themes (catalogue now **65 themes / 54 variants**):
+  - **Marvel:** `iron-man` (+ `stealth` War Machine), `captain-america` (+ `stealth` Stealth Strike), `hulk` (+ `banner` Bruce Banner Lab), `hawkeye`, `black-widow`, and `thor`.
+  - **DC:** `batman` (+ `beyond` Batman Beyond), `superman` (+ `fortress` Fortress of Solitude), `wonder-woman`, `flash`, and `green-lantern`.
+
 ### Fixed
 - Core spacing & cascade fixes across all 54 themes:
   - Scoped `.stack`/`.cluster`/`.grid` child margin reset to `:where(.stack, .cluster, .grid) > :not(.panel-header, .modal-header, .modal-footer, .divider)` so `class="panel stack"` / `class="modal stack"` no longer detach headers/footers or strip `.divider` margins.

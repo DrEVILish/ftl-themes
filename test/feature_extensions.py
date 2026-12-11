@@ -108,7 +108,11 @@ assert "@media (display-mode: standalone)" in layout and "block-size: 100vh;" in
 generic_icons = (ROOT / "dist/icons/generic.svg").read_text()
 for icon_id in ("icon-bluetooth", "icon-bluetooth-off", "icon-bolt", "icon-flame", "icon-steering-wheel", "icon-bulb", "icon-rotate-clockwise", "icon-gauge"):
     assert f'id="{icon_id}"' in generic_icons, f"missing {icon_id} in dist/icons/generic.svg"
-for slug in ("fluent", "minimal", "catppuccin", "xbox", "editorial", "neobrutalism", "adwaita", "gameboy"):
+for slug in (
+    "fluent", "minimal", "catppuccin", "xbox", "editorial", "neobrutalism", "adwaita", "gameboy",
+    "iron-man", "captain-america", "hulk", "hawkeye", "black-widow", "thor",
+    "batman", "superman", "wonder-woman", "flash", "green-lantern",
+):
     assert slug in by_slug, f"missing theme {slug} in dist/themes.json"
 controls_js = (ROOT / "assets/js/controls.js").read_text()
 assert "window.ftlControls" in controls_js and "htmx:after:swap" in controls_js and "htmx:afterSwap" in controls_js
