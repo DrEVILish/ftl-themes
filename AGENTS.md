@@ -9,6 +9,10 @@
 - Do not add JS to calculate layout already available through CSS media,
   container, or viewport features. A small JS bridge is appropriate only when
   app code needs a CSS result or browser-only metadata exposed as data.
+- Never use `padding-block`, `padding-top`, or `padding-bottom` shorthands on
+  `.app-bar` or `.app-status` without preserving `+ env(safe-area-inset-top, 0px)`
+  / `+ env(safe-area-inset-bottom, 0px)` (see `CONTRACT.md` "iOS Standalone /
+  Add-to-Home-Screen PWA Header Guardrail").
 
 ## Versioning and releases
 

@@ -46,6 +46,28 @@ source of truth for segment detection and layout; JS only bridges metadata to ap
 This is progressive enhancement: browsers without viewport-segment support keep the
 normal Mobile/Tablet/Desktop tiers. Apps should not infer posture from the device model.
 
+## iOS Standalone / Add-to-Home-Screen PWA Header Guardrail
+
+When a consuming PWA is added to an iPhone Home Screen with `viewport-fit=cover`
+and `apple-mobile-web-app-status-bar-style="black-translucent"`, the translucent
+status bar / Dynamic Island (~59px tall) overlaps the top of the viewport.
+
+- **Never clobber safe-area insets on `.app-bar` or `.app-status`:** Do not use
+  `padding-block`, `padding-top`, or `padding-bottom` shorthands on `.app-bar`
+  or `.app-status` without preserving `+ env(safe-area-inset-top, 0px)` (on
+  `.app-bar`'s `padding-block-start`) and `+ env(safe-area-inset-bottom, 0px)`
+  (on `.app-status`'s `padding-block-end`). Otherwise a compact ~48px `.app-bar`
+  is swallowed behind the iPhone status bar / Dynamic Island.
+- **Standalone viewport height (`.app.is-locked`):** Use `100vh` inside
+  `@media (display-mode: standalone)` rather than `100dvh` to avoid iOS
+  standalone WebKit clipping / chin gaps under `black-translucent`.
+- **Recommended iOS PWA meta & manifest checklist:**
+  - Web app manifest: `"display": "standalone"` (avoid `"fullscreen"`).
+  - `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">`
+  - `<meta name="apple-mobile-web-app-capable" content="yes">` and `<meta name="mobile-web-app-capable" content="yes">`
+  - `<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">`
+  - Sync `<meta name="theme-color">` to `.app-bar`'s computed background color on load and theme switch.
+
 ## Cursor packs
 
 Core cursor roles use `--cursor-*` properties in `core/cursors.css`, each

@@ -102,6 +102,9 @@ for needle in (
 ):
     assert needle in core_dist, f"missing {needle} in dist/core.css"
 assert ".app.is-locked" in layout and ".controller-deck" in layout
+assert "padding-block-start: calc(0.25rem + env(safe-area-inset-top, 0px));" in layout
+assert "padding-block-end: calc(0.2rem + env(safe-area-inset-bottom, 0px));" in layout
+assert "@media (display-mode: standalone)" in layout and "block-size: 100vh;" in layout
 generic_icons = (ROOT / "dist/icons/generic.svg").read_text()
 for icon_id in ("icon-bluetooth", "icon-bluetooth-off", "icon-bolt", "icon-flame", "icon-steering-wheel", "icon-bulb", "icon-rotate-clockwise", "icon-gauge"):
     assert f'id="{icon_id}"' in generic_icons, f"missing {icon_id} in dist/icons/generic.svg"
