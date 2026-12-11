@@ -6,6 +6,10 @@ changes are called out explicitly here.
 ## Unreleased
 
 ### Added
+- Twenty-two more `superhero` themes completing the full Justice League (12), Top 20 Avengers, and X-Men (catalogue now **87 themes / 60 variants**):
+  - **Avengers (+14):** `spider-man` (+ `symbiote`), `black-panther`, `doctor-strange`, `scarlet-witch`, `vision`, `ant-man`, `wasp`, `captain-marvel`, `winter-soldier`, `falcon`, `war-machine`, `nick-fury`, `shang-chi`, and `she-hulk`.
+  - **Justice League (+7):** `aquaman`, `cyborg`, `martian-manhunter`, `green-arrow`, `hawkgirl`, `shazam`, and `supergirl`.
+  - **X-Men (+1):** `x-men` (+ `wolverine`, `cyclops`, `storm`, `phoenix`, and `magneto` squad variants).
 - Eleven new `superhero` themes (catalogue now **65 themes / 54 variants**):
   - **Marvel:** `iron-man` (+ `stealth` War Machine), `captain-america` (+ `stealth` Stealth Strike), `hulk` (+ `banner` Bruce Banner Lab), `hawkeye`, `black-widow`, and `thor`.
   - **DC:** `batman` (+ `beyond` Batman Beyond), `superman` (+ `fortress` Fortress of Solitude), `wonder-woman`, `flash`, and `green-lantern`.

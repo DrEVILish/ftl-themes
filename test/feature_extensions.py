@@ -112,6 +112,11 @@ for slug in (
     "fluent", "minimal", "catppuccin", "xbox", "editorial", "neobrutalism", "adwaita", "gameboy",
     "iron-man", "captain-america", "hulk", "hawkeye", "black-widow", "thor",
     "batman", "superman", "wonder-woman", "flash", "green-lantern",
+    "spider-man", "black-panther", "doctor-strange", "scarlet-witch", "vision",
+    "ant-man", "wasp", "captain-marvel", "winter-soldier", "falcon",
+    "war-machine", "nick-fury", "shang-chi", "she-hulk",
+    "aquaman", "cyborg", "martian-manhunter", "green-arrow", "hawkgirl", "shazam", "supergirl",
+    "x-men",
 ):
     assert slug in by_slug, f"missing theme {slug} in dist/themes.json"
 controls_js = (ROOT / "assets/js/controls.js").read_text()
