@@ -94,8 +94,17 @@ for needle in (
     ".rating.is-half",
     ".combobox.is-multi",
     ".color-picker",
+    ".stick-zone",
+    ".stick-knob",
+    ".action-btn",
+    ".action-cluster",
+    ".battery.is-segmented",
 ):
     assert needle in core_dist, f"missing {needle} in dist/core.css"
+assert ".app.is-locked" in layout and ".controller-deck" in layout
+generic_icons = (ROOT / "dist/icons/generic.svg").read_text()
+for icon_id in ("icon-bluetooth", "icon-bluetooth-off", "icon-bolt", "icon-flame", "icon-steering-wheel", "icon-bulb", "icon-rotate-clockwise", "icon-gauge"):
+    assert f'id="{icon_id}"' in generic_icons, f"missing {icon_id} in dist/icons/generic.svg"
 for slug in ("fluent", "minimal", "catppuccin", "xbox", "editorial", "neobrutalism", "adwaita", "gameboy"):
     assert slug in by_slug, f"missing theme {slug} in dist/themes.json"
 controls_js = (ROOT / "assets/js/controls.js").read_text()

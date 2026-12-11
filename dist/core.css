@@ -8707,6 +8707,175 @@ kbd.hud-pad[data-button="north"] { --hud-pad-ring: var(--hud-pad-north, var(--wa
     animation: hud-achievement-in 0.35s ease-out;
   }
 
+
+/* --- Touch controller primitives: .stick-zone / .stick & .action-btn --------
+ * App-agnostic virtual thumbstick and circular tactile face/trigger buttons
+ * for touch-controller PWAs (phones, foldables, tablets). Zero JS required in
+ * core; apps drive --stick-x / --stick-y (-1..1) and optional floating
+ * --stick-origin-x / --stick-origin-y inline. */
+.stick-zone {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-inline-size: 0;
+  min-block-size: 0;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.stick {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: var(--stick-size, clamp(7.5rem, 26vmin, 11rem));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--stick-bg, var(--surface-2));
+  border: var(--stick-border-width, 2px) solid var(--stick-border, var(--border));
+  box-shadow: var(--stick-shadow, inset 0 2px 10px rgb(0 0 0 / 0.25));
+  touch-action: none;
+}
+.stick-zone.is-floating > .stick {
+  position: absolute;
+  left: var(--stick-origin-x, 50%);
+  top: var(--stick-origin-y, 50%);
+  translate: -50% -50%;
+  opacity: var(--stick-idle-opacity, 0.55);
+}
+.stick-zone.is-floating:is(:is(.is-active, :where(:has(> input:is([type="radio"], [type="checkbox"]):checked, > td:first-child input[type="checkbox"]:checked))), :has(> .stick.is-active)) > .stick,
+.stick-zone.is-floating > .stick:is(.is-active, :where(:has(> input:is([type="radio"], [type="checkbox"]):checked, > td:first-child input[type="checkbox"]:checked))) {
+  opacity: 1;
+}
+.stick-ring {
+  position: absolute;
+  inset: var(--stick-ring-inset, 18%);
+  border-radius: 50%;
+  border: 1px dashed var(--stick-ring-color, var(--hairline));
+  pointer-events: none;
+}
+.stick.is-axis-y::before,
+.stick.is-axis-x::before {
+  content: "";
+  position: absolute;
+  background: var(--stick-rail-color, var(--hairline));
+  border-radius: 999px;
+  pointer-events: none;
+}
+.stick.is-axis-y::before { inline-size: 2px; block-size: 72%; }
+.stick.is-axis-x::before { block-size: 2px; inline-size: 72%; }
+.stick.has-overdrive {
+  outline: 2px dashed var(--stick-overdrive-ring, var(--warning));
+  outline-offset: 4px;
+}
+.stick.has-overdrive.is-overdrive {
+  outline-style: solid;
+  outline-color: var(--stick-overdrive-active, var(--danger, var(--flare)));
+  border-color: var(--stick-overdrive-active, var(--danger, var(--flare)));
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--stick-overdrive-active, var(--danger, var(--flare))) 28%, transparent);
+}
+.stick-knob {
+  inline-size: var(--stick-knob-size, 40%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--stick-knob-bg, var(--accent));
+  color: var(--stick-knob-fg, var(--on-accent));
+  border: 2px solid var(--stick-knob-border, var(--border));
+  box-shadow: var(--stick-knob-shadow, 0 3px 10px rgb(0 0 0 / 0.35));
+  transform: translate(
+    calc(clamp(-1, var(--stick-x, 0), 1) * var(--stick-travel, 34%)),
+    calc(clamp(-1, var(--stick-y, 0), 1) * var(--stick-travel, 34%))
+  );
+  pointer-events: none;
+}
+.stick:is(.is-active, :where(:has(> input:is([type="radio"], [type="checkbox"]):checked, > td:first-child input[type="checkbox"]:checked))) > .stick-knob {
+  box-shadow: var(--stick-knob-active-shadow, 0 0 0 3px color-mix(in srgb, var(--accent) 40%, transparent), 0 4px 12px rgb(0 0 0 / 0.4));
+}
+
+.action-btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2em;
+  min-inline-size: max(3rem, var(--tap-min, 44px));
+  min-block-size: max(3rem, var(--tap-min, 44px));
+  padding: 0.4em;
+  border-radius: 50%;
+  background: var(--action-btn-bg, var(--surface));
+  color: var(--action-btn-fg, var(--text));
+  border: var(--action-btn-border-width, 2px) solid var(--_ab-tone, var(--action-btn-border, var(--border)));
+  box-shadow: var(--action-btn-shadow, 0 2px 6px rgb(0 0 0 / 0.2));
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.1;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: var(--cursor-pointer, pointer);
+}
+.action-btn.is-sm {
+  min-inline-size: max(2.75rem, var(--tap-min, 44px));
+  min-block-size: max(2.75rem, var(--tap-min, 44px));
+  font-size: 0.78rem;
+}
+.action-btn.is-lg {
+  min-inline-size: max(4rem, var(--tap-min, 44px));
+  min-block-size: max(4rem, var(--tap-min, 44px));
+  font-size: 0.95rem;
+}
+.action-btn.is-accent { --_ab-tone: var(--accent); --_ab-on: var(--on-accent); }
+.action-btn.is-success { --_ab-tone: var(--success); --_ab-on: var(--on-success); }
+.action-btn.is-warning { --_ab-tone: var(--warning); --_ab-on: var(--on-accent); }
+.action-btn.is-danger { --_ab-tone: var(--danger); --_ab-on: var(--on-danger); }
+.action-btn:is([aria-pressed="true"], :is(.is-active, :where(:has(> input:is([type="radio"], [type="checkbox"]):checked, > td:first-child input[type="checkbox"]:checked))), .is-held, :active) {
+  background: var(--_ab-tone, var(--accent));
+  color: var(--_ab-on, var(--on-accent));
+  border-color: var(--_ab-tone, var(--accent));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--_ab-tone, var(--accent)) 35%, transparent);
+  font-weight: 700;
+  transform: scale(0.95);
+}
+.action-btn:focus-visible { outline: 2px solid var(--focus, var(--accent)); outline-offset: 2px; }
+
+.action-cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--action-cluster-gap, var(--space-s));
+}
+.action-cluster.is-arc > .action-btn:first-child,
+.action-cluster.is-arc > .action-btn:last-child {
+  transform: translateY(var(--action-cluster-arc, 0.5rem));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="reduced"], [data-motion="none"]) .stick:not(:is(.is-active, :where(:has(> input:is([type="radio"], [type="checkbox"]):checked, > td:first-child input[type="checkbox"]:checked)))) > .stick-knob {
+    transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  :root:not([data-motion="reduced"], [data-motion="none"]) .stick-zone.is-floating > .stick {
+    transition: opacity 0.15s ease;
+  }
+  :root:not([data-motion="reduced"], [data-motion="none"]) .action-btn {
+    transition: transform 0.08s ease, background-color 0.12s ease, box-shadow 0.12s ease;
+  }
+}
+
+  :root[data-motion="always"]:not([data-motion="reduced"], [data-motion="none"]) .stick:not(:is(.is-active, :where(:has(> input:is([type="radio"], [type="checkbox"]):checked, > td:first-child input[type="checkbox"]:checked)))) > .stick-knob {
+    transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  :root[data-motion="always"]:not([data-motion="reduced"], [data-motion="none"]) .stick-zone.is-floating > .stick {
+    transition: opacity 0.15s ease;
+  }
+  :root[data-motion="always"]:not([data-motion="reduced"], [data-motion="none"]) .action-btn {
+    transition: transform 0.08s ease, background-color 0.12s ease, box-shadow 0.12s ease;
+  }
+
+@media (forced-colors: active) {
+  .stick, .stick-knob, .action-btn { forced-color-adjust: none; border-color: ButtonText; }
+  .stick-knob, .action-btn:is([aria-pressed="true"], :is(.is-active, :where(:has(> input:is([type="radio"], [type="checkbox"]):checked, > td:first-child input[type="checkbox"]:checked))), .is-held) { background: Highlight; color: HighlightText; }
+}
 /* --- v5 instruments and data display (PLAN.md §9 #1–16, §18 Charts) -------
  * Dial, arc and linear gauges, compass and heading strip, map frame and
  * pins, legend, progress ring, sparkline, donut, heatmap, timeline,
@@ -9657,7 +9826,20 @@ kbd.hud-pad[data-button="north"] { --hud-pad-ring: var(--hud-pad-north, var(--wa
   border-radius: 0 1px 1px 0;
   background: var(--battery-border, currentColor);
 }
+.battery.is-warn { --battery-fill: var(--warning); }
 .battery.is-low { --battery-fill: var(--danger); }
+.battery.is-segmented {
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 calc(100% / var(--battery-segments, 5) - var(--battery-gap, 2px)),
+      var(--surface, var(--bg)) calc(100% / var(--battery-segments, 5) - var(--battery-gap, 2px)) calc(100% / var(--battery-segments, 5))
+    ),
+    linear-gradient(var(--battery-fill, currentColor), var(--battery-fill, currentColor));
+  background-origin: content-box, content-box;
+  background-repeat: no-repeat, no-repeat;
+  background-size: 100% 100%, calc(clamp(0, var(--value, 1), 1) * 100%) 100%;
+}
 .battery.is-charging::before {
   content: "";
   position: absolute;
