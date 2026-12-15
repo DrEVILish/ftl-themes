@@ -127,6 +127,28 @@ def resolve_color(tokens, value, depth=0):
     return None
 
 
+def hex_token(tokens, name, fallback):
+    """Resolve --name (or first non-transparent gradient stop) to #rrggbb."""
+    raw = tokens.get("--" + name, "")
+    c = resolve_color(tokens, raw)
+    if c is None and raw:
+        expanded = re.sub(
+            r"var\(\s*(--[a-z0-9-]+)(?:\s*,[^)]+)?\)",
+            lambda m: tokens.get(m.group(1), m.group(0)),
+            raw,
+        )
+        for m in re.finditer(r"#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)", expanded):
+            stop = parse_color(m.group(0))
+            if stop is not None and stop[3] > 0.05:
+                c = stop
+                break
+    elif c is not None and c[3] <= 0.05:
+        c = None
+    if c is None:
+        return fallback
+    return "#%02x%02x%02x" % (int(round(c[0])), int(round(c[1])), int(round(c[2])))
+
+
 def scheme_of(src, slug):
     """("light"|"dark", luminance) the way integrators used to derive it.
 
@@ -216,9 +238,9 @@ def write_manifest():
         # Theme tint (CONTRACT.md "Theme tint"): `Tint: --token #default Label`.
         tm = re.match(r"(--[a-z0-9-]+)\s+(#[0-9a-fA-F]{6})\s*(.*)$", header_field(src, "Tint"))
         tint = {"token": tm.group(1), "default": tm.group(2).lower(), "label": tm.group(3) or "Tint"} if tm else None
+        base_toks = root_tokens(inherited, slug)
         if tint and variants:
             vtoks = variant_tokens(inherited, slug)
-            base_toks = root_tokens(inherited, slug)
             for v in variants:
                 merged = {**base_toks, **vtoks.get(v["id"], {})}
                 c = resolve_color(merged, merged.get(tint["token"], ""))
@@ -226,6 +248,14 @@ def write_manifest():
                     v["tint"] = "#%02x%02x%02x" % (int(round(c[0])), int(round(c[1])), int(round(c[2])))
                 else:
                     v["tint"] = tint["default"]
+        palette = {
+            "bg": hex_token(base_toks, "bg", "#111827"),
+            "surface": hex_token(base_toks, "surface", "#1f2937"),
+            "barBg": hex_token(base_toks, "app-bar-bg", hex_token(base_toks, "surface", "#1f2937")),
+            "accent": hex_token(base_toks, "accent", "#3b82f6"),
+            "accent2": hex_token(base_toks, "accent-2", hex_token(base_toks, "accent", "#38bdf8")),
+            "text": hex_token(base_toks, "text", "#f8fafc"),
+        }
         full_src = inherited
         own_classes = component_classes(full_src)
         overrides = icon_ids(os.path.join(os.path.dirname(path), "icons.svg"))
@@ -255,6 +285,7 @@ def write_manifest():
             "extends": family_chain[-2] if len(family_chain) > 1 else None,
             "category": meta.get("category"),
             "era": meta.get("era"),
+            "palette": palette,
             **({"variants": variants} if variants else {}),
             **({"tint": tint} if tint else {}),
         })

@@ -91,6 +91,10 @@
 <body>
 <div class="qa-shell">
   <aside class="qa-side">
+    <div class="cluster qa-nav-links" style="margin-bottom:0.5rem;">
+      <a class="btn btn-sm btn-ghost" href="gallery.html" data-demo-link>&larr; Gallery</a>
+      <a class="btn btn-sm btn-ghost" href="dashboard.html" data-demo-link>Dashboard</a>
+    </div>
     <div class="tabs qa-mode-tabs" id="mode-tabs">
       <label class="tab" data-mode="single"><input type="radio" name="qa-tabs-1" checked>Single theme</label>
       <label class="tab" data-mode="compare"><input type="radio" name="qa-tabs-1">Compare two</label>
@@ -881,6 +885,80 @@
       });
   }
 
+  var QA_CATEGORIES = [
+    ["os-shell", "OS Shells"],
+    ["design-system", "Design Systems"],
+    ["superhero", "Superheroes (Marvel & DC)"],
+    ["sci-fi", "Sci-Fi"],
+    ["game-ui", "Game UI"],
+    ["media-player", "Media Players"],
+    ["handheld-device", "Handheld Devices"],
+    ["broadcast", "Broadcast"],
+    ["finance-terminal", "Finance Terminals"],
+    ["toy-brand", "Toy Brands"],
+    ["app-shell", "App Shells"]
+  ];
+
+  function populateCategorySelect(sel, list) {
+    sel.textContent = "";
+    var groups = {};
+    list.forEach(function (t) {
+      var cat = t.category || "other";
+      (groups[cat] = groups[cat] || []).push(t);
+    });
+    function appendGroup(label, items) {
+      var og = document.createElement("optgroup");
+      og.label = label;
+      items.forEach(function (t) {
+        var o = document.createElement("option");
+        o.value = t.slug;
+        o.textContent = t.label;
+        og.appendChild(o);
+        (t.variants || []).forEach(function (v) {
+          var vo = document.createElement("option");
+          vo.value = t.slug + ":" + v.id;
+          vo.textContent = t.label + " — " + v.label;
+          og.appendChild(vo);
+        });
+      });
+      sel.appendChild(og);
+    }
+    QA_CATEGORIES.forEach(function (pair) {
+      if (groups[pair[0]] && groups[pair[0]].length) {
+        appendGroup(pair[1], groups[pair[0]]);
+        delete groups[pair[0]];
+      }
+    });
+    Object.keys(groups).forEach(function (cat) { appendGroup(cat, groups[cat]); });
+  }
+
+  function syncThemeColor() {
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (!meta) return;
+    var candidates = [document.querySelector(".app-bar"), document.body, document.documentElement];
+    for (var i = 0; i < candidates.length; i++) {
+      var el = candidates[i];
+      if (!el) continue;
+      var cs = getComputedStyle(el);
+      if (cs.backgroundColor && cs.backgroundColor !== "transparent" && cs.backgroundColor !== "rgba(0, 0, 0, 0)") {
+        meta.content = cs.backgroundColor;
+        return;
+      }
+      if (cs.backgroundImage && cs.backgroundImage !== "none") {
+        var stops = cs.backgroundImage.match(/rgba?\([^)]+\)|#[0-9a-fA-F]{3,8}\b/g) || [];
+        for (var j = 0; j < stops.length; j++) {
+          if (!/^rgba\([^)]*,\s*0(?:\.0+)?\s*\)$/i.test(stops[j])) {
+            meta.content = stops[j];
+            return;
+          }
+        }
+      }
+    }
+    var rootBg = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
+    if (rootBg) meta.content = rootBg;
+  }
+  if (link) link.addEventListener("load", syncThemeColor);
+
   // `value` is "slug" or "slug:variant" (CONTRACT.md "Palette variants").
   function applyTheme(value, userPick) {
     var slug = String(value).split(/[:~]/)[0], variant = String(value).split(/[:~]/)[1];
@@ -888,7 +966,12 @@
     if (variant && /^[a-z0-9-]+$/.test(variant)) document.documentElement.dataset.variant = variant;
     else delete document.documentElement.dataset.variant;
     link.href = "dist/" + slug + ".css";
+    syncThemeColor();
     applyIconTheme(slug);
+    var query = "?theme=" + slug + (variant ? "&variant=" + variant : "");
+    document.querySelectorAll("a[data-demo-link]").forEach(function (a) {
+      a.href = a.getAttribute("href").split("?")[0] + query;
+    });
     if (window.themeTint) window.themeTint(picker, themes.find(function (x) { return x.slug === slug; }), userPick);
     // Compare-mode panes are copies of this page; letting them persist
     // would make whichever pane loaded last the single-mode theme.
@@ -916,18 +999,7 @@
     .then(function (r) { return r.json(); })
     .then(function (list) {
       themes = list;
-      list.forEach(function (t) {
-        var o = document.createElement("option");
-        o.value = t.slug;
-        o.textContent = t.label;
-        picker.appendChild(o);
-        (t.variants || []).forEach(function (v) {
-          var vo = document.createElement("option");
-          vo.value = t.slug + ":" + v.id;
-          vo.textContent = t.label + " — " + v.label;
-          picker.appendChild(vo);
-        });
-      });
+      populateCategorySelect(picker, list);
       var wanted = params.get("theme") && params.get("variant") ? params.get("theme") + ":" + params.get("variant") : params.get("theme");
       var initial = wanted || read("qa-theme") || list[0].slug;
       if (!list.some(function (t) { return t.slug === String(initial).split(/[:~]/)[0]; })) initial = list[0].slug;
@@ -993,18 +1065,7 @@
     var iframeB = document.getElementById("compare-b-iframe");
 
     [selectA, selectB].forEach(function (sel) {
-      list.forEach(function (t) {
-        var o = document.createElement("option");
-        o.value = t.slug;
-        o.textContent = t.label;
-        sel.appendChild(o);
-        (t.variants || []).forEach(function (v) {
-          var vo = document.createElement("option");
-          vo.value = t.slug + ":" + v.id;
-          vo.textContent = t.label + " — " + v.label;
-          sel.appendChild(vo);
-        });
-      });
+      populateCategorySelect(sel, list);
     });
 
     // Default B to a genuinely different theme (next in the catalog) so

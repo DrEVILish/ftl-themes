@@ -34,6 +34,61 @@
   }
   window.applyIconTheme = applyIcons;
 
+  var CATEGORY_ORDER = [
+    ["os-shell", "OS Shells"],
+    ["design-system", "Design Systems"],
+    ["superhero", "Superheroes (Marvel & DC)"],
+    ["sci-fi", "Sci-Fi"],
+    ["game-ui", "Game UI"],
+    ["media-player", "Media Players"],
+    ["handheld-device", "Handheld Devices"],
+    ["broadcast", "Broadcast"],
+    ["finance-terminal", "Finance Terminals"],
+    ["toy-brand", "Toy Brands"],
+    ["app-shell", "App Shells"],
+    ["other", "Other Themes"]
+  ];
+
+  // Restore display prefs stored by prefs.js or the demo quick popover so
+  // text size, contrast, and motion choices carry across every demo page.
+  var PREF_NAMES = /^(text-size|density|contrast|motion|transparency|pointer|underline-links)$/;
+  var storedPrefs = {};
+  function loadStoredPrefs() {
+    try { storedPrefs = JSON.parse(localStorage.getItem("display-prefs")) || {}; } catch (e) { storedPrefs = {}; }
+    var html = document.documentElement;
+    for (var k in storedPrefs) {
+      if (PREF_NAMES.test(k) && storedPrefs[k]) html.setAttribute("data-" + k, storedPrefs[k]);
+    }
+  }
+  loadStoredPrefs();
+
+  function setStoredPref(name, val) {
+    loadStoredPrefs();
+    var html = document.documentElement;
+    if (val) {
+      storedPrefs[name] = val;
+      html.setAttribute("data-" + name, val);
+    } else {
+      delete storedPrefs[name];
+      html.removeAttribute("data-" + name);
+    }
+    try { localStorage.setItem("display-prefs", JSON.stringify(storedPrefs)); } catch (e) {}
+    syncAppearanceUI();
+  }
+
+  // Extract first non-transparent color stop from a computed background-image
+  // gradient so gradient-backed .app-bar themes still tint iOS theme-color.
+  function firstGradientColor(bgImage) {
+    if (!bgImage || bgImage === "none") return "";
+    var matches = bgImage.match(/rgba?\([^)]+\)|#[0-9a-fA-F]{3,8}\b/g);
+    if (!matches) return "";
+    for (var i = 0; i < matches.length; i++) {
+      var c = matches[i];
+      if (!/^rgba\([^)]*,\s*0(?:\.0+)?\s*\)$/i.test(c)) return c;
+    }
+    return "";
+  }
+
   // Keep iOS Safari / Liquid Glass status bar & floating chrome tinted to
   // the active theme's .app-bar (or page background) on load and switch.
   function syncThemeColor() {
@@ -51,15 +106,22 @@
     for (var i = 0; i < candidates.length; i++) {
       var el = candidates[i];
       if (!el) continue;
-      var bg = getComputedStyle(el).backgroundColor;
+      var cs = getComputedStyle(el);
+      var bg = cs.backgroundColor;
       if (bg && bg !== "transparent" && bg !== "rgba(0, 0, 0, 0)") {
         meta.content = bg;
+        return;
+      }
+      var stop = firstGradientColor(cs.backgroundImage);
+      if (stop) {
+        meta.content = stop;
         return;
       }
     }
     var rootBg = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
     if (rootBg) meta.content = rootBg;
   }
+  document.addEventListener("DOMContentLoaded", syncThemeColor);
   window.addEventListener("load", syncThemeColor);
 
   // The tab icon and home-screen icon follow the theme
@@ -128,7 +190,104 @@
     // Theme tint (CONTRACT.md "Theme tint"): a user-picked sub-theme
     // replaces any custom colour; a load from storage/URL keeps it.
     if (window.themeTint) window.themeTint(picker, entries[slug], persist && before !== slug + ":" + (variant || ""));
+    syncAppearanceUI();
     return ready;
+  }
+
+  var popEl = null;
+  function syncAppearanceUI() {
+    if (!popEl) return;
+    var slug = document.documentElement.dataset.theme || "";
+    var entry = entries[slug];
+    var titleEl = popEl.querySelector("[data-demo-theme-name]");
+    if (titleEl) {
+      var v = document.documentElement.dataset.variant;
+      var vObj = v && entry && entry.variants && entry.variants.filter(function (x) { return x.id === v; })[0];
+      titleEl.textContent = (entry ? entry.label : slug) + (vObj ? " — " + vObj.label : "");
+    }
+    var html = document.documentElement;
+    popEl.querySelectorAll("[data-pref-name]").forEach(function (btn) {
+      var cur = html.getAttribute("data-" + btn.dataset.prefName) || "";
+      btn.setAttribute("aria-pressed", cur === btn.dataset.prefVal ? "true" : "false");
+    });
+  }
+
+  function stepTheme(delta) {
+    if (!known || !known.length) return;
+    var cur = document.documentElement.dataset.theme;
+    var idx = known.indexOf(cur);
+    if (idx < 0) idx = 0;
+    var next = known[(idx + delta + known.length) % known.length];
+    switchTheme(next);
+  }
+
+  function initQuickAppearance() {
+    if (!picker || !picker.closest || !picker.closest(".demo-topbar")) return;
+    if (document.getElementById("theme-grid") || document.getElementById("mode-tabs")) return;
+    if (document.getElementById("demo-appearance-pop")) return;
+
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "btn btn-sm btn-ghost btn-icon demo-appearance-btn";
+    btn.setAttribute("popovertarget", "demo-appearance-pop");
+    btn.setAttribute("aria-label", "Appearance & quick switch");
+    btn.title = "Appearance & quick theme switch (Alt+[ / Alt+])";
+    btn.textContent = "Aa";
+    picker.insertAdjacentElement("afterend", btn);
+
+    popEl = document.createElement("div");
+    popEl.className = "popover demo-appearance-pop stack stack-sm";
+    popEl.setAttribute("popover", "");
+    popEl.id = "demo-appearance-pop";
+    popEl.setAttribute("aria-label", "Quick appearance and theme controls");
+    popEl.innerHTML =
+      '<div class="demo-pref-row"><span>Theme: <strong data-demo-theme-name></strong></span>' +
+      '<div class="btn-group">' +
+      '<button type="button" class="btn btn-sm btn-secondary" data-demo-step="-1" aria-label="Previous theme">&larr; Prev</button>' +
+      '<button type="button" class="btn btn-sm btn-secondary" data-demo-random aria-label="Random theme">Random</button>' +
+      '<button type="button" class="btn btn-sm btn-secondary" data-demo-step="1" aria-label="Next theme">Next &rarr;</button>' +
+      '</div></div>' +
+      '<div class="demo-pref-row"><span>Text size</span><div class="btn-group">' +
+      '<button type="button" class="btn btn-sm" data-pref-name="text-size" data-pref-val="s">S</button>' +
+      '<button type="button" class="btn btn-sm" data-pref-name="text-size" data-pref-val="">M</button>' +
+      '<button type="button" class="btn btn-sm" data-pref-name="text-size" data-pref-val="l">L</button>' +
+      '<button type="button" class="btn btn-sm" data-pref-name="text-size" data-pref-val="xl">XL</button>' +
+      '</div></div>' +
+      '<div class="demo-pref-row"><span>Contrast &amp; motion</span><div class="cluster">' +
+      '<div class="btn-group">' +
+      '<button type="button" class="btn btn-sm" data-pref-name="contrast" data-pref-val="">Standard</button>' +
+      '<button type="button" class="btn btn-sm" data-pref-name="contrast" data-pref-val="high">High</button>' +
+      '</div>' +
+      '<div class="btn-group">' +
+      '<button type="button" class="btn btn-sm" data-pref-name="motion" data-pref-val="full">Motion</button>' +
+      '<button type="button" class="btn btn-sm" data-pref-name="motion" data-pref-val="reduced">Reduced</button>' +
+      '</div></div></div>' +
+      '<div class="cluster">' +
+      '<a class="btn btn-sm btn-ghost" href="gallery.html" data-demo-link>Theme gallery</a>' +
+      '<a class="btn btn-sm btn-ghost" href="components.html" data-demo-link>Component QA</a>' +
+      '</div>';
+    document.body.appendChild(popEl);
+
+    popEl.addEventListener("click", function (e) {
+      var stepBtn = e.target.closest("[data-demo-step]");
+      if (stepBtn) { stepTheme(Number(stepBtn.dataset.demoStep)); return; }
+      if (e.target.closest("[data-demo-random]") && known && known.length > 1) {
+        var cur = document.documentElement.dataset.theme;
+        var pool = known.filter(function (s) { return s !== cur; });
+        switchTheme(pool[Math.floor(Math.random() * pool.length)]);
+        return;
+      }
+      var prefBtn = e.target.closest("[data-pref-name]");
+      if (prefBtn) setStoredPref(prefBtn.dataset.prefName, prefBtn.dataset.prefVal);
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (!e.altKey || e.ctrlKey || e.metaKey) return;
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || "")) return;
+      if (e.key === "[") { e.preventDefault(); stepTheme(-1); }
+      else if (e.key === "]") { e.preventDefault(); stepTheme(1); }
+    });
+    syncAppearanceUI();
   }
 
   // A user's switch cross-fades through a view transition (PLAN.md §11);
@@ -164,19 +323,44 @@
     var initial = [wanted, stored, document.documentElement.dataset.theme, known[0]].filter(function (v) { return v && valid(String(v).split(/[:~]/)[0]); })[0];
     if (picker) {
       picker.textContent = "";
+      var groups = {};
       list.forEach(function (t) {
-        var o = document.createElement("option");
-        o.value = t.slug;
-        o.textContent = t.label;
-        picker.appendChild(o);
-        (t.variants || []).forEach(function (v) {
-          var vo = document.createElement("option");
-          vo.value = t.slug + ":" + v.id;
-          vo.textContent = t.label + " — " + v.label;
-          picker.appendChild(vo);
+        var cat = t.category || "other";
+        (groups[cat] = groups[cat] || []).push(t);
+      });
+      CATEGORY_ORDER.forEach(function (pair) {
+        var items = groups[pair[0]];
+        if (!items || !items.length) return;
+        delete groups[pair[0]];
+        var og = document.createElement("optgroup");
+        og.label = pair[1];
+        items.forEach(function (t) {
+          var o = document.createElement("option");
+          o.value = t.slug;
+          o.textContent = t.label;
+          og.appendChild(o);
+          (t.variants || []).forEach(function (v) {
+            var vo = document.createElement("option");
+            vo.value = t.slug + ":" + v.id;
+            vo.textContent = t.label + " — " + v.label;
+            og.appendChild(vo);
+          });
         });
+        picker.appendChild(og);
+      });
+      Object.keys(groups).forEach(function (cat) {
+        var og = document.createElement("optgroup");
+        og.label = cat;
+        groups[cat].forEach(function (t) {
+          var o = document.createElement("option");
+          o.value = t.slug;
+          o.textContent = t.label;
+          og.appendChild(o);
+        });
+        picker.appendChild(og);
       });
       picker.addEventListener("change", function () { switchTheme(picker.value); });
+      initQuickAppearance();
     }
     apply(initial, false);
   }).catch(function () {

@@ -892,7 +892,7 @@ html[data-theme="liquid-glass"] {
 }
 /* Desktop: the window stands 1.5rem off the screen edge so the Tahoe
    waves frame it, as the wallpaper frames a Mac window. */
-@media (min-width: 901px) {
+@media (min-width: 901px) and (pointer: fine), (min-width: 1025px) {
   html[data-theme="liquid-glass"] { --app-padding: 1.5rem; }
 }
 @media (min-width: 1441px) {
@@ -970,7 +970,7 @@ html[data-theme="liquid-glass"] .desktop > .app-bar::before { content: none; }
    address field, share group). The bar keeps only a soft scroll-edge fog
    of the pane colour, so content scrolling under it never collides with
    the bare title. */
-@media (min-width: 901px) {
+@media (min-width: 901px) and (pointer: fine), (min-width: 1025px) {
   html[data-theme="liquid-glass"] { --app-bar-bg: var(--lg-edge-fog); --app-bar-radius: 20px; }
   html[data-theme="liquid-glass"] .app-bar {
     box-shadow: none;
@@ -999,7 +999,7 @@ html[data-theme="liquid-glass"] :is(.app-bar, .app-status, .toolbar, .tabs, .tra
  * brand and actions on the toolbar's first line and the nav on a second,
  * sideways-scrolling line, so the wrapped capsule becomes a 26px rounded
  * rectangle. */
-@media (max-width: 900px) {
+@media (max-width: 900px), (max-width: 1024px) and (pointer: coarse) {
   html[data-theme="liquid-glass"] .app-bar::before { content: none; }
   html[data-theme="liquid-glass"] { --app-padding: 0.5rem; --app-gap: 0.5rem; --app-bar-radius: 26px; }
   html[data-theme="liquid-glass"] .app-main {
@@ -1078,28 +1078,23 @@ html[data-theme="liquid-glass"] :is(.app-bar, .app-status, .toolbar, .tabs, .tra
 }
 /* Touch tiers: the floating tab bar never outgrows its capsule; long tray
    text ellipsizes. */
-@media (max-width: 900px) {
+@media (max-width: 900px), (max-width: 1024px) and (pointer: coarse) {
   html[data-theme="liquid-glass"] .app-status .taskbar-tray { flex: 0 1 auto; min-width: 0; overflow: hidden; }
   html[data-theme="liquid-glass"] .app-status .taskbar-tray > * { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
-/* Phone: the iOS 26 top bar is one row of glass circles. The brand and the
-   actions share line 1 (the theme picker narrows, search collapses to a
-   circle), the page nav takes line 2, so the bar is two rows, not four. */
+/* Phone: the iOS 26 top bar is one row of glass capsules. The brand and the
+   actions share line 1 (the theme picker narrows into a readable pill, search
+   collapses to a circle), the page nav takes line 2, so the bar stays compact. */
 @media (max-width: 480px) {
   html[data-theme="liquid-glass"] .app-bar > nav:not(.nav) { order: 10; flex: 1 0 100%; }
   html[data-theme="liquid-glass"] .app-bar > .push { flex: 0 1 auto; flex-wrap: nowrap; min-width: 0; gap: 0.25rem; }
-  /* The theme picker collapses to a glass circle with its chevron, as
-     iOS 26 pull-down buttons do, so the title keeps its room. */
   html[data-theme="liquid-glass"] .app-bar .push > .select {
-    width: var(--tap-min);
-    min-width: 0;
-    padding: 0;
-    border-radius: 50%;
-    --input-fg: transparent;
-    background-position: calc(50% - 3px) calc(50% - 2px), calc(50% + 3px) calc(50% - 2px);
+    max-inline-size: min(9rem, 42vw);
+    min-inline-size: 5.5rem;
+    padding-inline: 0.65rem 1.65rem;
+    border-radius: 999px;
   }
   html[data-theme="liquid-glass"] .app-bar .push > .select > option { color: var(--text); }
-  /* With the picker a circle, the title fits whole beside the actions. */
   html[data-theme="liquid-glass"] .app-bar { padding-left: max(1rem, env(safe-area-inset-left, 0px)); padding-right: max(0.75rem, env(safe-area-inset-right, 0px)); }
   html[data-theme="liquid-glass"] .app-bar .nav-brand { font-size: 1rem; }
   /* The page nav stays one capsule: four menus fit at 15px with tighter items. */
@@ -1115,6 +1110,9 @@ html[data-theme="liquid-glass"] :is(.app-bar, .app-status, .toolbar, .tabs, .tra
   }
   html[data-theme="liquid-glass"] .app-bar .push > .btn:has(> kbd) > .icon { width: 1.1rem; height: 1.1rem; }
   html[data-theme="liquid-glass"] .app-bar .push > .btn > kbd { display: none; }
+}
+@media (max-width: 400px) {
+  html[data-theme="liquid-glass"] .app-bar .menubar { flex-wrap: wrap; justify-content: center; }
 }
 
 /* XL gutters: drops of clear glass resting on the wallpaper, each a soft

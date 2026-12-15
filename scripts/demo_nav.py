@@ -53,7 +53,7 @@ SECTIONS = [
         ("components-surfaces", "Surfaces"), ("components-experience", "Display settings"),
         ("components-social", "Collaboration"), ("components-prose", "Prose & code"),
         ("components-sections", "Page sections"), ("components-shop", "Shop"),
-        ("nesting", "Nesting"),
+        ("nesting", "Nesting"), ("theme-feedback", "Theme feedback"),
     ]),
 ]
 

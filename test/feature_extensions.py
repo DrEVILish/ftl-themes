@@ -133,6 +133,30 @@ for slug in (
     "x-men",
 ):
     assert slug in by_slug, f"missing theme {slug} in dist/themes.json"
+    theme_src = (ROOT / "themes" / slug / "theme.css").read_text()
+    assert "--desktop-bg:" in theme_src and "--chart-series-1:" in theme_src, f"missing enriched tokens in {slug}"
+for row in catalogue:
+    pal = row.get("palette")
+    assert isinstance(pal, dict), f"missing palette in themes.json for {row['slug']}"
+    for pk in ("bg", "surface", "barBg", "accent", "accent2", "text"):
+        val = pal.get(pk, "")
+        assert len(val) == 7 and val.startswith("#"), f"invalid palette.{pk}={val!r} for {row['slug']}"
+gallery_html = (ROOT / "gallery.html").read_text()
+for needle in ('value="superhero"', 'id="theme-search"', 'id="theme-cat-select"', ".theme-thumb-live"):
+    assert needle in gallery_html, f"missing {needle} in gallery.html"
+assert "46 themes" not in gallery_html
+for page_name in ("marketing.html", "audio-components.html", "navigation-patterns.html", "proseries.html"):
+    assert 'id="theme-picker"' in (ROOT / page_name).read_text(), f"missing theme-picker in {page_name}"
+import re
+steampunk_src = (ROOT / "themes/steampunk/theme.css").read_text()
+sp_bar = re.search(r'html\[data-theme="steampunk"\] \.app-bar\s*\{([^}]+)\}', steampunk_src)
+assert sp_bar and "overflow-x: clip;" in sp_bar.group(1) and "overflow: hidden;" not in sp_bar.group(1)
+assert "calc(-0.35rem - 48px)" not in (ROOT / "themes/ios-flat/theme.css").read_text()
+skyrim_src = (ROOT / "themes/skyrim/theme.css").read_text()
+sky_desk = re.search(r'html\[data-theme="skyrim"\] \.desktop > \.app-bar\s*\{([^}]+)\}', skyrim_src)
+assert sky_desk and "clip-path:" not in sky_desk.group(1)
+loader_js = (ROOT / "assets/js/theme-loader.js").read_text()
+assert "optgroup" in loader_js and "demo-appearance-pop" in loader_js
 controls_js = (ROOT / "assets/js/controls.js").read_text()
 assert "window.ftlControls" in controls_js and "htmx:after:swap" in controls_js and "htmx:afterSwap" in controls_js
 print("feature extension checks passed (Windows and iOS theme families)")
