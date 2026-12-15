@@ -21,7 +21,7 @@ the newest `chromium_headless_shell-*` or `chromium-*` in
 | Script | What it checks |
 |---|---|
 | `scripts/theme-ready.sh <slug>` | Every gate below for one theme, with a PASS/FAIL/WARN summary |
-| `scripts/check.sh` (`check.py`) | Contract lint; optional `--budgets` size report |
+| `scripts/check.sh` (`check.py`) | Contract lint (`--no-build` skips rebuild), script `--test` suites, Python unit checks, and Node JS bridge checks |
 | `scripts/test_cssparse.py` | CSS parser, manifest color, and bundle selector edge cases |
 | `test/feature_edge_cases.py`, `test/feature_bridges.mjs` | Theme inheritance failures and JS bridge edge cases (dependency-free) |
 | `test/theme_pack_validation.py` | Scoped local pack CSS, asset requests, and manifest types |
@@ -41,9 +41,9 @@ scripts/theme-ready.sh westworld                    # chromium
 scripts/theme-ready.sh westworld --engine webkit    # add engines (repeatable)
 ```
 
-Runs, in order: `build.sh`; `check.py --theme <slug>`;
+Runs, in order: `build.sh`; `check.py --theme <slug> --no-build`;
 `core_regressions.mjs <slug>`; `v5_audit.mjs` on the theme and its
-variants (dashboard, components, nesting; all five devices; `--strict`);
+variants (dashboard, components, nesting; all 14 target devices; `--strict`);
 `a11y_audit.mjs` on the theme and a reference theme with `--blame <slug>`
 (fails only on serious/critical rules the theme causes, not ones every theme
 shares); and `render_cost.mjs`. Render cost is a WARN gate. Budgets are
@@ -82,10 +82,12 @@ one), and delete them when the engine is fixed.
 # Visual regression testing
 
 `scripts/screenshot_themes.py` screenshots every theme in `dist/themes.json`
-against every `example*.html` QA page at a fixed 1280x900 viewport, and
-either accepts those screenshots as the new baseline or diffs them against
-the committed one. `v5_audit.mjs` separately checks five device sizes;
-`a11y_audit.mjs` checks Mobile and Desktop.
+against the 7 baseline example pages (`components.html`, `dashboard.html`,
+`marketing.html`, `ticketsystem.html`, `powerstation.html`, `soundmixer.html`,
+`livechat.html`) at a fixed 1280x900 viewport, and either accepts those
+screenshots as the new baseline or diffs them against the committed one.
+`v5_audit.mjs` separately checks all 14 device viewports; `a11y_audit.mjs`
+checks Mobile and Desktop.
 
 ## Usage
 

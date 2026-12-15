@@ -143,10 +143,10 @@ something a user will notice.
 
 - **Use the theme's icons** ("Icon system"). Point
   `<svg class="icon"><use href="…#icon-name">` at
-  `dist/icons/<slug>.svg`. Every theme redraws the 178-icon core set in
-  its own style, and the generic sprite holds 1,000+ ids. Markup that
-  points at `assets/icons/icons.svg` still works and shows the generic
-  shapes.
+  `dist/icons/<slug>.svg`. Forty-five themes redraw the 178-icon core set
+  in their own style, while all 87 ship a merged sprite backed by the
+  1,000+ generic icon set. Markup that points at `assets/icons/icons.svg`
+  still works and shows the generic shapes.
 - **Use per-theme favicons and app icons** from `dist/favicons/`
   ("Favicons and share cards"): an SVG favicon, a maskable icon, and
   180/192/512 PNGs for the Apple touch icon and the PWA manifest.
@@ -200,13 +200,14 @@ snippets, and you can render the same attributes server-side instead.
 | `assets/js/theme-loader.js` | The demo picker: `?theme=`, swaps the bundle, icon sprite and favicon |
 | `assets/js/tint.js` | Theme tint colour control, saved per theme |
 | `assets/js/prefs.js` | `.prefs` display-settings panel, applied before first paint |
-| `assets/js/schedule.js` | Time and date theme scheduling |
-| `assets/js/window.js` | Draggable, maximisable `.modal[data-drag]` windows (touch and keyboard) |
+| `assets/js/schedule.js` | Time and date theme scheduling (updates attributes and `#theme-link`; `MM-DD` date ranges are inclusive) |
+| `assets/js/window.js` | Window drag, 8-way resize, focus stacking, touch 1-tap desktop icons, `.split-handle` resizing, and touch menubar toggles |
 | `assets/js/controls.js` | Keeps `.knob`, `.fader`, `.slider.is-bipolar`, `.param`, and waveform controls synced; exposes `window.ftlControls.init(root)` and auto-hooks `htmx:after:swap` / `htmx:afterSwap` |
 | `assets/js/console.js` | Live-console PEQ/dynamics curve drawing, tap tempo, and patchbay undo/redo |
 | `assets/js/foldable.js` | Reflects CSS `--folding-mode` (`book`, `tabletop`, `trifold`, `trifold-vertical`) and `navigator.devicePosture` onto `<html>` |
 | `assets/js/boot.js` | Holds `[data-boot-screen]` until `window.ftlAppReady()` |
 | `assets/js/carousel.js` | Carousel arrows and dots without the page jump |
+| `assets/js/eggs.js` | Opt-in visual Easter eggs via `<html data-easter-eggs>` (Konami alert, letter textarea, idle matrix) |
 
 ## Components and examples
 
@@ -234,17 +235,12 @@ theme.
   - [`nesting.html`](nesting.html), for menus, tables and surfaces inside
     each other.
 - **Demo apps:**
-  - [`dashboard.html`](dashboard.html)
-  - [`marketing.html`](marketing.html)
-  - [`ticketsystem.html`](ticketsystem.html)
-  - [`powerstation.html`](powerstation.html)
-  - [`soundmixer.html`](soundmixer.html)
-  - [`proseries.html`](proseries.html), a live sound console (channel strips, PEQ, gate and compressor, effects rack, 31-band GEQ, patching, meters) for the `proseries` theme
-  - [`audio-blocks.html`](audio-blocks.html), AudioCN's mixer, mic setup, system audio, quick controls, soundboard and music player blocks
-  - [`signage.html`](signage.html), event displays: a stage timer, a run sheet and an audience wall
-  - [`media-decks.html`](media-decks.html), transport devices and animation states from reel-to-reel to MiniDisc
-  - [`audio-components.html`](audio-components.html), with the [AudioCN component map and usage guide](docs/components/audio.md)
-  - [`livechat.html`](livechat.html)
+  - [`desktop.html`](desktop.html), a windowed OS shell with draggable/resizable windows, VFS Explorer, Notepad, Terminal, and CD player
+  - [`dashboard.html`](dashboard.html), [`marketing.html`](marketing.html), [`ticketsystem.html`](ticketsystem.html), [`livechat.html`](livechat.html)
+  - [`powerstation.html`](powerstation.html), [`soundmixer.html`](soundmixer.html), [`proseries.html`](proseries.html) (live console), [`metering.html`](metering.html), [`media-decks.html`](media-decks.html)
+  - [`audio-blocks.html`](audio-blocks.html), [`audio-components.html`](audio-components.html) ([AudioCN map and usage guide](docs/components/audio.md))
+  - [`mission-control.html`](mission-control.html), [`smart-home.html`](smart-home.html), [`trading.html`](trading.html), [`inventory.html`](inventory.html), [`fleet.html`](fleet.html), [`signage.html`](signage.html)
+  - **Vehicle cockpits:** [`cockpit-car.html`](cockpit-car.html), [`cockpit-plane.html`](cockpit-plane.html), [`cockpit-jet.html`](cockpit-jet.html), [`cockpit-boat.html`](cockpit-boat.html), [`cockpit-submarine.html`](cockpit-submarine.html), [`cockpit-spaceship.html`](cockpit-spaceship.html)
 - **Templates to copy:**
   - [`auth.html`](auth.html)
   - [`settings.html`](settings.html)
@@ -256,9 +252,10 @@ theme.
 - **[`gallery.html`](gallery.html)**: start here. A full desktop in
   Windows XP Luna (or any theme via `?theme=`), built only from ftl-themes
   markup: boot/logon screens, desktop icons, a Start menu, and eleven
-  windows (including a Theme Browser that applies any of the 54 themes to
+  windows (including a Theme Browser that applies any of the 87 themes to
   the whole desktop). Aqua turns it into a Dock; iOS turns it into a home
   screen.
+- **[`theme-feedback.html`](theme-feedback.html)**: box-selection issue reporter exporting structured JSON.
 - **[`share-card.html`](share-card.html)**: the Open Graph card template.
 
 ## Components
@@ -300,7 +297,8 @@ Read [`docs/authoring-a-theme.md`](docs/authoring-a-theme.md), then follow
 
 - **Start:** `scripts/new-theme.sh <slug>`.
 - **Before review:** `scripts/theme-ready.sh <slug>` runs the build, lint,
-  rendered regressions, the v5 audit, axe and the budgets.
+  rendered regressions, the v5 audit, axe, and render-cost checks (run
+  `python3 scripts/check.py --budgets` separately for size diagnostics).
 - **Write a README:** every theme has a `README.md` beside its CSS saying
   what it is trying to achieve and how to extend it without drifting. Its
   "Icons" section holds the theme's icon style rules.
@@ -336,7 +334,7 @@ docs/                       authoring, contributing, component docs, templates, 
 references/<slug>/          reference images + RESEARCH.md per theme
 test/visual-baseline/       per-theme screenshots shown by gallery.html
 scripts/build.sh            regenerates dist/ (bundles, icons, favicons, emails)
-scripts/check.sh            contract lint (runs check.py: tokens, contrast, focus, dist sync)
+scripts/check.sh            contract lint, build-script self-tests, and JS bridge checks
 scripts/theme-ready.sh      all quality gates for one theme
 scripts/core_regressions.mjs, v5_audit.mjs, a11y_audit.mjs   rendered checks (Playwright)
 scripts/screenshot_themes.py  regenerates gallery screenshots

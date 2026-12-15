@@ -732,7 +732,16 @@ Pick another theme and the same markup becomes another operating system's shell.
     else if (op === "whoami") log("ada.lovelace");
     else if (op === "echo") log(parts.slice(1).join(" "));
     else if (op === "theme") {
-      if (parts[1]) { var pk = document.getElementById("theme-picker"); if (pk) { pk.value = parts[1]; pk.dispatchEvent(new Event("change")); } }
+      if (parts[1]) {
+        var pk = document.getElementById("theme-picker");
+        var wanted = parts[1];
+        if (pk && Array.from(pk.options).some(function (o) { return o.value === wanted; })) {
+          pk.value = wanted;
+          pk.dispatchEvent(new Event("change"));
+        } else {
+          log("theme: unknown theme '" + wanted + "'", "is-muted");
+        }
+      }
       else log("Active theme: " + (document.documentElement.dataset.theme || "none"));
     } else log("sh: " + op + ": command not found");
     termOut.scrollTop = termOut.scrollHeight;
@@ -768,9 +777,9 @@ Pick another theme and the same markup becomes another operating system's shell.
     if (e.target.closest(".desktop-window")) return;
     e.preventDefault();
     if (deskMenu?.showPopover) {
+      deskMenu.style.inset = "auto";
       deskMenu.style.left = Math.min(e.clientX, window.innerWidth - 180) + "px";
       deskMenu.style.top = Math.min(e.clientY, window.innerHeight - 160) + "px";
-      deskMenu.style.inset = "auto";
       deskMenu.style.position = "fixed";
       deskMenu.showPopover();
     }

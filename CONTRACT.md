@@ -649,11 +649,13 @@ variant or seasonal palette by time of day or date, from rules declared on
 ]'>
 ```
 
-`HH:MM` ranges are times of day and `MM-DD` ranges are dates; both may wrap
-midnight or the new year. The first matching rule of each kind wins, and
-it is re-checked every minute. A choice the user made always wins: mark it
-with `data-user-theme` / `data-user-variant` on `<html>`. Switching
-`theme` needs that theme's bundle loaded (or `dist/tokens.css`).
+`HH:MM` ranges are half-open times of day (`from <= now < to`), and
+`MM-DD` ranges are inclusive calendar dates (`from <= today <= to`); both
+may wrap midnight or the new year. The first matching rule of each kind wins,
+and it is re-checked every minute. A choice the user made always wins: mark
+it with `data-user-theme` / `data-user-variant` on `<html>`. Switching
+`theme` updates `data-theme` on `<html>` and rewrites `<link id="theme-link">`
+when present (apps using `dist/tokens.css` only can omit `#theme-link`).
 
 ### Themed HTML emails (v5)
 
@@ -1392,9 +1394,9 @@ markup patterns re-themes for free.
 
 ### Window pattern (v3.14.0): min/max, maximize, minimize, focus, resize
 
-Everything below is CSS the library owns, except dragging (the one
-behavior CSS cannot do — a ~10-line `assets/js/window.js` reference
-snippet, non-contract like `theme-loader.js`). The trio mirrors
+Everything below is CSS the library owns, except pointer dragging, 8-way
+resizing, and stacking coordination (`assets/js/window.js` reference script,
+non-contract like `theme-loader.js`). The trio mirrors
 `.btn-close` exactly (same box, hover/focus, glyph-token-or-icon
 pairing: `--btn-min-glyph` / `--btn-max-glyph`), so a themed
 close skins all three coherently; each doubles as a `<button>` or as a
@@ -2240,51 +2242,92 @@ for what, if anything, it cites.
 
 | Slug | Name | Signature detail | Src |
 |---|---|---|:-:|
+| `adwaita` | Adwaita | Boxed-list card radii (`12px`) and subtle neutral header bar framing. | |
 | `alienware` | Alienware | Angular `clip-path`-cut corners, one AlienFX cyan light strip down the rail. | |
+| `ant-man` | Ant-Man | Carbon Pym-suit plates with scarlet header rule and Quantum cyan status telemetry. | |
 | `aperture` | Aperture (Portal) | Sterile off-white test-chamber panels with portal blue and orange as the only saturated colours. | |
 | `aqua` | Aqua | A 3px repeating pinstripe texture on every panel, under the candy-gloss buttons. | |
+| `aquaman` | Aquaman | Abyssal ocean-teal chrome with royal trident gold accents and bioluminescent sea-emerald links. | |
 | `barbie` | Barbie | 999px-radius glossy pills everywhere; mint success state uses dark, not white, text. | |
+| `batman` | Batman | Signal-yellow ruled `.app-bar` and `.app-status` telemetry strip. | |
+| `black-panther` | Black Panther | Vibranium kinetic-purple `.app-bar` rule, obsidian carbon panels, and silver-violet telemetry. | |
+| `black-widow` | Black Widow | Razor-sharp `2px` corners and 2px crimson rule under the obsidian `.app-bar`. | |
 | `bloomberg` | Bloomberg Terminal | The *whole UI*, not just numerals, set in monospace, at `--density: 0.7`. | |
 | `blue-future` | Blue Future | Cyan neon on deep-space navy under a faint 2rem grid, with 14px L-brackets on panels and modals — the HUD look CuTePi shipped as its default. | |
+| `captain-america` | Captain America | 3px crimson rule under the navy `.app-bar` (`--app-bar-rule-width: 3px`) and crimson active row marker. | |
+| `captain-marvel` | Captain Marvel | Cosmic navy & crimson `.app-bar` split by a photonic star-gold rule. | |
 | `cassette-futurism` | Cassette Futurism | Beige moulded-plastic housing with dark recessed seven-segment/VFD windows, sculpted colour-coded keycaps, and a chrome bat-handle toggle for `.switch`. | |
+| `catppuccin` | Catppuccin | Soft `8px` corners and pastel Mauve focus rings across Mocha, Latte, Frappé, and Macchiato. | |
 | `cue-lab` | Cue Lab | A flat, glow-free show-control console: hairline grids and a single amber accent. | |
 | `cyber-goth` | Cyber-Goth | Toxic neon green and hot purple sharing the accent role on black vinyl gloss. | |
 | `cyberpunk-2077` | Cyberpunk 2077 | Coral-red caps on near-black maroon with cyan for whatever is live or selected; cut-corner frames, an [ESC] key-cap close, and netrunner breach-grid tables (yellow-green head bar, teal matrix, cyan corner brackets). | |
+| `cyborg` | Cyborg | Titanium cybernetic chrome with optic-red header bar rule and plasma-cyan status telemetry. | |
 | `death-star` | Death Star Terminal | True `#000000`, solid glowing indicator blocks, zero borders or shadows anywhere. | |
+| `doctor-strange` | Doctor Strange | Cloak-crimson to astral-indigo `.app-bar`, mandala gold trim, and Eye of Agamotto emerald markers. | |
+| `editorial` | Editorial | Classic editorial serif body and heading typography paired with hairline dividers. | |
+| `falcon` | Falcon | Aero-slate flight deck chrome with wing-crimson highlights and silver telemetry. | |
+| `flash` | The Flash | Scarlet `.app-bar` with a 2px lightning-gold bottom rule and gold status bar. | |
+| `fluent` | Fluent | 3px inset pill accent marker on active list/navigation rows (`--row-active-marker`). | |
+| `gameboy` | Game Boy | 4-shade olive-green LCD surface and inverted `#0f380f` / `#cadc9f` `.app-bar` and buttons. | |
+| `green-arrow` | Green Arrow | Forest-hood tactical panels with emerald `.app-bar` rule and bronze-gold active markers. | |
+| `green-lantern` | Green Lantern | Emerald-ruled `.app-bar` (`#2de370`) and glowing emerald active row markers. | |
+| `hawkeye` | Hawkeye | Violet-ruled `.app-bar` and active-row reticle markers (`#b88cff`). | |
+| `hawkgirl` | Hawkgirl | Burnished bronze-obsidian chrome with Nth Metal gold controls and emerald active markers. | |
 | `hot-wheels` | Hot Wheels | A single diagonal flame-gradient band cut across the app bar. | |
+| `hulk` | Hulk / Banner | Deep violet `.app-bar` with a 2px gamma-green rule in default Hulk mode. | |
 | `imac-g3` | iMac G3 | Translucent *ribbed* plastic — four swappable fruit-colour variants via `data-variant`. | |
 | `international-rescue` | International Rescue (Thunderbirds) | A cream 1960s control-room console: keycap buttons with hard navy drops and a heavy-italic gold `.btn-go` launch key. | |
 | `ios-flat` | iOS (Flat) | Apple iOS 7–18 flat era: system colours on grouped grey, inset grouped lists with chevrons, frosted large-title nav bar and tab bar, green toggle, centred alerts; `dark` variant. | |
 | `ios-skeuomorphic` | iOS (Skeuomorphic) | iPhone OS 1 to iOS 6: a glossy blue nav bar with an embossed title, pinstriped grouped tables, ON/OFF switches, the black tab bar, the navy alert view, and CSS linen, paper, felt and leather. | |
+| `iron-man` | Iron Man | Gold-ruled crimson `.app-bar` paired with arc-reactor cyan `.app-status` readouts. | |
 | `lcars` | LCARS | The elbow: a horizontal bar curving into a vertical rail. Ships an optional chrome primitive — see `docs/lcars-chrome.md`. | ✓ |
 | `lego-classic` | LEGO Classic | A circular "stud" on every panel corner — a physical brick, not a palette. | |
 | `liquid-glass` | Liquid Glass | Translucent capsule controls with a bright specular rim floating inset over a vivid wallpaper — never docked to an edge, content scrolls under the glass. | |
+| `martian-manhunter` | Martian Manhunter | Cobalt-to-emerald `.app-bar` with crimson harness rule and telepathic green focus rings. | |
 | `material` | Material | Layered elevation shadows instead of gloss, and underlined (not boxed) text fields. | |
 | `matrix` | The Matrix | `#00FF41` phosphor green — the actual hex the reference on-screen code uses. | ✓ |
+| `minimal` | Minimal | Razor-sharp 1px zinc hairlines and high-contrast monochrome primary buttons. | |
 | `motorsport-telemetry` | Motorsport Telemetry | Timing-tower rail, 15-LED rev-light strip under the bar, purple/green/yellow sector colours, tyre-compound badge rings, tabular Titillium figures on carbon | |
 | `msdos` | MS-DOS (Norton Commander) | Double-line (`═`/`║`) box borders; only cyan/yellow count as "bright". | |
+| `neobrutalism` | Neobrutalism | Signature `#facc15` yellow `.app-bar` with 2px black rule and hard `4px 4px 0` card/panel shadows. | |
 | `nerv` | NERV (Evangelion) | Hazard-stripe orange on bunker black; crimson reserved for real alerts. | |
+| `nick-fury` | Nick Fury / S.H.I.E.L.D. | Helicarrier bridge holographic cyan rule and classified tactical slate panels. | |
 | `nokia-3310` | Nokia 3310 | Selection is a hard colour invert, not a highlight — the phone had no second hue to spend. | |
 | `pipboy` | Pip-Boy (Fallout) | Monochrome phosphor green under a scanline overlay — every state is the same green. | |
 | `prometheus` | Prometheus | Cyan holo-glass panels opened by a rounded left bracket, each named on a filled pill tab. | |
 | `proseries` | ProSeries | A Pro Series live-console touch screen: navy-violet desk, bright blue channel strips, bevelled grey keys and a black title bar with the scene name in yellow. | |
+| `scarlet-witch` | Scarlet Witch | Chaos-magic crimson-magenta `.app-bar` rule and glowing hex-rose active markers. | |
+| `shang-chi` | Shang-Chi | Crimson-silk `.app-bar` with Ten Rings mystic gold controls and Ta Lo jade active markers. | |
+| `shazam` | Shazam | Heroic crimson `.app-bar` split by a blazing thunderbolt-gold rule and ivory ink. | |
+| `she-hulk` | She-Hulk | Royal violet courtroom `.app-bar` with a gamma-green rule and bright light-mode panels. | |
 | `silo` | Silo | Teal phosphor inside a steel CRT bezel, PACT-style numbered nav between pale-yellow double rules, pale-teal title plates, and a yellow-green fill reserved for "granted/selected". | |
 | `skyrim` | Skyrim | Smoke-black menus in thin silver rules with knotwork corners; SkyUI tables whose selected row is a fading white band ending in an arrow tip. | |
+| `spider-man` | Spider-Man | Scarlet-to-cobalt `.app-bar` with web-red accents and a high-contrast `data-variant="symbiote"` black suit mode. | |
 | `steampunk` | Steampunk | Brass and stitched leather with riveted copper panels and needle-gauge readouts. | |
+| `supergirl` | Supergirl | Bright sky-blue `.app-bar` with solar-gold trim, soft `8px` corners, and crimson active markers. | |
+| `superman` | Superman | Cobalt `.app-bar` with a 3px solar-gold bottom rule and golden brand title. | |
 | `teenage-engineering` | Teenage Engineering | Off-white aluminium keys around one dark display window; four encoder colours (blue, green, white, orange) drive the knobs, which are flat slotted cylinder caps, plus tab dots, slider thumbs and chart series. | |
 | `teletext` | Teletext | The exact 8-colour broadcast palette, flat, on solid black — zero gradients or rounding. | ✓ |
+| `thor` | Thor | Gold-ruled storm-steel `.app-bar` with lightning-blue `.app-status` telemetry. | |
 | `tokie` | Tokie | Black pebble-grain leather with a saddle stitch inside every panel edge; brushed gold for rails, polished mirror gold only for what you press or focus. | |
 | `tron` | Tron | Electric cyan line-grid on black with `clip-path`-cut angular corners. | |
 | `vaporwave` | Vaporwave | Heading text is a magenta-to-cyan gradient clipped to the glyphs, not a solid fill. | |
+| `vision` | Vision | Synthezoid teal panels paired with Mind Stone gold controls and crimson-to-teal `.app-bar`. | |
+| `war-machine` | War Machine | Ballistic gunmetal armor plates with amber HUD controls and red active row markers. | |
+| `wasp` | Wasp | Obsidian carbon chrome striped with bio-electric wasp-gold `.app-bar` rule and focus rings. | |
 | `westworld` | Westworld | A tri-fold slate tablet shell (rounded panes split by dark folds) with a right-hand rail of segmented attribute sliders, and every value in condensed caps inside [brackets]. | |
 | `weyland-yutani` | Weyland-Yutani | Bone-beige equipment-plate bars on warm black, amber phosphor readouts, and yellow/black hazard striping on danger states only. | |
 | `win7-aero` | Windows 7 Aero | Real `backdrop-filter` blur — translucent glass, not Luna's opaque gloss. | |
 | `winamp-classic` | WinAmp Classic | Tiny uppercase labels and llama-green LCD-style numeric readouts. | |
 | `windows-live` | Windows Live | White Scenic-Ribbon apps on a pale-blue aurora, with Messenger's glossy green presence frames. | |
 | `windows95` | Windows 95 | Bevels invert light-to-dark on `:active` — the "is this actually pressable" cue. | |
+| `winter-soldier` | Winter Soldier | Brushed titanium primary buttons paired with a crimson red-star `.app-bar` rule. | |
 | `winxp-luna` | Windows XP (Luna) | Glossy round-cornered blue chrome; green is reserved for primary/"go" actions only. | |
 | `wmp11` | Windows Media Player 11 | Black glass with a cool blue glow — the last WMP skin before the Zune-era flattening. | |
+| `wonder-woman` | Wonder Woman | Crimson-to-indigo `.app-bar` with gold title and Lasso-of-Truth gold focus rings. | |
+| `x-men` | X-Men | Classic 90s blue-and-gold Xavier/Cerebro chrome plus 5 squad variants (`wolverine`, `cyclops`, `storm`, `phoenix`, `magneto`). | |
 | `xbmc` | XBMC | A glowing blue underline marks selection — never a filled highlight block. | |
+| `xbox` | Xbox | Lime-accented `.app-bar` rule (`#70bc1f`) and dark-glass `.modal-header` with `#b5e24d` titles. | |
 | `xmb` | XMB (PS3/PSP) | Nothing is an opaque fill; every surface is a translucent tint over the wave gradient. | |
 
 Verified this pass (`lcars`, `matrix`): checked against `trekcolors`
@@ -2304,10 +2347,9 @@ shell to a different colorway, and `data-accent="1".."4"` on any theme
 that defines swatches recolours just the accent. See its `README.md`.
 
 `dist/themes.json` also carries `category` and `era` per theme (a small
-fixed taxonomy — `os-shell`, `media-player`, `handheld-device`,
-`broadcast`, `sci-fi`, `toy-brand`, `finance-terminal`, `design-system`,
-`app-shell`, `game-ui` — plus the
-approximate real-world decade the theme's source material is from, e.g.
-`"1990s"`, omitted when a theme has no single clean era). This is curated
-in `themes/categories.json`, not derived from the CSS; `gallery.html`'s
+fixed taxonomy — `os-shell`, `design-system`, `superhero`, `sci-fi`, `game-ui`,
+`media-player`, `handheld-device`, `broadcast`, `finance-terminal`,
+`toy-brand`, `app-shell` — plus the approximate real-world decade the
+theme's source material is from, e.g. `"1990s"`, omitted when a theme has
+no single clean era). This is curated in `themes/categories.json`, not derived from the CSS; `gallery.html`'s
 category dropdown reads it to filter the grid.

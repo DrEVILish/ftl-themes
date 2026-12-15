@@ -107,49 +107,6 @@ BUDGET_THEME_GZ = 16 * 1024
 BUDGET_FONT_FILE = 40 * 1024
 BUDGET_FONTS_TOTAL = 64 * 1024
 
-ap = argparse.ArgumentParser(description="Contract lint for ftl-themes (see the module docstring).")
-ap.add_argument("--theme", action="append", default=[], help="lint only this theme (repeatable)")
-ap.add_argument("--budgets", action="store_true", help="print the per-theme size table")
-ARGS = ap.parse_args()
-ONLY = set(ARGS.theme)
-_unknown = ONLY - {os.path.basename(os.path.dirname(p)) for p in glob.glob("themes/*/theme.css")}
-if _unknown:
-    sys.exit(f"unknown theme(s): {', '.join(sorted(_unknown))} — no themes/<slug>/theme.css")
-
-REQUIRED_TOKENS = [
-    "bg", "surface", "surface-2", "border", "hairline", "text", "muted",
-    "accent", "accent-2", "danger", "success", "warning",
-    "on-accent", "on-danger", "on-success",
-    "radius", "font", "font-mono", "flare",
-]
-
-# Base component selectors: a theme must not set these properties on them.
-BASE_COMPONENTS = [
-    "btn", "panel", "modal", "dropdown", "input",
-    "select", "textarea", "badge", "nav-item", "tab",
-    # v3.4.0 additions: same base-rule-plus-custom-property-variant
-    # architecture as .btn, so the same cascade bug applies to them.
-    "toast", "context-menu", "dropzone", "card",
-    "alert", "avatar", "popover", "pagination-item",
-    "breadcrumb-item",
-    # v3.14.0 additions: same reasoning — a theme must reach these through
-    # --<comp>-* tokens at root scope, never background/color on the
-    # base selector, or variants (.is-active, attached states) lose.
-    "drawer", "input-group", "list",
-    # v3.14.0 additions, continued: same reasoning (carousel dots/arrows,
-    # scrollspy .is-active, nav-collapse open state, taskbar start/task).
-    "carousel", "scrollspy-link", "nav-collapse",
-    "taskbar", "taskbar-start", "taskbar-task", "taskbar-tray",
-    # Mixing-console primitives: same token-variant architecture (.key-mute,
-    # .knob-hf, .strip.is-selected, …), so the same cascade rule applies.
-    "mixer", "strip", "knob", "fader", "key", "scribble", "eq-curve",
-    # v4.1 additions: conversation, file chip, chart, rows and page
-    # structure — themed through --message-*, --attachment-*, --bar-chart-*,
-    # --hero-*, --band-* tokens.
-    "message-bubble", "attachment", "bar-chart", "hero", "band",
-]
-FORBIDDEN_ON_BASE = ["background", "background-color", "color"]
-
 failures = []
 warnings = []
 
@@ -371,369 +328,323 @@ def check_app_bar(theme, tokens, css, variant=None):
                  f"against the status strip background (floor 4.5:1)")
 
 
-for path in sorted(glob.glob("themes/*/theme.css")):
-    theme = os.path.basename(os.path.dirname(path))
-    if ONLY and theme not in ONLY:
-        continue
-    css = open(path).read()
-    body = strip_comments(css)
+REQUIRED_TOKENS = [
+    "bg", "surface", "surface-2", "border", "hairline", "text", "muted",
+    "accent", "accent-2", "danger", "success", "warning",
+    "on-accent", "on-danger", "on-success",
+    "radius", "font", "font-mono", "flare",
+]
 
-    # Root-scope tokens only, merged in source order as the cascade would.
-    # Reading every declaration in the file (first one wins) let a value
-    # scoped to one element, e.g. a `.app-status` override, stand in for
-    # the theme-wide token.
-    root_sel = f'html[data-theme="{theme}"]'
-    # A root block inside @media/@supports applies only sometimes, so it is
-    # not the default palette either.
-    theme_rules = cssparse.rules(css)
-    tokens = {}
-    for r in theme_rules:
-        if r.selector == root_sel and cssparse.unconditional(r.context):
-            tokens.update(token_decls(r.body))
+BASE_COMPONENTS = [
+    "btn", "panel", "modal", "dropdown", "input",
+    "select", "textarea", "badge", "nav-item", "tab",
+    "toast", "context-menu", "dropzone", "card",
+    "alert", "avatar", "popover", "pagination-item",
+    "breadcrumb-item",
+    "drawer", "input-group", "list",
+    "carousel", "scrollspy-link", "nav-collapse",
+    "taskbar", "taskbar-start", "taskbar-task", "taskbar-tray",
+    "mixer", "strip", "knob", "fader", "key", "scribble", "eq-curve",
+    "message-bubble", "attachment", "bar-chart", "hero", "band",
+]
+FORBIDDEN_ON_BASE = ["background", "background-color", "color"]
 
-    missing = [t for t in REQUIRED_TOKENS if t not in tokens]
-    if missing:
-        fail(theme, "tokens", f"missing required token(s): {', '.join('--' + t for t in missing)}")
 
-    # UA-owned chrome (scrollbars, native pickers, autofill) stays light
-    # under a dark theme unless told otherwise — declaring color-scheme
-    # doesn't change theme behavior (themes still don't respond to
-    # prefers-color-scheme, by design), it only tells the browser what the
-    # theme already is.
-    # Only the root block counts: a palette variant (e.g. a `dark` one) may
-    # declare its own color-scheme for the scheme it switches to.
-    scheme_matches = [m for r in theme_rules
-                      if r.selector == root_sel and cssparse.unconditional(r.context)
-                      for m in re.findall(r"color-scheme\s*:\s*(light|dark)\s*;", r.body)]
-    if not scheme_matches:
-        fail(theme, "color-scheme", "no `color-scheme` declaration — UA-owned controls "
-                                     "(scrollbars, native pickers, autofill) render for the "
-                                     "wrong palette. Declare `color-scheme: light;` or `dark;` "
-                                     "in the theme's root block.")
-    elif len(scheme_matches) > 1:
-        fail(theme, "color-scheme", f"multiple `color-scheme` declarations "
-                                     f"({', '.join(scheme_matches)}) — exactly one expected.")
+def main(argv=None):
+    failures.clear()
+    warnings.clear()
+    ap = argparse.ArgumentParser(description="Contract lint for ftl-themes (see the module docstring).")
+    ap.add_argument("--theme", action="append", default=[], help="lint only this theme (repeatable)")
+    ap.add_argument("--budgets", action="store_true", help="print the per-theme size table")
+    ap.add_argument("--no-build", action="store_true", help="skip running scripts/build.sh before checking dist/")
+    args = ap.parse_args(argv)
+    only = set(args.theme)
+    unknown = only - {os.path.basename(os.path.dirname(p)) for p in glob.glob("themes/*/theme.css")}
+    if unknown:
+        sys.exit(f"unknown theme(s): {', '.join(sorted(unknown))} — no themes/<slug>/theme.css")
 
-    # Field-offline consumers (e.g. a recorder with no network) embed the
-    # bundles specifically so the UI never depends on connectivity. A
-    # remote url()/@import would silently break that guarantee.
-    for m in re.finditer(r"url\(\s*['\"]?(https?:)?//", body):
-        fail(theme, "remote-url", f"contains a remote `url(...)` reference "
-                                   f"(`{m.group(0)}`) — themes must be usable fully offline; "
-                                   f"vendor the asset into assets/ instead.")
-    for m in re.finditer(r"@import\s+(?:url\()?['\"]?(https?:)?//", body):
-        fail(theme, "remote-url", f"contains a remote `@import` (`{m.group(0)}`) — "
-                                   f"themes must be usable fully offline.")
+    for path in sorted(glob.glob("themes/*/theme.css")):
+        theme = os.path.basename(os.path.dirname(path))
+        if only and theme not in only:
+            continue
+        css = open(path).read()
+        inherited = theme_inheritance.rules(theme)
+        own_body = strip_comments(css)
+        body = strip_comments(inherited)
 
-    # chrome.css ships in the same bundle, so it answers to the same
-    # per-rule checks. The standard `* { animation: none !important }`
-    # reduced-motion override is the one legitimate universal !important,
-    # so rules inside a prefers-reduced-motion: reduce block are exempt
-    # from the important rule.
-    chrome_path = os.path.join(os.path.dirname(path), "chrome.css")
-    chrome = open(chrome_path).read() if os.path.exists(chrome_path) else ""
-    bundled = css + "\n" + chrome
+        root_sel = f'html[data-theme="{theme}"]'
+        own_rules = cssparse.rules(css)
+        theme_rules = cssparse.rules(inherited)
+        tokens = {}
+        for r in theme_rules:
+            if r.selector == root_sel and cssparse.unconditional(r.context):
+                tokens.update(token_decls(r.body))
 
-    for m in re.finditer(r"url\(\s*['\"]?(https?:)?//", strip_comments(chrome)):
-        fail(theme, "remote-url", f"chrome.css contains a remote `url(...)` reference "
-                                   f"(`{m.group(0)}`) — vendor the asset into assets/ instead.")
-    for m in re.finditer(r"@import\s+(?:url\()?['\"]?(https?:)?//", strip_comments(chrome)):
-        fail(theme, "remote-url", f"chrome.css contains a remote `@import` (`{m.group(0)}`).")
+        missing = [t for t in REQUIRED_TOKENS if t not in tokens]
+        if missing:
+            fail(theme, "tokens", f"missing required token(s): {', '.join('--' + t for t in missing)}")
 
-    for rule in cssparse.rules(bundled):
-        sel, decls = rule.selector, rule.body
-        props = dict(cssparse.declarations(decls))
-        last = sel.split()[-1] if sel.split() else sel
-        classes = set(re.findall(r"\.([\w-]+)", last))
-        has_pseudo = bool(re.search(r":[\w-]+", last))
-        # A base component selector carries exactly the component class and
-        # no variant/state class alongside it.
-        for comp in BASE_COMPONENTS:
-            if classes == {comp} and not has_pseudo:
-                for prop in FORBIDDEN_ON_BASE:
-                    if prop in props:
-                        fail(theme, "variants",
-                             f"`{sel}` sets `{prop}` on a base component — this outranks "
-                             f"core's .{comp}-* variant rules and erases them. Set "
-                             f"--{comp}-bg / --{comp}-fg at root scope instead.")
-        if re.match(r"(none|0)\b", props.get("outline", "")) and "focus" in sel:
-            fail(theme, "focus",
-                 f"`{sel}` removes the focus outline. Recolor via --focus or add a "
-                 f"glow via --focus-ring instead; never remove the indicator.")
-        if (last in ("*", "*::before", "*::after") and "!important" in decls
-                and not in_gate(rule.context, REDUCE_GATE)):
-            fail(theme, "important",
-                 f"`{sel}` uses !important on a universal selector — it also erases "
-                 f"state indicators like .table tr.is-active's marker.")
-        if (any(re.search(r"\binfinite\b", props.get(p, ""))
-                for p in ("animation", "animation-iteration-count"))
-                and not in_gate(rule.context, MOTION_GATE)):
-            fail(theme, "motion", f"`{sel}` runs an infinite animation outside a "
-                 "prefers-reduced-motion: no-preference gate — it plays for users who "
-                 "asked the OS to stop it; wrap it like matrix does")
+        own_scheme_matches = [m for r in own_rules
+                              if r.selector == root_sel and cssparse.unconditional(r.context)
+                              for m in re.findall(r"color-scheme\s*:\s*(light|dark)\s*;", r.body)]
+        inh_scheme_matches = [m for r in theme_rules
+                              if r.selector == root_sel and cssparse.unconditional(r.context)
+                              for m in re.findall(r"color-scheme\s*:\s*(light|dark)\s*;", r.body)]
+        if len(own_scheme_matches) > 1:
+            fail(theme, "color-scheme", f"multiple `color-scheme` declarations "
+                                        f"({', '.join(own_scheme_matches)}) — exactly one expected.")
+        elif not own_scheme_matches and not inh_scheme_matches:
+            fail(theme, "color-scheme", "no `color-scheme` declaration — UA-owned controls "
+                                        "(scrollbars, native pickers, autofill) render for the "
+                                        "wrong palette. Declare `color-scheme: light;` or `dark;` "
+                                        "in the theme's root block.")
 
-    # Every theme states its intent in prose beside its CSS: what look it is
-    # reproducing, its core values, and how to tell an inauthentic result.
-    # A palette without that context gets "improved" into something else.
-    readme = os.path.join(os.path.dirname(path), "README.md")
-    readme_text = open(readme).read() if os.path.exists(readme) else ""
-    if not readme_text:
-        fail(theme, "docs", "no README.md beside theme.css — every theme documents "
-                            "what it is trying to achieve (see any existing theme)")
-    else:
-        # "Signature details" specifically (not just Core values) is what
-        # components.html's compare mode surfaces — a theme missing it isn't
-        # broken, but it's invisible to that tool, so the same soft warning
-        # applies here as to the other structural sections.
-        for heading in ("What this theme is trying to achieve", "Core values", "Signature details"):
-            if heading.lower() not in readme_text.lower():
-                warn(theme, "docs", f"README.md has no '{heading}' section")
+        for m in re.finditer(r"url\(\s*['\"]?(https?:)?//", own_body):
+            fail(theme, "remote-url", f"contains a remote `url(...)` reference "
+                                      f"(`{m.group(0)}`) — themes must be usable fully offline; "
+                                      f"vendor the asset into assets/ instead.")
+        for m in re.finditer(r"@import\s+(?:url\()?['\"]?(https?:)?//", own_body):
+            fail(theme, "remote-url", f"contains a remote `@import` (`{m.group(0)}`) — "
+                                      f"themes must be usable fully offline.")
 
-    # Contrast floor for filled controls, using the theme's own token values.
-    # Text is checked against --surface, the substrate it actually sits
-    # on (panels, cards, modals). --bg can legitimately be a decorative
-    # backdrop that never carries body text — Windows 95's teal desktop is
-    # the canonical case — so failing text against it would be wrong; it's
-    # reported as a warning instead. The soft rows (warn-level floors: the
-    # decorative-backdrop check, the AAA target, accent legibility) are
-    # skipped for a theme whose README carries a documented
-    # `contrast-exempt:` marker — authenticity sometimes demands a
-    # deliberately low-contrast decorative pair, and the README line is
-    # where the rationale lives. The hard 4.5:1 floors are never exempted.
-    exempt = "contrast-exempt:" in readme_text.lower()
-    check_contrast(theme, tokens, exempt)
+        chrome_path = os.path.join(os.path.dirname(path), "chrome.css")
+        chrome = open(chrome_path).read() if os.path.exists(chrome_path) else ""
 
-    # A declared tint (CONTRACT.md "Theme tint") must name a token the
-    # theme defines at root with the declared default, or the app's colour
-    # control would write to a property nothing reads.
-    tm = re.search(r"(?m)^[ \t]*\*?[ \t]*Tint:[ \t]*(--[a-z0-9-]+)[ \t]+(#[0-9a-fA-F]{6})", css)
-    if tm:
-        have = tokens.get(tm.group(1)[2:], "").strip().lower()
-        if have != tm.group(2).lower():
-            fail(theme, "tint", f"Tint header names {tm.group(1)} {tm.group(2)}, but the root block sets it to {have or 'nothing'}")
+        for m in re.finditer(r"url\(\s*['\"]?(https?:)?//", strip_comments(chrome)):
+            fail(theme, "remote-url", f"chrome.css contains a remote `url(...)` reference "
+                                      f"(`{m.group(0)}`) — vendor the asset into assets/ instead.")
+        for m in re.finditer(r"@import\s+(?:url\()?['\"]?(https?:)?//", strip_comments(chrome)):
+            fail(theme, "remote-url", f"chrome.css contains a remote `@import` (`{m.group(0)}`).")
 
-    # Palette variants (html[data-theme="x"][data-variant="y"]) replace
-    # tokens wholesale, so each is a palette in its own right and gets the
-    # same floors. Previously only the first value of each token was read,
-    # which silently skipped every variant.
-    variants = {}
-    for r in theme_rules:
-        v = variant_of(r.selector)
-        if v and r.selector == f'{root_sel}[data-variant="{v}"]' and cssparse.unconditional(r.context):
-            variants.setdefault(v, dict(tokens)).update(token_decls(r.body))
+        for rule in theme_rules:
+            sel, decls = rule.selector, rule.body
+            props = dict(cssparse.declarations(decls))
+            last = sel.split()[-1] if sel.split() else sel
+            classes = set(re.findall(r"\.([\w-]+)", last))
+            has_pseudo = bool(re.search(r":[\w-]+", last))
+            for comp in BASE_COMPONENTS:
+                if classes == {comp} and not has_pseudo:
+                    for prop in FORBIDDEN_ON_BASE:
+                        if prop in props:
+                            fail(theme, "variants",
+                                 f"`{sel}` sets `{prop}` on a base component — this outranks "
+                                 f"core's .{comp}-* variant rules and erases them. Set "
+                                 f"--{comp}-bg / --{comp}-fg at root scope instead.")
+            if re.match(r"(none|0)\b", props.get("outline", "")) and "focus" in sel:
+                fail(theme, "focus",
+                     f"`{sel}` removes the focus outline. Recolor via --focus or add a "
+                     f"glow via --focus-ring instead; never remove the indicator.")
+            if (last in ("*", "*::before", "*::after") and "!important" in decls
+                    and not in_gate(rule.context, REDUCE_GATE)):
+                fail(theme, "important",
+                     f"`{sel}` uses !important on a universal selector — it also erases "
+                     f"state indicators like .table tr.is-active's marker.")
+            if (any(re.search(r"\binfinite\b", props.get(p, ""))
+                    for p in ("animation", "animation-iteration-count"))
+                    and not in_gate(rule.context, MOTION_GATE)):
+                fail(theme, "motion", f"`{sel}` runs an infinite animation outside a "
+                     "prefers-reduced-motion: no-preference gate — it plays for users who "
+                     "asked the OS to stop it; wrap it like matrix does")
 
-    check_app_bar(theme, tokens, css)
-    for v, vtokens in variants.items():
-        check_contrast(f"{theme}[{v}]", vtokens, exempt)
-        check_app_bar(f"{theme}[{v}]", vtokens, css, variant=v)
+        readme = os.path.join(os.path.dirname(path), "README.md")
+        readme_text = open(readme).read() if os.path.exists(readme) else ""
+        if not readme_text:
+            fail(theme, "docs", "no README.md beside theme.css — every theme documents "
+                                "what it is trying to achieve (see any existing theme)")
+        else:
+            for heading in ("What this theme is trying to achieve", "Core values", "Signature details"):
+                if heading.lower() not in readme_text.lower():
+                    warn(theme, "docs", f"README.md has no '{heading}' section")
 
-    # Coverage: report components the theme never touches, so an author can
-    # see what they skipped. Informational, not a failure — token-only
-    # theming is a legitimate and encouraged starting point.
-    styled = {c for r in theme_rules
-              for c in re.findall(r"\.([A-Za-z][\w-]*)", re.sub(r"\[[^\]]*\]", "", r.selector))}
-    proped = {m.group(1) for m in re.finditer(r"--(btn|panel|modal|input|nav|table|tab|badge|progress|slider|switch|dropdown)\b", body)}
-    if not styled and not proped:
-        warn(theme, "coverage", "styles no components at all beyond tokens")
+        exempt = "contrast-exempt:" in readme_text.lower()
+        check_contrast(theme, tokens, exempt)
 
-    # A theme is a layout as much as a palette — switching to one should move
-    # the furniture, not only recolor it. Themes that set no --app-*
-    # property render in the shell's default arrangement, which is legitimate
-    # but usually means the layout pass was forgotten.
-    if not re.search(r"--app-[\w-]+\s*:", body):
-        warn(theme, "layout", "defines no --app-* layout personality — the app "
-                              "shell will look identical to every other such theme")
+        tm = re.search(r"(?m)^[ \t]*\*?[ \t]*Tint:[ \t]*(--[a-z0-9-]+)[ \t]+(#[0-9a-fA-F]{6})", css)
+        if tm:
+            have = tokens.get(tm.group(1)[2:], "").strip().lower()
+            if have != tm.group(2).lower():
+                fail(theme, "tint", f"Tint header names {tm.group(1)} {tm.group(2)}, but the root block sets it to {have or 'nothing'}")
 
-    if "requires:" not in readme_text.lower():
-        fail(theme, "requires", "README.md has no 'Requires: L0/L1' badge — "
-             "apps cannot tell whether this theme needs the app shell "
-             "(see CONTRACT.md \"Adoption levels\")")
+        variants = {}
+        for r in theme_rules:
+            v = variant_of(r.selector)
+            if v and r.selector == f'{root_sel}[data-variant="{v}"]' and cssparse.unconditional(r.context):
+                variants.setdefault(v, dict(tokens)).update(token_decls(r.body))
 
-    # Icon system: every theme gets a merged dist/icons/<slug>.svg (generic
-    # sprite plus this theme's own themes/<slug>/icons.svg overrides, if
-    # any), generated by scripts/build_icons.py and re-checked for
-    # staleness below along with the rest of dist/. Here we only check the
-    # file exists, parses as XML, and (for a theme that ships overrides)
-    # that every overridden id is one the generic sprite actually defines.
-    icon_dist_path = f"dist/icons/{theme}.svg"
-    if not os.path.exists(icon_dist_path):
-        fail(theme, "icons", f"missing {icon_dist_path} — run scripts/build.sh")
-    else:
+        check_app_bar(theme, tokens, inherited)
+        for v, vtokens in variants.items():
+            check_contrast(f"{theme}[{v}]", vtokens, exempt)
+            check_app_bar(f"{theme}[{v}]", vtokens, inherited, variant=v)
+
+        styled = {c for r in theme_rules
+                  for c in re.findall(r"\.([A-Za-z][\w-]*)", re.sub(r"\[[^\]]*\]", "", r.selector))}
+        proped = {m.group(1) for m in re.finditer(r"--(btn|panel|modal|input|nav|table|tab|badge|progress|slider|switch|dropdown)\b", body)}
+        if not styled and not proped:
+            warn(theme, "coverage", "styles no components at all beyond tokens")
+
+        if not re.search(r"--app-[\w-]+\s*:", body):
+            warn(theme, "layout", "defines no --app-* layout personality — the app "
+                                  "shell will look identical to every other such theme")
+
+        if "requires:" not in readme_text.lower():
+            fail(theme, "requires", "README.md has no 'Requires: L0/L1' badge — "
+                 "apps cannot tell whether this theme needs the app shell "
+                 "(see CONTRACT.md \"Adoption levels\")")
+
+        icon_dist_path = f"dist/icons/{theme}.svg"
+        if not os.path.exists(icon_dist_path):
+            fail(theme, "icons", f"missing {icon_dist_path} — run scripts/build.sh")
+        else:
+            try:
+                ET.parse(icon_dist_path)
+            except ET.ParseError as e:
+                fail(theme, "icons", f"{icon_dist_path} is not well-formed XML: {e}")
+
+        icon_override_path = os.path.join(os.path.dirname(path), "icons.svg")
+        if os.path.exists(icon_override_path):
+            try:
+                override_tree = ET.parse(icon_override_path)
+                generic_ids = set(re.findall(r'<symbol\s+id="([\w-]+)"',
+                                             open("assets/icons/icons.svg").read()))
+                override_ids = {el.get("id") for el in override_tree.getroot().iter()
+                                if el.tag.endswith("symbol") and el.get("id")}
+                unknown_ids = sorted(override_ids - generic_ids)
+                if unknown_ids:
+                    fail(theme, "icons", f"{icon_override_path} overrides unknown icon "
+                         f"id(s) {unknown_ids} — every override must replace an id that "
+                         f"exists in assets/icons/icons.svg")
+            except ET.ParseError as e:
+                fail(theme, "icons", f"{icon_override_path} is not well-formed XML: {e}")
+
+    LEGACY_RE = re.compile(r"(?<![A-Za-z0-9_])(?:--)?ftl-(?!themes)[A-Za-z0-9]")
+    for path in sorted(glob.glob("core/*.css") + glob.glob("core/components/*.css") + glob.glob("themes/*/*.css")
+                       + glob.glob("themes/*/icons.svg") + glob.glob("assets/js/*.js")
+                       + glob.glob("*.html")):
+        for n, line in enumerate(open(path, encoding="utf-8").read().split("\n"), 1):
+            if LEGACY_RE.search(line):
+                failures.append(f"prefix: [legacy-name] {path}:{n} uses a pre-v4 `ftl-` name "
+                                f"(`{LEGACY_RE.search(line).group(0)}`) — v4 has no prefix; "
+                                f"see docs/MIGRATING-v4.md.")
+
+    for path in sorted(glob.glob("core/*.css") + glob.glob("core/components/*.css")):
+        cbody = strip_comments(open(path).read())
+        for m in re.finditer(r"url\(\s*['\"]?(https?:)?//", cbody):
+            failures.append(f"core: [remote-url] {path} contains a remote `url(...)` "
+                            f"reference (`{m.group(0)}`) — vendor the asset instead.")
+        for m in re.finditer(r"@import\s+(?:url\()?['\"]?(https?:)?//", cbody):
+            failures.append(f"core: [remote-url] {path} contains a remote `@import` "
+                            f"(`{m.group(0)}`).")
+
+    for path in sorted(glob.glob("core/*.css") + glob.glob("core/components/*.css")):
+        cbody = strip_comments(open(path).read())
+        for m in re.finditer(r"cursor:\s*pointer", cbody):
+            failures.append(f"core: [cursor] {path} uses `cursor: pointer`; v5 controls keep the arrow.")
+        for m in re.finditer(r"z-index:\s*(-?\d+)\s*[;}]", cbody):
+            if m.group(1) not in ("0", "-1"):
+                failures.append(f"core: [z-scale] {path} has `z-index: {m.group(1)}`; use a --z-* token.")
+
+    for path in sorted(glob.glob("*.html")):
+        page = open(path, encoding="utf-8").read()
+        seen = set()
+        for m in re.finditer(r'\sid="([^"]+)"', page):
+            if m.group(1) in seen:
+                failures.append(f"page: [duplicate-id] {path}:{page.count(chr(10), 0, m.start()) + 1} id=\"{m.group(1)}\" is declared twice")
+            seen.add(m.group(1))
+        for m in re.finditer(r'\s(aria-[\w-]+|title|alt|placeholder)="([^"]*\n[^"]*)"', page):
+            failures.append(f"page: [attribute] {path}:{page.count(chr(10), 0, m.start()) + 1} {m.group(1)} spans lines (unclosed quote?)")
+
+    if not args.no_build:
+        subprocess.run(["scripts/build.sh"], check=True, stdout=subprocess.DEVNULL)
+        dist_diff = subprocess.run(["git", "diff", "--name-only", "--", "dist"],
+                                   capture_output=True, text=True).stdout.splitlines()
+        untracked_dist = subprocess.run(
+            ["git", "ls-files", "--others", "--exclude-standard", "--", "dist"],
+            capture_output=True, text=True).stdout.splitlines()
+        dist_changes = sorted(set(dist_diff + untracked_dist))
+        if dist_changes:
+            failures.append("dist: generated files differ from a fresh build — stage the rebuilt outputs "
+                            f"({', '.join(dist_changes)})")
+
+    budget_rows = []
+    for path in sorted(glob.glob("themes/*/theme.css")) if args.budgets else []:
+        theme = os.path.basename(os.path.dirname(path))
+        if only and theme not in only:
+            continue
+        own = b"".join(open(p, "rb").read() for p in (path, os.path.join(os.path.dirname(path), "chrome.css"))
+                       if os.path.exists(p))
+        bundle = f"dist/{theme}.css"
+        bundle_gz = len(gzip.compress(open(bundle, "rb").read(), 9)) if os.path.exists(bundle) else 0
+        theme_gz = len(gzip.compress(own, 9))
+        fonts = {f: os.path.getsize(f) for f in sorted(set(re.findall(
+            r"url\(\s*['\"]?(assets/fonts/[^'\")\s]+)", strip_comments(own.decode("utf-8"))))) if os.path.exists(f)}
+        if bundle_gz > BUDGET_BUNDLE_GZ:
+            warn(theme, "budget", f"bundle is {bundle_gz / 1024:.1f} KiB gzipped (budget {BUDGET_BUNDLE_GZ // 1024} KiB)")
+        if theme_gz > BUDGET_THEME_GZ:
+            warn(theme, "budget", f"theme.css + chrome.css are {theme_gz / 1024:.1f} KiB gzipped (budget {BUDGET_THEME_GZ // 1024} KiB)")
+        for f, size in fonts.items():
+            if size > BUDGET_FONT_FILE:
+                warn(theme, "budget", f"{f} is {size / 1024:.1f} KiB (budget {BUDGET_FONT_FILE // 1024} KiB per file) — subset it")
+        if sum(fonts.values()) > BUDGET_FONTS_TOTAL:
+            warn(theme, "budget", f"vendored fonts total {sum(fonts.values()) / 1024:.1f} KiB over {len(fonts)} file(s) "
+                                  f"(budget {BUDGET_FONTS_TOTAL // 1024} KiB)")
+        budget_rows.append((theme, bundle_gz, theme_gz, sum(fonts.values()), len(fonts)))
+
+    manifest = json.load(open("dist/themes.json"))
+    slugs = {e["slug"] for e in manifest}
+    on_disk = {os.path.basename(os.path.dirname(p)) for p in glob.glob("themes/*/theme.css")}
+    if slugs != on_disk:
+        failures.append(f"manifest: dist/themes.json lists {sorted(slugs)} but themes/ has {sorted(on_disk)}")
+    for entry in manifest:
+        if not entry["description"]:
+            warn(entry["slug"], "manifest", "no `Description:` line in the theme header comment")
+        if entry.get("dataTheme") != entry.get("slug"):
+            fail(entry.get("slug", "?"), "manifest",
+                 f"dataTheme {entry.get('dataTheme')!r} != slug {entry.get('slug')!r} — "
+                 f"CONTRACT.md guarantees these are always equal")
+        missing = [k for k in ("version", "scheme", "luminance", "hasChrome", "shellAware", "contract")
+                   if k not in entry]
+        if missing:
+            fail(entry.get("slug", "?"), "manifest", f"missing field(s): {', '.join(missing)}")
+            continue
+        scheme, lum = build_manifest.scheme_of(theme_inheritance.rules(entry["slug"]), entry["slug"])
+        if (entry["scheme"], entry["luminance"]) != (scheme, lum):
+            fail(entry["slug"], "scheme",
+                 f"manifest says {entry['scheme']}/{entry['luminance']} but the theme "
+                 f"source re-derives to {scheme}/{lum} — rebuild the manifest, don't edit it")
+
+    staged_raw = subprocess.run(["git", "show", ":dist/themes.json"],
+                                capture_output=True, text=True)
+    if staged_raw.returncode == 0:
         try:
-            ET.parse(icon_dist_path)
-        except ET.ParseError as e:
-            fail(theme, "icons", f"{icon_dist_path} is not well-formed XML: {e}")
+            staged_manifest = json.loads(staged_raw.stdout)
+            if any("scheme" not in e for e in staged_manifest):
+                raise json.JSONDecodeError("pre-scheme format", "", 0)
+            if staged_manifest != manifest:
+                failures.append("dist/themes.json: staged copy differs from a fresh build — "
+                                "run scripts/build.sh and commit")
+        except json.JSONDecodeError:
+            pass
 
-    icon_override_path = os.path.join(os.path.dirname(path), "icons.svg")
-    if os.path.exists(icon_override_path):
-        try:
-            override_tree = ET.parse(icon_override_path)
-            generic_ids = set(re.findall(r'<symbol\s+id="([\w-]+)"',
-                                          open("assets/icons/icons.svg").read()))
-            override_ids = {el.get("id") for el in override_tree.getroot().iter()
-                             if el.tag.endswith("symbol") and el.get("id")}
-            unknown = sorted(override_ids - generic_ids)
-            if unknown:
-                fail(theme, "icons", f"{icon_override_path} overrides unknown icon "
-                     f"id(s) {unknown} — every override must replace an id that "
-                     f"exists in assets/icons/icons.svg")
-        except ET.ParseError as e:
-            fail(theme, "icons", f"{icon_override_path} is not well-formed XML: {e}")
+    if args.budgets:
+        print(f"{'theme':22} {'bundle gz':>10} {'theme gz':>9} {'fonts':>13}   (KiB; budgets "
+              f"{BUDGET_BUNDLE_GZ // 1024} / {BUDGET_THEME_GZ // 1024} / {BUDGET_FONTS_TOTAL // 1024})")
+        for theme, b, t, f, n in budget_rows:
+            flag = "  over" if b > BUDGET_BUNDLE_GZ or t > BUDGET_THEME_GZ or f > BUDGET_FONTS_TOTAL else ""
+            print(f"{theme:22} {b / 1024:10.1f} {t / 1024:9.1f} {f / 1024:8.1f} ({n}f){flag}")
+        print()
 
-# v4 dropped the `ftl-` prefix from class names, custom properties, keyframes
-# and ids. Nothing that ships may reintroduce it (`ftl-themes`, the product
-# name, is the one legitimate occurrence).
-LEGACY_RE = re.compile(r"(?<![A-Za-z0-9_])(?:--)?ftl-(?!themes)[A-Za-z0-9]")
-for path in sorted(glob.glob("core/*.css") + glob.glob("core/components/*.css") + glob.glob("themes/*/*.css")
-                   + glob.glob("themes/*/icons.svg") + glob.glob("assets/js/*.js")
-                   + glob.glob("*.html")):
-    for n, line in enumerate(open(path, encoding="utf-8").read().split("\n"), 1):
-        if LEGACY_RE.search(line):
-            failures.append(f"prefix: [legacy-name] {path}:{n} uses a pre-v4 `ftl-` name "
-                             f"(`{LEGACY_RE.search(line).group(0)}`) — v4 has no prefix; "
-                             f"see docs/MIGRATING-v4.md.")
+    mine = lambda line: not only or any(line.startswith((f"{t}:", f"{t}[")) for t in only)
+    for w in warnings:
+        print(f"{'warn' if mine(w) else 'note'}  {w}")
+    for f in failures:
+        print(f"{'FAIL' if mine(f) else 'note'}  {f}")
+    counted_f = [f for f in failures if mine(f)]
+    counted_w = [w for w in warnings if mine(w)]
+    scope = ", ".join(sorted(only)) if only else f"{len(on_disk)} themes"
+    print(f"\n{scope} checked — {len(counted_f)} failure(s), {len(counted_w)} warning(s)"
+          + (f"; {len(failures) + len(warnings) - len(counted_f) - len(counted_w)} note(s) outside the scope" if only else ""))
+    sys.exit(1 if counted_f else 0)
 
-# Remote URLs are also checked in core/ (themes/ is covered per-theme above)
-# — a field-offline consumer embeds dist/, so a remote reference anywhere in
-# the source it's built from breaks the same offline guarantee.
-for path in sorted(glob.glob("core/*.css") + glob.glob("core/components/*.css")):
-    body = strip_comments(open(path).read())
-    for m in re.finditer(r"url\(\s*['\"]?(https?:)?//", body):
-        failures.append(f"core: [remote-url] {path} contains a remote `url(...)` "
-                         f"reference (`{m.group(0)}`) — vendor the asset instead.")
-    for m in re.finditer(r"@import\s+(?:url\()?['\"]?(https?:)?//", body):
-        failures.append(f"core: [remote-url] {path} contains a remote `@import` "
-                         f"(`{m.group(0)}`).")
 
-# v5 conventions in core: controls keep the arrow cursor (PLAN.md §4), and
-# every z-index reads the --z-* scale (§6) so layers stack the same way.
-for path in sorted(glob.glob("core/*.css") + glob.glob("core/components/*.css")):
-    body = strip_comments(open(path).read())
-    for m in re.finditer(r"cursor:\s*pointer", body):
-        failures.append(f"core: [cursor] {path} uses `cursor: pointer`; v5 controls keep the arrow.")
-    for m in re.finditer(r"z-index:\s*(-?\d+)\s*[;}]", body):
-        if m.group(1) not in ("0", "-1"):
-            failures.append(f"core: [z-scale] {path} has `z-index: {m.group(1)}`; use a --z-* token.")
-
-# dist/ must match a fresh build — including themes.json, which is
-# deterministic now (its version is a content hash of the bundles; no
-# wall-clock field survives a rebuild).
-# Demo pages: unique ids (popovertarget/for/aria-* resolve to the first), and
-# no text attribute running across lines, the mark of an unclosed quote that
-# swallows the markup after it into an accessible name.
-for path in sorted(glob.glob("*.html")):
-    page = open(path, encoding="utf-8").read()
-    seen = set()
-    for m in re.finditer(r'\sid="([^"]+)"', page):
-        if m.group(1) in seen:
-            failures.append(f"page: [duplicate-id] {path}:{page.count(chr(10), 0, m.start()) + 1} id=\"{m.group(1)}\" is declared twice")
-        seen.add(m.group(1))
-    for m in re.finditer(r'\s(aria-[\w-]+|title|alt|placeholder)="([^"]*\n[^"]*)"', page):
-        failures.append(f"page: [attribute] {path}:{page.count(chr(10), 0, m.start()) + 1} {m.group(1)} spans lines (unclosed quote?)")
-
-subprocess.run(["scripts/build.sh"], check=True, stdout=subprocess.DEVNULL)
-# Compare the fresh worktree build to the index, not `git status`: correctly
-# staged generated files are expected to differ from HEAD before a commit.
-# Check untracked outputs separately because `git diff` does not report them.
-dist_diff = subprocess.run(["git", "diff", "--name-only", "--", "dist"],
-                           capture_output=True, text=True).stdout.splitlines()
-untracked_dist = subprocess.run(
-    ["git", "ls-files", "--others", "--exclude-standard", "--", "dist"],
-    capture_output=True, text=True).stdout.splitlines()
-dist_changes = sorted(set(dist_diff + untracked_dist))
-if dist_changes:
-    failures.append("dist: generated files differ from a fresh build — stage the rebuilt outputs "
-                    f"({', '.join(dist_changes)})")
-
-# Optional size report. Budgets are intentionally outside the default quality
-# gate while the project focuses on correctness and visual review.
-budget_rows = []
-for path in sorted(glob.glob("themes/*/theme.css")) if ARGS.budgets else []:
-    theme = os.path.basename(os.path.dirname(path))
-    if ONLY and theme not in ONLY:
-        continue
-    own = b"".join(open(p, "rb").read() for p in (path, os.path.join(os.path.dirname(path), "chrome.css"))
-                   if os.path.exists(p))
-    bundle = f"dist/{theme}.css"
-    bundle_gz = len(gzip.compress(open(bundle, "rb").read(), 9)) if os.path.exists(bundle) else 0
-    theme_gz = len(gzip.compress(own, 9))
-    fonts = {f: os.path.getsize(f) for f in sorted(set(re.findall(
-        r"url\(\s*['\"]?(assets/fonts/[^'\")\s]+)", strip_comments(own.decode("utf-8"))))) if os.path.exists(f)}
-    if bundle_gz > BUDGET_BUNDLE_GZ:
-        warn(theme, "budget", f"bundle is {bundle_gz / 1024:.1f} KiB gzipped (budget {BUDGET_BUNDLE_GZ // 1024} KiB)")
-    if theme_gz > BUDGET_THEME_GZ:
-        warn(theme, "budget", f"theme.css + chrome.css are {theme_gz / 1024:.1f} KiB gzipped (budget {BUDGET_THEME_GZ // 1024} KiB)")
-    for f, size in fonts.items():
-        if size > BUDGET_FONT_FILE:
-            warn(theme, "budget", f"{f} is {size / 1024:.1f} KiB (budget {BUDGET_FONT_FILE // 1024} KiB per file) — subset it")
-    if sum(fonts.values()) > BUDGET_FONTS_TOTAL:
-        warn(theme, "budget", f"vendored fonts total {sum(fonts.values()) / 1024:.1f} KiB over {len(fonts)} file(s) "
-                              f"(budget {BUDGET_FONTS_TOTAL // 1024} KiB)")
-    budget_rows.append((theme, bundle_gz, theme_gz, sum(fonts.values()), len(fonts)))
-
-# The manifest must list every theme, and each entry must carry the fields
-# integrators actually rely on: dataTheme (guaranteed equal to slug — spelled
-# out per-entry anyway, per CONTRACT.md "dataTheme"), the build-identity
-# version, and the scheme/luminance stamp — which is cross-checked here
-# against a fresh derivation, so a hand-edited manifest cannot drift from
-# what the theme source actually says.
-manifest = json.load(open("dist/themes.json"))
-slugs = {e["slug"] for e in manifest}
-on_disk = {os.path.basename(os.path.dirname(p)) for p in glob.glob("themes/*/theme.css")}
-if slugs != on_disk:
-    failures.append(f"manifest: dist/themes.json lists {sorted(slugs)} but themes/ has {sorted(on_disk)}")
-for entry in manifest:
-    if not entry["description"]:
-        warn(entry["slug"], "manifest", "no `Description:` line in the theme header comment")
-    if entry.get("dataTheme") != entry.get("slug"):
-        fail(entry.get("slug", "?"), "manifest",
-             f"dataTheme {entry.get('dataTheme')!r} != slug {entry.get('slug')!r} — "
-             f"CONTRACT.md guarantees these are always equal")
-    missing = [k for k in ("version", "scheme", "luminance", "hasChrome", "shellAware", "contract")
-               if k not in entry]
-    if missing:
-        fail(entry.get("slug", "?"), "manifest", f"missing field(s): {', '.join(missing)}")
-        continue
-    scheme, lum = build_manifest.scheme_of(theme_inheritance.rules(entry["slug"]), entry["slug"])
-    if (entry["scheme"], entry["luminance"]) != (scheme, lum):
-        fail(entry["slug"], "scheme",
-             f"manifest says {entry['scheme']}/{entry['luminance']} but the theme "
-             f"source re-derives to {scheme}/{lum} — rebuild the manifest, don't edit it")
-
-# Staged copy must equal the fresh build (version is deterministic, so no
-# carve-out is needed any more). A staged manifest predating the scheme
-# fields is the one-time migration and is exempt.
-staged_raw = subprocess.run(["git", "show", ":dist/themes.json"],
-                            capture_output=True, text=True)
-if staged_raw.returncode == 0:
-    try:
-        staged_manifest = json.loads(staged_raw.stdout)
-        if any("scheme" not in e for e in staged_manifest):
-            raise json.JSONDecodeError("pre-scheme format", "", 0)  # migration exempt
-        if staged_manifest != manifest:
-            failures.append("dist/themes.json: staged copy differs from a fresh build — "
-                            "run scripts/build.sh and commit")
-    except json.JSONDecodeError:
-        pass  # staged copy predates this format; first migration is exempt
-
-if ARGS.budgets:
-    print(f"{'theme':22} {'bundle gz':>10} {'theme gz':>9} {'fonts':>13}   (KiB; budgets "
-          f"{BUDGET_BUNDLE_GZ // 1024} / {BUDGET_THEME_GZ // 1024} / {BUDGET_FONTS_TOTAL // 1024})")
-    for theme, b, t, f, n in budget_rows:
-        flag = "  over" if b > BUDGET_BUNDLE_GZ or t > BUDGET_THEME_GZ or f > BUDGET_FONTS_TOTAL else ""
-        print(f"{theme:22} {b / 1024:10.1f} {t / 1024:9.1f} {f / 1024:8.1f} ({n}f){flag}")
-    print()
-
-# With --theme, only what is attributed to those themes (`slug:` or
-# `slug[variant]:`) counts; the rest is shown as notes.
-mine = lambda line: not ONLY or any(line.startswith((f"{t}:", f"{t}[")) for t in ONLY)
-for w in warnings:
-    print(f"{'warn' if mine(w) else 'note'}  {w}")
-for f in failures:
-    print(f"{'FAIL' if mine(f) else 'note'}  {f}")
-counted_f = [f for f in failures if mine(f)]
-counted_w = [w for w in warnings if mine(w)]
-scope = ", ".join(sorted(ONLY)) if ONLY else f"{len(on_disk)} themes"
-print(f"\n{scope} checked — {len(counted_f)} failure(s), {len(counted_w)} warning(s)"
-      + (f"; {len(failures) + len(warnings) - len(counted_f) - len(counted_w)} note(s) outside the scope" if ONLY else ""))
-sys.exit(1 if counted_f else 0)
+if __name__ == "__main__":
+    main()

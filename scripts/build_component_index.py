@@ -5,6 +5,8 @@ import os
 import re
 import argparse
 import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from build_manifest import CONTRACT
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CSS_DIR = os.path.join(ROOT, "core", "components")
@@ -42,7 +44,7 @@ for name in sorted(os.listdir(CSS_DIR)):
         "example": DEMOS.get(group, "components.html"),
     })
 
-rendered = json.dumps({"contract": 4, "generated": "scripts/build_component_index.py", "groups": records}, indent=2) + "\n"
+rendered = json.dumps({"contract": CONTRACT, "generated": "scripts/build_component_index.py", "groups": records}, indent=2) + "\n"
 if args.check:
     if not os.path.isfile(OUT) or open(OUT, encoding="utf-8").read() != rendered:
         sys.exit("docs/components/index.json is stale; run python3 scripts/build_component_index.py")

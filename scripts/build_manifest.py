@@ -270,12 +270,12 @@ def write_manifest():
             "description": header_field(src, "Description"),
             "hasChrome": os.path.exists(os.path.join(os.path.dirname(path), "chrome.css")),
             "shellAware": bool(re.search(r"--app-[A-Za-z0-9-]+\s*:",
-                                         cssparse.strip_comments(src))),
+                                         cssparse.strip_comments(inherited))),
             "version": version_,
             "contract": CONTRACT,
             "scheme": scheme,
             "luminance": luminance,
-            "tokens": sorted(root_tokens(src, slug)),
+            "tokens": sorted(base_toks),
             "fonts": fonts,
             "iconCoverage": {"overrides": len(overrides & core_icons), "total": len(core_icons), "allOverrides": len(overrides)},
             "references": {"files": len(references), "research": os.path.isfile("references/%s/RESEARCH.md" % slug)},
@@ -290,8 +290,16 @@ def write_manifest():
             **({"tint": tint} if tint else {}),
         })
     lines = ",\n".join("  " + json.dumps(e, ensure_ascii=False) for e in entries)
-    with open("dist/themes.json", "w") as f:
-        f.write("[\n" + lines + "\n]\n")
+    import tempfile
+    fd, tmp_path = tempfile.mkstemp(prefix=".themes.", suffix=".json", dir="dist")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write("[\n" + lines + "\n]\n")
+        os.replace(tmp_path, "dist/themes.json")
+    except Exception:
+        if os.path.exists(tmp_path):
+            os.unlink(tmp_path)
+        raise
     print("built dist/themes.json")
 
 

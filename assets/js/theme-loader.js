@@ -51,19 +51,26 @@
 
   // Restore display prefs stored by prefs.js or the demo quick popover so
   // text size, contrast, and motion choices carry across every demo page.
+  var PREF_KEYS = ["text-size", "density", "contrast", "motion", "transparency", "pointer", "underline-links"];
   var PREF_NAMES = /^(text-size|density|contrast|motion|transparency|pointer|underline-links)$/;
   var storedPrefs = {};
-  function loadStoredPrefs() {
+  function loadStoredPrefs(clearMissing) {
     try { storedPrefs = JSON.parse(localStorage.getItem("display-prefs")) || {}; } catch (e) { storedPrefs = {}; }
     var html = document.documentElement;
+    if (!html) return;
+    if (clearMissing) {
+      PREF_KEYS.forEach(function (k) {
+        if (!storedPrefs[k]) html.removeAttribute("data-" + k);
+      });
+    }
     for (var k in storedPrefs) {
       if (PREF_NAMES.test(k) && storedPrefs[k]) html.setAttribute("data-" + k, storedPrefs[k]);
     }
   }
-  loadStoredPrefs();
+  loadStoredPrefs(false);
 
   function setStoredPref(name, val) {
-    loadStoredPrefs();
+    loadStoredPrefs(false);
     var html = document.documentElement;
     if (val) {
       storedPrefs[name] = val;
@@ -74,7 +81,15 @@
     }
     try { localStorage.setItem("display-prefs", JSON.stringify(storedPrefs)); } catch (e) {}
     syncAppearanceUI();
+    if (typeof CustomEvent === "function" && document.dispatchEvent) {
+      document.dispatchEvent(new CustomEvent("ftl:prefs-change", { detail: { source: "theme-loader" } }));
+    }
   }
+  document.addEventListener("ftl:prefs-change", function (e) {
+    if (e && e.detail && e.detail.source === "theme-loader") return;
+    loadStoredPrefs(true);
+    syncAppearanceUI();
+  });
 
   // Extract first non-transparent color stop from a computed background-image
   // gradient so gradient-backed .app-bar themes still tint iOS theme-color.
@@ -149,9 +164,10 @@
   // held to the same charset as a slug anyway. "slug~variant" (the audit
   // scripts' spelling) is read the same way.
   function apply(value, persist) {
-    var before = document.documentElement.dataset.theme + ":" + (document.documentElement.dataset.variant || "");
-    var parts = String(value).split(/[:~]/);
+    var parts = String(value == null ? "" : value).split(/[:~]/);
     var slug = parts[0], variant = parts[1];
+    if (!valid(slug)) return Promise.resolve();
+    var before = document.documentElement.dataset.theme + ":" + (document.documentElement.dataset.variant || "");
     document.documentElement.dataset.theme = slug;
     if (variant && /^[a-z0-9-]+$/.test(variant)) document.documentElement.dataset.variant = variant;
     else delete document.documentElement.dataset.variant;
@@ -328,12 +344,9 @@
         var cat = t.category || "other";
         (groups[cat] = groups[cat] || []).push(t);
       });
-      CATEGORY_ORDER.forEach(function (pair) {
-        var items = groups[pair[0]];
-        if (!items || !items.length) return;
-        delete groups[pair[0]];
+      function appendGroup(label, items) {
         var og = document.createElement("optgroup");
-        og.label = pair[1];
+        og.label = label;
         items.forEach(function (t) {
           var o = document.createElement("option");
           o.value = t.slug;
@@ -347,17 +360,15 @@
           });
         });
         picker.appendChild(og);
+      }
+      CATEGORY_ORDER.forEach(function (pair) {
+        var items = groups[pair[0]];
+        if (!items || !items.length) return;
+        delete groups[pair[0]];
+        appendGroup(pair[1], items);
       });
       Object.keys(groups).forEach(function (cat) {
-        var og = document.createElement("optgroup");
-        og.label = cat;
-        groups[cat].forEach(function (t) {
-          var o = document.createElement("option");
-          o.value = t.slug;
-          o.textContent = t.label;
-          og.appendChild(o);
-        });
-        picker.appendChild(og);
+        appendGroup(cat, groups[cat]);
       });
       picker.addEventListener("change", function () { switchTheme(picker.value); });
       initQuickAppearance();

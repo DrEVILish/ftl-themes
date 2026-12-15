@@ -54,8 +54,19 @@ def png(src, dest, size):
     subprocess.run(["rsvg-convert", "-w", str(size), "-h", str(size), "-o", str(dest), str(src)], check=True)
 
 
-def main(slugs):
+def main(slugs, prune=False):
     OUT.mkdir(parents=True, exist_ok=True)
+    if prune:
+        keep = set()
+        for slug in slugs:
+            keep.add(f"{slug}.svg")
+            keep.add(f"{slug}-maskable.svg")
+            keep.add(f"{slug}-maskable-512.png")
+            for size in (180, 192, 512):
+                keep.add(f"{slug}-{size}.png")
+        for entry in OUT.iterdir():
+            if entry.is_file() and entry.name not in keep:
+                entry.unlink()
     has_convert = shutil.which("rsvg-convert") is not None
     for slug in slugs:
         try:
@@ -79,4 +90,5 @@ if __name__ == "__main__":
         assert out.startswith("<svg") and "var(" not in out and 'rx="' in out
         assert 'scale(0.8)' in svg(palette("blue-future"), maskable=True)
         print("ok"); sys.exit()
-    main(sys.argv[1:] or sorted(p.parent.name for p in (ROOT / "themes").glob("*/theme.css")))
+    arg_slugs = sys.argv[1:]
+    main(arg_slugs or sorted(p.parent.name for p in (ROOT / "themes").glob("*/theme.css")), prune=not arg_slugs)

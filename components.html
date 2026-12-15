@@ -896,7 +896,8 @@
     ["broadcast", "Broadcast"],
     ["finance-terminal", "Finance Terminals"],
     ["toy-brand", "Toy Brands"],
-    ["app-shell", "App Shells"]
+    ["app-shell", "App Shells"],
+    ["other", "Other Themes"]
   ];
 
   function populateCategorySelect(sel, list) {
@@ -1095,10 +1096,18 @@
     function updateA() { store("qa-compare-a", selectA.value); paneUpdate(selectA.value, selectA, labelA, shellA, sigA, iframeA); }
     function updateB() { store("qa-compare-b", selectB.value); paneUpdate(selectB.value, selectB, labelB, shellB, sigB, iframeB); }
 
-    selectA.value = params.get("a") || read("qa-compare-a") || defaultSlug;
-    selectB.value = params.get("b") || read("qa-compare-b") || defaultB;
-    if (!list.some(function (t) { return t.slug === selectA.value; })) selectA.value = defaultSlug;
-    if (!list.some(function (t) { return t.slug === selectB.value; })) selectB.value = defaultB;
+    function validCompareValue(val) {
+      var s = String(val || "").split(":")[0];
+      return Boolean(s) && list.some(function (t) { return t.slug === s; });
+    }
+    var valA = params.get("a") || read("qa-compare-a") || defaultSlug;
+    var valB = params.get("b") || read("qa-compare-b") || defaultB;
+    selectA.value = validCompareValue(valA) ? valA : defaultSlug;
+    if (selectA.selectedIndex < 0) selectA.value = String(valA).split(":")[0];
+    if (!validCompareValue(selectA.value) || selectA.selectedIndex < 0) selectA.value = defaultSlug;
+    selectB.value = validCompareValue(valB) ? valB : defaultB;
+    if (selectB.selectedIndex < 0) selectB.value = String(valB).split(":")[0];
+    if (!validCompareValue(selectB.value) || selectB.selectedIndex < 0) selectB.value = defaultB;
     updateA();
     updateB();
     selectA.addEventListener("change", updateA);

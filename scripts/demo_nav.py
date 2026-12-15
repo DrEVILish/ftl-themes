@@ -29,13 +29,6 @@ SECTIONS = [
         ("cockpit-jet", "Fighter jet"), ("cockpit-boat", "Boat"),
         ("cockpit-submarine", "Submarine"), ("cockpit-spaceship", "Spaceship"),
     ]),
-    ("Sci-Fi", [
-        ("scifi-engineering", "Engine room"), ("scifi-warp", "Warp drive"),
-        ("scifi-transporter", "Transporter"), ("scifi-comms", "Subspace comms"),
-        ("scifi-tactical", "Tactical & shields"), ("scifi-cartography", "Stellar cartography"),
-        ("scifi-medbay", "Medical bay"), ("scifi-cryo", "Cryo deck"),
-        ("scifi-replicator", "Replicator"), ("scifi-holodeck", "Holodeck"),
-    ]),
     ("Templates", [
         ("auth", "Sign in"), ("settings", "Settings"), ("master-detail", "Master–detail"),
         ("inbox", "Inbox"), ("onboarding", "Onboarding"), ("pricing", "Pricing"),

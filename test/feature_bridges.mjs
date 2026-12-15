@@ -95,7 +95,7 @@ assert.match(layout, /"bar bar"\s+"main main"/);
 assert.match(layout, /\.app\.is-tabletop-split/);
 console.log('foldable CSS guard checks passed (dual-fold, tri-fold, and hinge clearance)');
 
-// controls.js: window.ftlControls.init(root) and htmx:after:swap sync dynamically inserted controls.
+// controls.js: window.ftlControls.init(root), htmx:after:swap, bipolar keyboard stepping, and .param-reset.
 {
   const docListeners = new Map();
   const makeFader = (value, min = '0', max = '100') => {
@@ -108,6 +108,16 @@ console.log('foldable CSS guard checks passed (dual-fold, tri-fold, and hinge cl
       _props: props,
     };
   };
+  const bipolar = {
+    value: '2', min: '-100', max: '100',
+    matches: (sel) => sel.includes('is-bipolar'),
+    closest: () => null,
+    style: { setProperty() {} },
+    dispatchEvent(ev) {
+      for (const fn of docListeners.get(ev.type) || []) fn({ target: bipolar });
+    },
+  };
+  const strayReset = { closest: (sel) => (sel === '.param-reset' ? strayReset : null) };
   const swappedFader = makeFader(25);
   const fragment = {
     matches: () => false,
@@ -133,7 +143,19 @@ console.log('foldable CSS guard checks passed (dual-fold, tri-fold, and hinge cl
   swappedFader.value = '75';
   ctx.window.ftlControls.init(fragment);
   assert.equal(swappedFader._props['--value'], '0.7500');
-  console.log('controls.js HTMX swap and init checks passed');
+
+  // Synthetic/pointer input within 2% of midpoint snaps to 0
+  for (const fn of docListeners.get('input') || []) fn({ target: bipolar });
+  assert.equal(String(bipolar.value), '0');
+  // Keyboard ArrowRight must NOT snap back to 0
+  for (const fn of docListeners.get('keydown') || []) fn({ target: bipolar, key: 'ArrowRight' });
+  bipolar.value = '1';
+  for (const fn of docListeners.get('input') || []) fn({ target: bipolar });
+  assert.equal(bipolar.value, '1');
+  for (const fn of docListeners.get('keyup') || []) fn({ target: bipolar });
+  // Orphan .param-reset click should be harmless
+  for (const fn of docListeners.get('click') || []) fn({ target: strayReset });
+  console.log('controls.js HTMX swap, init, and bipolar keyboard checks passed');
 }
 
 // window.js: 8-way resize handles, z-index focus, touch 1-tap open vs drag, split-handle, touch menubar.
@@ -292,6 +314,32 @@ console.log('foldable CSS guard checks passed (dual-fold, tri-fold, and hinge cl
   assert.equal(menuBtn.getAttribute('aria-expanded'), 'true');
   for (const fn of pkey) fn({ key: 'Escape' });
   assert.equal(menuLi.classList.contains('is-open'), false);
+
+  // Standalone [data-drag] modal focus raises above --z-window (1500), never drops to ~20
+  const dragModal = makeEl('div', ['modal'], { 'data-drag': '' });
+  ctx.window.ftlWindows.focus(dragModal);
+  assert.ok(Number(dragModal.style.zIndex) > 1500, `modal zIndex=${dragModal.style.zIndex}`);
+
+  // NW resize clamped at left=0/top=0 keeps right/bottom edges pinned
+  const resizeHandle = makeEl('span', ['window-resize'], { 'data-resize': 'nw' });
+  deskWin.appendChild(resizeHandle);
+  deskWin.parentElement = stage;
+  deskWin.getBoundingClientRect = () => ({ left: 100, top: 80, width: 400, height: 300 });
+  stage.getBoundingClientRect = () => ({ left: 0, top: 0, width: 1024, height: 768 });
+  resizeHandle.closest = (s) => (s.includes('window-resize') ? resizeHandle : deskWin.closest(s));
+  for (const fn of pdown) fn({ isPrimary: true, button: 0, pointerType: 'mouse', pointerId: 9, clientX: 100, clientY: 80, target: resizeHandle });
+  resizeHandle.dispatchEvent({ type: 'pointermove', clientX: -100, clientY: -100 });
+  resizeHandle.dispatchEvent({ type: 'pointerup' });
+  assert.equal(deskWin._props['--x'], '0px');
+  assert.equal(deskWin._props['--w'], '500px');
+  assert.equal(deskWin._props['--y'], '0px');
+  assert.equal(deskWin._props['--h'], '380px');
+
+  // Home mode (<=480px) clamp() preserves desktop coordinates without resetting to (0, 0)
+  ctx.matchMedia = () => ({ matches: true });
+  deskWin.getBoundingClientRect = () => ({ left: 0, top: 0, width: 380, height: 600 });
+  ctx.window.ftlWindows.clamp(deskWin);
+  assert.equal(deskWin._props['--w'], '500px');
   console.log('window.js touch icon, drag, 8-way resize, stacking, split & menubar checks passed');
 }
 
@@ -349,4 +397,285 @@ console.log('foldable CSS guard checks passed (dual-fold, tri-fold, and hinge cl
   for (const fn of docListeners.get('keydown') || []) fn({ key: 'Escape' });
   assert.equal(s.has('is-open'), false);
   console.log('theme-loader.js guarded touch menubar checks passed');
+}
+
+// theme-loader.js: reject unknown or traversal slugs on apply
+{
+  const docListeners = new Map();
+  let lastHref = 'dist/aqua.css';
+  const pickerListeners = new Map();
+  const pickerEl = {
+    value: 'aqua',
+    selectedIndex: 0,
+    closest: () => null,
+    appendChild() {},
+    addEventListener: (t, fn) => pickerListeners.set(t, fn),
+    set textContent(_) {},
+  };
+  const linkEl = {
+    getAttribute: (k) => (k === 'href' ? lastHref : null),
+    set href(v) { lastHref = v; },
+    get href() { return lastHref; },
+    addEventListener: () => {},
+  };
+  const ctx = {
+    URLSearchParams: class { get() { return null; } },
+    location: { search: '' },
+    localStorage: { _m: {}, getItem(k) { return this._m[k] || null; }, setItem(k, v) { this._m[k] = v; } },
+    fetch: () => Promise.resolve({ ok: true, json: () => Promise.resolve([{ slug: 'aqua', label: 'Aqua', category: 'os-shell' }]) }),
+    matchMedia: () => ({ matches: false }),
+    getComputedStyle: () => ({ backgroundColor: '', backgroundImage: 'none', getPropertyValue: () => '' }),
+    document: {
+      documentElement: { dataset: { theme: 'aqua' }, clientWidth: 1024, setAttribute() {}, removeAttribute() {} },
+      head: { appendChild() {} },
+      body: { appendChild() {} },
+      createElement: () => ({ appendChild() {}, style: {} }),
+      getElementById: (id) => (id === 'theme-link' ? linkEl : id === 'theme-picker' ? pickerEl : null),
+      querySelector: () => null,
+      querySelectorAll: () => [],
+      dispatchEvent() {},
+      addEventListener: (t, fn) => { if (!docListeners.has(t)) docListeners.set(t, []); docListeners.get(t).push(fn); },
+    },
+    CustomEvent: class { constructor(type, opts) { this.type = type; this.detail = opts?.detail; } },
+    window: { addEventListener() {} },
+    setTimeout,
+  };
+  vm.runInNewContext(fs.readFileSync(new URL('../assets/js/theme-loader.js', import.meta.url), 'utf8'), ctx);
+  await new Promise((r) => setTimeout(r, 10));
+  pickerEl.value = '../bad';
+  pickerListeners.get('change')();
+  assert.equal(ctx.document.documentElement.dataset.theme, 'aqua');
+  assert.equal(lastHref, 'dist/aqua.css');
+  console.log('theme-loader.js invalid slug rejection passed');
+}
+
+// prefs.js: preserves sibling display-prefs from storage and cancels repeated splash timers
+{
+  const docListeners = new Map();
+  const storage = { _m: { 'display-prefs': JSON.stringify({ 'text-size': 'xl' }) },
+    getItem(k) { return k in this._m ? this._m[k] : null; },
+    setItem(k, v) { this._m[k] = String(v); },
+  };
+  const sess = { getItem: () => null, setItem() {} };
+  const htmlAttrs = {};
+  let nextTimerId = 1;
+  const activeTimers = new Map();
+  const clearedIds = [];
+  const prefsEl = { matches: (s) => s === '.prefs' };
+  const contrastBox = {
+    name: 'contrast', value: 'high', checked: true, defaultChecked: false, dataset: {},
+    closest: (s) => (s === '.prefs' ? prefsEl : null),
+  };
+  const ctx = {
+    localStorage: storage,
+    sessionStorage: sess,
+    matchMedia: () => ({ matches: false }),
+    getComputedStyle: () => ({ getPropertyValue: () => '' }),
+    document: {
+      documentElement: {
+        setAttribute: (k, v) => { htmlAttrs[k] = v; },
+        removeAttribute: (k) => { delete htmlAttrs[k]; },
+        hasAttribute: (k) => k in htmlAttrs,
+      },
+      querySelectorAll: (s) => (s.includes('[name]') ? [contrastBox] : []),
+      querySelector: () => null,
+      addEventListener: (t, fn) => { if (!docListeners.has(t)) docListeners.set(t, []); docListeners.get(t).push(fn); },
+      dispatchEvent: (ev) => { for (const fn of docListeners.get(ev.type) || []) fn(ev); },
+    },
+    addEventListener() {},
+    removeEventListener() {},
+    CustomEvent: class { constructor(type, opts) { this.type = type; this.detail = opts?.detail; } },
+    setTimeout: (fn) => { const id = nextTimerId++; activeTimers.set(id, fn); return id; },
+    clearTimeout: (id) => { clearedIds.push(id); activeTimers.delete(id); },
+    window: {},
+  };
+  vm.runInNewContext(fs.readFileSync(new URL('../assets/js/prefs.js', import.meta.url), 'utf8'), ctx);
+  storage.setItem('display-prefs', JSON.stringify({ 'text-size': 'xl', motion: 'reduced' }));
+  for (const fn of docListeners.get('change') || []) fn({ target: contrastBox });
+  const saved = JSON.parse(storage.getItem('display-prefs'));
+  assert.equal(saved['text-size'], 'xl');
+  assert.equal(saved.motion, 'reduced');
+  assert.equal(saved.contrast, 'high');
+  const splash = { hidden: false, dataset: { intro: '500ms' } };
+  ctx.window.playSplash(splash);
+  ctx.window.playSplash(splash);
+  assert.deepEqual(clearedIds, [1]);
+  console.log('prefs.js shared storage and playSplash timer cleanup passed');
+}
+
+// tint.js: applies inline token, persists choice, clears when theme lacks tint
+{
+  let inserted = null;
+  let insertedListener = null;
+  const props = {};
+  const storage = { _m: {}, getItem(k) { return this._m[k] || null; }, setItem(k, v) { this._m[k] = v; }, removeItem(k) { delete this._m[k]; } };
+  const picker = { insertAdjacentElement: (_, el) => { inserted = el; } };
+  const ctx = {
+    localStorage: storage,
+    location: { search: '' },
+    URLSearchParams: class { get() { return null; } },
+    getComputedStyle: () => ({ getPropertyValue: () => '#3f7fb8' }),
+    document: {
+      documentElement: { style: { setProperty: (k, v) => { props[k] = v; }, removeProperty: (k) => { delete props[k]; } } },
+      createElement: () => ({ addEventListener: (t, fn) => { insertedListener = fn; }, style: {} }),
+      getElementById: () => null,
+    },
+    window: {},
+  };
+  vm.runInNewContext(fs.readFileSync(new URL('../assets/js/tint.js', import.meta.url), 'utf8'), ctx);
+  ctx.window.themeTint(picker, { slug: 'win7-aero', tint: { token: '--win7-glass', default: '#3f7fb8', label: 'Glass' } }, false);
+  assert.equal(inserted.hidden, false);
+  inserted.value = '#112233';
+  insertedListener();
+  assert.equal(props['--win7-glass'], '#112233');
+  assert.equal(storage.getItem('example-tint:win7-aero'), '#112233');
+  ctx.window.themeTint(picker, { slug: 'aqua' }, false);
+  assert.equal(props['--win7-glass'], undefined);
+  assert.equal(inserted.hidden, true);
+  console.log('tint.js token application and storage checks passed');
+}
+
+// schedule.js: inclusive MM-DD end date, exclusive HH:MM end time, #theme-link update
+{
+  const rules = JSON.stringify([
+    { from: '12-01', to: '12-31', theme: 'lego-classic' },
+    { from: '19:00', to: '07:00', variant: 'night' },
+  ]);
+  const linkEl = { href: 'dist/blue-future.css', setAttribute(k, v) { if (k === 'href') this.href = v; }, getAttribute(k) { return k === 'href' ? this.href : null; } };
+  const html = { dataset: { theme: 'blue-future', schedule: rules }, hasAttribute: () => false };
+  const RealDate = Date;
+  const MockDate = class {
+    constructor() { return new RealDate('2026-12-31T07:00:00'); }
+  };
+  const ctx = {
+    Date: MockDate,
+    setInterval() {},
+    document: {
+      documentElement: html,
+      getElementById: (id) => (id === 'theme-link' ? linkEl : null),
+    },
+  };
+  vm.runInNewContext(fs.readFileSync(new URL('../assets/js/schedule.js', import.meta.url), 'utf8'), ctx);
+  assert.equal(html.dataset.theme, 'lego-classic');
+  assert.equal(html.dataset.variant, undefined);
+  assert.equal(linkEl.href, 'dist/lego-classic.css');
+  console.log('schedule.js date/time bounds and stylesheet swap checks passed');
+}
+
+// console.js: PEQ, dynamics curves, linked inputs, and patch history undo
+{
+  const docListeners = new Map();
+  const makeNode = () => ({ attrs: {}, style: { setProperty() {} }, setAttribute(k, v) { this.attrs[k] = v; } });
+  const dynLine = makeNode(), dynFill = makeNode(), dynThr = makeNode();
+  const peqPath = makeNode(), eqNode = makeNode();
+  const thrIn = { type: 'range', value: '-30', dataset: { param: 'threshold' } };
+  const ratioIn = { type: 'range', value: '4', dataset: { param: 'ratio' } };
+  const dynGroup = {
+    dataset: { dyn: 'comp' },
+    querySelector: (s) => (s.includes('threshold') ? thrIn : s.includes('ratio') ? ratioIn : null),
+    querySelectorAll: (s) => (s === '.dyn-graph-line' ? [dynLine] : s === '.dyn-graph-fill' ? [dynFill] : s === '.dyn-graph-threshold' ? [dynThr] : []),
+  };
+  const bandG = { type: 'range', value: '6', dataset: { band: '1', param: 'g' } };
+  const peqGroup = {
+    dataset: { range: '15' },
+    querySelector: (s) => (s.includes('eq-graph-curve') ? peqPath : s.includes('eq-node') ? eqNode : null),
+    querySelectorAll: () => [bandG],
+  };
+  const twinA = { value: '50', dataset: { link: 'gain' }, dispatchEvent() {} };
+  const twinB = { value: '10', dataset: { link: 'gain' }, dispatchEvent() {} };
+  const cb1 = { type: 'checkbox', checked: true, closest: (s) => (s === '[data-history]' ? patchEl : null) };
+  const patchEl = { id: 'p1', querySelectorAll: () => [cb1] };
+  const undoBtn = { hasAttribute: (a) => a === 'data-undo', dataset: { for: 'p1' }, closest: (s) => (s.includes('data-undo') ? undoBtn : null) };
+  const ctx = {
+    document: {
+      documentElement: { style: { setProperty() {} } },
+      getElementById: (id) => (id === 'p1' ? patchEl : null),
+      querySelectorAll: (s) => {
+        if (s === '[data-peq]') return [peqGroup];
+        if (s === '[data-dyn]') return [dynGroup];
+        if (s.includes('data-link="gain"')) return [twinA, twinB];
+        return [];
+      },
+      addEventListener: (t, fn) => { if (!docListeners.has(t)) docListeners.set(t, []); docListeners.get(t).push(fn); },
+    },
+    performance: { now: () => 100 },
+    Event: class { constructor(t) { this.type = t; } },
+  };
+  vm.runInNewContext(fs.readFileSync(new URL('../assets/js/console.js', import.meta.url), 'utf8'), ctx);
+  assert.match(dynLine.attrs.d, /L100\.00 37\.50$/);
+  assert.match(peqPath.attrs.d, /^M0\.0 /);
+  for (const fn of docListeners.get('input') || []) fn({ target: twinA });
+  assert.equal(twinB.value, '50');
+  for (const fn of docListeners.get('change') || []) fn({ target: cb1, isTrusted: true });
+  assert.equal(cb1.checked, true);
+  for (const fn of docListeners.get('click') || []) fn({ target: undoBtn });
+  assert.equal(cb1.checked, false);
+  console.log('console.js curves, links, and undo checks passed');
+}
+
+// carousel.js: next button wraps around cleanly without page jump
+{
+  const docListeners = new Map();
+  let scrolledLeft = null;
+  const s0 = { id: 's0', getBoundingClientRect: () => ({ left: -300 }) };
+  const s1 = { id: 's1', getBoundingClientRect: () => ({ left: 0 }) };
+  const carouselEl = {
+    scrollLeft: 300, clientWidth: 300, children: [s0, s1],
+    matches: (s) => s === '.carousel',
+    getBoundingClientRect: () => ({ left: 0 }),
+    scrollTo: ({ left }) => { scrolledLeft = left; },
+    addEventListener() {},
+  };
+  const nextA = {
+    hash: '#s0',
+    matches: (s) => s === '.carousel-next',
+    closest: (s) => (s.includes('a[href') ? nextA : s === '.carousel-nav' ? navEl : null),
+  };
+  const navEl = { previousElementSibling: carouselEl, querySelectorAll: () => [] };
+  const ctx = {
+    document: {
+      querySelectorAll: (s) => (s === '.carousel-nav' ? [navEl] : []),
+      getElementById: (id) => (id === 's0' ? s0 : null),
+      addEventListener: (t, fn) => { if (!docListeners.has(t)) docListeners.set(t, []); docListeners.get(t).push(fn); },
+    },
+    setTimeout, clearTimeout,
+  };
+  vm.runInNewContext(fs.readFileSync(new URL('../assets/js/carousel.js', import.meta.url), 'utf8'), ctx);
+  let prevented = false;
+  for (const fn of docListeners.get('click') || []) fn({ target: nextA, preventDefault: () => { prevented = true; } });
+  assert.equal(prevented, true);
+  assert.equal(scrolledLeft, 0);
+  console.log('carousel.js wrap navigation checks passed');
+}
+
+// eggs.js: opt-in Konami alert toggle and letter egg
+{
+  const listeners = new Map();
+  const attrs = new Set(['data-easter-eggs']);
+  const taAttrs = new Set();
+  const ta = {
+    value: 'Dear Diary,',
+    matches: (s) => s === 'textarea',
+    toggleAttribute: (k, f) => (f ? taAttrs.add(k) : taAttrs.delete(k)),
+  };
+  const ctx = {
+    document: {
+      documentElement: {
+        dataset: {},
+        hasAttribute: (k) => attrs.has(k),
+        setAttribute: (k) => attrs.add(k),
+        removeAttribute: (k) => attrs.delete(k),
+      },
+    },
+    addEventListener: (t, fn) => { if (!listeners.has(t)) listeners.set(t, []); listeners.get(t).push(fn); },
+    setTimeout: () => 1, clearTimeout() {},
+  };
+  vm.runInNewContext(fs.readFileSync(new URL('../assets/js/eggs.js', import.meta.url), 'utf8'), ctx);
+  for (const key of ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a']) {
+    for (const fn of listeners.get('keydown') || []) fn({ key });
+  }
+  assert.equal(ctx.document.documentElement.dataset.alert, 'red');
+  for (const fn of listeners.get('input') || []) fn({ target: ta });
+  assert.equal(taAttrs.has('data-egg-letter'), true);
+  console.log('eggs.js Konami and letter checks passed');
 }

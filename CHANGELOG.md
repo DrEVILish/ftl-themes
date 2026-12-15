@@ -5,6 +5,19 @@ changes are called out explicitly here.
 
 ## Unreleased
 
+### Fixed
+- Escaped/DOM-built new cue rows in `soundmixer.html` (preventing HTML injection in cue names), kept per-theme links intact when switching themes in `gallery.html`, fixed `desktop.html` context menu `inset` shorthand order and terminal unknown-theme lookup, and preserved palette variants on reload in `components.html` compare mode.
+- Fixed standalone `[data-drag]` modal stacking (`modalZ > 1500` in `assets/js/window.js`), West/North window resize clamping without shifting opposite edges, and skipping `clamp()` on `.desktop-window` in phone `home` mode so unfolding a foldable device preserves desktop coordinates.
+- Fixed `assets/js/controls.js` keyboard arrow stepping on `.is-bipolar` sliders (2% center detent no longer traps `ArrowLeft`/`ArrowRight`), replaced the per-move global `.waveform` DOM scan, and guarded orphan `.param-reset` clicks.
+- Prevented `assets/js/prefs.js` and `assets/js/theme-loader.js` from overwriting each other's `display-prefs` keys, cleaned up repeated `playSplash()` timers, rejected invalid/empty slugs in `theme-loader.js`, and fixed inclusive `MM-DD` date ranges and `#theme-link` stylesheet updates in `assets/js/schedule.js`.
+- Defined `--z-popover: 1060` in `core/core.css` (with fallback in `core/components/surfaces.css`), fixed `.app-status` placement inside tri-fold horizontal layout (`@media (horizontal-viewport-segments: 3)` in `core/layout.css`), restored a `:focus-within` ring on `.terminal-prompt`, and enforced 44px coarse-pointer target sizing on `.tint-picker`.
+- Hardened `scripts/radio_state.py` (ignore `.is-active` inside declaration blocks) and `scripts/motion_always.py` (clean compound `@media` clauses), and resolved `Extends:` inheritance in `scripts/build_manifest.py`, `scripts/build_emails.py`, `scripts/build_favicons.py`, and `scripts/check.py`.
+
+### Changed
+- Reworked CSS bundle generation into `scripts/build_bundles.py --bundles` (transforming core CSS once and writing to temporary staging under `dist/` before atomic replacement, cutting `scripts/build.sh` runtime ~10x) and added `--no-build` to `scripts/check.py` (used by `scripts/theme-ready.sh`), plus stale-output pruning in `build_emails.py` and `build_favicons.py`.
+- Expanded `scripts/check.sh` with `--test` checks for `radio_state.py`, `build_emails.py`, `build_favicons.py`, and `demo_nav.py`, and added unit coverage in `test/feature_bridges.mjs` for `prefs.js`, `tint.js`, `schedule.js`, `console.js`, `carousel.js`, and `eggs.js`.
+- Updated `README.md`, `CONTRACT.md` (all 87 themes in the Theme index), `test/README.md`, and `share-card.html` to reflect the 87-theme catalogue and current behavior.
+
 ### Added
 - **iPhone Duo & multi-iPhone responsive shell + subapp guide** ([`docs/iphone-duo-and-ios-guide.md`](docs/iphone-duo-and-ios-guide.md)):
   - Added `.app-bar.is-sticky` (`position: sticky; inset-block-start: 0; z-index: var(--z-sticky)`) for scrolling standard websites and PWAs.

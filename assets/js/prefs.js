@@ -12,7 +12,8 @@
 (function () {
   var html = document.documentElement, KEY = "display-prefs", prefs = {};
   var NAMES = /^(text-size|density|contrast|motion|transparency|pointer|underline-links|accent)$/;
-  try { prefs = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+  function load() { try { prefs = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { prefs = {}; } }
+  load();
   try { if (sessionStorage.getItem("splash-seen")) html.setAttribute("data-splash-seen", ""); } catch (e) {}
   function os(el) { return !!el.dataset.media && matchMedia(el.dataset.media).matches; }
   function swatch(n, part) { return getComputedStyle(html).getPropertyValue("--accent-swatch-" + n + (part || "")).trim(); }
@@ -40,11 +41,27 @@
     });
     apply(); sync();
   }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(prefs)); } catch (e) {} }
+  var saving = false;
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(prefs)); } catch (e) {}
+    if (!saving && typeof CustomEvent === "function" && document.dispatchEvent) {
+      saving = true;
+      try { document.dispatchEvent(new CustomEvent("ftl:prefs-change", { detail: { source: "prefs" } })); }
+      finally { saving = false; }
+    }
+  }
   apply();
+  document.addEventListener("ftl:prefs-change", function (e) {
+    if (e && e.detail && e.detail.source === "prefs") return;
+    var prev = prefs;
+    load();
+    for (var k in prev) if (NAMES.test(k) && !(k in prefs)) attr(k, "");
+    apply(); sync();
+  });
   document.addEventListener("change", function (e) {
     var el = e.target;
     if (!el.closest || !el.closest(".prefs") || !NAMES.test(el.name)) return;
+    load();
     var v = el.checked ? el.value : (el.dataset.off && os(el) ? el.dataset.off : "");
     if (v) prefs[el.name] = v; else delete prefs[el.name];
     attr(el.name, v); save();
@@ -63,16 +80,22 @@
   });
   // Timed intro: hide after data-intro ("2s", "800ms"), or on any key,
   // click or tap; remembered for the session.
+  var introTimer = 0, introEnd = null;
   function intro(s) {
+    if (introTimer) { clearTimeout(introTimer); introTimer = 0; }
+    if (introEnd) { removeEventListener("keydown", introEnd); removeEventListener("pointerdown", introEnd); introEnd = null; }
     var t = parseFloat(s.dataset.intro) * (/ms$/.test(s.dataset.intro) ? 1 : 1000) || 0;
     function end() {
+      if (introTimer) { clearTimeout(introTimer); introTimer = 0; }
       s.hidden = true;
       try { sessionStorage.setItem("splash-seen", "1"); } catch (e) {}
       removeEventListener("keydown", end); removeEventListener("pointerdown", end);
+      if (introEnd === end) introEnd = null;
     }
+    introEnd = end;
     html.removeAttribute("data-splash-seen");
     s.hidden = false;
-    setTimeout(end, t); addEventListener("keydown", end); addEventListener("pointerdown", end);
+    introTimer = setTimeout(end, t); addEventListener("keydown", end); addEventListener("pointerdown", end);
   }
   window.playSplash = intro;
 })();

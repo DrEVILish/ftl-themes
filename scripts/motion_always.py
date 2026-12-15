@@ -119,9 +119,22 @@ def rewrite(css):
                     out.append(css[i:k + 1] + walk(body, ':not([data-motion="always"])') + "}")
                 else:
                     out.append(css[i:end + 1])
-                    rest = re.sub(r"\s*\band\b\s*$", "", re.sub(r"^\s*and\b", "", NO_PREF.sub("", prelude).strip()).strip()).strip()
                     copy = walk(body, '[data-motion="always"]')
-                    out.append("\n" + (f"@media {rest} {{{copy}}}" if rest else copy))
+                    rest_list = []
+                    for branch in split_selectors(prelude):
+                        if not NO_PREF.search(branch):
+                            continue
+                        cleaned = re.sub(r"\s*\band\b\s*" + NO_PREF.pattern, "", branch)
+                        if cleaned == branch:
+                            cleaned = re.sub(NO_PREF.pattern + r"\s*\band\b\s*", "", branch)
+                        cleaned = NO_PREF.sub("", cleaned).strip()
+                        cleaned = re.sub(r"\s{2,}", " ", cleaned)
+                        rest_list.append(cleaned)
+                    if not rest_list or "" in rest_list:
+                        out.append("\n" + copy)
+                    else:
+                        rest = ", ".join(rest_list)
+                        out.append(f"\n@media {rest} {{{copy}}}")
                 i = end + 1
                 continue
         out.append(css[i]); i += 1
@@ -133,15 +146,20 @@ if __name__ == "__main__":
         src = ('@media (prefers-reduced-motion: no-preference) { :root:not([data-motion="reduced"]) .a, .b::after { animation: x 1s; }'
                ' @starting-style { .c { opacity: 0; } } @keyframes k { to { opacity: 1; } } }\n'
                '@media (min-width: 1801px) and (prefers-reduced-motion:no-preference) { html[data-theme="t"] .d { transition: none; } }\n'
+               '@media screen and (prefers-reduced-motion: no-preference) and (min-width: 600px) { .g { animation: y 1s; } }\n'
+               '@media (prefers-reduced-motion: no-preference), (hover: hover) { .h { animation: z 1s; } }\n'
                '@media (prefers-reduced-motion: reduce) { .e { transition: none; } }\n/* @media (prefers-reduced-motion: reduce) { .f {} } */')
         got = rewrite(src)
         assert ':root[data-motion="always"]:not([data-motion="reduced"]) .a' in got
         assert ':root[data-motion="always"] .b::after' in got
         assert ':root[data-motion="always"] .c' in got and "@keyframes k { to { opacity: 1; } }" in got
         assert '@media (min-width: 1801px) { html[data-motion="always"][data-theme="t"] .d' in got
+        assert '@media screen and (min-width: 600px) { :root[data-motion="always"] .g' in got
+        assert ', (hover: hover)' not in got.splitlines()[-3]
+        assert ':root[data-motion="always"] .h' in got
         assert ':root:not([data-motion="always"]) .e' in got
         assert "/* @media (prefers-reduced-motion: reduce) { .f {} } */" in got
-        assert got.count('[data-motion="always"]') == 5, got
+        assert got.count('[data-motion="always"]') == 7, got
         print("motion_always self-test passed")
     else:
         sys.stdout.write(rewrite(sys.stdin.read()))

@@ -12,12 +12,14 @@ Usage: python3 scripts/build_emails.py [slug ...]   (default: every theme)
 """
 import html
 import re
+import shutil
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import build_manifest  # noqa: E402
 from build_manifest import parse_color, root_tokens, resolve_color  # noqa: E402
+import theme_inheritance  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "dist" / "email"
@@ -90,7 +92,7 @@ def palette(slug):
     theme_css = ROOT / "themes" / slug / "theme.css"
     if not theme_css.is_file():
         raise ValueError(f"unknown theme: {slug!r}")
-    t = root_tokens(theme_css.read_text(), slug)
+    t = root_tokens(theme_inheritance.rules(slug), slug)
     bg = solid(t, t.get("--bg")) or "#ffffff"
     base = tuple(int(bg[i:i + 2], 16) for i in (1, 3, 5)) + (1.0,)
     surface = solid(t, t.get("--surface"), base) or bg
@@ -149,7 +151,12 @@ You're getting this because you have a {esc(app)} account. <a href="{html.escape
     return doc, txt
 
 
-def main(slugs):
+def main(slugs, prune=False):
+    if prune and OUT.is_dir():
+        keep = set(slugs)
+        for entry in OUT.iterdir():
+            if entry.is_dir() and entry.name not in keep:
+                shutil.rmtree(entry)
     for slug in slugs:
         try:
             colors = palette(slug)
@@ -171,5 +178,6 @@ if __name__ == "__main__":
         assert all(v.startswith("#") for k, v in p.items() if k not in ("font", "radius")), p
         assert contrast(p["text"], p["surface"]) >= 4.5 and contrast(p["on_accent"], p["accent"]) >= 4.5
         print("ok"); sys.exit()
-    slugs = sys.argv[1:] or sorted(p.parent.name for p in (ROOT / "themes").glob("*/theme.css"))
-    main(slugs)
+    arg_slugs = sys.argv[1:]
+    slugs = arg_slugs or sorted(p.parent.name for p in (ROOT / "themes").glob("*/theme.css"))
+    main(slugs, prune=not arg_slugs)

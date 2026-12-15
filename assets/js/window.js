@@ -81,12 +81,15 @@
     return { stage: null, left: 0, top: 0, width: v.w, height: v.h, book: false };
   };
 
-  let topZ = 20;
+  let deskZ = 20;
+  let modalZ = 1500;
   const focus = (win) => {
     if (!win) return;
-    topZ += 1;
-    win.style.zIndex = String(topZ);
-    if (win.matches?.('.desktop-window')) {
+    const isDesk = Boolean(win.matches?.('.desktop-window'));
+    if (isDesk) deskZ += 1;
+    else modalZ += 1;
+    win.style.zIndex = String(isDesk ? deskZ : modalZ);
+    if (isDesk) {
       const desk = win.closest?.('.desktop, .desktop-screen') || document;
       desk.querySelectorAll?.('.desktop-window.is-active').forEach((w) => {
         if (w !== win) w.classList.remove('is-active');
@@ -157,8 +160,18 @@
     }
   };
 
+  const isHomeMode = (win) => {
+    const desk = win.closest?.('.desktop');
+    const shell = desk && typeof getComputedStyle === 'function'
+      ? getComputedStyle(desk).getPropertyValue('--_shell').trim()
+      : '';
+    if (shell === 'home') return true;
+    return typeof matchMedia === 'function' && Boolean(matchMedia('(max-width: 480px)')?.matches);
+  };
+
   const clamp = (win) => {
     if (!win || maxed(win)) return;
+    if (win.matches?.('.desktop-window') && isHomeMode(win)) return;
     const r = win.getBoundingClientRect?.();
     if (!r) return;
     if (win.matches?.('.desktop-window')) {
@@ -232,8 +245,16 @@
         let l = start.l, t = start.t, w = start.w, h = start.h;
         if (dir.includes('e')) w = start.w + dx;
         if (dir.includes('s')) h = start.h + dy;
-        if (dir.includes('w')) { const nw = Math.max(220, start.w - dx); l = start.l + (start.w - nw); w = nw; }
-        if (dir.includes('n')) { const nh = Math.max(150, start.h - dy); t = start.t + (start.h - nh); h = nh; }
+        if (dir.includes('w')) {
+          const right = start.l + start.w;
+          l = Math.max(0, Math.min(start.l + dx, right - 220));
+          w = right - l;
+        }
+        if (dir.includes('n')) {
+          const bottom = start.t + start.h;
+          t = Math.max(0, Math.min(start.t + dy, bottom - 150));
+          h = bottom - t;
+        }
         if (isDesk) applyDesktopRect(win, l, t, w, h);
         else placeModal(win, l, t, w, h);
       };

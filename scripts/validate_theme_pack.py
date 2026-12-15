@@ -52,8 +52,8 @@ for key in ("name", "minimumLibraryVersion"):
 slug = manifest.get("slug", "")
 if not isinstance(slug, str) or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug):
     issue("PACK-SLUG", "slug must be lowercase kebab-case")
-if manifest.get("contract") != 4:
-    issue("PACK-CONTRACT", "contract must match the supported contract version 4")
+if manifest.get("contract") != build_manifest.CONTRACT:
+    issue("PACK-CONTRACT", f"contract must match the supported contract version {build_manifest.CONTRACT}")
 lic = manifest.get("license")
 if (not isinstance(lic, dict) or not isinstance(lic.get("name"), str) or not lic["name"].strip()
         or not isinstance(lic.get("notice"), str) or not lic["notice"].strip()):

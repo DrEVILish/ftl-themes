@@ -50,7 +50,7 @@ theme_args=(); for e in "${entries[@]}"; do theme_args+=(--theme "$e"); done
 ref=blue-future; [ "$slug" = blue-future ] && ref=windows95
 
 echo "variants: ${entries[*]}"
-gate lint           lint           FAIL python3 scripts/check.py --theme "$slug"
+gate lint           lint           FAIL python3 scripts/check.py --theme "$slug" --no-build
 gate core-regress   core           FAIL node scripts/core_regressions.mjs "${engines[@]}" "$slug"
 gate v5-audit       v5-audit       FAIL node scripts/v5_audit.mjs "${theme_args[@]}" --page dashboard --page components --page nesting --strict "${engines[@]}"
 gate a11y           a11y           FAIL node scripts/a11y_audit.mjs "${theme_args[@]}" --theme "$ref" --blame "$slug" "${engines[@]}"

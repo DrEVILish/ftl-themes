@@ -56,4 +56,4 @@ for path in themes:
         "findings": findings,
         "visualReview": "human",
     })
-print(json.dumps({"contract": 4, "themes": reports}, indent=2))
+print(json.dumps({"contract": build_manifest.CONTRACT, "themes": reports}, indent=2))

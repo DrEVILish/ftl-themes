@@ -21,32 +21,74 @@ CHECKED = (':where(:has(> input:is([type="radio"], [type="checkbox"]):checked,'
 TOKENS = re.compile(r'\.is-active(?![\w-])|\[aria-selected="true"\]')
 
 
+GROUPING_AT = re.compile(r"^@(?:media|supports|layer|container|scope|starting-style)(?![\w-])", re.I)
+
+
 def rewrite(css):
     out, i, n = [], 0, len(css)
     has_depth = []  # paren depths at which a :has( opened
     depth = 0
+    prelude = []
+    block_stack = []  # True inside declaration/opaque block, False inside grouping @-rule
+    in_at_prelude = False
+    has_prelude_char = False
+
+    def reset_prelude():
+        nonlocal in_at_prelude, has_prelude_char
+        prelude.clear()
+        in_at_prelude = False
+        has_prelude_char = False
+
     while i < n:
         if css.startswith("/*", i):
             j = css.find("*/", i + 2)
             j = n if j < 0 else j + 2
             out.append(css[i:j]); i = j; continue
-        if css[i] in "\"'":  # strings (content: "…", urls) pass through
-            q = css[i]; j = i + 1
-            while j < n and css[j] != q:
+        ch = css[i]
+        if ch in "\"'":  # strings (content: "…", urls) pass through
+            j = i + 1
+            while j < n and css[j] != ch:
                 j += 2 if css[j] == "\\" else 1
             out.append(css[i:j + 1]); i = j + 1; continue
         if css.startswith(":has(", i):
-            depth += 1; has_depth.append(depth); out.append(":has("); i += 5; continue
-        if css[i] == "(":
+            depth += 1; has_depth.append(depth); out.append(":has(")
+            prelude.append(":has("); i += 5; continue
+        if ch == "(":
             depth += 1
-        elif css[i] == ")":
+        elif ch == ")":
             if has_depth and has_depth[-1] == depth:
                 has_depth.pop()
             depth -= 1
-        m = TOKENS.match(css, i)
-        if m and not has_depth:
-            out.append(f":is({m.group(0)}, {CHECKED})"); i = m.end(); continue
-        out.append(css[i]); i += 1
+        elif ch == "{":
+            p = "".join(prelude).strip()
+            block_stack.append(not bool(GROUPING_AT.match(p)))
+            reset_prelude()
+            out.append(ch); i += 1; continue
+        elif ch == "}":
+            if block_stack:
+                block_stack.pop()
+            reset_prelude()
+            out.append(ch); i += 1; continue
+        elif ch == ";" and depth == 0:
+            reset_prelude()
+            out.append(ch); i += 1; continue
+
+        in_opaque = any(block_stack)
+        if not in_opaque and not has_prelude_char and not ch.isspace():
+            has_prelude_char = True
+            in_at_prelude = (ch == "@")
+
+        if not has_depth and not in_opaque and not in_at_prelude:
+            m = TOKENS.match(css, i)
+            if m:
+                tok = m.group(0)
+                out.append(f":is({tok}, {CHECKED})")
+                prelude.append(tok)
+                i = m.end()
+                continue
+        if not in_opaque:
+            prelude.append(ch)
+        out.append(ch); i += 1
     return "".join(out)
 
 
@@ -57,5 +99,8 @@ if __name__ == "__main__":
         assert rewrite('/* .is-active */ .b[aria-selected="true"]{}').startswith("/* .is-active */ .b:is([aria-selected")
         assert rewrite('.c { content: ".is-active"; }') == '.c { content: ".is-active"; }'
         assert rewrite(".is-active-x {}") == ".is-active-x {}"
+        assert rewrite(".foo { --x: .is-active; }") == ".foo { --x: .is-active; }"
+        layered = rewrite("@layer ui { @media (min-width: 1px) { .tab.is-active { --y: .is-active; } } }")
+        assert f".tab:is(.is-active, {CHECKED})" in layered and "--y: .is-active;" in layered
         print("ok"); sys.exit()
     sys.stdout.write(rewrite(sys.stdin.read()))

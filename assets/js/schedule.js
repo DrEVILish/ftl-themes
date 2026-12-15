@@ -24,18 +24,30 @@
   if (!rules.length) return;
   var base = { theme: html.dataset.theme, variant: html.dataset.variant, season: html.dataset.season };
 
-  function within(from, to, now) {
+  function within(from, to, now, inclusive) {
+    if (inclusive) return from <= to ? now >= from && now <= to : now >= from || now <= to;
     return from <= to ? now >= from && now < to : now >= from || now < to;
   }
   function matches(rule, d) {
     var pad = function (n) { return String(n).padStart(2, "0"); };
     var time = pad(d.getHours()) + ":" + pad(d.getMinutes());
     var date = pad(d.getMonth() + 1) + "-" + pad(d.getDate());
-    var now = /^\d\d:\d\d$/.test(rule.from) ? time : date;
-    return within(rule.from, rule.to, now);
+    var isTime = /^\d\d:\d\d$/.test(rule.from);
+    return within(rule.from, rule.to, isTime ? time : date, !isTime);
   }
   function setAttr(name, value) {
     if (value) html.dataset[name] = value; else delete html.dataset[name];
+  }
+  function syncStylesheet(theme) {
+    if (!theme || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(theme) || !document.getElementById) return;
+    var link = document.getElementById("theme-link");
+    var cur = (link && link.getAttribute && link.getAttribute("href")) || (link && link.href) || "";
+    if (!cur) return;
+    var next = cur.replace(/[^/]+\.css(?=\?|$)/, theme + ".css");
+    if (next !== cur) {
+      if (link.setAttribute) link.setAttribute("href", next);
+      else link.href = next;
+    }
   }
   function apply() {
     var d = new Date(), pick = {};
@@ -43,7 +55,11 @@
       if (!matches(r, d)) return;
       ["theme", "variant", "season"].forEach(function (k) { if (r[k] && !(k in pick)) pick[k] = r[k]; });
     });
-    if (!html.hasAttribute("data-user-theme")) setAttr("theme", pick.theme || base.theme);
+    if (!html.hasAttribute("data-user-theme")) {
+      var nextTheme = pick.theme || base.theme;
+      setAttr("theme", nextTheme);
+      if (nextTheme) syncStylesheet(nextTheme);
+    }
     if (!html.hasAttribute("data-user-variant")) setAttr("variant", pick.variant || base.variant);
     setAttr("season", pick.season || base.season);
   }

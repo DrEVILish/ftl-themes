@@ -154,11 +154,14 @@
     seek.dispatchEvent(new Event("change", { bubbles: true }));
   });
   // Hover preview: --hover (0–1) and data-hover-time from the seek input.
+  var hoveredWf = null;
   document.addEventListener("pointermove", function (e) {
     var wf = e.target.closest && e.target.closest(".waveform:not(.is-static)");
-    document.querySelectorAll(".waveform[data-hover-time]").forEach(function (w) {
-      if (w !== wf) { w.style.removeProperty("--hover"); w.removeAttribute("data-hover-time"); }
-    });
+    if (hoveredWf && hoveredWf !== wf) {
+      hoveredWf.style.removeProperty("--hover");
+      hoveredWf.removeAttribute("data-hover-time");
+    }
+    hoveredWf = wf || null;
     var seek = wf && wf.querySelector(":scope > input[type=range]");
     if (!seek) return;
     var r = wf.getBoundingClientRect(), f = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
@@ -321,9 +324,20 @@
     input.dispatchEvent(new Event("input", { bubbles: true }));
     input.dispatchEvent(new Event("change", { bubbles: true }));
   }
+  var keyBipolar = null;
+  function clearKeyBipolar() { keyBipolar = null; }
+  document.addEventListener("keydown", function (e) {
+    var t = e.target;
+    if (t && t.matches && t.matches("input.is-bipolar") && /^(Arrow|Home|End|PageUp|PageDown)/.test(e.key)) {
+      keyBipolar = t;
+    }
+  });
+  document.addEventListener("keyup", clearKeyBipolar);
+  document.addEventListener("pointerdown", clearKeyBipolar);
+  document.addEventListener("blur", clearKeyBipolar, true);
   document.addEventListener("input", function (e) {
     var t = e.target, param = t.closest && t.closest(".param");
-    if (t.matches("input.is-bipolar")) {
+    if (t.matches("input.is-bipolar") && t !== keyBipolar) {
       var min = +t.min || 0, max = t.max === "" ? 100 : +t.max, mid = (min + max) / 2;
       if (+t.value !== mid && Math.abs(t.value - mid) < (max - min) * 0.02) set(t, mid);
     }
@@ -346,7 +360,8 @@
   }
   document.addEventListener("click", function (e) {
     var btn = e.target.closest && e.target.closest(".param-reset");
-    if (btn) reset(btn.closest(".param"));
+    var param = btn && btn.closest(".param");
+    if (param) reset(param);
   });
   document.addEventListener("dblclick", function (e) {
     var host = e.target.closest && e.target.closest(".knob, .param, input.fader");

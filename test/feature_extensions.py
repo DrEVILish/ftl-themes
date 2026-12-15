@@ -188,4 +188,23 @@ for clean_page in ("soundmixer.html", "dashboard.html", "powerstation.html", "li
     html_src = (ROOT / clean_page).read_text()
     assert "demo-stage" not in html_src and "demo-inline" not in html_src, f"stale QA clutter in {clean_page}"
 assert "assets/js/window.js" in (ROOT / "desktop.html").read_text()
+
+# Audit fixes: XSS-free soundmixer cue insert, gallery per-card links preserved,
+# desktop context menu inset order + valid terminal theme, core --z-popover & tri-fold status
+soundmixer_html = (ROOT / "soundmixer.html").read_text()
+assert "li.innerHTML" not in soundmixer_html
+gallery_card_line = next(line for line in gallery_html.splitlines() if "data-dash" in line)
+assert "data-demo-link" not in gallery_card_line
+desktop_html = (ROOT / "desktop.html").read_text()
+assert desktop_html.index('deskMenu.style.inset = "auto"') < desktop_html.index("deskMenu.style.left")
+assert "Array.from(pk.options)" in desktop_html
+components_html = (ROOT / "components.html").read_text()
+assert '["other", "Other Themes"]' in components_html and "validCompareValue" in components_html
+assert "--z-popover:" in core_src and "var(--z-popover, var(--z-dropdown))" in (ROOT / "core/components/surfaces.css").read_text()
+assert "env(viewport-segment-left 1 0)" in layout.split("@media (horizontal-viewport-segments: 3)")[1]
+assert ".terminal-prompt:focus-within" in desktop_css
+assert "(pointer: coarse)" in (ROOT / "assets/css/demo.css").read_text()
+assert "87 switchable themes" in (ROOT / "share-card.html").read_text()
+assert len(by_slug["alienware"]["tokens"]) > 300 and "--app-bar-height" in by_slug["alienware"]["tokens"]
+assert len(by_slug["win7-aero"]["tokens"]) > 350 and "surface-2" not in by_slug["win7-aero"]["tokens"]
 print("feature extension checks passed (Windows and iOS theme families)")
