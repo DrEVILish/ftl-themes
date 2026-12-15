@@ -155,6 +155,23 @@
   cursor: var(--cursor-default, default);
 }
 .desktop-icon:has(input:checked) > .desktop-icon-open { display: block; }
+/* Touch interfaces (phones, foldables, tablets): first tap opens directly
+   without needing a double-tap. Mouse keeps click-select + double-click. */
+@media (pointer: coarse), (hover: none) {
+  .desktop-icon > .desktop-icon-open { display: block; }
+}
+.desktop-icon.is-dragging {
+  opacity: 0.78;
+  z-index: var(--z-modal, 200);
+  touch-action: none;
+  cursor: var(--cursor-grabbing, grabbing);
+}
+.desktop-icon[data-pos] {
+  position: absolute;
+  inset-inline-start: var(--icon-x, 0px);
+  inset-block-start: var(--icon-y, 0px);
+  z-index: var(--z-raised);
+}
 
 /* --- Windows --------------------------------------------------------------- */
 .desktop-window {
@@ -187,7 +204,89 @@
   margin: calc(-1 * var(--surface-pad, 0px)) calc(-1 * var(--surface-pad, 0px)) 0;
   gap: var(--window-header-gap, var(--modal-header-gap, 0.35rem));
   padding: var(--window-header-pad, var(--modal-header-pad, 0.2rem 0.3rem));
+  cursor: var(--cursor-grab, grab);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
+.desktop-window.is-dragging > .modal > .modal-header { cursor: var(--cursor-grabbing, grabbing); }
+.desktop-window:is(.is-dragging, .is-resizing) { user-select: none; -webkit-user-select: none; touch-action: none; }
+.desktop-window.is-active > .modal {
+  box-shadow: var(--window-shadow-active, var(--modal-shadow, var(--panel-shadow, 0 0.75rem 2rem rgba(0, 0, 0, 0.35))));
+}
+.desktop-window.is-snapped-left {
+  inset-inline-start: env(safe-area-inset-left, 0px);
+  inset-block-start: var(--desktop-inset-top, 0px);
+  margin: 0;
+  inline-size: var(--snap-w, calc(50% - env(safe-area-inset-left, 0px)));
+  block-size: calc(100% - var(--desktop-inset-top, 0px) - var(--desktop-inset-bottom, 0px));
+}
+.desktop-window.is-snapped-right {
+  inset-inline-start: auto;
+  inset-inline-end: env(safe-area-inset-right, 0px);
+  inset-block-start: var(--desktop-inset-top, 0px);
+  margin: 0;
+  inline-size: var(--snap-w, calc(50% - env(safe-area-inset-right, 0px)));
+  block-size: calc(100% - var(--desktop-inset-top, 0px) - var(--desktop-inset-bottom, 0px));
+}
+.window-resize {
+  position: absolute;
+  z-index: calc(var(--z-raised) + 2);
+  pointer-events: auto;
+  touch-action: none;
+}
+.desktop-window:has(> .window-minimize:checked, > .window-close:checked, > .window-max:checked) > .window-resize,
+.desktop-window.is-maximized > .window-resize { display: none; }
+.window-resize[data-resize="n"],
+.window-resize[data-resize="s"] { inset-inline: 10px; block-size: 8px; cursor: ns-resize; }
+.window-resize[data-resize="n"] { inset-block-start: -4px; }
+.window-resize[data-resize="s"] { inset-block-end: -4px; }
+.window-resize[data-resize="e"],
+.window-resize[data-resize="w"] { inset-block: 10px; inline-size: 8px; cursor: ew-resize; }
+.window-resize[data-resize="e"] { inset-inline-end: -4px; }
+.window-resize[data-resize="w"] { inset-inline-start: -4px; }
+.window-resize[data-resize="nw"],
+.window-resize[data-resize="ne"],
+.window-resize[data-resize="sw"],
+.window-resize[data-resize="se"] { inline-size: 16px; block-size: 16px; z-index: calc(var(--z-raised) + 3); }
+.window-resize[data-resize="nw"] { inset-block-start: -5px; inset-inline-start: -5px; cursor: nwse-resize; }
+.window-resize[data-resize="ne"] { inset-block-start: -5px; inset-inline-end: -5px; cursor: nesw-resize; }
+.window-resize[data-resize="sw"] { inset-block-end: -5px; inset-inline-start: -5px; cursor: nesw-resize; }
+.window-resize[data-resize="se"] { inset-block-end: -5px; inset-inline-end: -5px; cursor: nwse-resize; }
+.window-resize[data-resize="se"]::after {
+  content: "";
+  position: absolute;
+  inset-block-end: 6px;
+  inset-inline-end: 6px;
+  inline-size: 8px;
+  block-size: 8px;
+  border-inline-end: 2px solid var(--muted);
+  border-block-end: 2px solid var(--muted);
+  opacity: 0.55;
+  pointer-events: none;
+}
+@media (pointer: coarse), (hover: none) {
+  .window-resize[data-resize="n"],
+  .window-resize[data-resize="s"] { block-size: 16px; }
+  .window-resize[data-resize="e"],
+  .window-resize[data-resize="w"] { inline-size: 16px; }
+  .window-resize[data-resize="nw"],
+  .window-resize[data-resize="ne"],
+  .window-resize[data-resize="sw"],
+  .window-resize[data-resize="se"] { inline-size: 26px; block-size: 26px; }
+}
+.desktop-snap-preview {
+  position: absolute;
+  inset-block: var(--desktop-inset-top, 0px) var(--desktop-inset-bottom, 0px);
+  z-index: calc(var(--z-raised) + 1);
+  border: 2px dashed var(--accent);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  pointer-events: none;
+  display: none;
+}
+.desktop-snap-preview[data-side="left"] { display: block; inset-inline-start: 0.35rem; inline-size: var(--snap-w, calc(50% - 0.5rem)); }
+.desktop-snap-preview[data-side="right"] { display: block; inset-inline-end: 0.35rem; inline-size: var(--snap-w, calc(50% - 0.5rem)); }
 .desktop-window .modal-header > .icon { flex: none; width: 1.1em; height: 1.1em; }
 .window-title {
   flex: 1 1 auto;
@@ -311,8 +410,9 @@ details.window-task > summary:focus-visible { outline: 2px solid var(--focus, va
 /* Front: the switched-to window, then whichever window holds focus. */
 .desktop-window:has(> .window-app:checked) { z-index: calc(var(--z-raised) + 2); }
 .desktop-window:focus-within { z-index: calc(var(--z-raised) + 3); }
+.desktop-window.is-maximized,
 .desktop-window:has(> .window-max:checked) {
-  inset: var(--desktop-inset-top, 0px) 0 var(--desktop-inset-bottom, 0px);
+  inset: var(--desktop-inset-top, 0px) env(safe-area-inset-right, 0px) var(--desktop-inset-bottom, 0px) env(safe-area-inset-left, 0px);
   margin: 0;
   inline-size: auto;
   block-size: auto;
@@ -1003,3 +1103,96 @@ html[data-motion="reduced"] .desktop-dock .icon { transition: none !important; }
 @container style(--_shell-theme: dock) and style(--_shell: home) {
   .desktop-bar > .taskbar-start { display: none; }
 }
+
+/* --- .terminal — monospace shell window surface ------------------------ *
+ *   <div class="terminal">
+ *     <div class="terminal-output" aria-live="polite">...</div>
+ *     <label class="terminal-prompt"><span>$</span><input class="terminal-input" ...></label>
+ *   </div> */
+.terminal {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  block-size: 100%;
+  min-block-size: 10rem;
+  padding: var(--terminal-padding, 0.65rem 0.75rem);
+  background: var(--terminal-bg, #0b0e12);
+  color: var(--terminal-fg, #e6edf3);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+.terminal-output {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow: auto;
+  display: grid;
+  align-content: start;
+  gap: 0.15rem;
+}
+.terminal-line { white-space: pre-wrap; word-break: break-word; }
+.terminal-line.is-cmd { color: var(--terminal-cmd, #6ce0a8); font-weight: 600; }
+.terminal-line.is-muted { opacity: 0.75; }
+.terminal-prompt {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  border-block-start: 1px solid rgba(255, 255, 255, 0.12);
+  padding-block-start: 0.4rem;
+}
+.terminal-input {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  outline: none;
+}
+
+/* --- .path-bar & .file-toolbar — Explorer location & view chrome --------- */
+.path-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.3rem 0.45rem;
+  background: var(--path-bar-bg, var(--surface-2));
+  border-block-end: 1px solid var(--hairline);
+}
+.path-bar-trail {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.25rem 0.5rem;
+  background: var(--window-pane-bg, var(--input-bg, var(--surface)));
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) * 0.6);
+  overflow-x: auto;
+  scrollbar-width: none;
+  font-size: 0.82rem;
+}
+.path-bar-crumb {
+  background: transparent;
+  border: 0;
+  color: var(--text);
+  font: inherit;
+  padding: 0.1em 0.35em;
+  border-radius: calc(var(--radius) * 0.4);
+  cursor: var(--cursor-pointer, pointer);
+  white-space: nowrap;
+}
+.path-bar-crumb:hover { background: var(--surface-2); }
+.file-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.5rem;
+  background: var(--surface);
+  border-block-end: 1px solid var(--hairline);
+  font-size: 0.82rem;
+}
+.file-toolbar-count { margin-inline-start: auto; color: var(--muted); white-space: nowrap; }

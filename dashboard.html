@@ -172,22 +172,23 @@
     <div class="tab-panel">
 
     <div class="toolbar mt-m mb-m">
-      <span class="btn-group" role="group" aria-label="Range">
-        <button class="btn btn-sm">7d</button>
-        <button class="btn btn-sm btn-primary">30d</button>
-        <button class="btn btn-sm">90d</button>
+      <span class="btn-group is-attached" role="group" aria-label="Range" id="dash-range-grp">
+        <button class="btn btn-sm" type="button">7d</button>
+        <button class="btn btn-sm is-active btn-primary" type="button">30d</button>
+        <button class="btn btn-sm" type="button">90d</button>
       </span>
       <div class="input-group" style="width:16rem;flex:none;">
         <span class="input-addon">Search</span>
-        <input class="input input-sm" type="search" placeholder="Order, customer&hellip;" aria-label="Search orders">
+        <input class="input input-sm" id="dash-search" type="search" placeholder="Order, customer&hellip;" aria-label="Search orders">
       </div>
-      <select class="select input-sm is-auto" aria-label="Region"><option>All regions</option><option>EMEA</option><option>APAC</option></select>
-      <button class="badge badge-accent badge-button is-active">Paid</button>
-      <button class="badge badge-button">Pending</button>
-      <button class="badge badge-button">Failed</button>
+      <select class="select input-sm is-auto" id="dash-region" aria-label="Region"><option value="">All regions</option><option value="EMEA">EMEA</option><option value="APAC">APAC</option></select>
+      <button class="badge badge-accent badge-button is-active" type="button" data-dash-status="all">All</button>
+      <button class="badge badge-button" type="button" data-dash-status="paid">Paid</button>
+      <button class="badge badge-button" type="button" data-dash-status="pending">Pending</button>
+      <button class="badge badge-button" type="button" data-dash-status="failed">Failed</button>
       <button class="switch" role="switch" aria-checked="false"><span class="switch-track"><span class="switch-thumb"></span></span><span class="switch-label">Compare</span></button>
-      <button class="btn btn-sm btn-secondary push" data-tooltip="Export the current view">Export</button>
-      <button class="btn btn-sm btn-ghost" popovertarget="demo-filters">Filters</button>
+      <button class="btn btn-sm btn-secondary push" type="button" popovertarget="demo-modal">Schedule report</button>
+      <button class="btn btn-sm btn-ghost" type="button" popovertarget="demo-filters">Filters</button>
     </div>
 
     <div class="columns" style="--columns: minmax(0, 2fr) minmax(0, 1fr);">
@@ -204,7 +205,7 @@
           <button class="btn btn-sm btn-danger">Refund</button>
           <button class="btn-close" aria-label="Clear selection" data-tooltip="Clear selection"></button>
         </div>
-        <table class="table is-stacked">
+        <table class="table is-stacked" id="dash-orders-table">
           <caption class="visually-hidden">Recent orders. Customer and total cells are editable.</caption>
           <thead><tr><th scope="col"><span class="visually-hidden">Select</span></th><th scope="col">Order</th><th scope="col">Customer</th><th scope="col">Status</th><th scope="col">Total</th></tr></thead>
           <tbody>
@@ -399,48 +400,90 @@
       </aside>
     </div>
 
-    <div class="columns mt-l" style="--columns: minmax(0, 2fr) minmax(0, 1fr);">
-      <p><button class="btn btn-secondary btn-sm" popovertarget="demo-modal">Open dialog</button> <span class="field-hint">— the same dialog, opened for real (HTML popover, no JS)</span></p>
-      <div class="demo-stage" aria-label="Schedule report dialog">
-        <div class="modal-overlay">
-          <div class="modal">
-            <div class="modal-header">Schedule report</div>
-            <div class="field"><label class="label" for="demo-sched">Send at</label>
-              <div class="input-group"><input class="input" id="demo-sched" type="text" value="Mondays 09:00"><span class="input-addon">UTC</span></div>
-            </div>
-            <div class="modal-footer">
-              <button class="btn btn-secondary btn-sm">Cancel</button>
-              <button class="btn btn-primary btn-sm">Schedule</button>
+    <div class="columns mt-l" style="--columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));">
+      <article class="metric-tile">
+        <span class="metric-tile-label">Net Revenue Retention</span>
+        <div class="metric-tile-value">118.4<span class="metric-tile-unit">%</span></div>
+        <div class="metric-tile-foot"><span class="stat-trend is-up">&uarr; 2.1%</span><span class="metric-tile-bar" style="--value:0.84"></span></div>
+      </article>
+      <article class="metric-tile">
+        <span class="metric-tile-label">Median P95 API</span>
+        <div class="metric-tile-value">142<span class="metric-tile-unit">ms</span></div>
+        <div class="metric-tile-foot"><span class="stat-trend is-up">&minus;18 ms</span><span class="metric-tile-bar" style="--value:0.71"></span></div>
+      </article>
+      <article class="metric-tile">
+        <span class="metric-tile-label">Export Jobs &middot; 24h</span>
+        <div class="metric-tile-value">4,812<span class="metric-tile-unit">runs</span></div>
+        <div class="metric-tile-foot"><span class="stat-trend is-up">99.9% ok</span><span class="metric-tile-bar" style="--value:0.96"></span></div>
+      </article>
+    </div>
+    </div>
+    <div class="tab-panel stack stack-m">
+      <h2>Revenue by Segment</h2>
+      <div class="columns" style="--columns: repeat(2, minmax(0, 1fr));">
+        <section class="panel">
+          <header class="panel-header"><strong>By Plan Tier</strong><span class="badge">$84,210 total</span></header>
+          <div class="table-wrap"><table class="table">
+            <thead><tr><th>Plan</th><th>Accounts</th><th>MRR</th><th>Share</th></tr></thead>
+            <tbody>
+              <tr><td>Enterprise</td><td class="mono">42</td><td class="mono">$46,200</td><td><div class="progress"><div class="progress-bar" style="width:55%"></div></div></td></tr>
+              <tr><td>Company</td><td class="mono">318</td><td class="mono">$27,890</td><td><div class="progress"><div class="progress-bar" style="width:33%"></div></div></td></tr>
+              <tr><td>Solo Pro</td><td class="mono">674</td><td class="mono">$10,120</td><td><div class="progress"><div class="progress-bar" style="width:12%"></div></div></td></tr>
+            </tbody>
+          </table></div>
+        </section>
+        <section class="panel">
+          <header class="panel-header"><strong>Regional Breakdown</strong></header>
+          <div class="prop-panel" style="border:0;border-radius:0;">
+            <div class="prop-group"><h3 class="prop-group-title">Active Geography</h3>
+              <div class="prop-row"><span class="prop-label">North America</span><span class="prop-value mono">$44,630 (53%)</span></div>
+              <div class="prop-row"><span class="prop-label">EMEA</span><span class="prop-value mono">$26,950 (32%)</span></div>
+              <div class="prop-row"><span class="prop-label">APAC</span><span class="prop-value mono">$12,630 (15%)</span></div>
             </div>
           </div>
-        </div>
-      </div>
-      <div class="stack stack-sm">
-        <div class="toast toast-success">Report scheduled for Mondays at 09:00.</div>
-        <div class="toast toast-warning">2 recipients have not confirmed.</div>
-        <div class="toast toast-danger">Export failed: file too large.</div>
-        <div class="dropdown demo-inline" style="width:12rem;">
-          <button class="dropdown-item">Export as CSV</button>
-          <button class="dropdown-item">Export as PDF</button>
-          <button class="dropdown-item">Schedule&hellip;</button>
-        </div>
-        <div class="context-menu demo-inline" style="width:12rem;">
-          <button class="context-menu-item">Open order</button>
-          <button class="context-menu-item">Copy link</button>
-          <div class="context-menu-divider"></div>
-          <button class="context-menu-item is-danger">Refund&hellip;</button>
-        </div>
+        </section>
       </div>
     </div>
+    <div class="tab-panel stack stack-m">
+      <h2>Monthly Retention Cohorts</h2>
+      <section class="panel">
+        <header class="panel-header"><strong>Logo Retention (%)</strong><span class="badge badge-success">M6 avg 87%</span></header>
+        <div class="table-wrap"><table class="table is-compact">
+          <thead><tr><th>Cohort</th><th>Signups</th><th>Month 1</th><th>Month 2</th><th>Month 3</th><th>Month 6</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Jun 2026</th><td class="mono">412</td><td class="mono">96%</td><td class="mono">92%</td><td class="mono">89%</td><td class="mono">86%</td></tr>
+            <tr><th scope="row">Jul 2026</th><td class="mono">485</td><td class="mono">97%</td><td class="mono">93%</td><td class="mono">91%</td><td class="mono">88%</td></tr>
+            <tr><th scope="row">Aug 2026</th><td class="mono">530</td><td class="mono">98%</td><td class="mono">94%</td><td class="mono">92%</td><td class="mono">&mdash;</td></tr>
+            <tr><th scope="row">Sep 2026</th><td class="mono">604</td><td class="mono">97%</td><td class="mono">95%</td><td class="mono">&mdash;</td><td class="mono">&mdash;</td></tr>
+          </tbody>
+        </table></div>
+      </section>
     </div>
-    <div class="tab-panel">
-      <div class="empty-state"><p class="empty-state-title">Segments</p><p class="empty-state-hint">Revenue split by plan, region and acquisition channel.</p></div>
-    </div>
-    <div class="tab-panel">
-      <div class="empty-state"><p class="empty-state-title">Cohorts</p><p class="empty-state-hint">Monthly signup cohorts and how many are still active.</p></div>
-    </div>
-    <div class="tab-panel">
-      <div class="empty-state"><p class="empty-state-title">Forecast</p><p class="empty-state-hint">Next quarter's projected revenue, from the last 12 weeks.</p></div>
+    <div class="tab-panel stack stack-m">
+      <h2>Q4 Revenue Forecast Scenario</h2>
+      <div class="columns" style="--columns: minmax(0, 1.3fr) minmax(0, 1fr);">
+        <section class="panel">
+          <header class="panel-header"><strong>Projection Model</strong></header>
+          <div class="stack stack-s" style="padding:0.9rem;">
+            <div class="field-row"><label class="label" for="fc-growth">Monthly expansion rate</label><input class="slider" id="fc-growth" type="range" min="2" max="15" value="8"><span class="mono" id="fc-growth-out">8%</span></div>
+            <div class="columns" style="--columns: repeat(3, minmax(0, 1fr));">
+              <article class="metric-tile"><span class="metric-tile-label">Month +1</span><div class="metric-tile-value" id="fc-m1">$90,947</div></article>
+              <article class="metric-tile"><span class="metric-tile-label">Month +2</span><div class="metric-tile-value" id="fc-m2">$98,223</div></article>
+              <article class="metric-tile"><span class="metric-tile-label">Month +3</span><div class="metric-tile-value" id="fc-m3">$106,080</div></article>
+            </div>
+          </div>
+        </section>
+        <section class="panel">
+          <header class="panel-header"><strong>Assumptions</strong></header>
+          <div class="prop-panel" style="border:0;border-radius:0;">
+            <div class="prop-group">
+              <div class="prop-row"><span class="prop-label">Base MRR</span><span class="prop-value mono">$84,210</span></div>
+              <div class="prop-row"><span class="prop-label">Gross churn</span><span class="prop-value mono">1.8% / mo</span></div>
+              <div class="prop-row"><span class="prop-label">Enterprise pipeline</span><span class="prop-value mono">14 trials</span></div>
+            </div>
+          </div>
+        </section>
+      </div>
     </div>
     </div>
   </main>
@@ -501,5 +544,40 @@
 </ul>
 <script src="assets/js/tint.js"></script>
 <script src="assets/js/theme-loader.js"></script>
+<script>
+(function () {
+  var q = "", status = "all";
+  function filterRows() {
+    document.querySelectorAll("#dash-orders-table tbody tr").forEach(function (tr) {
+      var txt = tr.textContent.toLowerCase();
+      var st = tr.querySelector(".status")?.textContent.toLowerCase() || "";
+      var show = (!q || txt.indexOf(q) !== -1) && (status === "all" || st === status);
+      tr.hidden = !show;
+    });
+  }
+  document.getElementById("dash-search")?.addEventListener("input", function (e) { q = e.target.value.trim().toLowerCase(); filterRows(); });
+  document.querySelectorAll("[data-dash-status]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      status = b.dataset.dashStatus;
+      document.querySelectorAll("[data-dash-status]").forEach(function (x) { x.classList.remove("is-active", "badge-accent"); });
+      b.classList.add("is-active", "badge-accent");
+      filterRows();
+    });
+  });
+  document.getElementById("dash-range-grp")?.addEventListener("click", function (e) {
+    var btn = e.target.closest("button"); if (!btn) return;
+    document.querySelectorAll("#dash-range-grp button").forEach(function (x) { x.classList.remove("is-active", "btn-primary"); });
+    btn.classList.add("is-active", "btn-primary");
+  });
+  document.getElementById("fc-growth")?.addEventListener("input", function (e) {
+    var g = +e.target.value / 100, base = 84210;
+    document.getElementById("fc-growth-out").textContent = e.target.value + "%";
+    var fmt = function (n) { return "$" + Math.round(n).toLocaleString(); };
+    document.getElementById("fc-m1").textContent = fmt(base * (1 + g));
+    document.getElementById("fc-m2").textContent = fmt(base * Math.pow(1 + g, 2));
+    document.getElementById("fc-m3").textContent = fmt(base * Math.pow(1 + g, 3));
+  });
+})();
+</script>
 </body>
 </html>

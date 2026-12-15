@@ -221,3 +221,8 @@ Peak / Overs / Meter-mode keys are radios inside `.key` labels; the panel redraw
 Put `.is-demo-live` on a container to make its meters breathe around their `--value` and its RTA bars
 flicker (CSS keyframes on the registered properties, staggered by `nth-of-type`). Showcase only; a live
 app sets `--value` itself and gets the ballistics transition.
+
+## `.phase-meter` and `.meter-lufs` — broadcast stereo & loudness meters
+
+- **`.phase-meter`**: correlation bar `-1 .. 0 .. +1` driven by `--phase` (`--phase-meter-bg`, `--phase-meter-border`, `--phase-meter-radius`, `--phase-pin`, `.is-inverted`).
+- **`.meter-lufs`**: integrated/short-term/momentary loudness bar (`--level`) with target marker (`--target`, e.g. `-14` / `-23 LUFS`) and `.meter-lufs-stats` telemetry readout.

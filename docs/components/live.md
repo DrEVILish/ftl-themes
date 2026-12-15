@@ -251,3 +251,18 @@ toggles red alert.
   the edit-mode guides and `.widget-placeholder` follow the same grid.
 - **`.dashboard-dirty` outside the grid:** inside any `.is-editing` ancestor (a toolbar
   above the board) it shows too.
+
+## `.metric-tile` — compact KPI & telemetry block
+
+```html
+<article class="metric-tile">
+  <span class="metric-tile-label">Grid Frequency</span>
+  <div class="metric-tile-value">50.02<span class="metric-tile-unit">Hz</span></div>
+  <div class="metric-tile-foot">
+    <span class="stat-trend is-up">+0.02%</span>
+    <span class="metric-tile-bar" style="--value:0.78"></span>
+  </div>
+</article>
+```
+
+Compact telemetry tile for dashboards and SCADA consoles (`--metric-tile-bg`, `--metric-tile-border`, `--metric-tile-radius`, `--metric-tile-padding`, `--metric-tile-font`, `--metric-tile-fg`, `--metric-tile-bar-fg`).

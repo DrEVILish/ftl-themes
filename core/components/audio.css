@@ -369,3 +369,92 @@
 /* --- .rta.is-area — a filled spectrum without gaps --------------------------
  * The third spectrum style beside bars (default) and .is-line. */
 .rta.is-area { --rta-gap: 0px; --rta-fill: 45%; --rta-fill-top: 75%; }
+
+/* --- .arrangement — multi-track DAW timeline w/ ruler, clips & playhead -- *
+ *   <div class="arrangement" style="--playhead: 35%">
+ *     <div class="arrangement-ruler">...</div>
+ *     <div class="arrangement-lane" style="--clip-color: var(--accent)">
+ *       <div class="arrangement-header">Track 1</div>
+ *       <div class="arrangement-track">
+ *         <div class="arrangement-clip" style="--start: 5%; --span: 28%">Verse</div>
+ *       </div>
+ *     </div>
+ *   </div> */
+.arrangement {
+  --arrangement-header-w: 8.5rem;
+  position: relative;
+  display: grid;
+  gap: 0.35rem;
+  padding: var(--arrangement-pad, 0.65rem);
+  background: var(--arrangement-bg, var(--surface));
+  border: 1px solid var(--arrangement-border, var(--border));
+  border-radius: var(--arrangement-radius, var(--radius));
+  overflow-x: auto;
+}
+.arrangement-ruler {
+  display: grid;
+  grid-template-columns: var(--arrangement-header-w) minmax(24rem, 1fr);
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+.arrangement-ticks {
+  display: flex;
+  justify-content: space-between;
+  padding-inline: 0.25rem;
+  border-block-end: 1px solid var(--hairline);
+}
+.arrangement-lane {
+  display: grid;
+  grid-template-columns: var(--arrangement-header-w) minmax(24rem, 1fr);
+  align-items: center;
+  gap: 0.5rem;
+}
+.arrangement-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  min-inline-size: 0;
+  font-size: 0.85em;
+  font-weight: 600;
+}
+.arrangement-track {
+  position: relative;
+  block-size: 2.3rem;
+  background: var(--arrangement-track-bg, var(--surface-2));
+  border: 1px solid var(--hairline);
+  border-radius: calc(var(--radius) * 0.75);
+  overflow: hidden;
+}
+.arrangement-track::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: var(--playhead, 35%);
+  inline-size: 2px;
+  background: var(--arrangement-playhead, var(--danger));
+  pointer-events: none;
+  z-index: var(--z-raised);
+}
+.arrangement-clip {
+  position: absolute;
+  inset-block: 0.2rem;
+  inset-inline-start: var(--start, 0%);
+  inline-size: var(--span, 20%);
+  display: flex;
+  align-items: center;
+  padding-inline: 0.45rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: color-mix(in srgb, var(--clip-color, var(--accent)) 28%, var(--surface));
+  color: var(--text);
+  border: 1px solid var(--clip-color, var(--accent));
+  border-inline-start-width: 3px;
+  border-radius: calc(var(--radius) * 0.5);
+}

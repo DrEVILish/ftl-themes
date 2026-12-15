@@ -238,3 +238,7 @@ clears 4.5:1 on its own fill (the lowest is Microsoft light, `#5E5E5E` on
 white, 6.4:1). Use `<a class="btn-brand">` for a link (Spotify's "Open
 Spotify"), `<button>` for an action. In forced-colors mode the button gets a
 `ButtonText` border.
+
+## Draggable & Resizable Modals (`[data-drag][data-resize]`)
+
+Add `data-resize` (or `.is-resizable`) alongside `data-drag` on `.modal` and load `assets/js/window.js` to inject 8-way `.window-resize` edge and corner handles (minimum 16px/26px touch hit targets) with viewport and safe-area clamping.

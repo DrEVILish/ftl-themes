@@ -98,27 +98,21 @@
     <div class="columns" style="--columns: 18rem minmax(0, 1fr) 16rem;">
       <section class="panel">
         <nav class="breadcrumbs" style="margin-bottom:0.5rem;"><a class="breadcrumb-item" href="ticketsystem.html">Inbox</a><span class="breadcrumb-item is-current">Support</span></nav>
-        <div class="input-group" style="margin-bottom: 0.75rem;">
+        <div class="input-group mb-s">
           <span class="input-addon"><svg class="icon"><use href="assets/icons/icons.svg#icon-search"/></svg></span>
-          <input class="input" type="search" placeholder="Search tickets&hellip;" aria-label="Search tickets">
+          <input class="input" id="tkt-search" type="search" placeholder="Search tickets&hellip;" aria-label="Search tickets">
         </div>
-        <div class="toolbar is-plain mb-xs">
-          <label class="check"><input class="checkbox" type="checkbox"><span class="visually-hidden">Select all tickets</span></label>
-          <button class="badge badge-accent badge-button is-active">Mine</button>
-          <button class="badge badge-button">Unassigned</button>
-          <button class="badge badge-button">Urgent</button>
-          <select class="select input-sm is-auto push" aria-label="Sort"><option>Newest</option><option>SLA due</option></select>
+        <div class="segmented" style="margin-bottom: 0.75rem;" id="tkt-status-seg">
+          <button class="segmented-item is-active" type="button" data-tkt-status="all">All</button>
+          <button class="segmented-item" type="button" data-tkt-status="pending">Pending</button>
+          <button class="segmented-item" type="button" data-tkt-status="urgent">Urgent</button>
+          <button class="segmented-item" type="button" data-tkt-status="answered">Answered</button>
         </div>
-        <div class="segmented" style="margin-bottom: 0.75rem;">
-          <button class="segmented-item is-active" type="button">Open</button>
-          <button class="segmented-item" type="button">Pending</button>
-          <button class="segmented-item" type="button">Closed</button>
-        </div>
-        <ul class="list">
-          <li><label class="list-item"><input type="radio" name="inbox-ticket" checked><span class="list-item-title">Can't export invoices as CSV</span><span class="list-item-meta"><span>#4821 &middot; Ava Thompson</span><span class="status status-warn">Pending</span></span></label></li>
-          <li><label class="list-item"><input type="radio" name="inbox-ticket"><span class="list-item-title">Billing charged twice this month</span><span class="list-item-meta"><span>#4819 &middot; Marcus Lee</span><span class="status status-error">Urgent</span></span></label></li>
-          <li><label class="list-item"><input type="radio" name="inbox-ticket"><span class="list-item-title">Feature request: dark mode</span><span class="list-item-meta"><span>#4810 &middot; Priya Nair</span><span class="status status-idle">Low</span></span></label></li>
-          <li><label class="list-item"><input type="radio" name="inbox-ticket"><span class="list-item-title">Login loop on mobile app</span><span class="list-item-meta"><span>#4802 &middot; Sam O'Reilly</span><span class="status status-ok">Answered</span></span></label></li>
+        <ul class="list" id="tkt-queue">
+          <li data-status="pending"><label class="list-item"><input type="radio" name="inbox-ticket" value="#4821 · Can't export invoices as CSV" checked><span class="list-item-title">Can't export invoices as CSV</span><span class="list-item-meta"><span>#4821 &middot; Ava Thompson</span><span class="status status-warn">Pending</span></span></label></li>
+          <li data-status="urgent"><label class="list-item"><input type="radio" name="inbox-ticket" value="#4819 · Billing charged twice this month"><span class="list-item-title">Billing charged twice this month</span><span class="list-item-meta"><span>#4819 &middot; Marcus Lee</span><span class="status status-error">Urgent</span></span></label></li>
+          <li data-status="low"><label class="list-item"><input type="radio" name="inbox-ticket" value="#4810 · Feature request: dark mode"><span class="list-item-title">Feature request: dark mode</span><span class="list-item-meta"><span>#4810 &middot; Priya Nair</span><span class="status status-idle">Low</span></span></label></li>
+          <li data-status="answered"><label class="list-item"><input type="radio" name="inbox-ticket" value="#4802 · Login loop on mobile app"><span class="list-item-title">Login loop on mobile app</span><span class="list-item-meta"><span>#4802 &middot; Sam O'Reilly</span><span class="status status-ok">Answered</span></span></label></li>
         </ul>
         <nav class="pagination mt-s"><a class="pagination-item is-disabled">&lsaquo;</a><label class="pagination-item"><input type="radio" name="ticketsystem-page-1" checked>1</label><label class="pagination-item"><input type="radio" name="ticketsystem-page-1">2</label><a class="pagination-item">&rsaquo;</a></nav>
         <div class="skeleton skeleton-text mt-s"></div>
@@ -128,7 +122,7 @@
       <section class="panel">
         <header class="panel-header demo-detail-head">
           <div>
-            <strong>#4821 &middot; Can't export invoices as CSV</strong>
+            <strong id="tkt-detail-title">#4821 &middot; Can't export invoices as CSV</strong>
             <div class="field-hint">Opened by Ava Thompson &middot; 2 hours ago</div>
           </div>
           <span class="btn-toolbar"><button class="presence" popovertarget="viewers">
@@ -156,12 +150,6 @@
             <div class="message is-own">
               <span class="avatar" data-color="1" data-status="online">SM<span class="visually-hidden">, online</span></span>
               <div class="message-bubble"><div class="message-meta"><strong>Sam Morgan</strong> <span class="badge">Agent</span> <time>09:14</time></div><p>Thanks Ava &mdash; looking into it now.</p></div>
-            </div>
-            <div class="context-menu demo-inline" style="width:9rem; margin-inline-start:auto;">
-                <button class="context-menu-item">Quote reply</button>
-                <button class="context-menu-item">Copy link</button>
-                <div class="context-menu-divider"></div>
-                <button class="context-menu-item is-danger">Delete note</button>
             </div>
             <div class="message">
               <span class="avatar" data-color="3" data-status="online">PN<span class="visually-hidden">, online</span></span>
@@ -211,11 +199,11 @@
           </div>
 
           <div class="cluster mt-m">
-            <button class="btn btn-primary">Send reply</button>
-            <button class="btn btn-success">Resolve</button>
-            <button class="btn btn-secondary">Close ticket</button>
-            <button class="btn btn-danger btn-sm">Mark spam</button>
-            <button class="btn btn-ghost">Snooze</button>
+            <button class="btn btn-primary" type="button" id="tkt-send-conv">Send reply</button>
+            <button class="btn btn-success" type="button">Resolve</button>
+            <button class="btn btn-secondary" type="button">Close ticket</button>
+            <button class="btn btn-danger btn-sm" type="button">Mark spam</button>
+            <button class="btn btn-ghost" type="button" popovertarget="demo-modal">Merge&hellip;</button>
           </div>
         </div>
         </div>
@@ -228,32 +216,21 @@
         </div>
 
         <div style="padding: 0 0.9rem 0.9rem;">
-          <details class="accordion-item">
-            <summary class="accordion-trigger">Custom fields</summary>
-            <div class="accordion-panel">
-              <div class="field-row"><label class="label">Browser</label><span class="mono">Chrome 128</span></div>
-              <div class="field-row"><label class="label">Plan</label><span class="badge badge-accent">Company</span></div>
-            </div>
-          </details>
-          <details class="accordion-item">
-            <summary class="accordion-trigger">Related tickets</summary>
-            <ul class="list accordion-panel">
-              <li><a class="list-item" href="ticketsystem.html?ticket=4790">#4790 &middot; Export timeout on large accounts</a></li>
-              <li><a class="list-item" href="ticketsystem.html?ticket=4733">#4733 &middot; CSV encoding</a></li>
-            </ul>
-          </details>
-          <p><button class="btn btn-secondary btn-sm" popovertarget="demo-modal">Open dialog</button> <span class="field-hint">— the same dialog, opened for real (HTML popover, no JS)</span></p>
-          <div class="demo-stage" style="--demo-stage-height:14rem;">
-            <div class="modal-overlay">
-              <div class="modal">
-                <div class="modal-header">Merge into #4790?</div>
-                <p class="field-hint" style="margin:0;">Replies and attachments from both tickets will be combined.</p>
-                <div class="modal-footer"><button class="btn btn-secondary btn-sm">Cancel</button><button class="btn btn-primary btn-sm">Merge</button></div>
-              </div>
+          <div class="prop-panel mb-m">
+            <div class="prop-group"><h3 class="prop-group-title">Ticket Metadata</h3>
+              <div class="prop-row"><span class="prop-label">Assignee</span><span class="prop-value">Sam Morgan</span></div>
+              <div class="prop-row"><span class="prop-label">Plan Tier</span><span class="prop-value"><span class="badge badge-accent">Company</span></span></div>
+              <div class="prop-row"><span class="prop-label">Client Environment</span><span class="prop-value mono">Chrome 128 · macOS</span></div>
+              <div class="prop-row"><span class="prop-label">SLA Target</span><span class="prop-value mono">Due in 2h 00m</span></div>
             </div>
           </div>
-          <div class="toast toast-success mt-s">Reply sent to Ava.</div>
-          <div class="toast toast-danger mt-xs">Could not attach file: over 10 MB.</div>
+          <div class="input-group mb-s">
+            <input class="input" id="tkt-reply-in" type="text" placeholder="Reply to customer…" aria-label="Ticket reply">
+            <button class="btn btn-primary" type="button" id="tkt-reply-btn">Send reply</button>
+          </div>
+          <div class="cluster">
+            <button class="btn btn-secondary btn-sm" type="button" popovertarget="demo-modal">Merge ticket&hellip;</button>
+          </div>
         </div>
       </section>
 
@@ -287,20 +264,8 @@
           </div>
         </section>
         <section class="panel">
-          <header class="panel-header"><strong>Attachments</strong><span class="badge">1</span></header>
-          <div class="empty-state">
-            <span class="empty-state-icon">&empty;</span>
-            <span class="empty-state-title">No other files</span>
-            <span class="empty-state-hint">Drop files into the reply box.</span>
-          </div>
-        </section>
-        <div class="popover demo-inline">
-          <strong>Macro: CSV export</strong>
-          <p class="field-hint" style="margin:0.35em 0 0;">Inserts the standard browser troubleshooting steps.</p>
-        </div>
-        <section class="panel">
           <header class="panel-header"><strong>Activity</strong></header>
-          <div class="log">
+          <div class="log" id="tkt-log">
             <div class="log-line"><span class="log-time mono">09:02</span><span>Ticket opened</span></div>
             <div class="log-line"><span class="log-time mono">09:14</span><span>Assigned to Sam</span></div>
             <div class="log-line" data-level="warn"><span class="log-time mono">10:40</span><span>SLA due in 2 hours</span></div>
@@ -368,5 +333,49 @@
 </div>
 <script src="assets/js/tint.js"></script>
 <script src="assets/js/theme-loader.js"></script>
+<script>
+(function () {
+  var q = "", st = "all";
+  function filterQueue() {
+    document.querySelectorAll("#tkt-queue > li").forEach(function (li) {
+      var txt = li.textContent.toLowerCase();
+      var okQ = !q || txt.indexOf(q) !== -1;
+      var okS = st === "all" || li.dataset.status === st;
+      li.hidden = !(okQ && okS);
+    });
+  }
+  document.getElementById("tkt-search")?.addEventListener("input", function (e) { q = e.target.value.trim().toLowerCase(); filterQueue(); });
+  document.getElementById("tkt-status-seg")?.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-tkt-status]"); if (!b) return;
+    st = b.dataset.tktStatus;
+    document.querySelectorAll("#tkt-status-seg .segmented-item").forEach(function (x) { x.classList.remove("is-active"); });
+    b.classList.add("is-active");
+    filterQueue();
+  });
+  document.querySelectorAll('input[name="inbox-ticket"]').forEach(function (r) {
+    r.addEventListener("change", function () {
+      var t = document.getElementById("tkt-detail-title"); if (t && r.value) t.textContent = r.value;
+    });
+  });
+  document.getElementById("tkt-send-conv")?.addEventListener("click", function () {
+    var ta = document.getElementById("demo-reply"), thr = document.querySelector(".thread");
+    if (!ta || !thr || !ta.value.trim()) return;
+    var msg = document.createElement("div"); msg.className = "message is-own";
+    msg.innerHTML = '<span class="avatar" data-color="1">SM</span><div class="message-bubble"><div class="message-meta"><strong>Sam Morgan</strong> <time>Just now</time></div><p></p></div>';
+    msg.querySelector("p").textContent = ta.value.trim();
+    thr.appendChild(msg);
+    ta.value = "";
+  });
+  document.getElementById("tkt-reply-btn")?.addEventListener("click", function () {
+    var inp = document.getElementById("tkt-reply-in"), thr = document.querySelector(".thread");
+    if (!inp || !thr || !inp.value.trim()) return;
+    var msg = document.createElement("div"); msg.className = "message is-own";
+    msg.innerHTML = '<span class="avatar" data-color="1">SM</span><div class="message-bubble"><div class="message-meta"><strong>Sam Morgan</strong> <time>Just now</time></div><p></p></div>';
+    msg.querySelector("p").textContent = inp.value.trim();
+    thr.appendChild(msg);
+    inp.value = "";
+  });
+})();
+</script>
 </body>
 </html>

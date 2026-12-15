@@ -296,39 +296,78 @@
       </section>
     </div>
 
-    <div class="columns mt-l" style="--columns: repeat(3, minmax(0, 1fr));">
-      <p><button class="btn btn-secondary btn-sm" popovertarget="demo-modal">Open dialog</button> <span class="field-hint">— the same dialog, opened for real (HTML popover, no JS)</span></p>
-      <div class="demo-stage" style="--demo-stage-height:13rem;">
-        <div class="modal-overlay">
-          <div class="modal">
-            <div class="modal-header">Confirm SCRAM</div>
-            <p class="field-hint" style="margin:0;">All control rods will insert. This cannot be undone from this screen.</p>
-            <div class="field-error mt-xs">Type SCRAM to confirm.</div>
-            <div class="modal-footer"><button class="btn btn-secondary btn-sm">Cancel</button><button class="btn btn-danger btn-sm">SCRAM</button></div>
+    <div class="columns mt-l" style="--columns: minmax(0, 1.3fr) minmax(0, 1fr);">
+      <section class="panel">
+        <header class="panel-header"><strong>Primary Control &amp; Bus Dispatch</strong><span class="badge badge-success" id="pwr-state-badge">SYNCHRONISED</span></header>
+        <div class="stack stack-s" style="padding:0.9rem;">
+          <div class="transport" id="pwr-transport">
+            <button class="btn btn-go" type="button" id="pwr-sync">Sync</button>
+            <label class="toggle-btn"><input type="checkbox" checked id="pwr-auto"><span class="toggle-btn-off">Auto</span><span class="toggle-btn-on">Auto on</span></label>
+            <button class="btn btn-secondary" type="button" id="pwr-hold">Hold</button>
+            <button class="btn btn-danger btn-sm push" type="button" popovertarget="demo-modal">Confirm SCRAM&hellip;</button>
+          </div>
+          <div class="columns" style="--columns: repeat(2, minmax(0, 1fr));">
+            <article class="metric-tile"><span class="metric-tile-label">Thermal Power</span><div class="metric-tile-value">1,240<span class="metric-tile-unit">MWt</span></div><div class="metric-tile-foot"><span class="stat-trend is-up">+0.4%</span><span class="metric-tile-bar" style="--value:0.82"></span></div></article>
+            <article class="metric-tile"><span class="metric-tile-label">Net Export</span><div class="metric-tile-value" id="pwr-mw">412<span class="metric-tile-unit">MWe</span></div><div class="metric-tile-foot"><span class="stat-trend is-up">PF 0.99</span><span class="metric-tile-bar" style="--value:0.69"></span></div></article>
           </div>
         </div>
+      </section>
+      <section class="panel">
+        <header class="panel-header"><strong>Reactor Unit Inspector</strong></header>
+        <div class="prop-panel" style="border:0;border-radius:0;">
+          <div class="prop-group"><h3 class="prop-group-title">Core Telemetry</h3>
+            <div class="prop-row"><span class="prop-label">Control Rod Bank D</span><span class="prop-value mono">184 steps (82%)</span></div>
+            <div class="prop-row"><span class="prop-label">Primary Pressure</span><span class="prop-value mono">155.1 bar</span></div>
+            <div class="prop-row"><span class="prop-label">Boron Concentration</span><span class="prop-value mono">610 ppm</span></div>
+          </div>
+        </div>
+      </section>
+    </div>
+    </div>
+    <div class="tab-panel stack stack-m">
+      <h2>Steam Turbines T1–T3</h2>
+      <section class="panel">
+        <header class="panel-header"><strong>Turbine Train Status</strong><span class="badge">3,000 RPM Sync</span></header>
+        <div class="table-wrap"><table class="table">
+          <thead><tr><th>Unit</th><th>Speed</th><th>Vibration</th><th>Bearing Temp</th><th>Output</th><th>Governor</th></tr></thead>
+          <tbody>
+            <tr><td>Turbine 1 (HP)</td><td class="mono">3,002 rpm</td><td class="mono">1.4 mm/s</td><td class="mono">68 &deg;C</td><td class="mono">140 MW</td><td><label class="switch"><input type="checkbox" checked aria-label="Turbine 1 governor"><span class="switch-track"><span class="switch-thumb"></span></span></label></td></tr>
+            <tr><td>Turbine 2 (IP)</td><td class="mono">3,001 rpm</td><td class="mono">1.8 mm/s</td><td class="mono">71 &deg;C</td><td class="mono">138 MW</td><td><label class="switch"><input type="checkbox" checked aria-label="Turbine 2 governor"><span class="switch-track"><span class="switch-thumb"></span></span></label></td></tr>
+            <tr><td>Turbine 3 (LP)</td><td class="mono">3,002 rpm</td><td class="mono">2.1 mm/s</td><td class="mono">74 &deg;C</td><td class="mono">134 MW</td><td><label class="switch"><input type="checkbox" checked aria-label="Turbine 3 governor"><span class="switch-track"><span class="switch-thumb"></span></span></label></td></tr>
+          </tbody>
+        </table></div>
+      </section>
+    </div>
+    <div class="tab-panel stack stack-m">
+      <h2>400 kV Switchyard &amp; Dispatch</h2>
+      <div class="columns" style="--columns: repeat(3, minmax(0, 1fr));">
+        <article class="metric-tile"><span class="metric-tile-label">Bus A Voltage</span><div class="metric-tile-value">401.8<span class="metric-tile-unit">kV</span></div></article>
+        <article class="metric-tile"><span class="metric-tile-label">Reactive Power</span><div class="metric-tile-value">+18.4<span class="metric-tile-unit">MVAR</span></div></article>
+        <article class="metric-tile"><span class="metric-tile-label">Feeder Breakers</span><div class="metric-tile-value">4 / 4<span class="metric-tile-unit">Closed</span></div></article>
       </div>
-      <div class="stack">
-        <div class="alert alert-success">Turbine trip test passed.</div>
-        <div class="alert alert-danger">Pump 3 tripped on vibration.</div>
-        <div class="toast toast-warning">Grid operator has not acknowledged.</div>
-        <div class="toast toast-success">Setpoint applied.</div>
-      </div>
-      <div class="stack">
-        <div class="transport"><button class="btn btn-go">Sync</button><label class="toggle-btn"><input type="checkbox" checked><span class="toggle-btn-off">Auto</span><span class="toggle-btn-on">Auto on</span></label><button class="btn btn-secondary">Hold</button></div>
-        <div class="row is-items-center" style="gap:0.6rem;"><span class="lamp is-on"></span><span class="lamp is-on"></span><span class="lamp is-warn"></span><span class="lamp is-error"></span><span class="lamp"></span><span role="status" class="spinner" aria-label="Syncing"></span></div>
-        <div class="context-menu demo-inline" style="width:11rem;"><button class="context-menu-item">Acknowledge</button><button class="context-menu-item">Silence horn</button><div class="context-menu-divider"></div><button class="context-menu-item is-danger">Isolate loop</button></div>
-      </div>
+      <section class="panel">
+        <header class="panel-header"><strong>Dispatch Schedule</strong></header>
+        <div class="table-wrap"><table class="table">
+          <thead><tr><th>Window</th><th>Target Export</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">18:00 – 20:00</td><td class="mono">415 MW</td><td><span class="status status-ok">Active</span></td></tr>
+            <tr><td class="mono">20:00 – 22:00</td><td class="mono">450 MW</td><td><span class="status status-warn">Scheduled</span></td></tr>
+            <tr><td class="mono">22:00 – 06:00</td><td class="mono">360 MW</td><td><span class="status status-idle">Planned</span></td></tr>
+          </tbody>
+        </table></div>
+      </section>
     </div>
-    </div>
-    <div class="tab-panel">
-      <div class="empty-state"><p class="empty-state-title">Turbines</p><p class="empty-state-hint">Three steam turbines: speed, vibration and bearing temperatures.</p></div>
-    </div>
-    <div class="tab-panel">
-      <div class="empty-state"><p class="empty-state-title">Grid</p><p class="empty-state-hint">Export to the grid: frequency, voltage and the dispatch schedule.</p></div>
-    </div>
-    <div class="tab-panel">
-      <div class="empty-state"><p class="empty-state-title">Logs</p><p class="empty-state-hint">Operator log and alarm history for this shift.</p></div>
+    <div class="tab-panel stack stack-m">
+      <h2>Shift Maintenance &amp; Alarm History</h2>
+      <section class="panel">
+        <header class="panel-header"><strong>Operator Log</strong><span class="badge">Shift B</span></header>
+        <div class="log">
+          <div class="log-line"><span class="log-time mono">14:02:11</span><span>Turbine overspeed trip test verified pass</span></div>
+          <div class="log-line" data-level="warn"><span class="log-time mono">15:18:40</span><span>Aux pump 3 bearing vibration 2.9 mm/s &mdash; Switched to standby pump 4</span></div>
+          <div class="log-line"><span class="log-time mono">16:05:00</span><span>400 kV feeder B1 synced at 50.01 Hz</span></div>
+          <div class="log-line"><span class="log-time mono">17:30:12</span><span>Daily containment pressure differential check nominal</span></div>
+        </div>
+      </section>
     </div>
     </div>
   </main>
@@ -346,5 +385,16 @@
           </div>
 <script src="assets/js/tint.js"></script>
 <script src="assets/js/theme-loader.js"></script>
+<script>
+(function () {
+  var b = document.getElementById("pwr-state-badge"), tr = document.getElementById("pwr-transport");
+  document.getElementById("pwr-sync")?.addEventListener("click", function () {
+    tr?.classList.add("is-play"); if (b) { b.textContent = "SYNCHRONISED"; b.className = "badge badge-success"; }
+  });
+  document.getElementById("pwr-hold")?.addEventListener("click", function () {
+    tr?.classList.remove("is-play"); if (b) { b.textContent = "GOVERNOR HOLD"; b.className = "badge badge-warning"; }
+  });
+})();
+</script>
 </body>
 </html>

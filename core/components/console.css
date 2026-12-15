@@ -574,3 +574,100 @@
 .assignable-nav > :nth-child(4) { grid-area: 3 / 1; }
 .assignable-nav > :nth-child(5) { grid-area: 3 / 3; }
 .assignable-nav > :nth-child(6) { grid-area: 4 / 2; }
+
+/* --- .fx-chain — insert rack of bypassable signal-flow processors ------ *
+ *   <div class="fx-chain" role="group" aria-label="Insert chain">
+ *     <label class="fx-slot"><input type="checkbox" checked><span class="fx-slot-index">1</span><span class="fx-slot-name">HPF 80 Hz</span></label>
+ *     ...
+ *   </div> */
+.fx-chain {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 1.1rem;
+  padding: var(--fx-chain-pad, 0.55rem 0.7rem);
+  background: var(--fx-chain-bg, var(--surface-2));
+  border: 1px solid var(--fx-chain-border, var(--border));
+  border-radius: var(--fx-chain-radius, var(--radius));
+}
+.fx-slot {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-block-size: var(--tap-min);
+  padding: 0.35rem 0.65rem;
+  background: var(--fx-slot-bg, var(--surface));
+  color: var(--fx-slot-fg, var(--text));
+  border: 1px solid var(--fx-slot-border, var(--border));
+  border-radius: var(--fx-slot-radius, var(--radius));
+  cursor: var(--cursor-pointer, pointer);
+  user-select: none;
+}
+.fx-slot:not(:last-child)::after {
+  content: "\2192";
+  position: absolute;
+  inset-inline-end: -0.88rem;
+  color: var(--muted);
+  font-size: 0.85em;
+  pointer-events: none;
+}
+.fx-slot > input { accent-color: var(--accent); }
+.fx-slot:has(> input:checked) {
+  border-color: var(--accent);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.fx-slot:has(> input:not(:checked)) { opacity: 0.6; }
+.fx-slot-index {
+  font-family: var(--font-mono);
+  font-size: 0.72em;
+  color: var(--muted);
+}
+.fx-slot-name { font-size: 0.85em; font-weight: 600; white-space: nowrap; }
+
+/* --- .routing-matrix — crosspoint grid of channels x buses/sends --------- *
+ *   <div class="routing-matrix"><table><thead><tr><th>Ch</th><th>Aux 1</th>...</tr></thead>
+ *   <tbody><tr><th>1 · Kick</th><td><input class="matrix-point" type="checkbox" checked></td>...</tr></tbody></table></div> */
+.routing-matrix {
+  overflow: auto;
+  max-inline-size: 100%;
+  border: 1px solid var(--routing-border, var(--border));
+  border-radius: var(--routing-radius, var(--radius));
+  background: var(--routing-bg, var(--surface));
+}
+.routing-matrix table {
+  border-collapse: collapse;
+  inline-size: 100%;
+  font-size: 0.82rem;
+}
+.routing-matrix th,
+.routing-matrix td {
+  padding: 0.35rem 0.5rem;
+  text-align: center;
+  border-block-end: 1px solid var(--hairline);
+  border-inline-end: 1px solid var(--hairline);
+}
+.routing-matrix thead th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: calc(var(--z-raised) + 1);
+  background: var(--table-head-bg, var(--surface-2));
+  color: var(--table-head-fg, var(--text));
+  font-weight: 600;
+  white-space: nowrap;
+}
+.routing-matrix tbody th {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: var(--z-raised);
+  text-align: start;
+  background: var(--routing-bg, var(--surface));
+  white-space: nowrap;
+}
+.matrix-point {
+  inline-size: 1.15rem;
+  block-size: 1.15rem;
+  accent-color: var(--accent);
+  cursor: var(--cursor-pointer, pointer);
+  vertical-align: middle;
+}

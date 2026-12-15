@@ -163,3 +163,5 @@ The panels and graphs fall back to the theme's own palette: surfaces and borders
   one down-right).
 - **`.assignable-page`**, **`.assignable-col.is-off`**, **`.assignable-nav`** — the
   panel's page counter, unassigned columns and its six navigation keys.
+- **`.fx-chain`** — insert rack of bypassable `.fx-slot` modules (`--fx-chain-bg`, `--fx-chain-border`, `--fx-slot-bg`, `--fx-slot-border`) with automatic signal-flow arrows and active accent strip.
+- **`.routing-matrix`** — sticky-header crosspoint grid of channels × buses using `.matrix-point` checkboxes (`--routing-bg`, `--routing-border`, `--routing-radius`).

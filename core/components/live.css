@@ -548,3 +548,67 @@ time.updated::before { content: "\21BB" / ""; font-size: 1.05em; }
 .worker-pip[data-state="busy"] { background: var(--accent); }
 .worker-pip[data-state="idle"] { background: var(--success); }
 .worker-pip[data-state="error"] { background: var(--danger); }
+
+/* --- .metric-tile — compact telemetry KPI tile with unit, trend & bar ---- *
+ *   <article class="metric-tile">
+ *     <span class="metric-tile-label">Grid Frequency</span>
+ *     <div class="metric-tile-value">50.02<span class="metric-tile-unit">Hz</span></div>
+ *     <div class="metric-tile-foot">
+ *       <span class="stat-trend is-up">+0.02%</span>
+ *       <span class="metric-tile-bar" style="--value:0.78"></span>
+ *     </div>
+ *   </article> */
+.metric-tile {
+  display: grid;
+  gap: 0.35rem;
+  padding: var(--metric-tile-padding, 0.75rem 0.9rem);
+  background: var(--metric-tile-bg, var(--surface));
+  border: 1px solid var(--metric-tile-border, var(--border));
+  border-radius: var(--metric-tile-radius, var(--radius));
+  min-inline-size: 0;
+}
+.metric-tile-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.metric-tile-value {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35em;
+  font-family: var(--metric-tile-font, var(--font));
+  font-size: clamp(1.25rem, 2.2vw, 1.7rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  color: var(--metric-tile-fg, var(--text));
+}
+.metric-tile-unit {
+  font-size: 0.55em;
+  font-weight: 600;
+  color: var(--muted);
+}
+.metric-tile-foot {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+.metric-tile-bar {
+  position: relative;
+  flex: 1 1 3rem;
+  block-size: 0.35rem;
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.metric-tile-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  inline-size: calc(clamp(0, var(--value, 0.5), 1) * 100%);
+  border-radius: inherit;
+  background: var(--metric-tile-bar-fg, var(--accent));
+}

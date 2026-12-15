@@ -99,8 +99,14 @@ html[data-motion="reduced"] .card.has-media > * { animation: none; }
   user-select: none;
   -webkit-user-select: none;
 }
-.modal[data-drag].is-dragging { box-shadow: var(--window-drag-shadow, var(--modal-shadow, var(--panel-shadow, 0 0.75rem 2rem rgba(0, 0, 0, 0.35)))); }
+.modal[data-drag]:is(.is-dragging, .is-resizing) {
+  box-shadow: var(--window-drag-shadow, var(--modal-shadow, var(--panel-shadow, 0 0.75rem 2rem rgba(0, 0, 0, 0.35))));
+  user-select: none;
+  -webkit-user-select: none;
+}
 .modal[data-drag].is-dragging > .modal-header { cursor: var(--cursor-grabbing, grabbing); }
+.modal:is([data-resize], .is-resizable) { position: relative; max-width: none; }
+.modal:is([data-resize], .is-resizable):has(> .window-body) { overflow: hidden; display: flex; flex-direction: column; }
 /* A focusable header (tabindex="0", for Alt+Arrow moves) keeps its ring
    inside the window edge, where overflow can't clip it. */
 .modal[data-drag] > .modal-header:focus-visible {

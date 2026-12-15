@@ -224,12 +224,36 @@
         <button class="btn btn-secondary" popovertarget="w3">Open floating window</button>
         <button class="btn btn-ghost" id="reopen" hidden>Reopen closed windows</button>
       </div>
-      <div class="modal" popover id="w3" data-drag role="dialog" aria-labelledby="w3title">
+      <div class="modal" popover id="w3" data-drag data-resize role="dialog" aria-labelledby="w3title">
         <div class="modal-header" tabindex="0" aria-describedby="drag-hint">
-          <span id="w3title">Floating window</span>
+          <span id="w3title">Floating window (draggable &amp; 8-way resizable)</span>
           <button class="btn-close" aria-label="Close" popovertarget="w3" popovertargetaction="hide"></button>
         </div>
-        <p>A top-layer popover window. It can be dragged anywhere on screen and never leaves it.</p>
+        <p>A top-layer popover window with touch drag, double-tap maximize, and 8-way resize handles. It stays inside the viewport &amp; safe areas.</p>
+      </div>
+
+      <h3>Inspector &amp; Utility Controls (<code>.prop-panel</code>, <code>.copy-field</code>, <code>.input-secret</code>, <code>.filter-bar</code>)</h3>
+      <div class="columns" style="--columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));">
+        <div class="prop-panel">
+          <div class="prop-group">
+            <h4 class="prop-group-title">Window Geometry</h4>
+            <div class="prop-row"><span class="prop-label">Drag surface</span><div class="prop-value"><span class="badge badge-accent">touch + pointer</span></div></div>
+            <div class="prop-row"><span class="prop-label">Resize grips</span><div class="prop-value mono">8-way N/S/E/W + corners</div></div>
+          </div>
+          <div class="prop-group">
+            <h4 class="prop-group-title">Install &amp; Tokens</h4>
+            <div class="prop-row"><span class="prop-label">CDN CSS</span><div class="prop-value"><div class="input-group copy-field"><input class="input input-sm" readonly value="dist/aqua.css" aria-label="CSS path"><button class="btn btn-sm" type="button" data-copy>Copy</button></div></div></div>
+            <div class="prop-row"><span class="prop-label">Deploy token</span><div class="prop-value"><div class="input-group input-secret"><input class="input input-sm" type="password" value="ftl_live_9482a" aria-label="Deploy token"><button class="btn btn-sm" type="button" aria-pressed="false" data-reveal>Show</button></div></div></div>
+          </div>
+        </div>
+        <div class="stack stack-sm">
+          <div class="filter-bar" role="search">
+            <div class="input-group filter-bar-search"><input class="input input-sm" type="search" placeholder="Search surfaces…" aria-label="Search surfaces"></div>
+            <div class="filter-bar-facets"><select class="select input-sm" aria-label="Category"><option>All surfaces</option><option>Modals</option><option>Drawers</option></select></div>
+            <div class="filter-bar-pills"><span class="chip">Resizable</span><span class="chip">Touch-ready</span></div>
+            <button class="btn btn-sm btn-ghost filter-bar-reset" type="button">Reset</button>
+          </div>
+        </div>
       </div>
 
       <h3>States</h3>
@@ -338,6 +362,26 @@ document.addEventListener("click", (e) => {
 reopen.addEventListener("click", () => {
   document.querySelectorAll("#w1, #w2").forEach((w) => { w.hidden = false; });
   reopen.hidden = true;
+});
+document.addEventListener("click", (e) => {
+  const copyBtn = e.target.closest("[data-copy]");
+  if (copyBtn) {
+    const inp = copyBtn.closest(".copy-field")?.querySelector("input");
+    if (inp) navigator.clipboard?.writeText?.(inp.value).catch(() => {});
+    copyBtn.classList.add("is-copied");
+    const prev = copyBtn.textContent;
+    copyBtn.textContent = "Copied";
+    setTimeout(() => { copyBtn.classList.remove("is-copied"); copyBtn.textContent = prev || "Copy"; }, 1200);
+  }
+  const revBtn = e.target.closest("[data-reveal]");
+  if (revBtn) {
+    const inp = revBtn.closest(".input-secret")?.querySelector("input");
+    if (!inp) return;
+    const shown = inp.type === "text";
+    inp.type = shown ? "password" : "text";
+    revBtn.setAttribute("aria-pressed", String(!shown));
+    revBtn.textContent = shown ? "Show" : "Hide";
+  }
 });
 </script>
 <script src="assets/js/tint.js"></script>

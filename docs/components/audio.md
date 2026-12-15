@@ -100,3 +100,7 @@ New in `audio.css`, each falling back to the base palette: `--channel-accent`, `
 - [dashboard.html](../../dashboard.html): general-purpose level meters in a data dashboard.
 
 AudioCN is a React 19 / Tailwind v4 shadcn registry; its hooks (`useMicrophone`, `useAudioAnalyser`, mixer/player hooks and others) do not transfer to this framework-free library. See [AudioCN](https://github.com/audiocn/ui) and its [documentation](https://www.audiocn.dev/docs).
+
+## `.arrangement` — multi-track DAW timeline
+
+CSS-driven timeline with `.arrangement-ruler`, `.arrangement-lane`, `.arrangement-header`, `.arrangement-track`, and `.arrangement-clip` positioned via `--start` and `--span` percentages plus `--clip-color` tint and `--playhead` cursor (`--arrangement-bg`, `--arrangement-border`, `--arrangement-track-bg`, `--arrangement-playhead`).

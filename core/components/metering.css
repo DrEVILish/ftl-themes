@@ -831,6 +831,100 @@
   padding-inline-start: 0.75rem;
 }
 
+/* --- .phase-meter — stereo correlation (-1 .. 0 .. +1) ----------------- *
+ *   <div class="phase-meter" style="--phase: 0.82" role="meter" aria-label="Phase correlation" aria-valuemin="-1" aria-valuemax="1" aria-valuenow="0.82">
+ *     <span class="phase-meter-bar"><i class="phase-meter-pin"></i></span>
+ *     <span class="phase-meter-scale"><span>-1</span><span>0</span><span>+1</span></span>
+ *   </div> */
+.phase-meter {
+  display: grid;
+  gap: 0.25rem;
+  padding: var(--phase-meter-pad, 0.45rem 0.6rem);
+  background: var(--phase-meter-bg, var(--meter-track, var(--surface-2)));
+  border: 1px solid var(--phase-meter-border, var(--border));
+  border-radius: var(--phase-meter-radius, var(--radius));
+  min-inline-size: 9rem;
+}
+.phase-meter-bar {
+  position: relative;
+  block-size: 0.65rem;
+  border-radius: 999px;
+  background: linear-gradient(90deg,
+    color-mix(in srgb, var(--danger) 42%, var(--surface-2)) 0 49.5%,
+    var(--hairline) 49.5% 50.5%,
+    color-mix(in srgb, var(--success) 38%, var(--surface-2)) 50.5% 100%);
+  border: 1px solid var(--border);
+}
+.phase-meter-pin {
+  position: absolute;
+  inset-block: -2px;
+  inset-inline-start: calc((clamp(-1, var(--phase, 0.8), 1) + 1) * 50%);
+  inline-size: 0.4rem;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: var(--phase-pin, var(--success));
+  box-shadow: 0 0 0 1px var(--bg);
+}
+.phase-meter.is-inverted .phase-meter-pin { background: var(--danger); }
+.phase-meter-scale {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+/* --- .meter-lufs — broadcast loudness bar + Momentary/Short/Int/TP ------- *
+ *   <div class="meter-lufs" style="--level: 0.76; --target: 0.72">
+ *     <div class="meter-lufs-bar"><i class="meter-lufs-target"></i></div>
+ *     <div class="meter-lufs-stats"><span>M -13.4</span><span>S -14.1</span><span>I -14.0 LUFS</span><span>TP -1.1 dBTP</span></div>
+ *   </div> */
+.meter-lufs {
+  display: grid;
+  gap: 0.4rem;
+  padding: var(--meter-lufs-pad, 0.55rem 0.7rem);
+  background: var(--meter-lufs-bg, var(--surface));
+  border: 1px solid var(--meter-lufs-border, var(--border));
+  border-radius: var(--meter-lufs-radius, var(--radius));
+}
+.meter-lufs-bar {
+  position: relative;
+  block-size: 0.75rem;
+  border-radius: 3px;
+  background: var(--meter-track, var(--surface-2));
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.meter-lufs-bar::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  inline-size: calc(clamp(0, var(--level, 0.7), 1) * 100%);
+  background: linear-gradient(90deg,
+    var(--meter-low, var(--success)) 0 65%,
+    var(--meter-mid, var(--warning)) 65% 86%,
+    var(--meter-high, var(--danger)) 86% 100%);
+}
+.meter-lufs-target {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(clamp(0, var(--target, 0.72), 1) * 100%);
+  inline-size: 2px;
+  background: var(--text);
+  opacity: 0.85;
+}
+.meter-lufs-stats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 0.6rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
 @media (forced-colors: active) {
-  :is(.vu, .ledbar, .ledarc, .rta, .spectrogram) { forced-color-adjust: none; }
+  :is(.vu, .ledbar, .ledarc, .rta, .spectrogram, .phase-meter, .meter-lufs) { forced-color-adjust: none; }
 }

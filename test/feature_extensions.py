@@ -159,4 +159,33 @@ loader_js = (ROOT / "assets/js/theme-loader.js").read_text()
 assert "optgroup" in loader_js and "demo-appearance-pop" in loader_js
 controls_js = (ROOT / "assets/js/controls.js").read_text()
 assert "window.ftlControls" in controls_js and "htmx:after:swap" in controls_js and "htmx:afterSwap" in controls_js
+
+# All 87 themes customize Sound Mixer primitives
+mixer_re = re.compile(r"--(?:mixer|strip|knob|fader|key|scribble|eq|vu|scale|meter)-[a-z0-9-]+\s*:")
+for row in catalogue:
+    slug = row["slug"]
+    theme_src = (ROOT / "themes" / slug / "theme.css").read_text()
+    assert len(mixer_re.findall(theme_src)) >= 15, f"{slug} missing full Sound Mixer tokens"
+
+# New CSS-first core components present in built core.css
+for selector in (
+    ".filter-bar", ".prop-panel", ".copy-field", ".input-secret",
+    ".metric-tile", ".phase-meter", ".meter-lufs", ".fx-chain",
+    ".routing-matrix", ".arrangement", ".terminal", ".path-bar",
+    ".file-toolbar", ".window-resize", ".btn-group.is-attached",
+):
+    assert selector in core_dist, f"missing {selector} in dist/core.css"
+
+# Touch 1-tap desktop icon + non-hover-gated touch menubar
+desktop_css = (ROOT / "core/components/desktop.css").read_text()
+assert "@media (pointer: coarse), (hover: none)" in desktop_css
+assert ".desktop-icon > .desktop-icon-open" in desktop_css
+core_src = (ROOT / "core/core.css").read_text()
+assert ":is(.context-menu, .menubar) .has-submenu:is(:focus-within, .is-open) > ul" in core_src
+
+# App demos stripped of .demo-stage / .demo-inline clutter and desktop wired with window.js
+for clean_page in ("soundmixer.html", "dashboard.html", "powerstation.html", "livechat.html", "ticketsystem.html", "marketing.html"):
+    html_src = (ROOT / clean_page).read_text()
+    assert "demo-stage" not in html_src and "demo-inline" not in html_src, f"stale QA clutter in {clean_page}"
+assert "assets/js/window.js" in (ROOT / "desktop.html").read_text()
 print("feature extension checks passed (Windows and iOS theme families)")

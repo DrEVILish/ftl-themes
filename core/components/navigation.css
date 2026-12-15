@@ -152,7 +152,7 @@
   border-radius: var(--context-menu-radius, var(--dropdown-radius, var(--radius)));
   box-shadow: var(--context-menu-shadow, var(--panel-shadow, 0 2px 12px rgba(0, 0, 0, 0.3)));
 }
-.menubar > li.is-end > ul { inset-inline-start: auto; inset-inline-end: 0; }
+.menubar > li:is(.is-end, .is-flip) > ul { inset-inline-start: auto; inset-inline-end: 0; }
 /* Nested-menu items reach the tap minimum (core sizes .context-menu-item,
    not yet the ul form's buttons). */
 :is(.menubar, .context-menu) li > :is(button, a) { min-block-size: var(--tap-min); touch-action: manipulation; }
@@ -172,6 +172,10 @@
     border-radius: var(--context-menu-radius, var(--dropdown-radius, var(--radius)));
     box-shadow: var(--context-menu-shadow, var(--panel-shadow, 0 2px 12px rgba(0, 0, 0, 0.3)));
   }
+  .menubar ul .has-submenu.is-flip > ul {
+    inset-inline-start: auto;
+    inset-inline-end: calc(100% + 0.35rem);
+  }
   .menubar ul .has-submenu > ul::before {
     content: "";
     position: absolute;
@@ -179,6 +183,7 @@
     inset-inline-start: -0.5rem;
     inline-size: 0.5rem;
   }
+  .menubar ul .has-submenu.is-flip > ul::before { inset-inline-start: auto; inset-inline-end: -0.5rem; }
 }
 
 /* Menu item states shared by .menubar and the ul .context-menu: disabled,
@@ -886,3 +891,50 @@ kbd kbd { font-size: 0.9em; }
 .list-item[tabindex] { min-block-size: var(--tap-min); }
 .table :is(td, th):focus-visible,
 [role="row"]:focus-visible { outline-offset: -2px; }
+
+/* --- .filter-bar — search + facets + active filter pills + reset -------- *
+ *   <div class="filter-bar" role="search">
+ *     <div class="input-group filter-bar-search">...</div>
+ *     <div class="filter-bar-facets">...selects or toggle buttons...</div>
+ *     <div class="filter-bar-pills"><span class="chip">...</span></div>
+ *     <button class="btn btn-sm btn-ghost filter-bar-reset">Clear</button>
+ *   </div> */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--filter-bar-gap, 0.5rem);
+  padding: var(--filter-bar-padding, 0.55rem 0.75rem);
+  background: var(--filter-bar-bg, var(--surface));
+  border: 1px solid var(--filter-bar-border, var(--border));
+  border-radius: var(--filter-bar-radius, var(--radius));
+  max-inline-size: 100%;
+}
+.filter-bar-search {
+  flex: 1 1 13rem;
+  min-inline-size: min(100%, 10rem);
+}
+.filter-bar-facets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  flex: 0 1 auto;
+}
+.filter-bar-facets > :is(.select, .input) {
+  inline-size: auto;
+  max-inline-size: 100%;
+}
+.filter-bar-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  flex: 1 0 100%;
+}
+.filter-bar-pills:empty { display: none; }
+.filter-bar-reset { margin-inline-start: auto; flex-shrink: 0; }
+@media (max-width: 600px) {
+  .filter-bar > * { max-inline-size: 100%; }
+  .filter-bar-reset { margin-inline-start: 0; }
+}

@@ -367,4 +367,45 @@
     var wanted = params.get("theme");
     apply(valid(wanted) ? wanted : "aqua", false);
   });
+
+  // Guarded touch menubar + submenu toggle & viewport-edge flip for pages without window.js
+  if (!window.__ftlMenubarInit) {
+    window.__ftlMenubarInit = true;
+    var closeMenus = function (except) {
+      if (!document.querySelectorAll) return;
+      document.querySelectorAll(":is(.menubar, .context-menu) .has-submenu.is-open, :is(.menubar, .context-menu) .has-submenu > [aria-expanded=\"true\"]").forEach(function (el) {
+        var li = el.matches && el.matches(".has-submenu") ? el : el.parentElement;
+        if (except && li && (except === li || (except.closest && except.closest(".has-submenu") === li) || (li.contains && li.contains(except)))) return;
+        if (li && li.classList) li.classList.remove("is-open");
+        var trg = li && li.querySelector && li.querySelector(":scope > :is(button, a)");
+        if (trg && trg.setAttribute) trg.setAttribute("aria-expanded", "false");
+      });
+    };
+    document.addEventListener("click", function (e) {
+      var trigger = e.target && e.target.closest && e.target.closest(":is(.menubar, .context-menu) .has-submenu > :is(button, a)");
+      if (!trigger) {
+        if (!e.target || !e.target.closest || !e.target.closest(".menubar, .context-menu")) closeMenus(null);
+        return;
+      }
+      var li = trigger.parentElement;
+      var ul = li && li.querySelector && li.querySelector(":scope > ul");
+      if (!ul) return;
+      if (trigger.tagName === "BUTTON" || trigger.getAttribute("href") === "#") {
+        if (e.preventDefault) e.preventDefault();
+      }
+      var willOpen = !(li.classList.contains("is-open") || trigger.getAttribute("aria-expanded") === "true");
+      closeMenus(li);
+      li.classList.toggle("is-open", willOpen);
+      trigger.setAttribute("aria-expanded", willOpen ? "true" : "false");
+      if (willOpen && ul.getBoundingClientRect) {
+        li.classList.remove("is-flip");
+        var ur = ul.getBoundingClientRect();
+        var vw = (document.documentElement && document.documentElement.clientWidth) || 1024;
+        if (ur.right > vw - 6) li.classList.add("is-flip");
+      }
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") closeMenus(null);
+    });
+  }
 })();

@@ -102,8 +102,8 @@
 /* --- .toggle-group — joined .toggle-btn labels -----------------------------
  * Checkboxes inside = multi-select (bold + italic); radios sharing a name =
  * single-select (align left/centre/right). State is the inputs' own. */
-.toggle-group { display: inline-flex; max-inline-size: 100%; }
-.toggle-group > .toggle-btn { min-inline-size: var(--tap-min); }
+.toggle-group { display: inline-flex; max-inline-size: 100%; overflow-x: auto; scrollbar-width: none; }
+.toggle-group > .toggle-btn { min-inline-size: var(--tap-min); flex-shrink: 0; }
 .toggle-group > .toggle-btn:not(:first-child) {
   margin-inline-start: calc(-1 * var(--toggle-btn-border-width, 1px));
   border-start-start-radius: 0;
@@ -959,6 +959,86 @@ button.color-dot:focus-visible { outline: 2px solid var(--focus); outline-offset
   background: linear-gradient(90deg, transparent, hsl(var(--picker-hue, 210) 100% 50%));
   border-radius: 999px;
 }
+
+/* --- .prop-panel — key/value inspector property rows --------------------- *
+ *   <div class="prop-panel">
+ *     <div class="prop-group">
+ *       <h3 class="prop-group-title">Properties</h3>
+ *       <div class="prop-row"><span class="prop-label">Gain</span><span class="prop-value">...</span></div>
+ *     </div>
+ *   </div> */
+.prop-panel {
+  display: grid;
+  gap: var(--prop-gap, 0.75rem);
+  padding: var(--prop-padding, 0.75rem);
+  background: var(--prop-bg, var(--surface));
+  border: 1px solid var(--prop-border, var(--border));
+  border-radius: var(--prop-radius, var(--radius));
+}
+.prop-group {
+  display: grid;
+  gap: 0.4rem;
+}
+.prop-group + .prop-group {
+  padding-block-start: 0.65rem;
+  border-block-start: 1px solid var(--hairline);
+}
+.prop-group-title {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--prop-title-fg, var(--muted));
+}
+.prop-row {
+  display: grid;
+  grid-template-columns: minmax(6.5rem, 0.9fr) minmax(0, 1.4fr);
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: 1.9rem;
+}
+.prop-label {
+  font-size: 0.85em;
+  color: var(--prop-label-fg, var(--muted));
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.prop-value {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.35rem;
+  min-inline-size: 0;
+  font-variant-numeric: tabular-nums;
+}
+.prop-value > :is(.input, .select) { inline-size: 100%; }
+@media (max-width: 420px) {
+  .prop-row { grid-template-columns: minmax(0, 1fr); gap: 0.2rem; }
+  .prop-value { justify-content: flex-start; }
+}
+
+/* --- .copy-field & .input-secret ----------------------------------------- *
+ *   <div class="input-group copy-field">
+ *     <input class="input mono" readonly value="npx @ftl/themes init">
+ *     <button class="btn" type="button" data-copy>Copy</button>
+ *   </div>
+ *   <div class="input-group input-secret">
+ *     <input class="input mono" type="password" value="sk_live_...">
+ *     <button class="btn" type="button" aria-pressed="false" data-reveal>Show</button>
+ *   </div> */
+.copy-field > .input,
+.input-secret > .input {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+.copy-field > .btn.is-copied {
+  --btn-bg: var(--success);
+  --btn-fg: var(--on-success);
+  --btn-border: var(--success);
+}
+.input-secret > .input[type="password"] { letter-spacing: 0.14em; }
 
 /* --- Motion ------------------------------------------------------------------ */
 @media (prefers-reduced-motion: no-preference) {

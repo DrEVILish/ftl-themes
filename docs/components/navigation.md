@@ -474,3 +474,20 @@ roving-tabindex pattern, give the current item `tabindex="0"` and the
 rest `-1`, then call `.focus()` on arrow keys. `:focus-visible` follows.
 For the `aria-activedescendant` pattern (the command palette), the
 highlighted option shows through `aria-selected`.
+
+## `.filter-bar` — faceted search toolbar
+
+```html
+<div class="filter-bar" role="search">
+  <div class="input-group filter-bar-search">
+    <input class="input input-sm" type="search" placeholder="Filter records...">
+  </div>
+  <div class="filter-bar-facets">
+    <select class="select input-sm" aria-label="Status">...</select>
+  </div>
+  <div class="filter-bar-pills"><span class="chip">Open</span></div>
+  <button class="btn btn-sm btn-ghost filter-bar-reset" type="button">Reset</button>
+</div>
+```
+
+Responsive search/facet bar for tables, ticket queues, and dashboards (`--filter-bar-bg`, `--filter-bar-border`, `--filter-bar-radius`, `--filter-bar-gap`, `--filter-bar-padding`). Note that touch `.menubar` submenus open via `:focus-within`, `.is-open`, and `[aria-expanded="true"]`, and flip with `.is-flip` when near the viewport edge.

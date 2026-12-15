@@ -232,3 +232,9 @@ colour-independent highlight, or `--dock-tile` / `--home-tile` for one look for 
   links and buttons stay links and buttons.
 - Buttons drawn as icons carry visually hidden names; decorative icons are
   `aria-hidden`.
+
+## Touch, Drag, 8-Way Resize & Window Chrome (`.terminal`, `.path-bar`, `.file-toolbar`)
+
+- **Single-tap touch launch:** `@media (pointer: coarse), (hover: none)` makes `.desktop-icon-open` active immediately so touchscreens open icons in one tap without requiring a double-click, while fine pointers keep click-to-select and double-click.
+- **`assets/js/window.js` (`window.ftlWindows`)**: Adds pointer/touch drag on `.desktop-window` and `.modal[data-drag]`, 8-way `.window-resize` handles, z-index bring-to-front stacking (`.is-active` + `.window-app` sync), icon drag-to-reposition (`data-pos`, `--icon-x`/`--icon-y`), double-tap maximize, edge/hinge snap (`.desktop-snap-preview`, `.is-snapped-left`/`.is-snapped-right`), `.split-handle` resize, and foldable/safe-area clamping.
+- **`.terminal`**, **`.path-bar`**, **`.file-toolbar`**: Window components for interactive shells (`--terminal-bg`, `--terminal-fg`, `--terminal-cmd`) and Explorer location/view chrome.

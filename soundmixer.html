@@ -103,17 +103,25 @@
     <div class="tabset">
     <div class="tabs"><label class="tab"><input type="radio" name="desk-view" checked>Faders</label><label class="tab"><input type="radio" name="desk-view">EQ</label><label class="tab"><input type="radio" name="desk-view">Routing</label><label class="tab"><input type="radio" name="desk-view">Scenes</label></div>
     <div class="tab-panel">
-    <h1>Front of house</h1>
-    <div class="transport" style="margin: 0.5rem 0 1rem;">
-      <button class="btn btn-go">Play</button>
-      <button class="btn">Stop</button>
-      <label class="toggle-btn is-danger"><input type="checkbox"><span class="toggle-btn-off">Rec</span><span class="toggle-btn-on">Recording</span></label>
-      <span class="readout readout-lg">01:24:07<span class="readout-unit">tc</span></span>
+    <div class="toolbar mb-s" aria-label="Console layer bank">
+      <h1 style="margin:0;font-size:1.25rem;">Front of house</h1>
+      <div class="toggle-group" role="radiogroup" aria-label="Channel bank" id="bank-switch">
+        <label class="toggle-btn"><input type="radio" name="mixer-bank" value="bank1" checked>Ch 1–8 (Stage)</label>
+        <label class="toggle-btn"><input type="radio" name="mixer-bank" value="bank2">Ch 9–16 (Keys/Horns)</label>
+        <label class="toggle-btn"><input type="radio" name="mixer-bank" value="dca">DCAs &amp; FX</label>
+      </div>
+      <span class="badge push" id="active-ch-badge">Selected: CH 7 &middot; Lead vox</span>
+    </div>
+    <div class="transport" id="foh-transport" style="margin: 0.5rem 0 1rem;">
+      <button class="btn btn-go" type="button" id="tr-play">Play</button>
+      <button class="btn" type="button" id="tr-stop">Stop</button>
+      <label class="toggle-btn is-danger"><input type="checkbox" id="tr-rec"><span class="toggle-btn-off">Rec</span><span class="toggle-btn-on">Recording</span></label>
+      <span class="readout readout-lg" id="tr-clock">01:24:07<span class="readout-unit">tc</span></span>
       <span class="readout">48<span class="readout-unit">kHz</span></span>
       <span class="lamp is-on" title="clock locked"></span>
       <span class="lamp is-error" title="clip"></span>
       <div class="toggle-group" role="radiogroup" aria-label="Monitor source"><label class="toggle-btn"><input type="radio" name="monitor" checked>Main</label><label class="toggle-btn"><input type="radio" name="monitor">Cue</label><label class="toggle-btn"><input type="radio" name="monitor">Solo</label></div>
-      <select class="select input-sm is-auto" aria-label="Scene"><option>Scene 3 &mdash; Act one</option><option>Scene 4 &mdash; Interval</option></select>
+      <select class="select input-sm is-auto" aria-label="Scene" id="tr-scene"><option>Scene 3 &mdash; Act one</option><option>Scene 4 &mdash; Interval</option><option>Scene 5 &mdash; Encore</option></select>
       <time class="schedule" datetime="19:30"><svg class="icon"><use href="#icon-clock"/></svg><span>Doors 19:30</span></time>
     </div>
     <div class="mixer" role="group" aria-label="Input channels">
@@ -471,40 +479,185 @@
         <details class="accordion-item" style="margin:0.5rem 0.9rem 0.9rem;"><summary class="accordion-trigger">FX rack</summary><div class="accordion-panel">Hall reverb &middot; plate &middot; 1/4 note delay</div></details>
       </section>
 
-      <div class="stack">
-        <div class="context-menu demo-inline" style="width:12rem;"><button class="context-menu-item">Copy channel</button><button class="context-menu-item">Paste settings</button><div class="context-menu-divider"></div><button class="context-menu-item is-danger">Reset strip</button></div>
-        <div class="dropdown demo-inline" style="width:12rem;"><button class="dropdown-item">Preset: Male vocal</button><button class="dropdown-item">Preset: Kick</button><button class="dropdown-item">Preset: Keys</button></div>
-        <div class="toast toast-success">Scene 3 saved.</div>
-        <div class="toast toast-danger">Clip on Vocal.</div>
+      <section class="panel">
+        <header class="panel-header"><strong>Master loudness &amp; correlation</strong><span class="badge">EBU R128</span></header>
+        <div class="stack stack-sm" style="padding:0.9rem;">
+          <div class="meter-lufs" style="--level:0.74; --target:0.70">
+            <div class="meter-lufs-bar"><i class="meter-lufs-target"></i></div>
+            <div class="meter-lufs-stats"><span>M -13.2</span><span>S -14.0</span><span>I -14.2 LUFS</span><span>TP -1.3 dBTP</span></div>
+          </div>
+          <div class="phase-meter" style="--phase:0.86" role="meter" aria-label="Master stereo correlation" aria-valuemin="-1" aria-valuemax="1" aria-valuenow="0.86">
+            <span class="phase-meter-bar"><i class="phase-meter-pin"></i></span>
+            <span class="phase-meter-scale"><span>-1</span><span>0 Correlation</span><span>+1</span></span>
+          </div>
+          <div class="cluster">
+            <button class="btn btn-secondary btn-sm" popovertarget="demo-modal" type="button">Overwrite scene 3&hellip;</button>
+            <button class="btn btn-primary btn-sm" type="button" id="quick-save-cue">Quick checkpoint</button>
+          </div>
+        </div>
+      </section>
+    </div>
+    </div>
+
+    <div class="tab-panel stack stack-m">
+      <div class="toolbar">
+        <strong>Channel Processing</strong>
+        <select class="select input-sm is-auto" id="eq-channel-select" aria-label="Active EQ channel">
+          <option value="CH 1 · Kick">CH 1 &middot; Kick</option>
+          <option value="CH 2 · Snare">CH 2 &middot; Snare</option>
+          <option value="CH 3 · Bass">CH 3 &middot; Bass</option>
+          <option value="CH 4 · Keys">CH 4 &middot; Keys</option>
+          <option value="CH 5 · Gtr L">CH 5 &middot; Gtr L</option>
+          <option value="CH 6 · Gtr R">CH 6 &middot; Gtr R</option>
+          <option value="CH 7 · Lead vox" selected>CH 7 &middot; Lead vox</option>
+          <option value="CH 8 · BV">CH 8 &middot; BV</option>
+        </select>
+        <span class="badge badge-accent push" id="eq-target-badge">CH 7 &middot; Lead vox</span>
+      </div>
+
+      <div class="fx-chain" role="group" aria-label="Channel insert chain">
+        <label class="fx-slot"><input type="checkbox" checked><span class="fx-slot-index">1</span><span class="fx-slot-name">HPF 90 Hz</span></label>
+        <label class="fx-slot"><input type="checkbox" checked><span class="fx-slot-index">2</span><span class="fx-slot-name">De-Esser</span></label>
+        <label class="fx-slot"><input type="checkbox" checked><span class="fx-slot-index">3</span><span class="fx-slot-name">4-Band PEQ</span></label>
+        <label class="fx-slot"><input type="checkbox" checked><span class="fx-slot-index">4</span><span class="fx-slot-name">LA-2A Opto</span></label>
+        <label class="fx-slot"><input type="checkbox"><span class="fx-slot-index">5</span><span class="fx-slot-name">Plate Aux</span></label>
+      </div>
+
+      <section class="panel eq-editor" data-peq data-range="15" aria-labelledby="sm-peq-h">
+        <header class="panel-header"><strong id="sm-peq-h">Parametric EQ</strong>
+          <label class="key key-on push"><input type="checkbox" data-param="on" checked>EQ IN</label>
+        </header>
+        <div class="eq-graph">
+          <svg class="eq-graph-curve" viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true"><path d="M0 200 L1000 200"/></svg>
+          <ol class="eq-freqs" aria-hidden="true"><li style="--f:0.000">20</li><li style="--f:0.133">50</li><li style="--f:0.233">100</li><li style="--f:0.333">200</li><li style="--f:0.466">500</li><li style="--f:0.566">1k</li><li style="--f:0.667">2k</li><li style="--f:0.799">5k</li><li style="--f:0.900">10k</li></ol>
+          <ol class="eq-gains" aria-hidden="true"><li style="--g:0.800">+12</li><li style="--g:0.400">+6</li><li style="--g:0.000">0</li><li style="--g:-0.400">-6</li><li style="--g:-0.800">-12</li></ol>
+          <fieldset class="eq-nodes"><legend class="visually-hidden">EQ band</legend>
+            <label class="eq-node" data-band="1" data-series="1" style="--f:.14;--g:-.2"><input type="radio" name="sm-peq-b"><span aria-hidden="true">1</span></label>
+            <label class="eq-node" data-band="2" data-series="2" style="--f:.42;--g:-.15"><input type="radio" name="sm-peq-b"><span aria-hidden="true">2</span></label>
+            <label class="eq-node" data-band="3" data-series="3" style="--f:.70;--g:.25"><input type="radio" name="sm-peq-b" checked><span aria-hidden="true">3</span></label>
+            <label class="eq-node" data-band="4" data-series="4" style="--f:.88;--g:.2"><input type="radio" name="sm-peq-b"><span aria-hidden="true">4</span></label>
+          </fieldset>
+        </div>
+        <div class="eq-bands">
+          <section class="eq-band" data-series="1"><strong>LF</strong><label class="key key-sel"><input type="checkbox" data-band="1" data-param="shelf" checked>Shelf</label><label class="knob knob-sm"><input type="range" id="peq-1f" min="0" max="1" step="0.001" value="0.14" data-band="1" data-param="f" aria-label="Band 1 freq"><span class="knob-dial"></span><span class="knob-label">Freq</span><output for="peq-1f" data-unit="Hz" data-format="hz"></output></label><label class="knob knob-sm is-bipolar"><input type="range" id="peq-1g" min="-15" max="15" step="0.5" value="-3" data-band="1" data-param="g" aria-label="Band 1 gain"><span class="knob-dial"></span><span class="knob-label">Gain</span><output for="peq-1g" data-unit="dB"></output></label><label class="knob knob-sm"><input type="range" id="peq-1q" min="0.3" max="8" step="0.1" value="0.9" data-band="1" data-param="q" aria-label="Band 1 Q"><span class="knob-dial"></span><span class="knob-label">Q</span><output for="peq-1q"></output></label></section>
+          <section class="eq-band" data-series="2"><strong>LMF</strong><label class="knob knob-sm"><input type="range" id="peq-2f" min="0" max="1" step="0.001" value="0.42" data-band="2" data-param="f" aria-label="Band 2 freq"><span class="knob-dial"></span><span class="knob-label">Freq</span><output for="peq-2f" data-unit="Hz" data-format="hz"></output></label><label class="knob knob-sm is-bipolar"><input type="range" id="peq-2g" min="-15" max="15" step="0.5" value="-2.5" data-band="2" data-param="g" aria-label="Band 2 gain"><span class="knob-dial"></span><span class="knob-label">Gain</span><output for="peq-2g" data-unit="dB"></output></label><label class="knob knob-sm"><input type="range" id="peq-2q" min="0.3" max="8" step="0.1" value="2.1" data-band="2" data-param="q" aria-label="Band 2 Q"><span class="knob-dial"></span><span class="knob-label">Q</span><output for="peq-2q"></output></label></section>
+          <section class="eq-band" data-series="3"><strong>HMF</strong><label class="knob knob-sm"><input type="range" id="peq-3f" min="0" max="1" step="0.001" value="0.70" data-band="3" data-param="f" aria-label="Band 3 freq"><span class="knob-dial"></span><span class="knob-label">Freq</span><output for="peq-3f" data-unit="Hz" data-format="hz"></output></label><label class="knob knob-sm is-bipolar"><input type="range" id="peq-3g" min="-15" max="15" step="0.5" value="4" data-band="3" data-param="g" aria-label="Band 3 gain"><span class="knob-dial"></span><span class="knob-label">Gain</span><output for="peq-3g" data-unit="dB"></output></label><label class="knob knob-sm"><input type="range" id="peq-3q" min="0.3" max="8" step="0.1" value="1.6" data-band="3" data-param="q" aria-label="Band 3 Q"><span class="knob-dial"></span><span class="knob-label">Q</span><output for="peq-3q"></output></label></section>
+          <section class="eq-band" data-series="4"><strong>HF</strong><label class="key key-sel"><input type="checkbox" data-band="4" data-param="shelf" checked>Shelf</label><label class="knob knob-sm"><input type="range" id="peq-4f" min="0" max="1" step="0.001" value="0.88" data-band="4" data-param="f" aria-label="Band 4 freq"><span class="knob-dial"></span><span class="knob-label">Freq</span><output for="peq-4f" data-unit="Hz" data-format="hz"></output></label><label class="knob knob-sm is-bipolar"><input type="range" id="peq-4g" min="-15" max="15" step="0.5" value="3" data-band="4" data-param="g" aria-label="Band 4 gain"><span class="knob-dial"></span><span class="knob-label">Gain</span><output for="peq-4g" data-unit="dB"></output></label><label class="knob knob-sm"><input type="range" id="peq-4q" min="0.3" max="8" step="0.1" value="0.8" data-band="4" data-param="q" aria-label="Band 4 Q"><span class="knob-dial"></span><span class="knob-label">Q</span><output for="peq-4q"></output></label></section>
+        </div>
+      </section>
+
+      <div class="columns" style="--columns: repeat(2, minmax(0, 1fr));">
+        <section class="panel" data-dyn="gate" data-range="40">
+          <header class="panel-header"><strong>Noise Gate</strong><label class="key key-on push"><input type="checkbox" class="dyn-bypass" checked>IN</label></header>
+          <div class="row is-items-center" style="padding:0.9rem;gap:1rem;">
+            <svg class="dyn-graph" style="width:8rem;height:8rem;" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="Gate transfer curve"><path class="dyn-graph-fill" d="M0 100 L100 0 L100 100 Z"/><line class="dyn-graph-threshold"/><path class="dyn-graph-line" d="M0 100 L100 0"/></svg>
+            <div class="cluster">
+              <label class="knob knob-sm"><input type="range" id="dyn-g-thr" min="-60" max="0" step="1" value="-38" data-param="threshold" aria-label="Gate threshold"><span class="knob-dial"></span><span class="knob-label">Thresh</span><output for="dyn-g-thr" data-unit="dB"></output></label>
+              <label class="knob knob-sm"><input type="range" id="dyn-g-rng" min="0" max="60" step="1" value="28" data-param="range" aria-label="Gate range"><span class="knob-dial"></span><span class="knob-label">Range</span><output for="dyn-g-rng" data-unit="dB"></output></label>
+            </div>
+          </div>
+        </section>
+        <section class="panel" data-dyn="comp">
+          <header class="panel-header"><strong>Compressor</strong><label class="key key-on push"><input type="checkbox" class="dyn-bypass" checked>IN</label></header>
+          <div class="row is-items-center" style="padding:0.9rem;gap:1rem;">
+            <svg class="dyn-graph" style="width:8rem;height:8rem;" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="Compressor transfer curve"><path class="dyn-graph-fill" d="M0 100 L100 0 L100 100 Z"/><line class="dyn-graph-threshold"/><path class="dyn-graph-line" d="M0 100 L100 0"/></svg>
+            <div class="cluster">
+              <label class="knob knob-sm"><input type="range" id="dyn-c-thr" min="-60" max="0" step="1" value="-20" data-param="threshold" aria-label="Comp threshold"><span class="knob-dial"></span><span class="knob-label">Thresh</span><output for="dyn-c-thr" data-unit="dB"></output></label>
+              <label class="knob knob-sm"><input type="range" id="dyn-c-rat" min="1" max="12" step="0.5" value="3.5" data-param="ratio" aria-label="Comp ratio"><span class="knob-dial"></span><span class="knob-label">Ratio</span><output for="dyn-c-rat" data-unit=":1"></output></label>
+            </div>
+          </div>
+        </section>
       </div>
     </div>
 
-    <p><button class="btn btn-secondary btn-sm" popovertarget="demo-modal">Open dialog</button> <span class="field-hint">— the same dialog, opened for real (HTML popover, no JS)</span></p>
-    <div class="demo-stage mt-l" style="--demo-stage-height:13rem;">
-      <div class="modal-overlay">
-        <div class="modal">
-          <div class="modal-header">Overwrite scene 3?</div>
-          <p class="field-hint" style="margin:0;">The current fader, EQ and routing state will replace the stored scene.</p>
-          <div class="modal-footer"><button class="btn btn-secondary btn-sm">Cancel</button><button class="btn btn-primary btn-sm">Overwrite</button></div>
+    <div class="tab-panel stack stack-m">
+      <div class="toolbar">
+        <strong>Bus &amp; Patchbay Routing</strong>
+        <div class="btn-group push">
+          <button class="btn btn-sm" type="button" data-undo data-for="foh-patch">Undo</button>
+          <button class="btn btn-sm" type="button" data-redo data-for="foh-patch">Redo</button>
+          <button class="btn btn-sm btn-secondary" type="button" data-checkpoint data-for="foh-patch">Checkpoint</button>
+          <button class="btn btn-sm btn-ghost" type="button" data-restore data-for="foh-patch">Restore</button>
         </div>
       </div>
+      <div class="columns" style="--columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));">
+        <section class="panel">
+          <header class="panel-header"><strong>Channel &rarr; Bus Matrix</strong><span class="badge">post-fader</span></header>
+          <div class="routing-matrix" id="foh-patch" data-history="foh-patch">
+            <table>
+              <thead><tr><th>Input</th><th>Main LR</th><th>Sub 1–2</th><th>Mon A</th><th>Mon B</th><th>Verb</th><th>Matrix 1</th></tr></thead>
+              <tbody>
+                <tr><th>1 &middot; Kick</th><td><input class="matrix-point" type="checkbox" checked></td><td><input class="matrix-point" type="checkbox" checked></td><td><input class="matrix-point" type="checkbox"></td><td><input class="matrix-point" type="checkbox" checked></td><td><input class="matrix-point" type="checkbox"></td><td><input class="matrix-point" type="checkbox" checked></td></tr>
+                <tr><th>2 &middot; Snare</th><td><input class="matrix-point" type="checkbox" checked></td><td><input class="matrix-point" type="checkbox"></td><td><input class="matrix-point" type="checkbox"></td><td><input class="matrix-point" type="checkbox" checked></td><td><input class="matrix-point" type="checkbox" checked></td><td><input class="matrix-point" type="checkbox" checked></td></tr>
+                <tr><th>3 &middot; Bass</th><td><input class="matrix-point" type="checkbox" checked></td><td><input class="matrix-point" type="checkbox" checked></td><td><input class="matrix-point" type="checkbox" checked></td><td><input class="matrix-point" type="checkbox"></td><td><input class="matrix-point" type="checkbox"></td><td><input class="matrix-point" type="checkbox" checked></td></tr>
+                <tr><th>4 &middot; Keys</th><td><input class="matrix-point" type="checkbox" checked></td><td><input class="matrix-point" type="checkbox"></td><td><input class="matrix-point" type="checkbox" checked></td><td><input class="matrix-point" type="checkbox" checked></td><td><input class="matrix-point" type="checkbox" checked></td><td><input class="matrix-point" type="checkbox"></td></tr>
+                <tr><th>7 &middot; Lead vox</th><td><input class="matrix-point" type="checkbox" checked></td><td><input class="matrix-point" type="checkbox"></td><td><input class="matrix-point" type="checkbox" checked></td><td><input class="matrix-point" type="checkbox" checked></td><td><input class="matrix-point" type="checkbox" checked></td><td><input class="matrix-point" type="checkbox" checked></td></tr>
+                <tr><th>8 &middot; BV</th><td><input class="matrix-point" type="checkbox" checked></td><td><input class="matrix-point" type="checkbox"></td><td><input class="matrix-point" type="checkbox"></td><td><input class="matrix-point" type="checkbox" checked></td><td><input class="matrix-point" type="checkbox" checked></td><td><input class="matrix-point" type="checkbox"></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <section class="panel">
+          <header class="panel-header"><strong>Dante Stagebox I/O</strong><span class="badge">48 kHz &middot; Pri/Sec</span></header>
+          <div class="prop-panel" style="border:0;border-radius:0;">
+            <div class="prop-group"><h3 class="prop-group-title">AES67 / Dante Redundancy</h3>
+              <div class="prop-row"><span class="prop-label">Stagebox Rio3224-D2</span><span class="prop-value"><span class="status status-ok">Locked &middot; 0.25 ms</span></span></div>
+              <div class="prop-row"><span class="prop-label">Sample clock</span><span class="prop-value mono">48.000 kHz internal</span></div>
+              <div class="prop-row"><span class="prop-label">Record multitrack</span><span class="prop-value">32 ch WAV &middot; 6h 12m free</span></div>
+            </div>
+            <div class="prop-group"><h3 class="prop-group-title">Output Patches</h3>
+              <div class="prop-row"><span class="prop-label">Out 1–2</span><span class="prop-value mono">Main LR (PA L/R)</span></div>
+              <div class="prop-row"><span class="prop-label">Out 3–4</span><span class="prop-value mono">Sub L/R · Cardioid</span></div>
+              <div class="prop-row"><span class="prop-label">Out 5–6</span><span class="prop-value mono">Front Fill · Matrix 1</span></div>
+            </div>
+          </div>
+        </section>
+      </div>
     </div>
-    </div>
-    <div class="tab-panel">
-      <div class="empty-state"><p class="empty-state-title">EQ</p><p class="empty-state-hint">Every channel's four-band EQ on one screen.</p></div>
-    </div>
-    <div class="tab-panel">
-      <div class="empty-state"><p class="empty-state-title">Routing</p><p class="empty-state-hint">Inputs to busses, matrices and outputs.</p></div>
-    </div>
-    <div class="tab-panel">
-      <div class="empty-state"><p class="empty-state-title">Scenes</p><p class="empty-state-hint">Saved desk states, recalled with the cue list.</p></div>
+
+    <div class="tab-panel stack stack-m">
+      <div class="toolbar">
+        <strong>Show Automation Cues</strong>
+        <div class="btn-group push">
+          <button class="btn btn-sm" type="button" data-scene-step="-1" data-scene-group="desk-cue">&larr; Prev cue</button>
+          <button class="btn btn-sm btn-primary" type="button" data-scene-step="1" data-scene-group="desk-cue">Next cue &rarr;</button>
+        </div>
+      </div>
+      <div class="columns" style="--columns: minmax(0, 1.5fr) minmax(0, 1fr);">
+        <section class="panel">
+          <header class="panel-header"><strong>Cue Memory</strong><span class="badge badge-accent" id="active-cue-badge">Cue 3 &middot; Act one</span></header>
+          <ul class="list" id="cue-list">
+            <li><label class="list-item"><input type="radio" name="desk-cue" value="1 · Line check"><span>1 &middot; Line check</span><span class="mono push text-muted">0.0s fade</span></label></li>
+            <li><label class="list-item"><input type="radio" name="desk-cue" value="2 · Overture"><span>2 &middot; Overture (Orchestra + Strings)</span><span class="mono push text-muted">2.5s fade</span></label></li>
+            <li><label class="list-item"><input type="radio" name="desk-cue" value="3 · Act one" checked><span>3 &middot; Act one &mdash; Full band</span><span class="mono push text-muted">1.0s fade</span></label></li>
+            <li><label class="list-item"><input type="radio" name="desk-cue" value="4 · Ballad vocal"><span>4 &middot; Ballad vocal + Piano spot</span><span class="mono push text-muted">3.0s fade</span></label></li>
+            <li><label class="list-item"><input type="radio" name="desk-cue" value="5 · Interval walk-in"><span>5 &middot; Interval walk-in BGM</span><span class="mono push text-muted">4.0s fade</span></label></li>
+            <li><label class="list-item"><input type="radio" name="desk-cue" value="6 · Encore finale"><span>6 &middot; Encore finale (+ Horns)</span><span class="mono push text-muted">0.5s fade</span></label></li>
+          </ul>
+          <div class="input-group" style="padding:0.85rem;"><span class="input-addon">New cue</span><input class="input" id="new-cue-name" type="text" placeholder="Cue name…" aria-label="New cue name"><button class="btn btn-secondary" type="button" id="add-cue-btn">Store</button></div>
+        </section>
+        <section class="panel">
+          <header class="panel-header"><strong>Recall Safe &amp; Notes</strong></header>
+          <div class="prop-panel" style="border:0;border-radius:0;">
+            <div class="prop-group"><h3 class="prop-group-title">Isolated Channels</h3>
+              <label class="check"><input class="checkbox" type="checkbox" checked> Lead vox preamp &amp; 48V</label>
+              <label class="check"><input class="checkbox" type="checkbox" checked> Timecode &amp; clock source</label>
+              <label class="check"><input class="checkbox" type="checkbox"> Matrix 1 front fills</label>
+              <label class="check"><input class="checkbox" type="checkbox" checked> Talkback &amp; shout box</label>
+            </div>
+            <div class="prop-group"><h3 class="prop-group-title">Cue Notes</h3>
+              <p class="field-hint" id="cue-note-text" style="margin:0;">Act one full-band recall: unmute stage kit, enable plate verb on snare &amp; lead vocal.</p>
+            </div>
+          </div>
+        </section>
+      </div>
     </div>
     </div>
   </main>
 
   <footer class="app-status">
     <span>Console 6</span>
-    <span class="status status-ok">Clock locked</span>
+    <span class="status status-ok" id="mixer-status">Clock locked &middot; 48 kHz</span>
   </footer>
 
 <div class="modal" popover id="demo-modal" aria-label="Demo dialog">
@@ -515,5 +668,86 @@
 <script src="assets/js/tint.js"></script>
 <script src="assets/js/theme-loader.js"></script>
 <script src="assets/js/controls.js"></script>
+<script src="assets/js/console.js"></script>
+<script src="assets/js/window.js"></script>
+<script>
+(function () {
+  var banks = {
+    bank1: [["CH 1","Kick"],["CH 2","Snare"],["CH 3","Bass"],["CH 4","Keys"],["CH 5","Gtr L"],["CH 6","Gtr R"],["CH 7","Lead vox"],["CH 8","BV"]],
+    bank2: [["CH 9","Horns L"],["CH 10","Horns R"],["CH 11","Synth"],["CH 12","Perc L"],["CH 13","Perc R"],["CH 14","Strings"],["CH 15","Click"],["CH 16","Spare"]],
+    dca: [["DCA 1","Drums"],["DCA 2","Bass+Gtr"],["DCA 3","Keys"],["DCA 4","Horns"],["DCA 5","All Vox"],["FX 1","Plate"],["FX 2","Tap Dly"],["MTX 1","Fill"]]
+  };
+  var strips = Array.prototype.slice.call(document.querySelectorAll(".mixer > .strip:not(.is-master)"));
+  var chBadge = document.getElementById("active-ch-badge"), eqBadge = document.getElementById("eq-target-badge"), eqSel = document.getElementById("eq-channel-select");
+  function selectChannel(label) {
+    if (chBadge) chBadge.textContent = "Selected: " + label;
+    if (eqBadge) eqBadge.textContent = label;
+    if (eqSel) {
+      var found = Array.prototype.some.call(eqSel.options, function (o) { if (o.value === label) { eqSel.value = label; return true; } });
+      if (!found) { var opt = new Option(label, label, true, true); eqSel.add(opt); }
+    }
+  }
+  strips.forEach(function (strip) {
+    var selBtn = strip.querySelector(".key-sel");
+    if (selBtn) selBtn.addEventListener("click", function () {
+      strips.forEach(function (s) { s.classList.remove("is-selected"); var b = s.querySelector(".key-sel"); if (b) b.setAttribute("aria-pressed", "false"); });
+      strip.classList.add("is-selected");
+      selBtn.setAttribute("aria-pressed", "true");
+      var num = strip.querySelector(".scribble-num")?.textContent || "";
+      var name = strip.querySelector(".scribble-name")?.textContent || "";
+      selectChannel(num + " · " + name);
+    });
+  });
+  document.getElementById("bank-switch")?.addEventListener("change", function (e) {
+    var list = banks[e.target.value];
+    if (!list) return;
+    strips.forEach(function (s, i) {
+      if (!list[i]) return;
+      var num = s.querySelector(".scribble-num"), name = s.querySelector(".scribble-name");
+      if (num) num.textContent = list[i][0];
+      if (name) name.textContent = list[i][1];
+    });
+  });
+  eqSel?.addEventListener("change", function () { selectChannel(eqSel.value); });
+
+  var sec = 5047, timer = null;
+  var tr = document.getElementById("foh-transport"), clock = document.getElementById("tr-clock");
+  function renderClock() {
+    if (!clock) return;
+    var h = String(Math.floor(sec / 3600)).padStart(2, "0");
+    var m = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
+    var s = String(sec % 60).padStart(2, "0");
+    clock.firstChild.textContent = h + ":" + m + ":" + s;
+  }
+  document.getElementById("tr-play")?.addEventListener("click", function () {
+    tr?.classList.add("is-play");
+    if (!timer) timer = setInterval(function () { sec++; renderClock(); }, 1000);
+  });
+  document.getElementById("tr-stop")?.addEventListener("click", function () {
+    tr?.classList.remove("is-play", "is-rec");
+    var rec = document.getElementById("tr-rec"); if (rec) rec.checked = false;
+    if (timer) { clearInterval(timer); timer = null; }
+  });
+  document.getElementById("tr-rec")?.addEventListener("change", function (e) {
+    tr?.classList.toggle("is-rec", e.target.checked);
+  });
+  document.addEventListener("change", function (e) {
+    if (e.target.name === "desk-cue") {
+      var b = document.getElementById("active-cue-badge");
+      if (b) b.textContent = "Cue " + e.target.value;
+    }
+  });
+  document.getElementById("add-cue-btn")?.addEventListener("click", function () {
+    var inp = document.getElementById("new-cue-name"), list = document.getElementById("cue-list");
+    if (!inp || !list || !inp.value.trim()) return;
+    var n = list.children.length + 1, label = n + " · " + inp.value.trim();
+    var li = document.createElement("li");
+    li.innerHTML = '<label class="list-item"><input type="radio" name="desk-cue" value="' + label.replace(/"/g, "&quot;") + '" checked><span>' + label + '</span><span class="mono push text-muted">1.5s fade</span></label>';
+    list.appendChild(li);
+    var b = document.getElementById("active-cue-badge"); if (b) b.textContent = "Cue " + label;
+    inp.value = "";
+  });
+})();
+</script>
 </body>
 </html>

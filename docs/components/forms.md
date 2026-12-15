@@ -609,3 +609,26 @@ colour only reinforces it. The name truncates with an ellipsis. Follows a
 - **`.color-dot`**: a small colour indicator for dense rows (`--color-dot-size`, .85em;
   `--swatch`). As a `<button>` its visible size stays small but its hit area grows to
   `--tap-min`. Name it by the colour, not just the hue.
+
+## `.prop-panel`, `.copy-field`, `.input-secret`
+
+Compact inspector key/value rows and copy/reveal form groups:
+
+```html
+<div class="prop-panel">
+  <div class="prop-group">
+    <h3 class="prop-group-title">Channel Strip</h3>
+    <div class="prop-row"><span class="prop-label">Phantom</span><div class="prop-value">48V On</div></div>
+  </div>
+</div>
+<div class="input-group copy-field">
+  <input class="input mono" readonly value="npx @ftl/themes init">
+  <button class="btn" type="button" data-copy>Copy</button>
+</div>
+<div class="input-group input-secret">
+  <input class="input mono" type="password" value="secret-token">
+  <button class="btn" type="button" aria-pressed="false" data-reveal>Show</button>
+</div>
+```
+
+Tokens: `--prop-bg`, `--prop-border`, `--prop-radius`, `--prop-gap`, `--prop-padding`, `--prop-title-fg`, `--prop-label-fg`. Note `.btn-group.is-attached` collapses borders cleanly into a joined segmented row and scrolls horizontally on narrow phones.

@@ -399,10 +399,11 @@ a { color: var(--link, var(--accent)); }
 /* .input-group — an input with joined addons: a unit label, a static
    prefix, or an attached button. Children share one border; only the
    outer ends keep their radius. */
-.input-group { display: flex; align-items: stretch; width: 100%; }
-.input-group > * { position: relative; }
+.input-group { display: flex; align-items: stretch; width: 100%; max-inline-size: 100%; }
+.input-group > * { position: relative; min-width: 0; }
 .input-group > .input,
 .input-group > .select { flex: 1; min-width: 0; width: auto; }
+.input-group > :is(.btn, .input-addon) { flex-shrink: 0; white-space: nowrap; }
 .input-group > :not(:first-child) {
   border-start-start-radius: 0;
   border-end-start-radius: 0;
@@ -412,7 +413,7 @@ a { color: var(--link, var(--accent)); }
   border-start-end-radius: 0;
   border-end-end-radius: 0;
 }
-.input-group > :focus-visible { z-index: var(--z-raised); }
+.input-group > :is(:hover, :focus, :focus-within, :focus-visible) { z-index: var(--z-raised); }
 .input-addon {
   display: inline-flex;
   align-items: center;
@@ -610,6 +611,10 @@ button.switch:disabled { opacity: 0.5; cursor: var(--cursor-not-allowed, not-all
   padding: var(--surface-pad);
 }
 .panel-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--panel-header-gap, var(--space-2xs) var(--space-xs));
   margin: calc(-1 * var(--surface-pad, 1rem)) calc(-1 * var(--surface-pad, 1rem)) var(--space-m);
   padding: var(--panel-header-pad, var(--space-xs) var(--surface-pad, 1rem));
   background: var(--panel-header-bg, transparent);
@@ -620,6 +625,13 @@ button.switch:disabled { opacity: 0.5; cursor: var(--cursor-not-allowed, not-all
   font-size: 0.85em;
   letter-spacing: var(--label-tracking, normal);
   text-transform: var(--label-transform, none);
+}
+.panel-header > :is(h1, h2, h3, h4, h5, h6, .panel-title) {
+  margin: 0;
+  min-inline-size: 0;
+}
+.panel-header > :is(.btn, .btn-icon, .badge, .cluster, .btn-group) {
+  flex-shrink: 0;
 }
 
 /* Fixed overlay shipped here rather than left to each app: it's the
@@ -646,9 +658,9 @@ button.switch:disabled { opacity: 0.5; cursor: var(--cursor-not-allowed, not-all
   /* width, not just max-width: inside the flex overlay a modal would
      otherwise shrink to its content and change width as it changes. */
   width: min(32rem, calc(100vw - 2rem));
-  max-width: min(32rem, calc(100vw - 2rem));
+  max-width: min(32rem, calc(100vw - 2rem - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
   max-height: calc(100vh - 2rem);
-  max-height: calc(100dvh - 2rem);
+  max-height: calc(100dvh - 2rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
   overflow: auto;
 }
 .modal-header {
@@ -660,6 +672,15 @@ button.switch:disabled { opacity: 0.5; cursor: var(--cursor-not-allowed, not-all
   background: var(--modal-header-bg, transparent);
   color: var(--modal-header-fg, inherit);
   font-weight: 600;
+}
+.modal-header > :is(h1, h2, h3, h4, h5, h6, .modal-title, span:first-child) {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.modal-header > :is(.btn-min, .btn-max, .btn-close) {
+  flex: none;
 }
 .modal-header > .btn-close {
   /* --btn-close-order: -1 with --btn-close-push: 0 puts it at the start
@@ -921,10 +942,14 @@ dialog.modal:modal:not(:where(.is-maximized, .window-max:checked + .modal)) {
   align-items: center;
   flex-wrap: wrap;
   gap: 0.5rem;
+  min-inline-size: 0;
+  max-inline-size: 100%;
   padding: var(--toolbar-pad, var(--space-xs));
   background: var(--toolbar-bg, var(--surface));
   border-bottom: 1px solid var(--border);
 }
+.toolbar > :is(.btn, .btn-icon, .toggle-btn, .badge, .status, .chip, .tag, .btn-group, .segmented, .toggle-group) { flex-shrink: 0; }
+.toolbar > :is(.input, .select, .input-group) { min-inline-size: 0; max-inline-size: 100%; }
 
 /* --- Instrument primitives ---------------------------------------------- *
  * These exist because the themes this library was built for are control
@@ -1052,6 +1077,8 @@ dialog.modal:modal:not(:where(.is-maximized, .window-max:checked + .modal)) {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem;
+  min-inline-size: 0;
+  max-inline-size: 100%;
   padding: var(--transport-padding, 0.6rem 0.9rem);
   background: var(--transport-bg, var(--surface));
   border: var(--transport-border-width, 1px) solid var(--transport-border, var(--border));
@@ -1059,6 +1086,8 @@ dialog.modal:modal:not(:where(.is-maximized, .window-max:checked + .modal)) {
   border-radius: var(--transport-radius, var(--radius));
   box-shadow: var(--transport-shadow, none);
 }
+.transport > :is(.btn, .toggle-btn, .badge, .status, .schedule, .readout, .toggle-group, .segmented, .btn-group) { flex-shrink: 0; }
+.transport > :is(.input, .select) { min-inline-size: 0; max-inline-size: 100%; }
 
 /* Transport state modifiers: a transport codes its machine state in its
  * edge accent — record red, play green, pause amber on the reference
@@ -1175,7 +1204,7 @@ dialog.modal:modal:not(:where(.is-maximized, .window-max:checked + .modal)) {
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  gap: 0.3rem;
+  gap: 0.25rem 0.3rem;
   padding-bottom: calc(0.35rem * var(--density));
   border-bottom: 1px solid var(--strip-rule, var(--hairline));
 }
@@ -1785,6 +1814,12 @@ html.is-dragging-value, html.is-dragging-value * { cursor: var(--cursor-resize-y
 .badge {
   display: inline-flex;
   align-items: center;
+  gap: 0.25em;
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex-shrink: 0;
   padding: 0.15em 0.6em;
   border: 1px solid var(--badge-border, transparent);
   border-radius: var(--badge-radius, 999px);
@@ -1884,6 +1919,8 @@ meter.meter:-moz-meter-sub-sub-optimum::-moz-meter-bar { background: var(--meter
   display: inline-flex;
   align-items: center;
   gap: 0.4em;
+  flex-shrink: 0;
+  white-space: nowrap;
   font-size: 0.85em;
 }
 .status::before {
@@ -2676,6 +2713,7 @@ html[data-motion="reduced"] .scrollspy-body { scroll-behavior: auto; }
 .pagination {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 0.3rem;
 }
 .pagination-item {
@@ -2720,6 +2758,9 @@ html[data-motion="reduced"] .scrollspy-body { scroll-behavior: auto; }
 .alert-success { --alert-border: var(--success); }
 .alert-warning { --alert-border: var(--warning); }
 .alert-danger { --alert-border: var(--danger); }
+
+.alert + .alert { margin-block-start: var(--space-s); }
+:is(.toolbar, .filter-bar) + .table-wrap { margin-block-start: var(--space-s); }
 
 /* .skeleton — loading placeholder shape. */
 .skeleton {
@@ -2772,7 +2813,7 @@ html[data-motion="reduced"] .scrollspy-body { scroll-behavior: auto; }
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
-.stat-trend { font-size: 0.8em; }
+.stat-trend { display: inline-flex; align-items: center; gap: 0.25em; white-space: nowrap; font-size: 0.8em; }
 .stat-trend.is-up { --state-fg: var(--success-text, var(--success)); color: var(--state-fg); }
 .stat-trend.is-down { --state-fg: var(--danger-text, var(--danger)); color: var(--state-fg); }
 
@@ -2782,10 +2823,16 @@ html[data-motion="reduced"] .scrollspy-body { scroll-behavior: auto; }
   border-top: 1px solid var(--hairline);
   margin: 1rem 0;
 }
+:is(.toolbar, .cluster) > .divider {
+  flex-basis: 100%;
+  margin: 0.25rem 0;
+}
 .divider-v {
   border: none;
   border-inline-start: 1px solid var(--hairline);
   align-self: stretch;
+  min-block-size: 1.25em;
+  flex: none;
   margin: 0 0.5rem;
 }
 
@@ -2800,9 +2847,27 @@ html[data-motion="reduced"] .scrollspy-body { scroll-behavior: auto; }
   display: inline-flex;
   align-items: center;
   gap: var(--btn-group-gap, 0.4rem);
+  max-inline-size: 100%;
 }
 .btn-group { flex-wrap: nowrap; }
+.btn-group > * { position: relative; flex-shrink: 0; }
+.btn-group.is-attached { gap: 0; }
+.btn-group.is-attached > :not(:first-child) {
+  margin-inline-start: calc(-1 * var(--btn-border-width, 1px));
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+.btn-group.is-attached > :not(:last-child) {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+.btn-group.is-attached > :is(:hover, :focus-visible, :active, .is-active, [aria-pressed="true"]) { z-index: var(--z-raised); }
 .btn-toolbar { flex-wrap: wrap; }
+@media (max-width: 600px) {
+  :is(.toolbar, .transport) > .push { margin-inline-start: 0; }
+  .btn-group:not(.is-attached) { flex-wrap: wrap; }
+  .btn-group.is-attached { overflow-x: auto; scrollbar-width: none; }
+}
 
 /* .toggle-btn — a button-looking checkbox: <label class="toggle-btn">
    <input type="checkbox"><span class="toggle-btn-off">Mute</span>
@@ -2863,6 +2928,8 @@ html[data-motion="reduced"] .scrollspy-body { scroll-behavior: auto; }
   display: inline-flex;
   align-items: center;
   gap: var(--schedule-gap, 0.3em);
+  flex-shrink: 0;
+  white-space: nowrap;
   color: var(--schedule-color, var(--accent-text, var(--accent)));
   font-size: var(--schedule-font-size, 0.8em);
   font-variant-numeric: tabular-nums;
@@ -3919,8 +3986,8 @@ input[type="color"] { min-block-size: var(--tap-min); min-inline-size: var(--tap
   margin: auto;
   width: fit-content;
   height: fit-content;
-  max-width: min(22rem, calc(100vw - 2rem));
-  max-height: calc(100dvh - 2rem);
+  max-width: min(22rem, calc(100vw - 1.5rem - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
+  max-height: calc(100dvh - 1.5rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
   overflow: auto;
   color: var(--text);
 }
@@ -4056,8 +4123,10 @@ input[type="color"] { min-block-size: var(--tap-min); min-inline-size: var(--tap
   opacity: 0.7;
 }
 :is(.context-menu, .menubar) .has-submenu > ul { display: none; }
+:is(.context-menu, .menubar) .has-submenu:is(:focus-within, .is-open) > ul,
+:is(.context-menu, .menubar) .has-submenu:has(> [aria-expanded="true"]) > ul { display: block; }
 @media (hover: hover) {
-:is(.context-menu, .menubar) .has-submenu:is(:hover, :focus-within) > ul { display: block; }
+:is(.context-menu, .menubar) .has-submenu:hover > ul { display: block; }
 }
 @media (min-width: 901px) and (hover: hover) {
   .context-menu .has-submenu > ul {
@@ -4073,7 +4142,8 @@ input[type="color"] { min-block-size: var(--tap-min); min-inline-size: var(--tap
     border-radius: var(--context-menu-radius, var(--dropdown-radius, var(--radius)));
     box-shadow: var(--context-menu-shadow, var(--panel-shadow, 0 2px 12px rgba(0, 0, 0, 0.3)));
   }
-  .context-menu.is-flip .has-submenu > ul {
+  .context-menu:is(.is-flip) .has-submenu > ul,
+  .context-menu .has-submenu.is-flip > ul {
     inset-inline-start: auto;
     inset-inline-end: calc(100% + 0.35rem);
   }
@@ -4085,7 +4155,8 @@ input[type="color"] { min-block-size: var(--tap-min); min-inline-size: var(--tap
     inset-inline-start: -0.5rem;
     inline-size: 0.5rem;
   }
-  .context-menu.is-flip .has-submenu > ul::before { inset-inline-start: auto; inset-inline-end: -0.5rem; }
+  .context-menu:is(.is-flip) .has-submenu > ul::before,
+  .context-menu .has-submenu.is-flip > ul::before { inset-inline-start: auto; inset-inline-end: -0.5rem; }
 }
 /* With anchor positioning (not yet Baseline) each submenu anchors to its
    own item and flips to the other side at the screen edge by itself. */
@@ -4111,7 +4182,7 @@ input[type="color"] { min-block-size: var(--tap-min); min-inline-size: var(--tap
     padding-inline-start: 0.35rem;
     border-inline-start: 1px solid var(--context-menu-border, var(--hairline));
   }
-  :is(.context-menu, .menubar) .has-submenu:focus-within > :is(button, a)::after { transform: rotate(90deg); }
+  :is(.context-menu, .menubar) .has-submenu:is(:focus-within, .is-open) > :is(button, a)::after { transform: rotate(90deg); }
 }
 /* A menu popover holding flyouts must not clip them. */
 .context-menu[popover]:has(.has-submenu) { overflow: visible; }

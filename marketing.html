@@ -179,10 +179,28 @@
       </div>
       </div>
       <div class="tab-panel">
-        <ul class="feature-list"><li>DMX and Art-Net cues on the same timeline</li><li>Fixture groups and palettes</li><li>Follow-spot calls in the cue notes</li></ul>
+        <div class="columns">
+          <div class="table-wrap"><table class="table">
+            <thead><tr><th>Cue</th><th>DMX / Art-Net</th><th>Fade</th><th>State</th></tr></thead>
+            <tbody>
+              <tr class="is-active"><td class="mono">L12</td><td>Front wash warm 65%</td><td class="mono">3.0s</td><td><span class="status status-ok">Active</span></td></tr>
+              <tr><td class="mono">L13</td><td>Cyclorama deep indigo</td><td class="mono">4.5s</td><td><span class="status status-warn">Standby</span></td></tr>
+            </tbody>
+          </table></div>
+          <ul class="feature-list"><li>DMX and Art-Net universes locked to one show clock</li><li>Fixture groups, colour palettes and fan offsets</li><li>Follow-spot cues pinned right inside cue notes</li></ul>
+        </div>
       </div>
       <div class="tab-panel">
-        <ul class="feature-list"><li>Clip playback locked to timecode</li><li>Multi-screen outputs</li><li>Live camera inputs as cues</li></ul>
+        <div class="columns">
+          <div class="table-wrap"><table class="table">
+            <thead><tr><th>Cue</th><th>Surface</th><th>Timecode</th><th>State</th></tr></thead>
+            <tbody>
+              <tr class="is-active"><td class="mono">V08</td><td>LED wall loop &middot; Act 1</td><td class="mono">01:24:07</td><td><span class="status status-ok">Playing</span></td></tr>
+              <tr><td class="mono">V09</td><td>IMAG camera 2 mix</td><td class="mono">01:27:30</td><td><span class="status status-idle">Cued</span></td></tr>
+            </tbody>
+          </table></div>
+          <ul class="feature-list"><li>Frame-accurate clip playback locked to LTC timecode</li><li>Multi-screen edge-blended output routing</li><li>Live camera inputs mixed cleanly inside cue stacks</li></ul>
+        </div>
       </div>
       </div>
     </div>
@@ -192,7 +210,7 @@
     <div class="container">
       <div class="band-head"><h2>Simple pricing</h2><p>Cancel any time. No credit card for the trial.</p></div>
       <div class="cluster mb-l" style="justify-content:center;">
-        <span class="segmented"><button class="segmented-item is-active">Monthly</button><button class="segmented-item">Annual</button></span>
+        <span class="segmented" id="mkt-billing-seg"><button class="segmented-item is-active" type="button" data-plan="monthly">Monthly</button><button class="segmented-item" type="button" data-plan="annual">Annual</button></span>
         <span class="badge badge-success">Save 20%</span>
       </div>
       <p style="text-align:center;"><a class="btn btn-ghost btn-sm" href="pricing.html">Compare every plan in detail</a></p>
@@ -207,7 +225,7 @@
         <div class="card">
           <span class="badge badge-accent">Most popular</span>
           <h3>Company</h3>
-          <div class="price">$49<span class="price-period">/mo</span></div>
+          <div class="price" id="mkt-company-price">$49<span class="price-period">/mo</span></div>
           <p class="field-hint">Up to 10 operators</p>
           <ul class="feature-list"><li>Unlimited shows</li><li>Offline-first sync</li><li>Priority support</li></ul>
           <button class="btn btn-primary">Start free trial</button>
@@ -342,26 +360,21 @@
   <section class="band">
     <div class="container">
       <div class="container panel" style="--container-max: 34rem;">
-        <h3>Get the stage manager's newsletter</h3>
+        <h3>Install or subscribe</h3>
+        <div class="input-group copy-field mb-s">
+          <input class="input" readonly value="npx cue-lab-cli init --show" aria-label="Install command">
+          <button class="btn btn-secondary" type="button" data-copy>Copy CLI</button>
+        </div>
         <div class="input-group" style="margin: 0.75rem 0;">
           <input class="input is-invalid" type="email" value="sam@" aria-label="Email" aria-describedby="mk-err">
           <button class="btn btn-primary">Subscribe</button>
         </div>
         <span class="field-error" id="mk-err">Enter a complete email address.</span>
-        <label class="check mt-xs"><input class="checkbox" type="checkbox" checked> Send me release notes too</label>
-      </div>
-      <p><button class="btn btn-secondary btn-sm" popovertarget="demo-modal">Open dialog</button> <span class="field-hint">— the same dialog, opened for real (HTML popover, no JS)</span></p>
-      <div class="demo-stage container mt-l" style="--demo-stage-height: 19rem; --container-max: 40rem;">
-        <div class="modal-overlay">
-          <div class="modal">
-            <div class="modal-header">Start your free trial</div>
-            <div class="field"><label class="label" for="mk-co">Company</label><input class="input" id="mk-co" type="text" placeholder="Theatre or company name"></div>
-            <div class="field"><label class="label" for="mk-role">Role</label><select class="select" id="mk-role"><option>Stage manager</option><option>Technical director</option></select></div>
-            <div class="modal-footer"><button class="btn btn-secondary btn-sm">Not now</button><button class="btn btn-primary btn-sm">Create account</button></div>
-          </div>
+        <div class="cluster mt-s">
+          <label class="check"><input class="checkbox" type="checkbox" checked> Send me release notes too</label>
+          <button class="btn btn-secondary btn-sm push" type="button" popovertarget="demo-modal">Start free trial</button>
         </div>
       </div>
-      <div class="toast toast-success" style="max-width:22rem; margin: 1rem auto 0;">We use cookies to keep you signed in. <a href="settings.html">Manage</a></div>
     </div>
   </section>
 
@@ -380,5 +393,25 @@
           </div>
 <script src="assets/js/tint.js"></script>
 <script src="assets/js/theme-loader.js"></script>
+<script>
+(function () {
+  var price = document.getElementById("mkt-company-price");
+  document.getElementById("mkt-billing-seg")?.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-plan]"); if (!b) return;
+    document.querySelectorAll("#mkt-billing-seg .segmented-item").forEach(function (x) { x.classList.remove("is-active"); });
+    b.classList.add("is-active");
+    if (price) price.innerHTML = b.dataset.plan === "annual" ? '$39<span class="price-period">/mo</span>' : '$49<span class="price-period">/mo</span>';
+  });
+  document.addEventListener("click", function (e) {
+    var cb = e.target.closest("[data-copy]");
+    if (!cb) return;
+    var inp = cb.closest(".copy-field")?.querySelector("input");
+    if (inp) navigator.clipboard?.writeText?.(inp.value).catch(function () {});
+    cb.classList.add("is-copied");
+    cb.textContent = "Copied";
+    setTimeout(function () { cb.classList.remove("is-copied"); cb.textContent = "Copy CLI"; }, 1200);
+  });
+})();
+</script>
 </body>
 </html>
