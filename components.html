@@ -3,6 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b1020">
 <title>ftl-themes fidelity QA harness</title>
 <link id="theme-link" rel="stylesheet" href="dist/blue-future.css">
 <style>
@@ -13,16 +17,16 @@
      window is minimized (same sibling technique apps use for trays). */
   .qa-restore { display: none; }
   #qa-wmin:checked ~ .qa-restore { display: inline-flex; }
-  .qa-shell { display: grid; grid-template-columns: 20rem minmax(0, 1fr); min-height: 100vh; }
+  .qa-shell { display: grid; grid-template-columns: 20rem minmax(0, 1fr); min-height: 100svh; min-height: 100dvh; }
   .qa-side {
     border-right: 1px solid var(--hairline);
-    padding: 1rem;
+    padding: calc(1rem + env(safe-area-inset-top, 0px)) 1rem calc(1rem + env(safe-area-inset-bottom, 0px)) max(1rem, env(safe-area-inset-left, 0px));
     overflow-y: auto;
-    max-height: 100vh;
+    max-height: 100dvh;
     position: sticky;
     top: 0;
   }
-  .qa-main { padding: 1.25rem; overflow-x: hidden; }
+  .qa-main { padding: 1.25rem max(1.25rem, env(safe-area-inset-right, 0px)) calc(1.25rem + env(safe-area-inset-bottom, 0px)) max(1.25rem, env(safe-area-inset-left, 0px)); overflow-x: hidden; }
   .qa-row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin: 0.75rem 0; }
   .qa-row-top { align-items: flex-start; }
   .qa-section { margin: 2rem 0; padding-top: 0.5rem; border-top: 1px dashed var(--hairline); }
@@ -46,7 +50,8 @@
   code.qa-tag { font-size: 0.72em; opacity: 0.6; }
   @media (max-width: 900px) {
     .qa-shell { grid-template-columns: 1fr; }
-    .qa-side { position: static; max-height: none; border-right: none; border-bottom: 1px solid var(--hairline); }
+    .qa-side { position: static; max-height: none; border-right: none; border-bottom: 1px solid var(--hairline); padding: calc(1rem + env(safe-area-inset-top, 0px)) max(1rem, env(safe-area-inset-right, 0px)) 1rem max(1rem, env(safe-area-inset-left, 0px)); }
+    .qa-main { padding: 0.75rem max(0.75rem, env(safe-area-inset-right, 0px)) calc(1rem + env(safe-area-inset-bottom, 0px)) max(0.75rem, env(safe-area-inset-left, 0px)); }
   }
 
   /* Mode tabs (Single / Compare) */
@@ -54,7 +59,7 @@
 
   /* Compare mode: two embedded copies of this same page, each rendering one
      theme full-width with its own sidebar suppressed (?embed=1). */
-  .qa-compare-grid { display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; }
+  .qa-compare-grid { display: grid; grid-template-columns: 1fr 1fr; min-height: 100svh; min-height: 100dvh; }
   .qa-compare-pane { display: flex; flex-direction: column; border-right: 1px solid var(--hairline); min-width: 0; }
   .qa-compare-pane:last-child { border-right: none; }
   .qa-compare-head { padding: 0.6rem 0.9rem; border-bottom: 1px solid var(--hairline); }
@@ -74,6 +79,7 @@
   .qa-embed .qa-mode-tabs { display: none !important; }
   .qa-embed .qa-shell { grid-template-columns: 1fr; }
 </style>
+<script src=\"assets/js/foldable.js\" defer></script>
 </head>
 <!-- The one example page: every component in CONTRACT.md in one
      scroll, a theme picker/stepper to switch the applied theme (this markup
@@ -141,11 +147,12 @@
   <main class="qa-main app" id="single-main">
     <header class="app-bar">
       <span class="nav-brand">ftl-themes QA</span>
-      <a class="nav-item is-active" href="#!">Dashboard</a>
-      <a class="nav-item" href="#!">Settings</a>
-      <a class="nav-item" href="#!">Logs</a>
-      <span style="margin-left:auto"></span>
-      <nav class="breadcrumbs">
+      <nav class="nav" aria-label="QA sections">
+        <a class="nav-item is-active" href="#!">Dashboard</a>
+        <a class="nav-item" href="#!">Settings</a>
+        <a class="nav-item" href="#!">Logs</a>
+      </nav>
+      <nav class="breadcrumbs push">
         <a class="breadcrumb-item" href="#!">Home</a>
         <span class="breadcrumb-item is-current" id="crumb-theme">Theme</span>
       </nav>

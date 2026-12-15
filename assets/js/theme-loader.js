@@ -34,6 +34,34 @@
   }
   window.applyIconTheme = applyIcons;
 
+  // Keep iOS Safari / Liquid Glass status bar & floating chrome tinted to
+  // the active theme's .app-bar (or page background) on load and switch.
+  function syncThemeColor() {
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (!meta) {
+      meta = document.createElement("meta");
+      meta.name = "theme-color";
+      document.head.appendChild(meta);
+    }
+    var candidates = [
+      document.querySelector(".app-bar"),
+      document.body,
+      document.documentElement
+    ];
+    for (var i = 0; i < candidates.length; i++) {
+      var el = candidates[i];
+      if (!el) continue;
+      var bg = getComputedStyle(el).backgroundColor;
+      if (bg && bg !== "transparent" && bg !== "rgba(0, 0, 0, 0)") {
+        meta.content = bg;
+        return;
+      }
+    }
+    var rootBg = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
+    if (rootBg) meta.content = rootBg;
+  }
+  window.addEventListener("load", syncThemeColor);
+
   // The tab icon and home-screen icon follow the theme
   // (dist/favicons/<slug>.svg and -180.png, built by build_favicons.py).
   function setIcon(rel, href, type) {
@@ -74,7 +102,10 @@
       link.addEventListener("error", done, { once: true });
       setTimeout(done, 3000);
       link.href = href;
-    }).then(function () { document.dispatchEvent(new CustomEvent("themechange")); });
+    }).then(function () {
+      syncThemeColor();
+      document.dispatchEvent(new CustomEvent("themechange"));
+    });
     applyIcons(slug);
     setIcon("icon", "dist/favicons/" + slug + ".svg", "image/svg+xml");
     setIcon("apple-touch-icon", "dist/favicons/" + slug + "-180.png");

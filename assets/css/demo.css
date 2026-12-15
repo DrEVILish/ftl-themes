@@ -9,14 +9,48 @@
 * { box-sizing: border-box; }
 
 /* The example apps' top bar: brand, the cross-page nav, then (via .push)
-   the theme picker and app controls. On touch tiers core puts the nav on
-   its own scrolling line (core/layout.css). */
-.demo-topbar { gap: 0.75rem; }
-.demo-topbar .nav-brand { white-space: nowrap; }
+   the theme picker and app controls. On touch tiers (including iPhone Duo
+   folded/unfolded and iPhone landscape) move the menubar onto its own tidy
+   row so brand + picker + actions never collide or overflow. */
+.demo-topbar { gap: 0.5rem 0.75rem; }
+.demo-topbar .nav-brand { white-space: nowrap; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
 .demo-topbar .btn { flex-shrink: 0; }
 /* The theme picker would size to its longest option ("Weyland-Yutani —
    MU/TH/UR (green)"); capped so the bar stays on one line. */
-.demo-topbar #theme-picker { max-width: 11rem; text-overflow: ellipsis; }
+.demo-topbar #theme-picker { max-inline-size: min(11rem, 42vw); min-inline-size: 0; text-overflow: ellipsis; }
+
+@media (max-width: 900px), (max-width: 1024px) and (pointer: coarse) {
+  .demo-topbar { flex-wrap: wrap; row-gap: 0.35rem; }
+  .demo-topbar > .demo-nav {
+    order: 2;
+    flex: 1 0 100%;
+    max-inline-size: 100%;
+  }
+  .demo-topbar > .demo-nav > .menubar {
+    flex-wrap: wrap;
+    row-gap: 0.2rem;
+  }
+  .demo-topbar > .push {
+    min-inline-size: 0;
+    flex-shrink: 1;
+  }
+}
+
+/* Short-landscape phones (iPhone SE..17 Pro Max, iPhone Duo folded landscape):
+   keep the top bar compact on a single row when horizontal width allows. */
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 640px) {
+  .demo-topbar { gap: 0.25rem 0.5rem; }
+  .demo-topbar > .demo-nav {
+    order: 0;
+    flex: 0 1 auto;
+  }
+  .demo-topbar #theme-picker { max-inline-size: 9.5rem; }
+}
+
+@media (max-width: 390px) {
+  .demo-topbar { gap: 0.35rem 0.45rem; }
+  .demo-topbar #theme-picker { max-inline-size: min(8.5rem, 40vw); }
+}
 
 /* A fixed box that shows a modal in place, so screenshots capture it
    without interaction. The "Open dialog" button beside each one opens the

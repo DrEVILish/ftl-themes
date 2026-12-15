@@ -110,6 +110,15 @@ assert "padding-block-start: calc(0.25rem + env(safe-area-inset-top, 0px));" in 
 assert "padding-block-end: calc(0.2rem + env(safe-area-inset-bottom, 0px));" in layout
 assert "@media (display-mode: standalone)" in layout and "block-size: 100vh;" in layout
 assert (ROOT / "docs/iphone-duo-and-ios-guide.md").is_file()
+desktop_css = (ROOT / "core/components/desktop.css").read_text()
+assert "env(safe-area-inset-bottom, 0px)" in desktop_css and "env(safe-area-inset-top, 0px)" in desktop_css
+assert "syncThemeColor" in (ROOT / "assets/js/theme-loader.js").read_text()
+for html_path in sorted(ROOT.glob("*.html")):
+    if html_path.name in ("share-card.html", "index.html"):
+        continue
+    html_text = html_path.read_text()
+    for token in ("viewport-fit=cover", "apple-mobile-web-app-status-bar-style", 'name="theme-color"', "assets/js/foldable.js"):
+        assert token in html_text, f"{html_path.name} missing {token}"
 generic_icons = (ROOT / "dist/icons/generic.svg").read_text()
 for icon_id in ("icon-bluetooth", "icon-bluetooth-off", "icon-bolt", "icon-flame", "icon-steering-wheel", "icon-bulb", "icon-rotate-clockwise", "icon-gauge"):
     assert f'id="{icon_id}"' in generic_icons, f"missing {icon_id} in dist/icons/generic.svg"
