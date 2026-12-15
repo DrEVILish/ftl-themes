@@ -117,7 +117,7 @@ for html_path in sorted(ROOT.glob("*.html")):
     if html_path.name in ("share-card.html", "index.html"):
         continue
     html_text = html_path.read_text()
-    for token in ("viewport-fit=cover", "apple-mobile-web-app-status-bar-style", 'name="theme-color"', "assets/js/foldable.js"):
+    for token in ("viewport-fit=cover", "apple-mobile-web-app-status-bar-style", 'name="theme-color"', '<script src="assets/js/foldable.js" defer></script>'):
         assert token in html_text, f"{html_path.name} missing {token}"
 generic_icons = (ROOT / "dist/icons/generic.svg").read_text()
 for icon_id in ("icon-bluetooth", "icon-bluetooth-off", "icon-bolt", "icon-flame", "icon-steering-wheel", "icon-bulb", "icon-rotate-clockwise", "icon-gauge"):
