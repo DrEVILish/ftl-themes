@@ -102,9 +102,14 @@ for needle in (
 ):
     assert needle in core_dist, f"missing {needle} in dist/core.css"
 assert ".app.is-locked" in layout and ".controller-deck" in layout
+assert ".app-bar.is-sticky" in layout
+assert "min-height: 100svh;" in layout and "min-height: 100dvh;" in layout
+assert "(max-width: 1024px) and (pointer: coarse)" in layout
+assert "@media (max-width: 390px)" in layout
 assert "padding-block-start: calc(0.25rem + env(safe-area-inset-top, 0px));" in layout
 assert "padding-block-end: calc(0.2rem + env(safe-area-inset-bottom, 0px));" in layout
 assert "@media (display-mode: standalone)" in layout and "block-size: 100vh;" in layout
+assert (ROOT / "docs/iphone-duo-and-ios-guide.md").is_file()
 generic_icons = (ROOT / "dist/icons/generic.svg").read_text()
 for icon_id in ("icon-bluetooth", "icon-bluetooth-off", "icon-bolt", "icon-flame", "icon-steering-wheel", "icon-bulb", "icon-rotate-clockwise", "icon-gauge"):
     assert f'id="{icon_id}"' in generic_icons, f"missing {icon_id} in dist/icons/generic.svg"

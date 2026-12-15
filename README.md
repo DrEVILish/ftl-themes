@@ -3,7 +3,7 @@
 An app-agnostic design system and theme library for Go + HTMX (or any
 server-rendered, htmx-swapped) application. It provides a small component
 class vocabulary and `--*` design-token contract across a catalogue of
-**54 fully switchable themes**, from LCARS and Windows 95 to Matrix,
+**87 fully switchable themes**, from LCARS and Windows 95 to Matrix,
 Skyrim, Liquid Glass, Fluent, Adwaita, and Game Boy. Write one set of
 markup, link one stylesheet, and switch the entire look (layout included)
 with a single attribute — no JavaScript framework required.
@@ -30,6 +30,8 @@ component QA pages, demo apps, and templates, published from `main`).
 <!doctype html>
 <html lang="en" data-theme="lcars">
 <head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <link rel="stylesheet" href="/static/themes/lcars.css?v={{ .ThemesVersion }}">
   <link rel="icon" type="image/svg+xml" href="/static/themes/favicons/lcars.svg">
   <link rel="apple-touch-icon" href="/static/themes/favicons/lcars-180.png">
@@ -91,10 +93,15 @@ something a user will notice.
   to edge. You never write `if theme == …`.
   - L0 (no shell) still renders correctly, just recoloured.
   - L2 adds theme chrome such as `themes/lcars/chrome.css`.
-- **Let the library handle screens and touch** ("Screen tiers",
-  "Touch and pointer"). Four tiers (mobile, tablet, desktop, XL) and
-  44px touch targets are built in, so don't write breakpoints for library
-  components. What your markup should do:
+- **Let the library handle screens, iPhone Duo foldables, and touch** ("Screen tiers",
+  "Touch and pointer", [`docs/iphone-duo-and-ios-guide.md`](docs/iphone-duo-and-ios-guide.md)).
+  Four tiers (mobile, tablet, desktop, XL), foldable dual/tri-segment layouts,
+  short-landscape & cover-screen header compaction, and 44px touch targets are
+  built in, so don't write breakpoints for library components. What your markup should do:
+  - Include `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">`
+    so `.app-bar` and `.app-status` clear the Dynamic Island, notch, and home indicator in
+    both standard Safari and standalone Add-to-Home-Screen PWA mode.
+  - Add `.is-sticky` to `.app-bar` when you want a scrolling page's header pinned to the top.
   - Put the brand first in the bar, then `<nav class="nav">`, then the
     actions.
   - Wrap wide tables in `.table-wrap`, or use `.table.is-stacked` for

@@ -26,9 +26,18 @@ import path from 'path';
 import { ROOT as root, examplePages, takeEngines, launch, contextOptions, knownIssues, serveRoot, openThemed, themeEntries, FREEZE_CSS } from './_harness.mjs';
 
 const DEVICES = {
+  'iphone-se': { width: 375, height: 667, tier: 'mobile' },
   'iphone-15-pro': { width: 393, height: 852, tier: 'mobile' },
+  'iphone-17-pro': { width: 402, height: 874, tier: 'mobile' },
+  'iphone-17-pro-max': { width: 440, height: 956, tier: 'mobile' },
+  'iphone-17-pro-max-landscape': { width: 956, height: 440, tier: 'tablet' },
+  'duo-folded-safari': { width: 382, height: 580, tier: 'mobile' },
   'duo-folded': { width: 466, height: 678, tier: 'mobile' },
+  'duo-folded-landscape': { width: 594, height: 368, tier: 'tablet' },
+  'duo-split-view': { width: 385, height: 571, tier: 'mobile' },
+  'duo-unfolded-portrait': { width: 669, height: 867, tier: 'tablet' },
   'duo-unfolded': { width: 890, height: 626, tier: 'tablet' },
+  'duo-unfolded-landscape': { width: 951, height: 585, tier: 'tablet' },
   'macbook-air': { width: 1280, height: 800, tier: 'desktop' },
   'desktop-1440p': { width: 2560, height: 1440, tier: 'xl' },
 };

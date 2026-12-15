@@ -6,6 +6,13 @@ changes are called out explicitly here.
 ## Unreleased
 
 ### Added
+- **iPhone Duo & multi-iPhone responsive shell + subapp guide** ([`docs/iphone-duo-and-ios-guide.md`](docs/iphone-duo-and-ios-guide.md)):
+  - Added `.app-bar.is-sticky` (`position: sticky; inset-block-start: 0; z-index: var(--z-sticky)`) for scrolling standard websites and PWAs.
+  - Added `min-height: 100svh; min-height: 100dvh;` on `.app` (with `100vh` inside `@media (display-mode: standalone)` to avoid iOS WebKit chin gaps).
+  - Extended touch-tier single-row scrolling `.app-bar > .nav` and brand truncation to `@media (max-width: 1024px) and (pointer: coarse)` so iPhone Duo unfolded landscape (`951px`) and iPhone 16/17 Pro Max landscape (`932–956px`) no longer wrap header rows.
+  - Expanded compact cover-screen `.app-bar`/`.app-status` breakpoint from `360px` to `390px` (covering iPhone Duo Safari cover `382px`, Split View `385px`, and iPhone SE `375px`).
+  - Generalized short-landscape (`@media (orientation: landscape) and (max-height: 500px)`) `.app-bar`/`.app-status`/`.app-main` compaction and horizontal safe-area clearance to all `.app` shells (both standard websites and `.app.is-locked` PWAs) while preserving `+ env(safe-area-inset-top/bottom)`.
+  - Updated all 45 responsive demo, template, and example HTML pages with `viewport-fit=cover`, and expanded `scripts/v5_audit.mjs` to a 14-device iPhone & iPhone Duo matrix.
 - Twenty-two more `superhero` themes completing the full Justice League (12), Top 20 Avengers, and X-Men (catalogue now **87 themes / 60 variants**):
   - **Avengers (+14):** `spider-man` (+ `symbiote`), `black-panther`, `doctor-strange`, `scarlet-witch`, `vision`, `ant-man`, `wasp`, `captain-marvel`, `winter-soldier`, `falcon`, `war-machine`, `nick-fury`, `shang-chi`, and `she-hulk`.
   - **Justice League (+7):** `aquaman`, `cyborg`, `martian-manhunter`, `green-arrow`, `hawkgirl`, `shazam`, and `supergirl`.

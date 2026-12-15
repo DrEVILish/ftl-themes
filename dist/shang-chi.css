@@ -19471,11 +19471,16 @@ html[data-motion="reduced"] :is(.table-wrap > .table, .table.is-frozen-1, .table
   grid-template-rows: var(--app-rows, auto minmax(0, 1fr) auto);
   gap: var(--app-gap, 0);
   min-height: 100vh;
-  /* dvh tracks the actually-visible viewport on mobile browsers, where vh
-     is the largest possible one and hides content behind the toolbar. */
+  /* svh/dvh track the actually-visible viewport on iOS 27 / mobile browsers
+     with collapsible toolbars; standalone PWAs use 100vh below to avoid
+     WebKit's black-translucent dvh chin gap. */
+  min-height: 100svh;
   min-height: 100dvh;
   padding: var(--app-padding, 0);
   background: var(--app-bg, transparent);
+}
+@media (display-mode: standalone) {
+  .app { min-height: 100vh; }
 }
 
 /* An app that never adds the rail element at all (not even an empty one),
@@ -19519,6 +19524,13 @@ html[data-motion="reduced"] :is(.table-wrap > .table, .table.is-frozen-1, .table
   border-radius: var(--app-bar-radius, 0);
   min-height: var(--app-bar-height, auto);
   font-family: var(--app-bar-font, inherit);
+}
+/* Sticky header bar: works identically in standard browser mode (safe-area-inset-top: 0)
+   and installed iOS PWA mode (background fills behind Dynamic Island / status bar). */
+.app-bar.is-sticky {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--z-sticky);
 }
 /* A nav inside the bar sits on the bar: it does not paint --nav-bg (tuned
    for a free-standing nav) as a second box inside it. Nav text tokens are
@@ -19608,13 +19620,14 @@ html[data-motion="reduced"] :is(.table-wrap > .table, .table.is-frozen-1, .table
  */
 :root { --tier: desktop; }
 
-@media (max-width: 900px) {
+@media (max-width: 900px), (max-width: 1024px) and (pointer: coarse) {
   .app {
     grid-template-columns: minmax(0, 1fr);
   }
-  /* Bar on touch tiers: brand and actions share the first line; the nav
-     takes its own full-width line and scrolls sideways in one row rather
-     than wrapping into a stack of rows. */
+  /* Bar on touch tiers (including iPhone Duo unfolded landscape 951px and
+     iPhone 16/17 Pro Max landscape 932-956px): brand and actions share the
+     first line; the nav takes its own full-width line and scrolls sideways in
+     one row rather than wrapping into a stack of rows. */
   .app-bar { flex-wrap: wrap; row-gap: var(--space-2xs); }
   .app-bar > .nav {
     order: 10;
@@ -19685,11 +19698,12 @@ html[data-motion="reduced"] :is(.table-wrap > .table, .table.is-frozen-1, .table
   }
 }
 
-/* Cover screens (280–360px, e.g. Z Fold / Flip outer displays): keep the bar
-   compact and allow non-tabbar status strips to wrap instead of clipping. */
-@media (max-width: 360px) {
+/* Cover screens, Split View & compact phones (280–390px, e.g. iPhone Duo cover
+   Safari 382px, iPhone Duo Split View 385px, iPhone SE 375px, Z Fold cover):
+   keep the bar compact and allow non-tabbar status strips to wrap cleanly. */
+@media (max-width: 390px) {
   .app-bar {
-    gap: 0.5rem;
+    gap: 0.45rem 0.6rem;
     padding:
       calc(0.45rem + env(safe-area-inset-top, 0px))
       max(0.65rem, env(safe-area-inset-right, 0px))
@@ -19704,6 +19718,28 @@ html[data-motion="reduced"] :is(.table-wrap > .table, .table.is-frozen-1, .table
       max(0.65rem, env(safe-area-inset-right, 0px))
       calc(0.35rem + env(safe-area-inset-bottom, 0px))
       max(0.65rem, env(safe-area-inset-left, 0px));
+  }
+}
+
+/* Short landscape viewports (iPhone Duo folded landscape 594x368 / 678x466,
+   iPhone 16/17 landscape 852x393..956x440) in BOTH standard website mode and
+   PWA standalone mode: compact vertical chrome and preserve left/right
+   Dynamic Island safe-area clearance on .app-bar, .app-main, and .app-status. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .app > .app-bar {
+    gap: 0.4rem 0.65rem;
+    padding-block-start: calc(0.3rem + env(safe-area-inset-top, 0px));
+    padding-block-end: 0.3rem;
+    padding-inline: max(0.75rem, env(safe-area-inset-left, 0px)) max(0.75rem, env(safe-area-inset-right, 0px));
+    min-block-size: auto;
+  }
+  .app > .app-status {
+    padding-block-start: 0.25rem;
+    padding-block-end: calc(0.25rem + env(safe-area-inset-bottom, 0px));
+    padding-inline: max(0.75rem, env(safe-area-inset-left, 0px)) max(0.75rem, env(safe-area-inset-right, 0px));
+  }
+  .app > .app-main {
+    padding-inline: max(var(--space-s), env(safe-area-inset-left, 0px)) max(var(--space-s), env(safe-area-inset-right, 0px));
   }
 }
 

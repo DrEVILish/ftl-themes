@@ -46,6 +46,11 @@ source of truth for segment detection and layout; JS only bridges metadata to ap
 This is progressive enhancement: browsers without viewport-segment support keep the
 normal Mobile/Tablet/Desktop tiers. Apps should not infer posture from the device model.
 
+For the full iPhone Duo & multi-iPhone viewport matrix, PWA vs. standard website header
+patterns (`.app-bar.is-sticky`, short-landscape compaction, cover-screen `<= 390px`,
+and `max-width: 1024px` touch-tier nav scrolling), and subapp integration checklist,
+see [`docs/iphone-duo-and-ios-guide.md`](docs/iphone-duo-and-ios-guide.md).
+
 ## iOS Standalone / Add-to-Home-Screen PWA Header Guardrail
 
 When a consuming PWA is added to an iPhone Home Screen with `viewport-fit=cover`
@@ -58,15 +63,21 @@ status bar / Dynamic Island (~59px tall) overlaps the top of the viewport.
   `.app-bar`'s `padding-block-start`) and `+ env(safe-area-inset-bottom, 0px)`
   (on `.app-status`'s `padding-block-end`). Otherwise a compact ~48px `.app-bar`
   is swallowed behind the iPhone status bar / Dynamic Island.
-- **Standalone viewport height (`.app.is-locked`):** Use `100vh` inside
+- **Standalone viewport height (`.app` and `.app.is-locked`):** Use `100vh` inside
   `@media (display-mode: standalone)` rather than `100dvh` to avoid iOS
-  standalone WebKit clipping / chin gaps under `black-translucent`.
+  standalone WebKit clipping / chin gaps under `black-translucent` (standard
+  browser tabs use `100svh` with `100dvh` upgrade).
+- **Sticky & short-landscape headers:** Use `.app-bar.is-sticky` to pin the header on
+  scrolling pages. Under `@media (orientation: landscape) and (max-height: 500px)`,
+  core automatically compacts `.app-bar` and `.app-status` while preserving
+  `env(safe-area-inset-top/bottom/left/right)` for both standard websites and PWAs.
 - **Recommended iOS PWA meta & manifest checklist:**
   - Web app manifest: `"display": "standalone"` (avoid `"fullscreen"`).
   - `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">`
   - `<meta name="apple-mobile-web-app-capable" content="yes">` and `<meta name="mobile-web-app-capable" content="yes">`
   - `<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">`
   - Sync `<meta name="theme-color">` to `.app-bar`'s computed background color on load and theme switch.
+  - Full subapp guide & device matrix: [`docs/iphone-duo-and-ios-guide.md`](docs/iphone-duo-and-ios-guide.md).
 
 ## Cursor packs
 
