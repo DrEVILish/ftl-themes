@@ -42,6 +42,9 @@
         if (!entry || !entry.tint) return;
         set(entry.tint.token, input.value);
         store(entry.slug, input.value);
+        if (typeof CustomEvent === "function" && document.dispatchEvent) {
+          document.dispatchEvent(new CustomEvent("ftl:tint-change", { detail: { slug: entry.slug, token: entry.tint.token, value: input.value } }));
+        }
       });
       var link = document.getElementById("theme-link");
       if (link) link.addEventListener("load", showValue);
@@ -53,7 +56,9 @@
     if (!t) { set(null, null); return; }
     if (presetChanged) store(theme.slug, null);
     var v = new URLSearchParams(location.search).get("tint") || stored(theme.slug);
-    set(t.token, v && hex.test(v) ? v : null);
+    var active = v && hex.test(v) ? v : null;
+    set(t.token, active);
     showValue();
+    if (typeof window !== "undefined") window.__themeTintApplied = { token: t.token, value: active };
   };
 })();

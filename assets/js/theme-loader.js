@@ -7,10 +7,15 @@
  */
 (function () {
   var params = new URLSearchParams(location.search);
+  var isEmbed = params.get("embed") === "1";
+  if (isEmbed && document.documentElement && document.documentElement.dataset) {
+    document.documentElement.dataset.embed = "1";
+  }
   var link = document.getElementById("theme-link");
   var picker = document.getElementById("theme-picker");
   var known = null; // slugs from dist/themes.json; null until it loads
   var entries = {}; // slug -> themes.json entry
+  var syncedTintToken = null;
 
   // Keeps every .icon's <use> pointed at the current theme's merged
   // icon sprite (dist/icons/<slug>.svg — generic icons plus that theme's
@@ -102,27 +107,62 @@
 
   // Restore display prefs stored by prefs.js or the demo quick popover so
   // text size, contrast, and motion choices carry across every demo page.
-  var PREF_KEYS = ["text-size", "density", "contrast", "motion", "transparency", "pointer", "underline-links"];
-  var PREF_NAMES = /^(text-size|density|contrast|motion|transparency|pointer|underline-links)$/;
+  var PREF_KEYS = ["text-size", "density", "contrast", "motion", "transparency", "pointer", "underline-links", "accent"];
+  var PREF_NAMES = /^(text-size|density|contrast|motion|transparency|pointer|underline-links|accent)$/;
   var storedPrefs = {};
+  function normalizePref(name, val) {
+    return name === "contrast" && val === "standard" ? "" : (val || "");
+  }
   function loadStoredPrefs(clearMissing) {
     try { storedPrefs = JSON.parse(localStorage.getItem("display-prefs")) || {}; } catch (e) { storedPrefs = {}; }
     var html = document.documentElement;
     if (!html) return;
     if (clearMissing) {
       PREF_KEYS.forEach(function (k) {
-        if (!storedPrefs[k]) html.removeAttribute("data-" + k);
+        if (!normalizePref(k, storedPrefs[k])) html.removeAttribute("data-" + k);
       });
     }
     for (var k in storedPrefs) {
-      if (PREF_NAMES.test(k) && storedPrefs[k]) html.setAttribute("data-" + k, storedPrefs[k]);
+      var v = normalizePref(k, storedPrefs[k]);
+      if (!PREF_NAMES.test(k) || !v) continue;
+      if (k === "accent" && typeof getComputedStyle === "function") {
+        var sw = getComputedStyle(html).getPropertyValue("--accent-swatch-" + v).trim();
+        if (!sw) { html.removeAttribute("data-accent"); continue; }
+      }
+      html.setAttribute("data-" + k, v);
     }
   }
   loadStoredPrefs(false);
 
+  function broadcastSync(overrideTint) {
+    if (isEmbed || !document.querySelectorAll) return;
+    var frames = document.querySelectorAll("iframe.app-window-frame");
+    if (!frames || !frames.length) return;
+    var html = document.documentElement;
+    var slug = html && html.dataset && html.dataset.theme;
+    if (!slug) return;
+    var variant = html.dataset.variant || "";
+    var themeVal = variant ? slug + ":" + variant : slug;
+    var prefsCopy = {};
+    PREF_KEYS.forEach(function (k) {
+      var v = html.getAttribute ? html.getAttribute("data-" + k) : html.dataset && html.dataset[k];
+      if (v) prefsCopy[k] = v;
+    });
+    var tintPayload = overrideTint || (typeof window !== "undefined" && window.__themeTintApplied) || null;
+    var msg = { type: "os:sync", theme: themeVal, prefs: prefsCopy, tint: tintPayload };
+    frames.forEach(function (fr) {
+      try {
+        if (fr && fr.contentWindow && typeof fr.contentWindow.postMessage === "function") {
+          fr.contentWindow.postMessage(msg, "*");
+        }
+      } catch (_) {}
+    });
+  }
+
   function setStoredPref(name, val) {
     loadStoredPrefs(false);
     var html = document.documentElement;
+    val = normalizePref(name, val);
     if (val) {
       storedPrefs[name] = val;
       html.setAttribute("data-" + name, val);
@@ -135,11 +175,20 @@
     if (typeof CustomEvent === "function" && document.dispatchEvent) {
       document.dispatchEvent(new CustomEvent("ftl:prefs-change", { detail: { source: "theme-loader" } }));
     }
+    broadcastSync();
   }
   document.addEventListener("ftl:prefs-change", function (e) {
     if (e && e.detail && e.detail.source === "theme-loader") return;
     loadStoredPrefs(true);
     syncAppearanceUI();
+    broadcastSync();
+  });
+  document.addEventListener("ftl:tint-change", function (e) {
+    broadcastSync(e && e.detail ? { token: e.detail.token, value: e.detail.value } : null);
+  });
+  document.addEventListener("themechange", function () {
+    loadStoredPrefs(true);
+    broadcastSync();
   });
 
   // Extract first non-transparent color stop from a computed background-image
@@ -259,6 +308,7 @@
     // replaces any custom colour; a load from storage/URL keeps it.
     if (window.themeTint) window.themeTint(picker, entries[slug], persist && before !== slug + ":" + (variant || ""));
     syncAppearanceUI();
+    broadcastSync();
     return ready;
   }
 
@@ -275,8 +325,15 @@
     }
     var html = document.documentElement;
     popEl.querySelectorAll("[data-pref-name]").forEach(function (btn) {
-      var cur = html.getAttribute("data-" + btn.dataset.prefName) || "";
-      btn.setAttribute("aria-pressed", cur === btn.dataset.prefVal ? "true" : "false");
+      var cur = normalizePref(btn.dataset.prefName, html.getAttribute ? (html.getAttribute("data-" + btn.dataset.prefName) || "") : "");
+      var target = normalizePref(btn.dataset.prefName, btn.dataset.prefVal || "");
+      btn.setAttribute("aria-pressed", cur === target ? "true" : "false");
+    });
+    popEl.querySelectorAll("[data-pref-toggle]").forEach(function (btn) {
+      var name = btn.dataset.prefToggle;
+      var cur = html.getAttribute ? (html.getAttribute("data-" + name) || "") : "";
+      var onVal = btn.dataset.prefOn || "on";
+      btn.setAttribute("aria-pressed", cur === onVal ? "true" : "false");
     });
   }
 
@@ -321,18 +378,31 @@
       '<button type="button" class="btn btn-sm" data-pref-name="text-size" data-pref-val="l">L</button>' +
       '<button type="button" class="btn btn-sm" data-pref-name="text-size" data-pref-val="xl">XL</button>' +
       '</div></div>' +
-      '<div class="demo-pref-row"><span>Contrast &amp; motion</span><div class="cluster">' +
-      '<div class="btn-group">' +
+      '<div class="demo-pref-row"><span>Density</span><div class="btn-group">' +
+      '<button type="button" class="btn btn-sm" data-pref-name="density" data-pref-val="compact">Compact</button>' +
+      '<button type="button" class="btn btn-sm" data-pref-name="density" data-pref-val="">Default</button>' +
+      '<button type="button" class="btn btn-sm" data-pref-name="density" data-pref-val="comfortable">Roomy</button>' +
+      '</div></div>' +
+      '<div class="demo-pref-row"><span>Contrast</span><div class="btn-group">' +
       '<button type="button" class="btn btn-sm" data-pref-name="contrast" data-pref-val="">Standard</button>' +
       '<button type="button" class="btn btn-sm" data-pref-name="contrast" data-pref-val="high">High</button>' +
-      '</div>' +
-      '<div class="btn-group">' +
-      '<button type="button" class="btn btn-sm" data-pref-name="motion" data-pref-val="full">Motion</button>' +
+      '<button type="button" class="btn btn-sm" data-pref-name="contrast" data-pref-val="more">More</button>' +
+      '</div></div>' +
+      '<div class="demo-pref-row"><span>Motion</span><div class="btn-group">' +
+      '<button type="button" class="btn btn-sm" data-pref-name="motion" data-pref-val="full">Full</button>' +
       '<button type="button" class="btn btn-sm" data-pref-name="motion" data-pref-val="reduced">Reduced</button>' +
-      '</div></div></div>' +
+      '<button type="button" class="btn btn-sm" data-pref-name="motion" data-pref-val="none">Off</button>' +
+      '</div></div>' +
+      '<div class="demo-pref-row"><span>Options</span><div class="cluster">' +
+      '<button type="button" class="btn btn-sm" data-pref-toggle="transparency" data-pref-on="reduced" data-pref-off="default">Opaque</button>' +
+      '<button type="button" class="btn btn-sm" data-pref-toggle="pointer" data-pref-on="touch" data-pref-off="">Large tap</button>' +
+      '<button type="button" class="btn btn-sm" data-pref-toggle="underline-links" data-pref-on="on" data-pref-off="">Underline</button>' +
+      '</div></div>' +
       '<div class="cluster">' +
-      '<a class="btn btn-sm btn-ghost" href="gallery.html" data-demo-link>Theme gallery</a>' +
-      '<a class="btn btn-sm btn-ghost" href="components.html" data-demo-link>Component QA</a>' +
+      '<a class="btn btn-sm btn-ghost" href="desktop.html" data-demo-link>Desktop OS</a>' +
+      '<a class="btn btn-sm btn-ghost" href="gallery.html" data-demo-link>Gallery</a>' +
+      '<a class="btn btn-sm btn-ghost" href="components.html" data-demo-link>QA</a>' +
+      '<a class="btn btn-sm btn-ghost" href="settings.html" data-demo-link>Settings</a>' +
       '</div>';
     document.body.appendChild(popEl);
 
@@ -346,7 +416,15 @@
         return;
       }
       var prefBtn = e.target.closest("[data-pref-name]");
-      if (prefBtn) setStoredPref(prefBtn.dataset.prefName, prefBtn.dataset.prefVal);
+      if (prefBtn) { setStoredPref(prefBtn.dataset.prefName, prefBtn.dataset.prefVal); return; }
+      var toggleBtn = e.target.closest("[data-pref-toggle]");
+      if (toggleBtn) {
+        var key = toggleBtn.dataset.prefToggle;
+        var onVal = toggleBtn.dataset.prefOn || "on";
+        var offVal = toggleBtn.dataset.prefOff || "";
+        var curVal = document.documentElement.getAttribute ? (document.documentElement.getAttribute("data-" + key) || "") : "";
+        setStoredPref(key, curVal === onVal ? offVal : onVal);
+      }
     });
 
     document.addEventListener("keydown", function (e) {
@@ -471,4 +549,71 @@
       if (e.key === "Escape") closeMenus(null);
     });
   }
+
+  // Embedded iframe <-> parent OS sync + focus forwarding
+  if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+    window.addEventListener("message", function (e) {
+      var curOrigin = (typeof location !== "undefined" && location.origin) || "";
+      if (curOrigin && curOrigin !== "null" && e && e.origin && e.origin !== "null" && e.origin !== curOrigin) return;
+      var d = e && e.data;
+      if (!d || typeof d !== "object") return;
+      if (d.type === "os:sync") {
+        var html = document.documentElement;
+        if (d.prefs && html && html.setAttribute) {
+          PREF_KEYS.forEach(function (k) {
+            var v = normalizePref(k, d.prefs[k]);
+            if (v) { storedPrefs[k] = v; html.setAttribute("data-" + k, v); }
+            else { delete storedPrefs[k]; html.removeAttribute && html.removeAttribute("data-" + k); }
+          });
+          syncAppearanceUI();
+          if (typeof CustomEvent === "function" && document.dispatchEvent) {
+            document.dispatchEvent(new CustomEvent("ftl:prefs-change", { detail: { source: "os-sync" } }));
+          }
+        }
+        if (d.tint && html && html.style) {
+          if (syncedTintToken && syncedTintToken !== d.tint.token) html.style.removeProperty(syncedTintToken);
+          if (d.tint.token && d.tint.value) {
+            syncedTintToken = d.tint.token;
+            html.style.setProperty(d.tint.token, d.tint.value);
+          } else if (d.tint.token) {
+            html.style.removeProperty(d.tint.token);
+            syncedTintToken = null;
+          }
+        } else if (syncedTintToken && html && html.style) {
+          html.style.removeProperty(syncedTintToken);
+          syncedTintToken = null;
+        }
+        if (d.theme) apply(d.theme, false);
+      }
+    });
+  }
+
+  if (isEmbed && typeof window !== "undefined" && window.parent && window.parent !== window) {
+    document.addEventListener("pointerdown", function () {
+      try {
+        var curOrigin = (typeof location !== "undefined" && location.origin) || "";
+        var target = curOrigin && curOrigin !== "null" ? curOrigin : "*";
+        window.parent.postMessage({ type: "os:focus", win: params.get("win") || "" }, target);
+      } catch (_) {}
+    }, true);
+  }
+
+  // Expose lightweight helpers and load universal PWA / context-menu extensions once
+  if (typeof window !== "undefined") {
+    window.__osThemeSync = broadcastSync;
+    window.__osSwitchTheme = switchTheme;
+  }
+
+  function loadSharedExtension(src, guardKey) {
+    if (typeof window !== "undefined" && window[guardKey]) return;
+    if (!document.head || typeof document.createElement !== "function") return;
+    if (document.querySelector && document.querySelector('script[src="' + src + '"], script[src$="/' + src + '"]')) return;
+    var s = document.createElement("script");
+    if (!s || typeof s.setAttribute !== "function") return;
+    s.src = src;
+    s.defer = true;
+    document.head.appendChild(s);
+  }
+  loadSharedExtension("assets/js/pwa.js", "osPwa");
+  loadSharedExtension("assets/js/context-menu.js", "osContextMenu");
 })();

@@ -1,0 +1,106 @@
+const CACHE_NAME = "os-shell-cache-v5";
+
+const CORE_ASSETS = [
+  "./",
+  "./desktop.html",
+  "./gallery.html",
+  "./components.html",
+  "./settings.html",
+  "./manifest.webmanifest",
+  "./assets/css/demo.css",
+  "./assets/js/boot.js",
+  "./assets/js/window.js",
+  "./assets/js/controls.js",
+  "./assets/js/prefs.js",
+  "./assets/js/tint.js",
+  "./assets/js/theme-loader.js",
+  "./assets/js/foldable.js",
+  "./assets/js/pwa.js",
+  "./assets/js/desktop-apps.js",
+  "./assets/js/context-menu.js",
+  "./dist/themes.json",
+  "./dist/core.css",
+  "./dist/windows95.css",
+  "./dist/winxp-luna.css",
+  "./assets/icons/icons.svg",
+  "./assets/icons/pwa-icon.svg",
+  "./assets/icons/pwa-192.png",
+];
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.allSettled(
+        CORE_ASSETS.map((url) =>
+          cache.add(new Request(url, { cache: "reload" })).catch(() => null)
+        )
+      )
+    )
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(
+          keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
+        )
+      )
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener("message", (event) => {
+  if (event?.data?.type === "SKIP_WAITING") {
+    self.skipWaiting();
+  }
+});
+
+self.addEventListener("fetch", (event) => {
+  const req = event.request;
+  if (req.method !== "GET") return;
+
+  let url;
+  try {
+    url = new URL(req.url);
+  } catch (_) {
+    return;
+  }
+  if (url.origin !== self.location.origin) return;
+  if (url.protocol !== "http:" && url.protocol !== "https:") return;
+
+  if (req.mode === "navigate") {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() =>
+          caches.match(req).then((hit) => hit || caches.match("./desktop.html"))
+        )
+    );
+    return;
+  }
+
+  event.respondWith(
+    caches.match(req).then((cached) => {
+      const fresh = fetch(req)
+        .then((res) => {
+          if (res && res.ok && res.type !== "opaque") {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() => cached);
+      return cached || fresh;
+    })
+  );
+});

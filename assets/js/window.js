@@ -94,11 +94,17 @@
       win.style.zIndex = String(isDesk ? deskZ : modalZ);
       if (isDesk) {
         const desk = win.closest?.('.desktop, .desktop-screen') || document;
+        const shell = win.closest?.('.desktop') || desk;
         desk.querySelectorAll?.('.desktop-window.is-active').forEach((w) => {
           if (w !== win) w.classList.remove('is-active');
         });
         win.classList.add('is-active');
         const appRadio = win.querySelector?.(':scope > input.window-app');
+        const appId = appRadio?.id;
+        shell.querySelectorAll?.('.taskbar-task').forEach((t) => {
+          const match = Boolean(appId && t.getAttribute?.('for') === appId);
+          t.classList?.toggle?.('is-active', match);
+        });
         if (appRadio && !appRadio.checked) {
           appRadio.checked = true;
           appRadio.dispatchEvent?.(new Event('change', { bubbles: true }));
@@ -189,8 +195,15 @@
   };
 
   const ensureHandles = (root = document) => {
-    if (!root?.querySelectorAll) return;
-    root.querySelectorAll('.desktop-window, .modal[data-resize], .modal.is-resizable').forEach((win) => {
+    if (!root) return;
+    const wins = [];
+    if (root.matches?.('.desktop-window, .modal[data-resize], .modal.is-resizable')) wins.push(root);
+    if (root.querySelectorAll) {
+      root.querySelectorAll('.desktop-window, .modal[data-resize], .modal.is-resizable').forEach((w) => {
+        if (!wins.includes(w)) wins.push(w);
+      });
+    }
+    wins.forEach((win) => {
       if (win.dataset?.resizeInit) return;
       if (win.dataset) win.dataset.resizeInit = '1';
       for (const dir of DIRS) {
@@ -503,11 +516,35 @@
   document.addEventListener('change', (e) => {
     const t = e?.target;
     if (!t?.checked) return;
+    const isHide = Boolean(t.matches?.('.desktop-window > input.window-minimize, .desktop-window > input.window-close') || t.classList?.contains?.('window-minimize') || t.classList?.contains?.('window-close'));
     const isOpen = Boolean(t.matches?.('.desktop-window > input.window-open') || t.classList?.contains?.('window-open'));
     const isApp = Boolean(t.matches?.('.desktop-window > input.window-app') || t.classList?.contains?.('window-app'));
-    if (!isOpen && !isApp) return;
     const win = t.closest?.('.desktop-window') || t.parentElement;
     if (!win || !win.matches?.('.desktop-window')) return;
+    if (isHide) {
+      win.classList?.remove?.('is-active');
+      const appId = win.querySelector?.(':scope > input.window-app')?.id;
+      const shell = win.closest?.('.desktop') || document;
+      if (appId) {
+        shell.querySelectorAll?.('.taskbar-task').forEach((tb) => {
+          if (tb.getAttribute?.('for') === appId) tb.classList?.remove?.('is-active');
+        });
+      }
+      if (!syncingFocus) {
+        const desk = win.closest?.('.desktop, .desktop-screen') || document;
+        let topWin = null;
+        let topZ = -1;
+        desk.querySelectorAll?.('.desktop-window').forEach((cand) => {
+          if (cand === win) return;
+          if (!cand.querySelector?.(':scope > input.window-open:checked')) return;
+          const z = Number(cand.style?.zIndex) || 0;
+          if (z >= topZ) { topZ = z; topWin = cand; }
+        });
+        if (topWin) focus(topWin);
+      }
+      return;
+    }
+    if (!isOpen && !isApp) return;
     focus(win);
     if (isOpen) {
       clamp(win);
@@ -531,6 +568,6 @@
   document.addEventListener('htmx:after:swap', (e) => init(e?.detail?.target || e?.target || document));
 
   if (typeof window !== 'undefined') {
-    window.ftlWindows = { init, focus, clamp, maximize: setMax, snap };
+    window.ftlWindows = { init, ensureHandles, focus, clamp, maximize: setMax, snap };
   }
 })();

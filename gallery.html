@@ -7,6 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0053ee">
+<link rel="manifest" href="manifest.webmanifest">
 <title>ftl-themes — the desktop gallery</title>
 <link id="theme-link" rel="stylesheet" href="dist/winxp-luna.css">
 <link rel="stylesheet" href="assets/css/demo.css">
@@ -444,16 +445,25 @@
               <form class="prefs" aria-label="Display settings">
                 <fieldset class="prefs-item"><legend class="prefs-label">Text size</legend><div class="segmented" role="radiogroup">
                   <label class="segmented-item"><input type="radio" name="text-size" value="s">A</label><label class="segmented-item"><input type="radio" name="text-size" value="" checked>A</label><label class="segmented-item"><input type="radio" name="text-size" value="l">A</label><label class="segmented-item"><input type="radio" name="text-size" value="xl">A</label></div></fieldset>
+                <fieldset class="prefs-item"><legend class="prefs-label">Density</legend><div class="segmented" role="radiogroup">
+                  <label class="segmented-item"><input type="radio" name="density" value="compact">Compact</label><label class="segmented-item"><input type="radio" name="density" value="" checked>Default</label><label class="segmented-item"><input type="radio" name="density" value="comfortable">Roomy</label></div></fieldset>
                 <fieldset class="prefs-item"><legend class="prefs-label">Contrast</legend><div class="segmented" role="radiogroup">
                   <label class="segmented-item"><input type="radio" name="contrast" value="" checked>Standard</label><label class="segmented-item"><input type="radio" name="contrast" value="high" data-media="(prefers-contrast: more)">High</label><label class="segmented-item"><input type="radio" name="contrast" value="more">More</label></div></fieldset>
                 <fieldset class="prefs-item"><legend class="prefs-label">Motion</legend><div class="segmented" role="radiogroup">
                   <label class="segmented-item"><input type="radio" name="motion" value="full" checked>Full</label><label class="segmented-item"><input type="radio" name="motion" value="reduced" data-media="(prefers-reduced-motion: reduce)">Reduced</label><label class="segmented-item"><input type="radio" name="motion" value="none">Off</label></div></fieldset>
+                <label class="prefs-item"><span>Reduce transparency</span><span class="switch"><input type="checkbox" name="transparency" value="reduced" data-media="(prefers-reduced-transparency: reduce)" data-off="default"><span class="switch-track"><span class="switch-thumb"></span></span></span></label>
+                <label class="prefs-item"><span>Large touch targets</span><span class="switch"><input type="checkbox" name="pointer" value="touch"><span class="switch-track"><span class="switch-thumb"></span></span></span></label>
+                <label class="prefs-item"><span>Underline links</span><span class="switch"><input type="checkbox" name="underline-links" value="on"><span class="switch-track"><span class="switch-thumb"></span></span></span></label>
+                <fieldset class="prefs-item"><legend class="prefs-label">Accent</legend><div class="prefs-accents" data-prefs-accents>
+                  <label class="prefs-swatch is-default"><input type="radio" name="accent" value="" checked><span>Theme</span></label>
+                </div></fieldset>
+                <div class="prefs-actions"><button class="btn btn-sm btn-ghost" type="reset">Reset to system</button></div>
               </form>
             </div>
           </div>
           <div class="modal-footer">
-            <label class="btn btn-primary btn-sm" for="closed-display">OK</label>
-            <label class="btn btn-secondary btn-sm" for="closed-display">Cancel</label>
+            <label class="btn btn-primary btn-sm" for="closed-display" id="gallery-display-ok">OK</label>
+            <label class="btn btn-secondary btn-sm" for="closed-display" id="gallery-display-cancel">Cancel</label>
           </div>
         </div>
         
@@ -863,8 +873,8 @@ GAPS THIS DESKTOP FOUND
   is page CSS on top of .splash parts.
 - Task buttons pair with windows by position only (now
   up to 12); a bigger desktop needs the limit raised.
-- Windows open where the markup puts them and are not
-  draggable without script (window.js is modal-only).
+- Windows open draggable and 8-way resizable via window.js,
+  and all 48+ sub-page demos launch live inside desktop.html.
 - The tray clock is static; no notification balloon
   anchored to the tray (a toast stands in).
 - Theme previews are screenshots: no live thumbnail of
@@ -1003,6 +1013,53 @@ GAPS THIS DESKTOP FOUND
 <script src="assets/js/controls.js"></script>
 <script src="assets/js/tint.js"></script>
 <script src="assets/js/theme-loader.js"></script>
+<script src="assets/js/pwa.js"></script>
+<script src="assets/js/context-menu.js"></script>
+<script>
+(function () {
+  var WP_KEY = "gallery-wallpaper";
+  var WALLS = {
+    theme: "",
+    hills: "radial-gradient(ellipse 95% 44% at 50% 98%, #2e7d32 0%, #43a047 68%, transparent 70%), linear-gradient(180deg, #2575d4 0%, #8bc6fc 58%, #cbe5fc 100%)",
+    azure: "linear-gradient(155deg, #003e9c 0%, #0d6efd 60%, #58b4ff 100%)",
+    dusk: "linear-gradient(180deg, #1b1738 0%, #6d3b68 55%, #e58e65 100%)",
+    none: "linear-gradient(135deg, #142238, #0c1524)"
+  };
+  var screenEl = document.querySelector(".desktop-screen");
+  var monEl = document.querySelector(".desktop-monitor-screen");
+  var snap = { wp: "theme", theme: "" };
+  function applyWp(val, persist) {
+    var css = WALLS[val] || "";
+    if (screenEl) {
+      screenEl.style.backgroundImage = css;
+      screenEl.style.backgroundSize = css ? "cover" : "";
+    }
+    if (monEl) monEl.style.background = css;
+    if (persist) { try { localStorage.setItem(WP_KEY, val || "theme"); } catch (e) {} }
+  }
+  var initialWp = "theme";
+  try { initialWp = localStorage.getItem(WP_KEY) || "theme"; } catch (e) {}
+  document.querySelectorAll('input[name="wallpaper"]').forEach(function (r) {
+    r.checked = r.value === initialWp;
+    r.addEventListener("change", function () { if (r.checked) applyWp(r.value, true); });
+  });
+  applyWp(initialWp, false);
+  function captureSnap() {
+    var curWp = "theme";
+    try { curWp = localStorage.getItem(WP_KEY) || "theme"; } catch (e) {}
+    var ds = document.documentElement.dataset;
+    snap = { wp: curWp, theme: ds.theme + (ds.variant ? ":" + ds.variant : "") };
+  }
+  document.getElementById("open-display")?.addEventListener("change", function (e) { if (e.target.checked) captureSnap(); });
+  document.getElementById("gallery-display-ok")?.addEventListener("click", captureSnap);
+  document.getElementById("gallery-display-cancel")?.addEventListener("click", function () {
+    document.querySelectorAll('input[name="wallpaper"]').forEach(function (r) { r.checked = r.value === snap.wp; });
+    applyWp(snap.wp, true);
+    var pk = document.getElementById("theme-picker");
+    if (pk && snap.theme && pk.value !== snap.theme) { pk.value = snap.theme; pk.dispatchEvent(new Event("change")); }
+  });
+})();
+</script>
 <script>
 // The Theme Browser: one card per theme from dist/themes.json, then the
 // desktop is ready. Apply switches the whole page through the picker.

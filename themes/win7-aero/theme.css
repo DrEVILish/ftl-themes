@@ -20,12 +20,18 @@
   src: url("assets/fonts/Selawik-Regular.woff2") format("woff2");
   font-weight: 400;
   font-display: swap;
+  ascent-override: 100%;
+  descent-override: 26%;
+  line-gap-override: 0%;
 }
 @font-face {
   font-family: "Selawik";
   src: url("assets/fonts/Selawik-Semibold.woff2") format("woff2");
   font-weight: 600 700;
   font-display: swap;
+  ascent-override: 100%;
+  descent-override: 26%;
+  line-gap-override: 0%;
 }
 
 html[data-theme="win7-aero"] {
@@ -224,8 +230,25 @@ html[data-theme="win7-aero"] .dropdown {
    that overflows it stays under the status strip. */
 html[data-theme="win7-aero"] .app-main { isolation: isolate; }
 
-/* The default button: the same gloss, marked by Win7's cyan-blue frame and
-   inner glow rather than a coloured fill. */
+html[data-theme="win7-aero"] {
+  --btn-icon-radius: 3px;
+  --go-bg: linear-gradient(180deg, #57b1f8 0%, #2484d9 48%, #1060b8 52%, #1b74ce 100%);
+  --go-fg: #ffffff;
+  --go-border: #0e4a8f;
+  --go-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 0 6px rgba(28, 111, 209, 0.35);
+}
+html[data-theme="win7-aero"] .select {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15'%3E%3Cpath d='M4 5.5l3.5 3.5 3.5-3.5' fill='none' stroke='%231e395b' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, #f2f2f2 0%, #ebebeb 48%, #dddddd 52%, #cfcfcf 100%);
+  background-position: right 2px center, right 1px center;
+  background-size: 15px 15px, 19px calc(100% - 2px);
+  background-repeat: no-repeat;
+  padding-inline-end: calc(21px + 0.6em);
+}
+html[data-theme="win7-aero"] .select:dir(rtl) {
+  background-position: left 2px center, left 1px center;
+}
 html[data-theme="win7-aero"] .btn-primary {
   --btn-bg: linear-gradient(180deg, #eaf6fd 0%, #d9f0fc 50%, #bee6fd 51%, #a7d9f5 100%);
   --btn-fg: #1a1a1a;
@@ -431,10 +454,14 @@ html[data-theme="win7-aero"] .app-status { border-top: 0; }
  * lines; up to 900px the buttons get a 20px strip of their own along the
  * top edge instead, as a maximised window's do. */
 @media (max-width: 900px), (max-width: 1024px) and (pointer: coarse) {
-  html[data-theme="win7-aero"] .app-bar { padding-right: max(1rem, env(safe-area-inset-right, 0px)); padding-top: calc(20px + 0.4rem + env(safe-area-inset-top, 0px)); }
+  html[data-theme="win7-aero"] .app-bar:not(.desktop > .app-bar) { padding-right: max(1rem, env(safe-area-inset-right, 0px)); padding-top: calc(20px + 0.4rem + env(safe-area-inset-top, 0px)); }
   /* The title takes the first line whole; the nav wraps below it. */
-  html[data-theme="win7-aero"] .app-bar > .nav-brand { flex: 1 0 100%; }
+  html[data-theme="win7-aero"] .app-bar:not(.desktop > .app-bar) > .nav-brand { flex: 1 0 100%; }
 }
+html[data-theme="win7-aero"] .desktop > .app-bar {
+  padding-right: max(0.75rem, env(safe-area-inset-right, 0px));
+}
+html[data-theme="win7-aero"] .desktop > .app-bar::after { content: none; }
 /* A phone's window is maximised, and a maximised Win7 window has no side
    frame: the client area runs edge to edge between bar and status strip. */
 @media (max-width: 480px) {
@@ -540,11 +567,14 @@ html[data-theme="win7-aero"] {
    keeps its own glass edge. */
 html[data-theme="win7-aero"] .desktop-window { --modal-shadow: 0 0 0 1px rgba(255, 255, 255, 0.55) inset, 0 12px 32px rgba(0, 0, 0, 0.45); }
 html[data-theme="win7-aero"] .modal {
+  --surface-pad: 0px;
+  border: 1px solid var(--modal-border);
   padding: 0 var(--w7-frame) var(--w7-frame);
   --on-surface: #1a1a1a;
 }
-/* Caption: on the glass, normal weight, black with the white glow. */
-html[data-theme="win7-aero"] .modal-header {
+/* Caption: on the glass, normal weight, black with the white glow.
+   High specificity covers both regular dialogs and .desktop-window > .modal. */
+html[data-theme="win7-aero"] :is(.modal, .desktop-window > .modal) > .modal-header {
   --modal-header-bg: transparent;
   --modal-header-fg: #000000;
   height: var(--w7-caption);
@@ -579,7 +609,7 @@ html[data-theme="win7-aero"] .btn-secondary {
   --btn-fg: #1a1a1a;
   --btn-border: #707070;
 }
-html[data-theme="win7-aero"] .modal-footer .btn { min-width: 5.5rem; }
+html[data-theme="win7-aero"] .modal-footer > .btn:not(.btn-icon) { min-width: 5.5rem; }
 /* A desktop window's client area meets the frame directly (menu bar and
    tabs under the caption), so its children drop the dialog's 1rem inset and
    the command strip sits closer: the fixed-height Display Properties keeps
@@ -643,13 +673,16 @@ html[data-theme="win7-aero"] {
   --desktop-icon-glyph-selected: #ffffff;
   --desktop-icon-filter-selected: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.6));
   --desktop-icon-size: 2.4rem;
+  --desktop-icon-cell: 7rem;
   --desktop-launchers-display: none;
-  --taskbar-height: 2.6rem;
-  --taskbar-task-max: 11rem;
+  --window-header-pad: 0 0.6rem;
+  --taskbar-height: 3.05rem;
+  --taskbar-task-max: 11.5rem;
   --start-menu-layout: columns;
-  --start-menu-radius: 6px;
-  --start-menu-bg: rgba(30, 60, 100, 0.85);
-  --start-menu-border: rgba(0, 0, 0, 0.6);
+  --start-menu-search-display: block;
+  --start-menu-radius: 6px 6px 0 0;
+  --start-menu-bg: rgba(24, 52, 86, 0.88);
+  --start-menu-border: rgba(0, 0, 0, 0.68);
   --start-menu-programs-bg: #ffffff;
   --start-menu-places-bg: transparent;
   --start-menu-header-bg: transparent;
@@ -660,8 +693,8 @@ html[data-theme="win7-aero"] {
   --start-menu-icon-size: 1.5rem;
 }
 html[data-theme="win7-aero"]:has(.desktop-screen) {
-  --taskbar-start-size: max(2.4em, var(--tap-min));
-  --app-padding: 0;
+  --taskbar-start-size: max(2.5rem, var(--tap-min));
+  --app-padding: 0px;
   --app-main-bg: transparent;
   --app-main-padding: 0;
   --app-main-padding-mobile: 0;
@@ -670,27 +703,101 @@ html[data-theme="win7-aero"]:has(.desktop-screen) {
   --app-status-radius: 0;
 }
 html[data-theme="win7-aero"] .desktop-screen { border: 0; backdrop-filter: none; -webkit-backdrop-filter: none; }
-html[data-theme="win7-aero"] .desktop > .desktop-bar { border: 0; border-top: 1px solid rgba(0, 0, 0, 0.6); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35); color: #ffffff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8), 0 0 6px rgba(0, 0, 0, 0.5); padding-block-start: 0; padding-block-end: env(safe-area-inset-bottom, 0px); }
-html[data-theme="win7-aero"] .desktop-bar > .taskbar-start { align-self: center; margin-inline: 0.3rem 0.5rem; }
+html[data-theme="win7-aero"] .desktop > .desktop-bar { overflow: visible; border: 0; border-top: 1px solid rgba(0, 0, 0, 0.6); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35); color: #ffffff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8), 0 0 6px rgba(0, 0, 0, 0.5); padding-block-start: 0; padding-block-end: env(safe-area-inset-bottom, 0px); }
+html[data-theme="win7-aero"] .desktop-bar > .taskbar-start {
+  align-self: center;
+  justify-content: center;
+  inline-size: var(--taskbar-start-size);
+  block-size: var(--taskbar-start-size);
+  margin-inline: 0.35rem 0.55rem;
+  padding: 0;
+  border: 1px solid var(--taskbar-start-border, rgba(255, 255, 255, 0.55));
+  font-size: 1rem;
+}
 html[data-theme="win7-aero"] .desktop-bar > .taskbar-start > .taskbar-start-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 html[data-theme="win7-aero"] .taskbar-start > .icon {
-  width: 1rem;
-  height: 1rem;
+  width: 1.05rem;
+  height: 1.05rem;
   background:
-    linear-gradient(#f65314, #f65314) 0 0 / 46% 46% no-repeat,
-    linear-gradient(#7cbb00, #7cbb00) 100% 0 / 46% 46% no-repeat,
-    linear-gradient(#00a1f1, #00a1f1) 0 100% / 46% 46% no-repeat,
-    linear-gradient(#ffbb00, #ffbb00) 100% 100% / 46% 46% no-repeat;
+    linear-gradient(#f65314, #f65314) 0 0 / 45% 45% no-repeat,
+    linear-gradient(#7cbb00, #7cbb00) 100% 0 / 45% 45% no-repeat,
+    linear-gradient(#00a1f1, #00a1f1) 0 100% / 45% 45% no-repeat,
+    linear-gradient(#ffbb00, #ffbb00) 100% 100% / 45% 45% no-repeat;
   border-radius: 2px;
 }
 html[data-theme="win7-aero"] .taskbar-start > .icon > use { display: none; }
-html[data-theme="win7-aero"] .taskbar-tasks { padding-block: 0.2rem; }
+html[data-theme="win7-aero"] .taskbar-tasks { padding-block: 0.25rem; }
 html[data-theme="win7-aero"] .desktop .start-menu > ul.start-menu-places { color: #ffffff; }
 html[data-theme="win7-aero"] .start-menu-places { --context-menu-item-fg: #ffffff; }
 html[data-theme="win7-aero"] .start-menu-places .icon { display: none; }
-html[data-theme="win7-aero"] .start-menu-header { border: 0; box-shadow: none; justify-content: flex-end; }
+html[data-theme="win7-aero"] .start-menu-header { min-block-size: 0; padding: 2px 4px 6px; border: 0; box-shadow: none; justify-content: flex-end; background: transparent; }
+html[data-theme="win7-aero"] .start-menu-header .avatar { --avatar-size: 40px; border: 2px solid rgba(255, 255, 255, 0.8); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45); }
 html[data-theme="win7-aero"] .desktop-bar > .taskbar-tray { border-left-color: rgba(255, 255, 255, 0.25); }
-html[data-theme="win7-aero"] .start-menu[popover] { backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+html[data-theme="win7-aero"] .start-menu[popover] {
+  padding: 7px;
+  gap: 0 6px;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--aero-tint) 30%, rgb(30 58 94 / 0.88)), color-mix(in srgb, var(--aero-tint) 22%, rgb(16 36 62 / 0.92)));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.48), 0 12px 30px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(18px) saturate(1.1);
+  -webkit-backdrop-filter: blur(18px) saturate(1.1);
+}
+@container style(--start-menu-layout: columns) {
+  html[data-theme="win7-aero"] .start-menu[popover] {
+    grid-template-columns: min(236px, 56vw) min(184px, 44vw);
+  }
+  html[data-theme="win7-aero"] .desktop .start-menu > ul.start-menu-programs {
+    border: 1px solid rgba(0, 0, 0, 0.34);
+    border-radius: 4px 4px 0 0;
+    box-shadow: 0 0 1px rgba(255, 255, 255, 0.75);
+    padding: 4px;
+  }
+  html[data-theme="win7-aero"] .desktop .start-menu > .start-menu-search {
+    background: #f1f5fb;
+    border: 1px solid rgba(0, 0, 0, 0.34);
+    border-top: 1px solid #d5dfe5;
+    border-radius: 0 0 4px 4px;
+    padding: 5px 6px;
+  }
+  html[data-theme="win7-aero"] .desktop .start-menu > ul.start-menu-places {
+    border-inline-start: 0;
+    padding: 2px 4px;
+  }
+  html[data-theme="win7-aero"] .desktop .start-menu > ul.start-menu-places > li > :is(a, button, label) {
+    color: #ffffff;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+    border-radius: 3px;
+    border: 1px solid transparent;
+  }
+  html[data-theme="win7-aero"] .desktop .start-menu > ul.start-menu-places > li > :is(a, button, label):hover,
+  html[data-theme="win7-aero"] .desktop .start-menu > ul.start-menu-places > li > :is(a, button, label):focus-visible {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.08));
+    border-color: rgba(255, 255, 255, 0.38);
+    color: #ffffff;
+  }
+  html[data-theme="win7-aero"] .desktop .start-menu > ul.start-menu-footer {
+    border-block-start: 0 !important;
+    box-shadow: none;
+    padding: 6px 2px 2px;
+    background: transparent;
+  }
+  html[data-theme="win7-aero"] .start-menu-footer > li > :is(a, button) {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.06) 50%, rgba(255, 255, 255, 0.14));
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 3px;
+    padding-inline: 0.65rem;
+  }
+  html[data-theme="win7-aero"] .start-menu-footer .icon { display: none; }
+}
+html[data-theme="win7-aero"] .start-menu-all > button { justify-content: flex-start; font-weight: 600; }
+html[data-theme="win7-aero"] .start-menu-all > button::after {
+  background: none;
+  color: #1e395b;
+  width: auto;
+  height: auto;
+  margin-inline-start: auto;
+  font-size: 0.7rem;
+}
 html[data-theme="win7-aero"] .start-menu { --context-menu-bg: #f5f9fd; }
 html[data-theme="win7-aero"] .start-menu-places ul { --context-menu-item-fg: var(--text); }
 
@@ -954,7 +1061,19 @@ html[data-theme="win7-aero"] .badge-button { font-weight: 400; }
 html[data-theme="win7-aero"] .table thead th + th { border-inline-start: 1px solid #d5dfe5; }
 /* A navigation list (settings sections) is Explorer's navigation pane:
    white, unboxed rows; only the current item carries the framed fill. */
-html[data-theme="win7-aero"] :is(nav, .master-detail-list) > .list { --list-border: transparent; --list-rule: transparent; --list-bg: transparent; }
+html[data-theme="win7-aero"] :is(nav, .master-detail-list) > .list {
+  --list-border: transparent;
+  --list-rule: transparent;
+  --list-bg: transparent;
+}
+html[data-theme="win7-aero"] .master-detail-list {
+  padding: 0.45rem;
+  background: linear-gradient(180deg, #f6f9fd, #eef4fb);
+  border: 1px solid #d5dfe5;
+  border-radius: 4px;
+}
+html[data-theme="win7-aero"] .master-detail-pane > :is(.cluster, h1, h2) h2,
+html[data-theme="win7-aero"] .master-detail-pane > h2 { color: #003399; }
 html[data-theme="win7-aero"] :is(nav, .master-detail-list) > .list .list-item { border: 1px solid transparent; border-radius: 3px; }
 html[data-theme="win7-aero"] :is(nav, .master-detail-list) > .list .list-item:is(.is-active, :has(> input:checked)) { border-color: var(--w7-select-frame); }
 /* The account picture on the glass: opaque pale-blue tile in a thin frame,
@@ -970,11 +1089,9 @@ html[data-theme="win7-aero"] .app-bar .avatar {
 /* Phone: a maximised window's caption strip, with less padding round the
    bar's rows (core stacks the rows; the controls keep their tap height). */
 @media (max-width: 480px) {
-  html[data-theme="win7-aero"] .app-bar { padding-top: calc(20px + env(safe-area-inset-top, 0px)); padding-bottom: 0.25rem; }
-  /* Phone desktop: the tray is the status bar along the top edge, so the
-     caption buttons hang under it instead of over the clock and icons. */
-  html[data-theme="win7-aero"] .desktop > .app-bar { padding-top: calc(var(--desktop-statusbar-height, 1.6rem) + 20px + 0.2rem + env(safe-area-inset-top, 0px)); }
-  html[data-theme="win7-aero"] .desktop > .app-bar::after { top: calc(var(--desktop-statusbar-height, 1.6rem) + env(safe-area-inset-top, 0px)); }
+  html[data-theme="win7-aero"] .app-bar:not(.desktop > .app-bar) { padding-top: calc(20px + env(safe-area-inset-top, 0px)); padding-bottom: 0.25rem; }
+  html[data-theme="win7-aero"] .desktop > .app-bar { padding-top: calc(var(--desktop-statusbar-height, 1.6rem) + 0.3rem + env(safe-area-inset-top, 0px)); padding-bottom: 0.25rem; }
+  html[data-theme="win7-aero"] .desktop > .app-bar > .nav-brand { flex: 0 1 auto; }
 }
 /* A drawer's caption is the same pale strip with the navy heading (Luna
    points it at the dialog caption's white). */
@@ -1080,5 +1197,5 @@ html[data-theme="win7-aero"] {
   --vu-ink: #12263d;
   --vu-needle: #c62828;
   --vu-zone: #c62828;
-  --vu-radius: 5px;
+  --vu-corner: 5px;
 }

@@ -183,6 +183,7 @@ a { color: var(--link, var(--accent)); }
   box-shadow: var(--input-shadow, none);
   font-family: inherit;
   font-size: 0.9em;
+  line-height: 1.35;
 }
 .textarea { min-height: 5rem; resize: vertical; }
 /* The outline is never removed here — see --focus in the token block.
@@ -1056,6 +1057,7 @@ dialog.modal:modal:not(:where(.is-maximized, .window-max:checked + .modal)) {
   font-weight: var(--readout-weight, 600);
   letter-spacing: var(--readout-tracking, 0.02em);
   line-height: 1.1;
+  white-space: nowrap;
   text-shadow: var(--readout-glow, none);
 }
 .readout-lg { --readout-size: 2.75rem; }
@@ -1088,6 +1090,7 @@ dialog.modal:modal:not(:where(.is-maximized, .window-max:checked + .modal)) {
   box-shadow: var(--transport-shadow, none);
 }
 .transport > :is(.btn, .toggle-btn, .badge, .status, .schedule, .readout, .toggle-group, .segmented, .btn-group) { flex-shrink: 0; }
+.transport > :is(.btn, .toggle-btn):not(.btn-sm, .btn-icon) { min-block-size: max(2.25rem, var(--tap-min)); }
 .transport > :is(.input, .select) { min-inline-size: 0; max-inline-size: 100%; }
 
 /* Transport state modifiers: a transport codes its machine state in its
@@ -1105,7 +1108,7 @@ dialog.modal:modal:not(:where(.is-maximized, .window-max:checked + .modal)) {
   --btn-fg: var(--go-fg, var(--accent));
   --btn-border: var(--go-border, var(--accent));
   --btn-border-width: var(--go-border-width, 2px);
-  --btn-padding: var(--go-padding, 0.6em 1.8em);
+  --btn-padding: var(--go-padding, 0.45em 1.35em);
   --btn-weight: 800;
   --btn-tracking: 0.12em;
   --btn-transform: uppercase;
@@ -1118,8 +1121,8 @@ dialog.modal:modal:not(:where(.is-maximized, .window-max:checked + .modal)) {
      theme's own compression (a dense cue list, a cramped console) must
      never shrink below a reliably hittable target — gloved hands on a dark
      show floor don't get a second chance at a missed trigger. */
-  min-width: var(--go-min-target, 44px);
-  min-height: var(--go-min-target, 44px);
+  min-width: var(--go-min-target, max(2.35rem, var(--tap-min)));
+  min-height: var(--go-min-target, max(2.35rem, var(--tap-min)));
 }
 
 /* .lamp — a hardware indicator light. Distinct from .status, which
@@ -1218,6 +1221,11 @@ dialog.modal:modal:not(:where(.is-maximized, .window-max:checked + .modal)) {
   color: var(--strip-label-fg, var(--muted));
 }
 /* Fader area: printed scale | fader | meter(s), all the same height. */
+.strip > [data-fader-readout] {
+  justify-content: center;
+  margin-top: auto;
+  margin-bottom: 0.15rem;
+}
 .strip-fader {
   display: flex;
   justify-content: center;
@@ -1226,6 +1234,7 @@ dialog.modal:modal:not(:where(.is-maximized, .window-max:checked + .modal)) {
   height: var(--fader-length, 14rem);
   margin-top: auto;
 }
+.strip > [data-fader-readout] + .strip-fader { margin-top: 0; }
 .strip-fader .meter-v { height: auto; }
 
 /* .knob — a rotary control. A real range input sits invisibly over the
@@ -1246,6 +1255,7 @@ dialog.modal:modal:not(:where(.is-maximized, .window-max:checked + .modal)) {
   gap: 0.15rem;
   --knob-angle: calc(-135deg + var(--value, 0.5) * 270deg);
 }
+.knob > output { white-space: nowrap; }
 .knob input {
   position: absolute;
   inset: 0;
@@ -2127,9 +2137,11 @@ meter.meter:-moz-meter-sub-sub-optimum::-moz-meter-bar { background: var(--meter
 /* .btn-icon — a circular icon-only button, layered on .btn. */
 .btn-icon {
   --btn-padding: 0;
+  --btn-padding-sm: 0;
   --btn-radius: var(--btn-icon-radius, 50%);
   width: var(--btn-icon-size, 2.2em);
   height: var(--btn-icon-size, 2.2em);
+  padding: 0;
   flex-shrink: 0;
 }
 

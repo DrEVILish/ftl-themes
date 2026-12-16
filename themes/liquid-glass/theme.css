@@ -475,8 +475,8 @@ html[data-theme="liquid-glass"] :is(.panel, .card, .modal, .dropdown, .popover, 
   -webkit-backdrop-filter: var(--lg-blur-heavy);
   backdrop-filter: var(--lg-blur-heavy);
 }
-html[data-theme="liquid-glass"] :is(.btn, .toggle-btn) { min-height: max(2.25rem, var(--tap-min)); min-inline-size: var(--tap-min); }
-html[data-theme="liquid-glass"] .btn-sm { min-height: max(1.85rem, var(--tap-min)); }
+html[data-theme="liquid-glass"] :is(.btn:not(.btn-icon), .toggle-btn) { min-height: max(2.25rem, var(--tap-min)); min-inline-size: var(--tap-min); }
+html[data-theme="liquid-glass"] .btn-sm:not(.btn-icon) { min-height: max(1.85rem, var(--tap-min)); }
 /* Press: glass swells like a drop of liquid instead of sinking. */
 html[data-theme="liquid-glass"] .btn:active:not(:disabled) { transform: scale(1.04); }
 
@@ -678,7 +678,7 @@ html[data-theme="liquid-glass"] .tabs > .tab:focus-visible { outline-offset: -3p
     scroll-padding-inline: 6px;
   }
 }
-html[data-theme="liquid-glass"] .tab { border: 0; padding: 0.45em 1.1em; font-weight: 500; flex-shrink: 0; white-space: nowrap; }
+html[data-theme="liquid-glass"] .tab { border: 0; padding: 0.45em 0.8em; font-weight: 500; flex-shrink: 0; white-space: nowrap; }
 html[data-theme="liquid-glass"] .tab.is-active { border-bottom: 0; font-weight: 600; }
 html[data-theme="liquid-glass"] .tabs[aria-orientation="vertical"] { border-radius: 22px; padding: 6px; flex-shrink: 0; }
 html[data-theme="liquid-glass"] .tabs[aria-orientation="vertical"] > .tab { border-radius: 14px; }
@@ -758,7 +758,7 @@ html[data-theme="liquid-glass"] .modal-header {
   font-weight: 700;
   letter-spacing: -0.015em;
 }
-html[data-theme="liquid-glass"] .modal-footer .btn { min-width: 6rem; }
+html[data-theme="liquid-glass"] .modal-footer .btn:not(.btn-icon) { min-width: 6rem; }
 
 /* Menus: items are rounded highlights inset in the glass, concentric with
    the 18px menu (18 - 6 padding = 12). */
@@ -1341,12 +1341,72 @@ html[data-theme="liquid-glass"] .pattern-nav a[aria-current="page"] { background
 /* macOS dock shell and frosted Finder sidebar for .window-tasks. */
 html[data-theme="liquid-glass"] {
   --desktop-shell: dock;
+  --window-pad: 0px;
+  --desktop-bg: var(--lg-wallpaper);
+  --desktop-bg-color: transparent;
+  --desktop-menubar-height: max(1.75rem, var(--tap-min));
+  --desktop-tray-room: 11.5rem;
+  --desktop-icon-fg: #ffffff;
+  --desktop-icon-text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+  --desktop-icon-tile: linear-gradient(180deg, rgba(255, 255, 255, 0.82), rgba(226, 238, 252, 0.72));
+  --desktop-icon-tile-pad: 0.5rem;
+  --desktop-icon-tile-radius: 22%;
+  --desktop-icon-tile-shadow: var(--lg-rim), 0 4px 12px rgba(0, 0, 0, 0.22);
+  --desktop-icon-size: 3.3rem;
+  --desktop-icon-cell: 7rem;
   --window-tasks-bg: var(--surface-2);
   --window-tasks-border: var(--hairline);
   --window-task-bg: transparent;
   --window-task-border: transparent;
   --window-task-header-bg: transparent;
   --window-task-header-fg: var(--muted);
+}
+html[data-theme="liquid-glass"]:has(.desktop-screen) {
+  --app-padding: 0px;
+  --app-main-bg: transparent;
+  --app-main-padding: 0;
+  --app-main-radius: 0;
+  --app-bar-radius: 0;
+  --app-bar-height: var(--desktop-menubar-height);
+  --app-bar-pad-block: 0px;
+  --app-bar-pad-inline: 0.75rem;
+  --app-bar-bg: rgba(255, 255, 255, 0.72);
+  --app-status-bg: transparent;
+  --app-status-rule: transparent;
+}
+html[data-theme="liquid-glass"][data-variant="dark"]:has(.desktop-screen) {
+  --app-bar-bg: rgba(28, 28, 32, 0.74);
+  --desktop-icon-tile: linear-gradient(180deg, rgba(72, 74, 84, 0.84), rgba(44, 46, 54, 0.78));
+}
+html[data-theme="liquid-glass"] .desktop-screen {
+  grid-row: main;
+  margin-top: 0;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+html[data-theme="liquid-glass"] .desktop > .app-bar {
+  position: relative;
+  top: 0;
+  margin: 0;
+  border-radius: 0;
+  padding-inline-start: calc(var(--tap-min) + 1rem + env(safe-area-inset-left, 0px));
+}
+html[data-theme="liquid-glass"] .desktop > .app-bar::before { display: none; }
+html[data-theme="liquid-glass"] .desktop > .desktop-bar {
+  position: static;
+  margin: 0;
+  max-width: none;
+  justify-self: stretch;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+@media (max-width: 900px), (max-width: 1024px) and (pointer: coarse) {
+  html[data-theme="liquid-glass"] .desktop > .app-bar {
+    padding-inline-start: max(0.75rem, env(safe-area-inset-left, 0px));
+  }
 }
 
 /* Sound mixer console — iOS 26 Tahoe translucent specular glass mixer, pill caps, floating capsule keys & refractive EQ. */
@@ -1401,5 +1461,5 @@ html[data-theme="liquid-glass"] {
   --vu-ink: #1d1d1f;
   --vu-needle: #0071e3;
   --vu-zone: #c92a22;
-  --vu-radius: 14px;
+  --vu-corner: 14px;
 }

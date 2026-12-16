@@ -652,7 +652,10 @@ html[data-theme="winxp-luna"]:is(:not([data-variant]), [data-variant]) .toggle-b
 /* A desktop window's frame is the 3px inset edge, so the dialog's 1rem
    face padding goes: the title bar spans the window, and the body pads
    itself (the Display Properties buttons fit its fixed height). */
-html[data-theme="winxp-luna"]:is(:not([data-variant]), [data-variant]) .desktop-window > .modal { padding: var(--surface-pad); }
+html[data-theme="winxp-luna"]:is(:not([data-variant]), [data-variant]) .desktop-window > .modal {
+  --surface-pad: var(--window-pad, 3px);
+  padding: var(--surface-pad);
+}
 html[data-theme="winxp-luna"]:is(:not([data-variant]), [data-variant]) .desktop-window .modal-footer { margin-top: var(--space-s); }
 html[data-theme="winxp-luna"]:is(:not([data-variant]), [data-variant]) .tabset > .tab-panel > :last-child { margin-bottom: 0; }
 
@@ -1173,7 +1176,8 @@ html[data-theme="winxp-luna"] .btn-secondary {
   --btn-fg: #000000;
   --btn-border: var(--luna-btn-frame);
 }
-html[data-theme="winxp-luna"] .modal .btn { min-width: 4.7rem; }
+html[data-theme="winxp-luna"] { --btn-icon-radius: 3px; }
+html[data-theme="winxp-luna"] .modal-footer > .btn:not(.btn-icon) { min-width: 4.7rem; }
 /* Text fields are square-cornered, #7f9db9 frame, as in every XP dialog. */
 html[data-theme="winxp-luna"] { --input-radius: 0; }
 
@@ -1353,12 +1357,24 @@ html[data-theme="winxp-luna"]:is(:not([data-variant]), [data-variant]) .desktop 
   border-radius: 0;
   --app-bar-pad-bottom: 3px;
   gap: 0.25rem 0.65rem;
+  background: var(--toolbar-bg, #ece9d8);
+  color: #000000;
+  border-bottom: 1px solid #aca899;
 }
+html[data-theme="winxp-luna"]:is(:not([data-variant]), [data-variant]) .desktop > .app-bar:has(> .nav-brand)::after { content: none; }
 html[data-theme="winxp-luna"]:is(:not([data-variant]), [data-variant]) .desktop > .app-bar:has(> .nav-brand) > .nav-brand {
   border-radius: 0;
-  flex: 1 0 calc(100% + var(--_xp-ps) + var(--_xp-pe));
-  margin: calc(-1px - var(--_xp-pt)) calc(-1 * var(--_xp-pe)) 0 calc(-1 * var(--_xp-ps));
-  padding-inline-start: var(--_xp-ps);
+  flex: 0 1 auto;
+  margin: 0;
+  padding: 0.15rem 0.4rem 0.15rem 0;
+  background: transparent;
+  box-shadow: none;
+  line-height: 1.25;
+  --nav-brand-fg: var(--luna-heading, #003c74);
+}
+html[data-theme="winxp-luna"]:is(:not([data-variant]), [data-variant]) .desktop > .app-bar:has(> .nav-brand) > :not(.nav-brand) {
+  color: #000000;
+  --nav-item-fg: #000000;
 }
 html[data-theme="winxp-luna"]:is(:not([data-variant]), [data-variant]) .app-bar:has(> .nav-brand) > :not(.nav-brand):is(.btn-ghost, .breadcrumbs),
 html[data-theme="winxp-luna"]:is(:not([data-variant]), [data-variant]) .app-bar:has(> .nav-brand) > :not(.nav-brand) :is(.btn-ghost, .breadcrumbs) {
@@ -1550,7 +1566,7 @@ html[data-theme="winxp-luna"] {
   --dock-bg: rgba(255, 255, 255, 0.25);
 }
 html[data-theme="winxp-luna"]:has(.desktop-screen) {
-  --app-padding: 0;
+  --app-padding: 0px;
   --app-main-bg: transparent;
   --app-main-padding: 0;
 }
@@ -1578,8 +1594,14 @@ html[data-theme="winxp-luna"] .taskbar-start > .icon {
 html[data-theme="winxp-luna"] .taskbar-start > .icon > use { display: none; }
 html[data-theme="winxp-luna"] .desktop-launchers { color: #ffffff; padding-inline: 0.35rem; box-shadow: 1px 0 #3c81f3; }
 html[data-theme="winxp-luna"] .desktop-launchers .dock-item { min-inline-size: max(1.5rem, 24px); border-radius: 3px; }
-/* XP draws Quick Launch and tray icons at 16px. */
-html[data-theme="winxp-luna"] .desktop-bar :is(.dock-item, .taskbar-tray) .icon { width: 16px; height: 16px; min-width: 16px; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35)); }
+/* XP draws Quick Launch and tray icons at 16px on the taskbar, not on mobile home-screen Dock tiles. */
+@container style(--_shell: taskbar) {
+  html[data-theme="winxp-luna"] .desktop-bar :is(.dock-item, .taskbar-tray) .icon { width: 16px; height: 16px; min-width: 16px; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35)); }
+}
+@container style(--_shell: home) {
+  html[data-theme="winxp-luna"] .desktop-launchers { box-shadow: none; }
+  html[data-theme="winxp-luna"] .desktop-bar > .taskbar-tray { border-left: 0; padding-inline: 1rem; }
+}
 html[data-theme="winxp-luna"] .desktop-bar > .taskbar-tray :is(.btn-ghost, .icon) { color: var(--taskbar-tray-fg, #ffffff); }
 /* Trackbar, sampled at 200% from a genuine XP Volume Control: a thin groove
    and an 11x21 thumb with a #f3f3ef face, #778892 edge and green ends. */
@@ -1675,10 +1697,10 @@ html[data-theme="winxp-luna"] .start-menu-all > button::after {
   opacity: 1;
 }
 html[data-theme="winxp-luna"] .start-menu-footer { box-shadow: inset 0 1px #72a8f0; }
-/* XP's two columns are 141px each (measured), whatever the root size. */
+/* XP's two columns: 190px each (~382px total) matches the authentic XP Start menu without mid-word breaks. */
 @container style(--start-menu-layout: columns) {
-  html[data-theme="winxp-luna"] .start-menu[popover] { grid-template-columns: min(141px, 50vw) min(141px, 50vw); }
-  html[data-theme="winxp-luna"] .start-menu li > :is(a, button, label) > span { white-space: normal; overflow-wrap: anywhere; }
+  html[data-theme="winxp-luna"] .start-menu[popover] { grid-template-columns: min(190px, 50vw) min(190px, 50vw); }
+  html[data-theme="winxp-luna"] .start-menu li > :is(a, button, label) > span { white-space: normal; overflow-wrap: break-word; }
 }
 /* The Log Off and Turn Off icons carry their own orange and red tiles. */
 html[data-theme="winxp-luna"] .start-menu-footer .icon { width: 22px; height: 22px; min-width: 22px; }
@@ -1790,7 +1812,7 @@ html[data-theme="winxp-luna"] {
   --vu-ink: #1a2840;
   --vu-needle: #c83222;
   --vu-zone: #c83222;
-  --vu-radius: 4px;
+  --vu-corner: 4px;
   --meter-track: #d5d1c0;
   --meter-low: #2e7a14;
   --meter-mid: #e09a00;

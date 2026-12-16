@@ -240,4 +240,18 @@ assert xp_sprite.index("<linearGradient") < xp_sprite.index("<symbol")
 assert 'fill="url(#xp-gl-s) #' in xp_sprite
 assert 'document.querySelector(".app-bar > .nav-brand")' in loader_js
 assert "theme-icon-sprite" in loader_js
+
+# Wave 2-4 PWA, windowed desktop launcher, Display Properties & context menu assets
+pwa_manifest = json.loads((ROOT / "manifest.webmanifest").read_text())
+assert pwa_manifest.get("display") == "standalone" and pwa_manifest.get("start_url") == "./desktop.html"
+for ico in pwa_manifest.get("icons", []):
+    assert (ROOT / ico["src"]).is_file(), f"missing PWA icon {ico['src']}"
+for page_name in ("desktop.html", "gallery.html", "settings.html"):
+    assert 'rel="manifest" href="manifest.webmanifest"' in (ROOT / page_name).read_text(), f"{page_name} missing manifest link"
+for asset in ("sw.js", "assets/js/pwa.js", "assets/js/desktop-apps.js", "assets/js/context-menu.js"):
+    assert (ROOT / asset).is_file(), f"missing {asset}"
+assert "#icon-sliders" not in desktop_html
+assert 'id="start-menu-search"' in desktop_html and 'id="open-calc"' in desktop_html
+assert "osDesktopApps" in (ROOT / "assets/js/desktop-apps.js").read_text()
+assert "osContextMenu" in (ROOT / "assets/js/context-menu.js").read_text()
 print("feature extension checks passed (Windows and iOS theme families)")

@@ -19,6 +19,8 @@
   #qa-wmin:checked ~ .qa-restore { display: inline-flex; }
   .qa-shell { display: grid; grid-template-columns: 20rem minmax(0, 1fr); min-height: 100svh; min-height: 100dvh; }
   .qa-side {
+    background: var(--surface);
+    color: var(--on-surface, var(--text));
     border-right: 1px solid var(--hairline);
     padding: calc(1rem + env(safe-area-inset-top, 0px)) 1rem calc(1rem + env(safe-area-inset-bottom, 0px)) max(1rem, env(safe-area-inset-left, 0px));
     overflow-y: auto;
@@ -719,7 +721,7 @@
     var grid = document.getElementById("icon-pack-swatches");
     if (!grid) return;
     fetch("assets/icons/icons.svg").then(function (r) { return r.text(); }).then(function (svgText) {
-      var ids = Array.from(svgText.matchAll(/id="(icon-[a-z-]+)"/g)).map(function (m) { return m[1]; });
+      var ids = Array.from(svgText.matchAll(/id="(icon-[a-z0-9-]+)"/g)).map(function (m) { return m[1]; });
       grid.innerHTML = ids.map(function (id) {
         return '<div style="display:flex;flex-direction:column;align-items:center;gap:0.35rem;width:4.5rem;">' +
           '<svg class="icon" style="--icon-size:1.6rem;"><use href="assets/icons/icons.svg#' + id + '"/></svg>' +
@@ -732,21 +734,59 @@
   // Keeps every .icon's <use> pointed at the current theme's merged
   // icon sprite (dist/icons/<slug>.svg — generic icons plus that theme's
   // own overrides; see CONTRACT.md "Icon system" and
-  // assets/js/theme-loader.js, which does the same thing for the other
-  // example pages). The hardcoded assets/icons/icons.svg href in the
-  // markup is only the pre-JS fallback.
-  function applyIconTheme(slug) {
-    if (!slug) return;
+  // assets/js/theme-loader.js). Mounts gradient sprites inline so WebKit/Safari
+  // renders multi-stop gradients reliably.
+  var iconSpriteCache = {};
+  var activeIconSlug = "";
+  function rewriteIconUses(targetPrefix) {
     var uses = document.querySelectorAll(".icon use");
     for (var i = 0; i < uses.length; i++) {
       var use = uses[i];
       var href = use.getAttribute("href") || use.getAttribute("xlink:href") || "";
       var hash = href.indexOf("#");
       if (hash < 0) continue;
-      var target = "dist/icons/" + slug + ".svg" + href.slice(hash);
+      var target = targetPrefix + href.slice(hash);
       use.setAttribute("href", target);
       if (use.hasAttribute("xlink:href")) use.setAttribute("xlink:href", target);
     }
+  }
+  function mountQaIconSprite(slug, text) {
+    if (document.documentElement.dataset.theme !== slug || activeIconSlug !== slug) return;
+    var old = document.getElementById("theme-icon-sprite");
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    if (!text || (text.indexOf("<linearGradient") < 0 && text.indexOf("<radialGradient") < 0)) {
+      rewriteIconUses("dist/icons/" + slug + ".svg");
+      return;
+    }
+    var parsed = new DOMParser().parseFromString(text, "image/svg+xml");
+    if (!parsed || !parsed.documentElement || parsed.querySelector("parsererror")) return;
+    var node = document.importNode ? document.importNode(parsed.documentElement, true) : parsed.documentElement.cloneNode(true);
+    node.id = "theme-icon-sprite";
+    node.setAttribute("aria-hidden", "true");
+    node.style.cssText = "position:fixed;width:0;height:0;overflow:hidden;pointer-events:none";
+    document.body.appendChild(node);
+    rewriteIconUses("");
+  }
+  function applyIconTheme(slug) {
+    if (!slug) return;
+    activeIconSlug = slug;
+    rewriteIconUses("dist/icons/" + slug + ".svg");
+    if (typeof fetch !== "function" || typeof DOMParser !== "function" || !document.body) return;
+    if (typeof iconSpriteCache[slug] === "string") {
+      mountQaIconSprite(slug, iconSpriteCache[slug]);
+      return;
+    }
+    if (!iconSpriteCache[slug]) {
+      iconSpriteCache[slug] = fetch("dist/icons/" + slug + ".svg")
+        .then(function (r) { return r && r.ok ? r.text() : ""; })
+        .then(function (txt) {
+          if (txt) iconSpriteCache[slug] = txt;
+          else delete iconSpriteCache[slug];
+          return txt;
+        })
+        .catch(function () { delete iconSpriteCache[slug]; return ""; });
+    }
+    iconSpriteCache[slug].then(function (txt) { if (txt) mountQaIconSprite(slug, txt); });
   }
 
   var link = document.getElementById("theme-link");

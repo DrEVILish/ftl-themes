@@ -7,9 +7,11 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0b1020">
+<link rel="manifest" href="manifest.webmanifest">
 <title>Desktop — ftl-themes layout demo</title>
 <link id="theme-link" rel="stylesheet" href="dist/windows95.css">
 <link rel="stylesheet" href="assets/css/demo.css">
+<script src="assets/js/prefs.js"></script>
 <style>
   /* Layout glue only: the window bodies. Everything visual is the theme's. */
   .explorer { display: grid; grid-template-columns: minmax(9rem, 34%) 1fr; gap: 2px; padding: 2px; min-block-size: 0; flex: 1; }
@@ -17,6 +19,10 @@
   .notepad { flex: 1; min-block-size: 0; display: flex; }
   .notepad > .textarea { flex: 1; resize: none; border-radius: 0; }
   .display-preview { display: grid; place-items: center; padding-block: 0.5rem; }
+  .calc-shell { display: flex; flex-direction: column; gap: var(--space-xs); height: 100%; }
+  .calc-display { text-align: right; font-variant-numeric: tabular-nums; font-size: 1.35em; font-weight: 700; }
+  .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.35rem; flex: 1; }
+  .calc-grid > .calc-zero { grid-column: span 2; }
   @container (max-width: 30rem) { .explorer { grid-template-columns: 1fr; } .explorer > .tree { display: none; } }
 </style>
 <script src="assets/js/foldable.js" defer></script>
@@ -146,12 +152,20 @@
         <label class="desktop-icon-open" for="open-terminal"></label><label class="desktop-icon-launch" for="app-terminal"></label>
       </div>
       <div class="desktop-icon">
-        <label><input type="radio" name="desk-icon"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-sliders"/></svg><span>Task Manager</span></label>
+        <label><input type="radio" name="desk-icon"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-activity"/></svg><span>Task Manager</span></label>
         <label class="desktop-icon-open" for="open-taskman"></label><label class="desktop-icon-launch" for="app-taskman"></label>
       </div>
       <div class="desktop-icon">
         <label><input type="radio" name="desk-icon"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-disc"/></svg><span>CD Player</span></label>
         <label class="desktop-icon-open" for="open-player"></label><label class="desktop-icon-launch" for="app-player"></label>
+      </div>
+      <div class="desktop-icon" data-desk-dir="apps">
+        <label><input type="radio" name="desk-icon"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-grid"/></svg><span>App Center</span></label>
+        <label class="desktop-icon-open" for="open-computer"></label><label class="desktop-icon-launch" for="app-computer"></label>
+      </div>
+      <div class="desktop-icon">
+        <label><input type="radio" name="desk-icon"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-table"/></svg><span>Calculator</span></label>
+        <label class="desktop-icon-open" for="open-calc"></label><label class="desktop-icon-launch" for="app-calc"></label>
       </div>
     </div>
 
@@ -218,7 +232,7 @@
             <button class="btn btn-sm is-active" type="button" data-exp-view="grid">Icons</button>
             <button class="btn btn-sm" type="button" data-exp-view="list">List</button>
           </div>
-          <span class="file-toolbar-count" id="exp-tb-count">6 objects</span>
+          <span class="file-toolbar-count" id="exp-tb-count">8 objects</span>
         </div>
         <div class="window-body explorer">
           <ul class="tree window-pane" aria-label="Folders" tabindex="0">
@@ -229,27 +243,30 @@
                     <li><button class="list-item" type="button" data-dir="documents"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-folder"/></svg>My Documents</button></li>
                     <li><button class="list-item" type="button" data-dir="pictures"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-image"/></svg>Pictures</button></li>
                     <li><button class="list-item" type="button" data-dir="system"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-hard-drive"/></svg>System (C:)</button></li>
+                    <li><button class="list-item" type="button" data-dir="apps"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-grid"/></svg>App Center (48)</button></li>
                   </ul></details></li>
                 <li><button class="list-item" type="button" data-dir="network"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-network"/></svg>Network Neighborhood</button></li>
                 <li><button class="list-item" type="button" data-dir="trash"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-trash"/></svg>Recycle Bin</button></li>
               </ul></details></li>
           </ul>
           <div class="desktop-icons window-pane" id="exp-items" role="radiogroup" aria-label="Contents of My Computer">
+            <div class="desktop-icon" data-dir="apps"><label><input type="radio" name="computer-item"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-grid"/></svg><span>App Center (48)</span></label></div>
             <div class="desktop-icon" data-dir="system"><label><input type="radio" name="computer-item"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-hard-drive"/></svg><span>System (C:)</span></label></div>
             <div class="desktop-icon" data-dir="documents"><label><input type="radio" name="computer-item" checked><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-folder"/></svg><span>My Documents</span></label></div>
             <div class="desktop-icon" data-dir="pictures"><label><input type="radio" name="computer-item"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-image"/></svg><span>Pictures</span></label></div>
             <div class="desktop-icon"><label><input type="radio" name="computer-item"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-settings"/></svg><span>Control Panel</span></label><label class="desktop-icon-open" for="open-display"></label></div>
             <div class="desktop-icon"><label><input type="radio" name="computer-item"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-terminal"/></svg><span>Terminal</span></label><label class="desktop-icon-open" for="open-terminal"></label></div>
+            <div class="desktop-icon"><label><input type="radio" name="computer-item"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-table"/></svg><span>Calculator</span></label><label class="desktop-icon-open" for="open-calc"></label></div>
             <div class="desktop-icon"><label><input type="radio" name="computer-item"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-disc"/></svg><span>CD Player</span></label><label class="desktop-icon-open" for="open-player"></label></div>
           </div>
         </div>
-        <div class="window-status"><span id="exp-status-count">6 object(s)</span><span id="exp-status-free">(C:) 1.2 GB free</span></div>
+        <div class="window-status"><span id="exp-status-count">8 object(s)</span><span id="exp-status-free">(C:) 1.2 GB free</span></div>
         <label class="window-home" for="app-home"><span class="visually-hidden">Home</span></label>
       </div>
     </section>
 
     <!-- Window 2: Display Properties (tabbed dialog) -->
-    <section class="desktop-window is-dialog" aria-label="Display Properties" style="--x: 55%; --y: 3rem; --w: 29rem; --h: 31rem">
+    <section class="desktop-window is-dialog" aria-label="Display Properties" style="--x: 46%; --y: 1.5rem; --w: 34rem; --h: min(33rem, calc(100% - 2.25rem))">
       <input type="radio" class="window-app" name="desk-app" id="app-display" aria-label="Switch to Display Properties">
       <input type="radio" class="window-open" name="vis-display" id="open-display" checked aria-label="Display Properties: open">
       <input type="radio" class="window-minimize" name="vis-display" id="min-display" aria-label="Display Properties: minimized">
@@ -266,61 +283,100 @@
         <div class="window-body">
           <div class="tabset">
             <div class="tabs">
-              <label class="tab"><input type="radio" name="display-tab" checked>Background</label>
-              <label class="tab"><input type="radio" name="display-tab">Screen Saver</label>
+              <label class="tab"><input type="radio" name="display-tab" checked>Themes</label>
+              <label class="tab"><input type="radio" name="display-tab">Background</label>
               <label class="tab"><input type="radio" name="display-tab">Appearance</label>
+              <label class="tab"><input type="radio" name="display-tab">Screen Saver</label>
               <label class="tab"><input type="radio" name="display-tab">Settings</label>
             </div>
-            <div class="tab-panel">
+            <div class="tab-panel stack stack-s">
               <div class="display-preview" aria-hidden="true"><div class="desktop-monitor"><div class="desktop-monitor-screen"></div></div></div>
+              <div class="field">
+                <label class="field-label" for="display-theme-picker">Theme &amp; variant</label>
+                <select class="select" id="display-theme-picker"></select>
+                <p class="field-hint">Applies across the desktop shell and every open app window.</p>
+              </div>
+              <div class="cluster">
+                <a class="btn btn-sm btn-primary" href="gallery.html">Browse Theme Gallery (87)</a>
+                <a class="btn btn-sm" href="components.html">Component QA</a>
+              </div>
+            </div>
+            <div class="tab-panel stack stack-s">
               <fieldset class="field">
                 <legend class="field-label">Wallpaper</legend>
-                <div class="list scroll" tabindex="0" style="--scroll-max: 5.5rem" role="radiogroup" aria-label="Wallpaper">
-                  <label class="list-item"><input type="radio" name="wallpaper" checked> (None)</label>
-                  <label class="list-item"><input type="radio" name="wallpaper"> Clouds</label>
-                  <label class="list-item"><input type="radio" name="wallpaper"> Hills</label>
-                  <label class="list-item"><input type="radio" name="wallpaper"> Pinstripe</label>
-                  <label class="list-item"><input type="radio" name="wallpaper"> Tiles</label>
+                <div class="list scroll" tabindex="0" style="--scroll-max: 7.5rem" role="radiogroup" aria-label="Wallpaper">
+                  <label class="list-item"><input type="radio" name="wallpaper" value="" checked> (Theme default)</label>
+                  <label class="list-item"><input type="radio" name="wallpaper" value="clouds"> Clouds</label>
+                  <label class="list-item"><input type="radio" name="wallpaper" value="hills"> Hills</label>
+                  <label class="list-item"><input type="radio" name="wallpaper" value="pinstripe"> Pinstripe</label>
+                  <label class="list-item"><input type="radio" name="wallpaper" value="tiles"> Tiles</label>
+                  <label class="list-item"><input type="radio" name="wallpaper" value="none"> (None)</label>
                 </div>
               </fieldset>
               <div class="field">
-                <label class="field-label" for="display-mode">Display</label>
-                <select class="select is-auto" id="display-mode"><option>Tile</option><option selected>Center</option><option>Stretch</option></select>
+                <label class="field-label" for="display-mode">Display position</label>
+                <select class="select is-auto" id="display-mode"><option value="tile">Tile</option><option value="center">Center</option><option value="stretch" selected>Stretch</option></select>
               </div>
             </div>
             <div class="tab-panel">
+              <form class="prefs" aria-label="Display appearance settings">
+                <fieldset class="prefs-item"><legend class="prefs-label">Text size</legend><div class="segmented" role="radiogroup">
+                  <label class="segmented-item"><input type="radio" name="text-size" value="s">S</label><label class="segmented-item"><input type="radio" name="text-size" value="" checked>M</label><label class="segmented-item"><input type="radio" name="text-size" value="l">L</label><label class="segmented-item"><input type="radio" name="text-size" value="xl">XL</label></div></fieldset>
+                <fieldset class="prefs-item"><legend class="prefs-label">Density</legend><div class="segmented" role="radiogroup">
+                  <label class="segmented-item"><input type="radio" name="density" value="compact">Compact</label><label class="segmented-item"><input type="radio" name="density" value="" checked>Default</label><label class="segmented-item"><input type="radio" name="density" value="comfortable">Roomy</label></div></fieldset>
+                <fieldset class="prefs-item"><legend class="prefs-label">Contrast</legend><div class="segmented" role="radiogroup">
+                  <label class="segmented-item"><input type="radio" name="contrast" value="standard" checked>Standard</label><label class="segmented-item"><input type="radio" name="contrast" value="high" data-media="(prefers-contrast: more)">High</label><label class="segmented-item"><input type="radio" name="contrast" value="more">More</label></div></fieldset>
+                <fieldset class="prefs-item"><legend class="prefs-label">Motion</legend><div class="segmented" role="radiogroup">
+                  <label class="segmented-item"><input type="radio" name="motion" value="full" checked>Full</label><label class="segmented-item"><input type="radio" name="motion" value="reduced" data-media="(prefers-reduced-motion: reduce)">Reduced</label><label class="segmented-item"><input type="radio" name="motion" value="none">Off</label></div></fieldset>
+                <label class="prefs-item"><span>Reduce transparency</span><span class="switch"><input type="checkbox" name="transparency" value="reduced" data-media="(prefers-reduced-transparency: reduce)" data-off="default"><span class="switch-track"><span class="switch-thumb"></span></span></span></label>
+                <label class="prefs-item"><span>Large touch targets</span><span class="switch"><input type="checkbox" name="pointer" value="touch"><span class="switch-track"><span class="switch-thumb"></span></span></span></label>
+                <label class="prefs-item"><span>Underline links</span><span class="switch"><input type="checkbox" name="underline-links" value="on"><span class="switch-track"><span class="switch-thumb"></span></span></span></label>
+                <fieldset class="prefs-item"><legend class="prefs-label">Accent</legend><div class="cluster" data-prefs-accents>
+                  <label class="prefs-swatch is-default"><input type="radio" name="accent" value="" checked><span>Theme</span></label>
+                </div></fieldset>
+                <div class="cluster"><button class="btn btn-sm btn-ghost" type="reset">Reset to system</button></div>
+              </form>
+            </div>
+            <div class="tab-panel stack stack-s">
               <div class="field">
                 <label class="field-label" for="saver">Screen saver</label>
-                <select class="select" id="saver"><option>(None)</option><option selected>Starfield</option><option>Flying Windows</option><option>Mystify</option></select>
+                <select class="select" id="saver"><option value="(None)">(None)</option><option value="Starfield" selected>Starfield</option><option value="Matrix">Matrix</option><option value="Mystify">Mystify</option></select>
               </div>
               <div class="field">
                 <label class="field-label" for="saver-wait">Wait (minutes)</label>
                 <input class="input" type="number" id="saver-wait" value="10" min="1" max="60" style="max-inline-size: 6rem">
               </div>
               <label class="check"><input type="checkbox" class="checkbox"> Password protected</label>
-            </div>
-            <div class="tab-panel">
-              <div class="field">
-                <label class="field-label" for="scheme">Scheme</label>
-                <select class="select" id="scheme"><option selected>Standard</option><option>High Contrast Black</option><option>Rainy Day</option><option>Desert</option></select>
+              <div class="cluster">
+                <button class="btn btn-sm btn-primary" type="button" id="saver-preview-btn">Preview Screen Saver</button>
+                <button class="btn btn-sm" type="button" id="saver-splash-btn">Test Boot Screen</button>
               </div>
-              <label class="check"><input type="checkbox" class="checkbox" checked> Show window contents while dragging</label>
             </div>
-            <div class="tab-panel">
+            <div class="tab-panel stack stack-s">
+              <dl class="props">
+                <dt>Theme</dt><dd id="sys-theme-val">windows95</dd>
+                <dt>Viewport</dt><dd id="sys-view-val">—</dd>
+                <dt>Screen mode</dt><dd id="sys-fold-val">Single screen</dd>
+                <dt>App shell</dt><dd data-pwa-status>Checking PWA status…</dd>
+              </dl>
+              <div class="cluster">
+                <button class="btn btn-sm btn-primary" type="button" data-pwa-install>Install App</button>
+                <button class="btn btn-sm btn-ghost" type="button" id="pwa-clear-cache">Clear Offline Cache</button>
+              </div>
               <div class="field">
                 <label class="field-label" for="colors">Color palette</label>
                 <select class="select" id="colors"><option>16 Color</option><option>256 Color</option><option selected>High Color (16 bit)</option><option>True Color (24 bit)</option></select>
               </div>
               <div class="field">
-                <label class="field-label" for="desk-area">Desktop area: 800 by 600 pixels</label>
+                <label class="field-label" for="desk-area">Desktop scaling</label>
                 <input type="range" class="slider" id="desk-area" min="0" max="3" value="1">
               </div>
             </div>
           </div>
           <div class="modal-footer">
-            <label class="btn btn-primary btn-sm" for="closed-display">OK</label>
-            <label class="btn btn-secondary btn-sm" for="closed-display">Cancel</label>
-            <button class="btn btn-secondary btn-sm" type="button">Apply</button>
+            <label class="btn btn-primary btn-sm" for="closed-display" id="display-ok">OK</label>
+            <label class="btn btn-secondary btn-sm" for="closed-display" id="display-cancel">Cancel</label>
+            <button class="btn btn-secondary btn-sm" type="button" id="display-apply">Apply</button>
           </div>
         </div>
         <label class="window-home" for="app-home"><span class="visually-hidden">Home</span></label>
@@ -425,7 +481,7 @@ Pick another theme and the same markup becomes another operating system's shell.
       <input type="checkbox" class="window-max" id="max-taskman" aria-label="Maximize Task Manager">
       <div class="modal" role="dialog" aria-labelledby="title-taskman" tabindex="-1">
         <div class="modal-header">
-          <svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-sliders"/></svg>
+          <svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-activity"/></svg>
           <span class="window-title" id="title-taskman">Task Manager</span>
           <label class="btn-min" for="min-taskman"><span class="visually-hidden">Minimize</span></label>
           <label class="btn-max" for="max-taskman"><span class="visually-hidden">Maximize</span></label>
@@ -483,6 +539,49 @@ Pick another theme and the same markup becomes another operating system's shell.
         <label class="window-home" for="app-home"><span class="visually-hidden">Home</span></label>
       </div>
     </section>
+
+    <!-- Window 7: Calculator -->
+    <section class="desktop-window" aria-label="Calculator" style="--x: 12rem; --y: 4rem; --w: 18rem; --h: 22rem">
+      <input type="radio" class="window-app" name="desk-app" id="app-calc" aria-label="Switch to Calculator">
+      <input type="radio" class="window-open" name="vis-calc" id="open-calc" aria-label="Calculator: open">
+      <input type="radio" class="window-minimize" name="vis-calc" id="min-calc" aria-label="Calculator: minimized">
+      <input type="radio" class="window-close" name="vis-calc" id="closed-calc" checked aria-label="Calculator: closed">
+      <input type="checkbox" class="window-max" id="max-calc" aria-label="Maximize Calculator">
+      <div class="modal" role="dialog" aria-labelledby="title-calc" tabindex="-1">
+        <div class="modal-header">
+          <svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-table"/></svg>
+          <span class="window-title" id="title-calc">Calculator</span>
+          <label class="btn-min" for="min-calc"><span class="visually-hidden">Minimize</span></label>
+          <label class="btn-max" for="max-calc"><span class="visually-hidden">Maximize</span></label>
+          <label class="btn-close" for="closed-calc"><span class="visually-hidden">Close</span></label>
+        </div>
+        <div class="window-body calc-shell">
+          <input class="input calc-display" id="calc-display" type="text" readonly value="0" aria-label="Calculator readout">
+          <div class="calc-grid" id="calc-pad" role="group" aria-label="Calculator keypad">
+            <button class="btn btn-sm btn-danger" type="button" data-k="C">C</button>
+            <button class="btn btn-sm btn-secondary" type="button" data-k="neg">&plusmn;</button>
+            <button class="btn btn-sm btn-secondary" type="button" data-k="%">%</button>
+            <button class="btn btn-sm btn-secondary" type="button" data-k="/">&divide;</button>
+            <button class="btn btn-sm" type="button" data-k="7">7</button>
+            <button class="btn btn-sm" type="button" data-k="8">8</button>
+            <button class="btn btn-sm" type="button" data-k="9">9</button>
+            <button class="btn btn-sm btn-secondary" type="button" data-k="*">&times;</button>
+            <button class="btn btn-sm" type="button" data-k="4">4</button>
+            <button class="btn btn-sm" type="button" data-k="5">5</button>
+            <button class="btn btn-sm" type="button" data-k="6">6</button>
+            <button class="btn btn-sm btn-secondary" type="button" data-k="-">&minus;</button>
+            <button class="btn btn-sm" type="button" data-k="1">1</button>
+            <button class="btn btn-sm" type="button" data-k="2">2</button>
+            <button class="btn btn-sm" type="button" data-k="3">3</button>
+            <button class="btn btn-sm btn-secondary" type="button" data-k="+">+</button>
+            <button class="btn btn-sm calc-zero" type="button" data-k="0">0</button>
+            <button class="btn btn-sm" type="button" data-k=".">.</button>
+            <button class="btn btn-sm btn-primary" type="button" data-k="=">=</button>
+          </div>
+        </div>
+        <label class="window-home" for="app-home"><span class="visually-hidden">Home</span></label>
+      </div>
+    </section>
   </main>
 
   <footer class="app-status taskbar desktop-bar">
@@ -490,13 +589,14 @@ Pick another theme and the same markup becomes another operating system's shell.
 
     <div class="start-menu" popover id="start-menu" aria-label="Start menu">
       <div class="start-menu-header"><span class="avatar">AL</span><span>Ada Lovelace</span></div>
+      <div class="start-menu-search"><input type="search" class="input input-sm" id="start-menu-search" placeholder="Search programs and apps" aria-label="Search programs and apps"></div>
       <ul class="context-menu start-menu-programs" role="menu" aria-label="Programs">
         <li role="none" class="is-columns-only"><a role="menuitem" href="marketing.html"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-globe"/></svg><span><b>Internet</b><small>Web Browser</small></span></a></li>
         <li role="none" class="is-columns-only"><a role="menuitem" href="inbox.html"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-mail"/></svg><span><b>E-mail</b><small>Inbox</small></span></a></li>
         <li role="separator" class="is-columns-only"></li>
         <li role="none" class="is-columns-only"><label role="menuitem" for="open-notepad"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file-text"/></svg><span>Notepad</span></label></li>
         <li role="none" class="is-columns-only"><label role="menuitem" for="open-player"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-music"/></svg><span>Media Player</span></label></li>
-        <li role="none" class="is-columns-only"><label role="menuitem" for="open-taskman"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-sliders"/></svg><span>Task Manager</span></label></li>
+        <li role="none" class="is-columns-only"><label role="menuitem" for="open-taskman"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-activity"/></svg><span>Task Manager</span></label></li>
         <li role="none" class="is-columns-only"><label role="menuitem" for="open-terminal"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-terminal"/></svg><span>Command Prompt</span></label></li>
         <li role="separator" class="is-columns-only"></li>
         <li role="none" class="has-submenu start-menu-all"><button role="menuitem" aria-haspopup="menu"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-folder"/></svg><span><span class="is-columns-only">All </span>Programs</span></button>
@@ -575,15 +675,16 @@ Pick another theme and the same markup becomes another operating system's shell.
         <li><a class="dock-item" href="livechat.html"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-message"/></svg><span class="visually-hidden">Messages</span></a></li>
         <li><a class="dock-item" href="planner.html"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-calendar"/></svg><span class="visually-hidden">Calendar</span></a></li>
         <li><a class="dock-item" href="settings.html"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-settings"/></svg><span class="visually-hidden">Settings</span></a></li>
-        <li class="is-trash"><a class="dock-item" href="inbox.html"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-trash"/></svg><span class="visually-hidden">Trash</span></a></li>
+        <li class="is-trash"><label class="dock-item" for="open-computer" data-desk-dir="trash"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-trash"/></svg><span class="visually-hidden">Recycle Bin</span></label></li>
       </ul>
       <ul class="taskbar-tasks" aria-label="Open windows">
         <li><label class="taskbar-task" for="app-computer"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-device-desktop"/></svg><span>My Computer</span></label><label class="taskbar-restore" for="open-computer"><span class="visually-hidden">Restore My Computer</span></label></li>
         <li><label class="taskbar-task" for="app-display"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-settings"/></svg><span>Display Properties</span></label><label class="taskbar-restore" for="open-display"><span class="visually-hidden">Restore Display Properties</span></label></li>
         <li><label class="taskbar-task" for="app-notepad"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file-text"/></svg><span>readme.txt - Notepad</span></label><label class="taskbar-restore" for="open-notepad"><span class="visually-hidden">Restore Notepad</span></label></li>
         <li><label class="taskbar-task" for="app-terminal"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-terminal"/></svg><span>Terminal</span></label><label class="taskbar-restore" for="open-terminal"><span class="visually-hidden">Restore Terminal</span></label></li>
-        <li><label class="taskbar-task" for="app-taskman"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-sliders"/></svg><span>Task Manager</span></label><label class="taskbar-restore" for="open-taskman"><span class="visually-hidden">Restore Task Manager</span></label></li>
+        <li><label class="taskbar-task" for="app-taskman"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-activity"/></svg><span>Task Manager</span></label><label class="taskbar-restore" for="open-taskman"><span class="visually-hidden">Restore Task Manager</span></label></li>
         <li><label class="taskbar-task" for="app-player"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-disc"/></svg><span>CD Player</span></label><label class="taskbar-restore" for="open-player"><span class="visually-hidden">Restore CD Player</span></label></li>
+        <li><label class="taskbar-task" for="app-calc"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-table"/></svg><span>Calculator</span></label><label class="taskbar-restore" for="open-calc"><span class="visually-hidden">Restore Calculator</span></label></li>
       </ul>
     </nav>
 
@@ -629,22 +730,36 @@ Pick another theme and the same markup becomes another operating system's shell.
     </div>
   </div>
 
-<script src="assets/js/prefs.js"></script>
+  <div class="splash" id="desk-boot-preview" data-intro="1600ms" hidden role="status" aria-label="Boot screen preview">
+    <div class="splash-art" aria-hidden="true"></div>
+    <p class="splash-title">ftl-themes Desktop</p>
+    <progress class="progress" aria-label="Starting desktop"></progress>
+    <p class="splash-message">Tap or press any key to continue…</p>
+  </div>
+
 <script src="assets/js/controls.js"></script>
 <script src="assets/js/window.js"></script>
 <script src="assets/js/tint.js"></script>
 <script src="assets/js/theme-loader.js"></script>
+<script src="assets/js/pwa.js"></script>
+<script src="assets/js/desktop-apps.js"></script>
+<script src="assets/js/context-menu.js"></script>
 <script>
 (function () {
   var VFS = {
     computer: [
+      { label: "App Center (48)", icon: "grid", dir: "apps" },
       { label: "System (C:)", icon: "hard-drive", dir: "system" },
       { label: "My Documents", icon: "folder", dir: "documents" },
       { label: "Pictures", icon: "image", dir: "pictures" },
       { label: "Control Panel", icon: "settings", open: "open-display" },
       { label: "Terminal", icon: "terminal", open: "open-terminal" },
+      { label: "Calculator", icon: "table", open: "open-calc" },
       { label: "CD Player", icon: "disc", open: "open-player" }
     ],
+    apps: (window.osDesktopApps && window.osDesktopApps.APPS || []).map(function (a) {
+      return { label: a.title, icon: a.icon || "file", href: a.href, category: a.category };
+    }),
     documents: [
       { label: "readme.txt", icon: "file-text", open: "open-notepad" },
       { label: "theme-audit.md", icon: "file", open: "open-notepad" },
@@ -658,7 +773,7 @@ Pick another theme and the same markup becomes another operating system's shell.
     system: [
       { label: "core.css", icon: "file" },
       { label: "desktop.css", icon: "file" },
-      { label: "Task Manager", icon: "sliders", open: "open-taskman" }
+      { label: "Task Manager", icon: "activity", open: "open-taskman" }
     ],
     network: [
       { label: "Workgroup Node 1", icon: "network" },
@@ -674,10 +789,13 @@ Pick another theme and the same markup becomes another operating system's shell.
     var items = VFS[currentDir];
     if (expItems) {
       expItems.innerHTML = items.map(function (it, idx) {
-        return '<div class="desktop-icon"' + (it.dir ? ' data-dir="' + it.dir + '"' : '') + '>' +
+        var extra = it.dir ? ' data-dir="' + it.dir + '"' : (it.href ? ' data-app-launch="' + it.href + '"' : '');
+        var opener = it.open ? '<label class="desktop-icon-open" for="' + it.open + '"></label>' : (it.href ? '<a class="desktop-icon-open" href="' + it.href + '" aria-label="Open ' + it.label + '"></a>' : '');
+        return '<div class="desktop-icon"' + extra + '>' +
           '<label><input type="radio" name="computer-item"' + (idx === 0 ? ' checked' : '') + '><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-' + it.icon + '"/></svg><span>' + it.label + '</span></label>' +
-          (it.open ? '<label class="desktop-icon-open" for="' + it.open + '"></label>' : '') + '</div>';
+          opener + '</div>';
       }).join("");
+      window.applyIconTheme?.(document.documentElement.dataset.theme || "windows95");
     }
     if (expTrail) {
       expTrail.innerHTML = '<button class="path-bar-crumb" type="button" data-dir="computer">My Computer</button>' +
@@ -687,12 +805,17 @@ Pick another theme and the same markup becomes another operating system's shell.
     var sc = document.getElementById("exp-status-count"); if (sc) sc.textContent = n;
     var tc = document.getElementById("exp-tb-count"); if (tc) tc.textContent = n;
   }
+  window.osExplorerOpen = renderDir;
   document.addEventListener("click", function (e) {
     var d = e.target.closest?.("[data-dir]");
     if (d && (d.closest(".tree") || d.closest(".path-bar") || e.detail >= 2 || window.matchMedia?.("(pointer: coarse)").matches)) {
       renderDir(d.dataset.dir);
     }
-    var deskIcon = e.target.closest?.("#desktop-icons > .desktop-icon[data-desk-dir]");
+    var appTile = e.target.closest?.("#exp-items > .desktop-icon[data-app-launch]");
+    if (appTile && (e.detail >= 2 || window.matchMedia?.("(pointer: coarse)").matches)) {
+      window.osDesktopApps?.open?.(appTile.dataset.appLaunch);
+    }
+    var deskIcon = e.target.closest?.("#desktop-icons > .desktop-icon[data-desk-dir], [data-desk-dir]");
     if (deskIcon) renderDir(deskIcon.dataset.deskDir);
     var vbtn = e.target.closest?.("[data-exp-view]");
     if (vbtn && expItems) {

@@ -703,3 +703,84 @@ console.log('foldable CSS guard checks passed (dual-fold, tri-fold, and hinge cl
   assert.equal(taAttrs.has('data-egg-letter'), true);
   console.log('eggs.js Konami and letter checks passed');
 }
+
+// pwa.js, desktop-apps.js, context-menu.js: safe in stripped vm sandboxes + native preservation
+{
+  const pwaCtx = {
+    document: { readyState: 'loading', documentElement: { dataset: {}, style: { setProperty() {}, removeProperty() {} } }, addEventListener() {}, querySelectorAll: () => [], dispatchEvent() {} },
+    navigator: { onLine: true },
+    matchMedia: () => ({ matches: false }),
+    CustomEvent: class { constructor(t, o) { this.type = t; this.detail = o?.detail; } },
+    window: { addEventListener() {}, location: { protocol: 'file:' } },
+  };
+  vm.runInNewContext(fs.readFileSync(new URL('../assets/js/pwa.js', import.meta.url), 'utf8'), pwaCtx);
+  assert.equal(typeof pwaCtx.window.osPwa.getState, 'function');
+  assert.equal(pwaCtx.window.osPwa.getState().online, true);
+
+  const deskCtx = {
+    document: { querySelector: () => null, addEventListener() {} },
+    window: { addEventListener() {} },
+  };
+  vm.runInNewContext(fs.readFileSync(new URL('../assets/js/desktop-apps.js', import.meta.url), 'utf8'), deskCtx);
+  // Early return without .desktop-screen stage leaves window clean or defines registry safely
+  const stageCtx = {
+    document: {
+      documentElement: { dataset: { theme: 'windows95' } },
+      querySelector: (sel) => (sel === '.desktop-screen' || sel === '.taskbar-tasks' ? { querySelector: () => null, querySelectorAll: () => [], style: {}, dataset: {} } : null),
+      getElementById: () => null,
+      addEventListener() {},
+      querySelectorAll: () => [],
+    },
+    window: { addEventListener() {} },
+    MutationObserver: class { observe() {} },
+  };
+  vm.runInNewContext(fs.readFileSync(new URL('../assets/js/desktop-apps.js', import.meta.url), 'utf8'), stageCtx);
+  assert.equal(stageCtx.window.osDesktopApps.APPS.length, 48);
+
+  const cmDocListeners = new Map();
+  let menuShown = false;
+  const fakeMenu = {
+    style: {},
+    showPopover() { menuShown = true; },
+    hidePopover() { menuShown = false; },
+    querySelector: () => null,
+    querySelectorAll: () => [],
+    getBoundingClientRect: () => ({ width: 180, height: 120 }),
+    addEventListener() {},
+    setAttribute() {},
+    appendChild() {},
+  };
+  const cmCtx = {
+    document: {
+      readyState: 'complete',
+      documentElement: { clientWidth: 1280, clientHeight: 800, dataset: { theme: 'win7-aero' } },
+      body: { appendChild() {} },
+      getElementById: (id) => (id === 'os-ctx-menu' ? fakeMenu : null),
+      createElement: () => ({ setAttribute() {}, appendChild() {}, addEventListener() {} }),
+      querySelector: () => null,
+      querySelectorAll: () => [],
+      addEventListener: (t, fn) => { if (!cmDocListeners.has(t)) cmDocListeners.set(t, []); cmDocListeners.get(t).push(fn); },
+    },
+    window: {
+      innerWidth: 1280,
+      innerHeight: 800,
+      location: { href: 'http://localhost/components.html' },
+      getSelection: () => ({ toString: () => '' }),
+    },
+  };
+  vm.runInNewContext(fs.readFileSync(new URL('../assets/js/context-menu.js', import.meta.url), 'utf8'), cmCtx);
+  assert.equal(typeof cmCtx.window.osContextMenu.close, 'function');
+  let preventedInput = false;
+  for (const fn of cmDocListeners.get('contextmenu') || []) {
+    fn({ type: 'contextmenu', target: { closest: (s) => (s.includes('textarea') ? {} : null) }, preventDefault() { preventedInput = true; }, stopPropagation() {} });
+  }
+  assert.equal(preventedInput, false);
+  assert.equal(menuShown, false);
+  let preventedPage = false;
+  for (const fn of cmDocListeners.get('contextmenu') || []) {
+    fn({ type: 'contextmenu', clientX: 200, clientY: 180, target: { closest: () => null }, preventDefault() { preventedPage = true; }, stopPropagation() {} });
+  }
+  assert.equal(preventedPage, true);
+  assert.equal(menuShown, true);
+  console.log('pwa.js, desktop-apps.js, and context-menu.js bridge checks passed');
+}

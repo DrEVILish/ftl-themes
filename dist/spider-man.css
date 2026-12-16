@@ -260,6 +260,7 @@ a { color: var(--link, var(--accent)); }
   box-shadow: var(--input-shadow, none);
   font-family: inherit;
   font-size: 0.9em;
+  line-height: 1.35;
 }
 .textarea { min-height: 5rem; resize: vertical; }
 /* The outline is never removed here — see --focus in the token block.
@@ -1139,6 +1140,7 @@ dialog.modal:modal:not(:where(.is-maximized, .window-max:checked + .modal)) {
   font-weight: var(--readout-weight, 600);
   letter-spacing: var(--readout-tracking, 0.02em);
   line-height: 1.1;
+  white-space: nowrap;
   text-shadow: var(--readout-glow, none);
 }
 .readout-lg { --readout-size: 2.75rem; }
@@ -1171,6 +1173,7 @@ dialog.modal:modal:not(:where(.is-maximized, .window-max:checked + .modal)) {
   box-shadow: var(--transport-shadow, none);
 }
 .transport > :is(.btn, .toggle-btn, .badge, .status, .schedule, .readout, .toggle-group, .segmented, .btn-group) { flex-shrink: 0; }
+.transport > :is(.btn, .toggle-btn):not(.btn-sm, .btn-icon) { min-block-size: max(2.25rem, var(--tap-min)); }
 .transport > :is(.input, .select) { min-inline-size: 0; max-inline-size: 100%; }
 
 /* Transport state modifiers: a transport codes its machine state in its
@@ -1188,7 +1191,7 @@ dialog.modal:modal:not(:where(.is-maximized, .window-max:checked + .modal)) {
   --btn-fg: var(--go-fg, var(--accent));
   --btn-border: var(--go-border, var(--accent));
   --btn-border-width: var(--go-border-width, 2px);
-  --btn-padding: var(--go-padding, 0.6em 1.8em);
+  --btn-padding: var(--go-padding, 0.45em 1.35em);
   --btn-weight: 800;
   --btn-tracking: 0.12em;
   --btn-transform: uppercase;
@@ -1201,8 +1204,8 @@ dialog.modal:modal:not(:where(.is-maximized, .window-max:checked + .modal)) {
      theme's own compression (a dense cue list, a cramped console) must
      never shrink below a reliably hittable target — gloved hands on a dark
      show floor don't get a second chance at a missed trigger. */
-  min-width: var(--go-min-target, 44px);
-  min-height: var(--go-min-target, 44px);
+  min-width: var(--go-min-target, max(2.35rem, var(--tap-min)));
+  min-height: var(--go-min-target, max(2.35rem, var(--tap-min)));
 }
 
 /* .lamp — a hardware indicator light. Distinct from .status, which
@@ -1304,6 +1307,11 @@ dialog.modal:modal:not(:where(.is-maximized, .window-max:checked + .modal)) {
   color: var(--strip-label-fg, var(--muted));
 }
 /* Fader area: printed scale | fader | meter(s), all the same height. */
+.strip > [data-fader-readout] {
+  justify-content: center;
+  margin-top: auto;
+  margin-bottom: 0.15rem;
+}
 .strip-fader {
   display: flex;
   justify-content: center;
@@ -1312,6 +1320,7 @@ dialog.modal:modal:not(:where(.is-maximized, .window-max:checked + .modal)) {
   height: var(--fader-length, 14rem);
   margin-top: auto;
 }
+.strip > [data-fader-readout] + .strip-fader { margin-top: 0; }
 .strip-fader .meter-v { height: auto; }
 
 /* .knob — a rotary control. A real range input sits invisibly over the
@@ -1332,6 +1341,7 @@ dialog.modal:modal:not(:where(.is-maximized, .window-max:checked + .modal)) {
   gap: 0.15rem;
   --knob-angle: calc(-135deg + var(--value, 0.5) * 270deg);
 }
+.knob > output { white-space: nowrap; }
 .knob input {
   position: absolute;
   inset: 0;
@@ -2216,9 +2226,11 @@ meter.meter:-moz-meter-sub-sub-optimum::-moz-meter-bar { background: var(--meter
 /* .btn-icon — a circular icon-only button, layered on .btn. */
 .btn-icon {
   --btn-padding: 0;
+  --btn-padding-sm: 0;
   --btn-radius: var(--btn-icon-radius, 50%);
   width: var(--btn-icon-size, 2.2em);
   height: var(--btn-icon-size, 2.2em);
+  padding: 0;
   flex-shrink: 0;
 }
 
@@ -5671,7 +5683,8 @@ progress.progress:indeterminate::-moz-progress-bar { background: transparent; }
 /* Doubled so it outranks the shell's own .app background. */
 .desktop.desktop { background: var(--desktop-bg, var(--app-bg, transparent)); background-color: var(--desktop-bg-color, var(--bg)); }
 @media (max-width: 480px) {
-  .desktop { --_shell: home; }
+  .desktop { --_shell: home; height: 100svh; height: 100dvh; overflow: hidden; }
+  .desktop > .desktop-screen { min-block-size: 0; overflow-y: auto; }
 }
 
 /* --- The screen ----------------------------------------------------------- */
@@ -5701,7 +5714,7 @@ progress.progress:indeterminate::-moz-progress-bar { background: transparent; }
 /* --- Desktop icons (also a window's large-icon view) ----------------------- */
 .desktop-icons {
   display: grid;
-  grid-template-columns: repeat(auto-fill, var(--desktop-icon-cell, 5.75rem));
+  grid-template-columns: repeat(auto-fill, var(--desktop-icon-cell, 6.75rem));
   grid-auto-rows: min-content;
   gap: var(--desktop-icon-gap, 0.35rem);
   align-content: start;
@@ -5713,9 +5726,9 @@ progress.progress:indeterminate::-moz-progress-bar { background: transparent; }
   inset: var(--desktop-inset-top, 0px) 0 var(--desktop-inset-bottom, 0px);
   z-index: 0;
   grid-template-columns: none;
-  grid-template-rows: repeat(auto-fill, minmax(var(--desktop-icon-row, 5rem), auto));
+  grid-template-rows: repeat(auto-fill, minmax(var(--desktop-icon-row, 5.2rem), auto));
   grid-auto-flow: column;
-  grid-auto-columns: var(--desktop-icon-cell, 5.75rem);
+  grid-auto-columns: var(--desktop-icon-cell, 6.75rem);
   justify-content: var(--desktop-icons-justify, start);
 }
 .desktop-icon {
@@ -5929,8 +5942,37 @@ progress.progress:indeterminate::-moz-progress-bar { background: transparent; }
   overflow: auto;
   padding: var(--window-body-pad, var(--space-s));
 }
+.desktop-window > .modal > .window-body:has(> .tabset):has(> .modal-footer) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.desktop-window > .modal > .window-body > .tabset {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow: auto;
+}
+.desktop-window > .modal > .window-body > .modal-footer {
+  flex: none;
+  margin-block-start: auto;
+}
 .desktop-window .tree :is(summary, li > a, li > button, li > span) { padding-block: 0.25rem; }
-.window-body:is(.explorer, .notepad, :has(> .explorer), :has(> .notepad)) { padding: 0; }
+.window-body:is(.explorer, .notepad, .is-app-frame, :has(> .explorer), :has(> .notepad), :has(> .app-window-frame)) { padding: 0; }
+.window-body.is-app-frame {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.app-window-frame {
+  flex: 1 1 auto;
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 0;
+  border: 0;
+  background: var(--bg);
+}
+.desktop-window:is(.is-dragging, .is-resizing) .app-window-frame { pointer-events: none; }
+.desktop-window[data-minimized] { display: none; }
 .window-status {
   flex: none;
   display: flex;
@@ -6054,13 +6096,13 @@ details.window-task > summary:focus-visible { outline: 2px solid var(--focus, va
    the Start menu is open it holds focus, so every window is inactive. */
 .desktop:has(.desktop-window:focus-within) .desktop-window:not(:focus-within),
 .desktop:not(:has(.desktop-window:focus-within)):has(.window-app:checked) .desktop-window:not(:has(> .window-app:checked)),
-.desktop:not(:has(.desktop-window:focus-within, .window-app:checked)) .desktop-window:not(:nth-last-child(1 of .desktop-window)),
+.desktop:not(:has(.desktop-window:focus-within, .window-app:checked)) .desktop-window:not(:nth-last-child(1 of .desktop-window:has(> .window-open:checked))),
 .desktop:has(.start-menu:popover-open) .desktop-window {
   --_inactive: 1;
 }
 .desktop:has(.desktop-window:focus-within) .desktop-window:not(:focus-within) > .modal > .modal-header,
 .desktop:not(:has(.desktop-window:focus-within)):has(.window-app:checked) .desktop-window:not(:has(> .window-app:checked)) > .modal > .modal-header,
-.desktop:not(:has(.desktop-window:focus-within, .window-app:checked)) .desktop-window:not(:nth-last-child(1 of .desktop-window)) > .modal > .modal-header,
+.desktop:not(:has(.desktop-window:focus-within, .window-app:checked)) .desktop-window:not(:nth-last-child(1 of .desktop-window:has(> .window-open:checked))) > .modal > .modal-header,
 .desktop:has(.start-menu:popover-open) .desktop-window > .modal > .modal-header {
   background: var(--window-header-bg-inactive, var(--modal-header-bg, transparent));
   color: var(--window-header-fg-inactive, var(--modal-header-fg, inherit));
@@ -6069,7 +6111,7 @@ details.window-task > summary:focus-visible { outline: 2px solid var(--focus, va
 /* XP fades an inactive window's caption buttons into its paler title bar. */
 .desktop:has(.desktop-window:focus-within) .desktop-window:not(:focus-within) > .modal > .modal-header > :is(.btn-min, .btn-max, .btn-close),
 .desktop:not(:has(.desktop-window:focus-within)):has(.window-app:checked) .desktop-window:not(:has(> .window-app:checked)) > .modal > .modal-header > :is(.btn-min, .btn-max, .btn-close),
-.desktop:not(:has(.desktop-window:focus-within, .window-app:checked)) .desktop-window:not(:nth-last-child(1 of .desktop-window)) > .modal > .modal-header > :is(.btn-min, .btn-max, .btn-close),
+.desktop:not(:has(.desktop-window:focus-within, .window-app:checked)) .desktop-window:not(:nth-last-child(1 of .desktop-window:has(> .window-open:checked))) > .modal > .modal-header > :is(.btn-min, .btn-max, .btn-close),
 .desktop:has(.start-menu:popover-open) .desktop-window > .modal > .modal-header > :is(.btn-min, .btn-max, .btn-close) {
   opacity: var(--window-caption-opacity-inactive, 1);
 }
@@ -6283,7 +6325,8 @@ details.window-task > summary:focus-visible { outline: 2px solid var(--focus, va
   width: var(--start-menu-sub-icon-size, 1rem);
   height: var(--start-menu-sub-icon-size, 1rem);
 }
-.start-menu li > :is(a, button, label) > span { display: flex; flex-direction: column; text-align: start; }
+.start-menu li > :is(a, button, label) > span { display: inline; text-align: start; margin-inline-start: 0; padding-inline-start: 0; white-space: nowrap; }
+.start-menu li > :is(a, button, label) > span:has(> small) { display: flex; flex-direction: column; }
 /* "All Programs" is one line of text (its "All " is a columns-only span), not
    a title over a subtitle. */
 .start-menu li.start-menu-all > :is(a, button) > span { display: block; white-space: nowrap; }
@@ -6291,6 +6334,18 @@ details.window-task > summary:focus-visible { outline: 2px solid var(--focus, va
 .start-menu li > :is(a, button, label) small { font-size: 0.8em; opacity: 0.75; }
 .start-menu .has-submenu > :is(a, button)::after { margin-inline-start: auto; }
 .start-menu li > :is(a, button, label) > span { white-space: nowrap; }
+.start-menu .context-menu li > :is(a, button, label) > :is(span, :last-child:not(kbd, .icon)),
+.start-menu .context-menu li > :is(a, button, label)[aria-haspopup] > :last-child:not(kbd, .icon) {
+  margin-inline-start: 0;
+  padding-inline-start: 0;
+  text-align: start;
+}
+.start-menu-search {
+  display: var(--start-menu-search-display, none);
+  grid-area: search;
+  padding: 0.35rem 0.45rem;
+}
+.start-menu-search .input { min-block-size: 1.75rem; font-size: 0.85em; }
 /* Flyouts cross the neighbouring column (its items are positioned too). */
 .start-menu .has-submenu > ul { z-index: calc(var(--z-raised) + 1); }
 
@@ -6319,8 +6374,11 @@ details.window-task > summary:focus-visible { outline: 2px solid var(--focus, va
 @container style(--start-menu-layout: columns) {
   .start-menu[popover] {
     grid-template-columns: minmax(12rem, auto) minmax(11rem, auto);
-    grid-template-areas: "header header" "programs places" "footer footer";
+    grid-template-areas: "header header" "programs places" "search footer" "footer footer";
     max-width: min(34rem, calc(100vw - 0.5rem));
+  }
+  .start-menu[popover]:has(> .start-menu-search) {
+    grid-template-areas: "header header" "programs places" "search places" "footer footer";
   }
   .start-menu .is-columns-only { display: revert; }
   .start-menu span.is-columns-only { display: inline; }
@@ -6373,7 +6431,8 @@ details.window-task > summary:focus-visible { outline: 2px solid var(--focus, va
 .desktop:not(:has(.desktop-window:focus-within)):has(.desktop-window:nth-child(11 of .desktop-window) > .window-app:checked ~ .window-open:checked) .taskbar-tasks > li:nth-child(11) > .taskbar-task,
 .desktop:has(.desktop-window:nth-child(12 of .desktop-window):focus-within > .window-open:checked) .taskbar-tasks > li:nth-child(12) > .taskbar-task,
 .desktop:not(:has(.desktop-window:focus-within)):has(.desktop-window:nth-child(12 of .desktop-window) > .window-app:checked ~ .window-open:checked) .taskbar-tasks > li:nth-child(12) > .taskbar-task,
-.desktop:not(:has(.desktop-window:focus-within, .window-app:checked)):has(.desktop-window:nth-last-child(1 of .desktop-window) > .window-open:checked) .taskbar-tasks > li:last-child > .taskbar-task {
+.desktop:not(:has(.desktop-window:focus-within, .window-app:checked)):has(.desktop-window:nth-last-child(1 of .desktop-window:has(> .window-open:checked))) .taskbar-tasks > li:last-child > .taskbar-task,
+.desktop-bar .taskbar-task:is(.is-active, :where(:has(> input:is([type="radio"], [type="checkbox"]):checked, > td:first-child input[type="checkbox"]:checked))) {
   background: var(--taskbar-task-bg-active, var(--taskbar-task-bg, transparent));
   border-color: var(--taskbar-task-border-active, var(--taskbar-task-border, transparent));
   box-shadow: var(--taskbar-task-shadow-active, var(--taskbar-task-shadow, none));
@@ -6409,16 +6468,24 @@ details.window-task > summary:focus-visible { outline: 2px solid var(--focus, va
 
 /* --- The dock arrangement --------------------------------------------------- */
 @container style(--_shell: dock) {
-  .desktop .desktop-bar { position: static; }
-  /* The bar becomes a transparent strip; the Dock sits centred in it. */
-  .desktop-bar {
+  /* Reset containing blocks so .taskbar-start and .taskbar-tray always rise to the top menu bar. */
+  .desktop.desktop > .desktop-bar.desktop-bar {
+    position: static;
+    transform: none;
+    filter: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    justify-self: stretch;
+    max-width: none;
+    margin: 0;
+    background: transparent;
+    box-shadow: none;
     justify-content: center;
     min-block-size: 0;
     padding-block-start: 0;
     padding-block-end: calc(var(--dock-gap-below, 0.35rem) + env(safe-area-inset-bottom, 0px));
     border: 0;
   }
-  .desktop .desktop-bar { background: transparent; box-shadow: none; }
   /* Start and the tray move up into the menu bar (the app bar). */
   .desktop-bar > .taskbar-start,
   .desktop-bar > .taskbar-tray {
@@ -6585,7 +6652,7 @@ html[data-motion="reduced"] .desktop-dock .icon { transition: none !important; }
     inset: auto;
     grid-auto-flow: row;
     grid-template-rows: none;
-    grid-template-columns: repeat(auto-fill, minmax(var(--home-cell-min, 4.5rem), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(var(--home-cell-min, 5rem), 1fr));
     grid-auto-columns: auto;
     gap: 1.1rem 0.4rem;
     max-inline-size: var(--home-grid-max, 36rem);
@@ -6594,7 +6661,7 @@ html[data-motion="reduced"] .desktop-dock .icon { transition: none !important; }
     justify-content: stretch;
   }
   .desktop-screen > .desktop-icons .desktop-icon.is-trash { display: none; }
-  .desktop-screen > .desktop-icons .desktop-icon > label:first-child { gap: 0.35rem; }
+  .desktop-screen > .desktop-icons .desktop-icon > label:first-child { gap: 0.35rem; padding-inline: 0.1rem; }
   .desktop-screen > .desktop-icons .icon {
     width: var(--home-icon-size, 3.6rem);
     height: var(--home-icon-size, 3.6rem);
@@ -6616,6 +6683,12 @@ html[data-motion="reduced"] .desktop-dock .icon { transition: none !important; }
     color: var(--home-label-fg, var(--desktop-icon-fg, var(--text)));
     text-shadow: var(--home-label-shadow, var(--desktop-icon-text-shadow, none));
     font-size: var(--home-label-size, 0.75rem);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-inline-size: 100%;
+    overflow-wrap: normal;
+    word-break: normal;
   }
   .desktop-screen > .desktop-icons .desktop-icon:has(input:checked) .icon { filter: none; }
   .desktop-icon > .desktop-icon-open,
@@ -6626,6 +6699,18 @@ html[data-motion="reduced"] .desktop-dock .icon { transition: none !important; }
     justify-content: center;
     gap: 0.5rem;
     padding-block: 0.6rem;
+  }
+  @media (max-width: 480px) {
+    .desktop-screen > .desktop-icons {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.65rem 0.3rem;
+      padding: 0.6rem 0.5rem 0.25rem;
+    }
+    .desktop-screen > .desktop-icons .icon {
+      width: min(var(--home-icon-size, 3.35rem), 3.35rem);
+      height: min(var(--home-icon-size, 3.35rem), 3.35rem);
+    }
+    .desktop-pages { padding-block: 0.35rem; }
   }
   .desktop-pages > span {
     width: 0.45rem;
@@ -6672,15 +6757,20 @@ html[data-motion="reduced"] .desktop-dock .icon { transition: none !important; }
   }
 
   /* The bar: a Dock of launchers; the tray becomes the status bar on top. */
-  .desktop-bar { justify-content: center; }
-  /* Not a containing block, so the tray can rise to the top of the page. */
   .desktop.desktop > .desktop-bar.desktop-bar {
     position: static;
     transform: none;
     filter: none;
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
+    justify-self: stretch;
+    max-width: none;
+    margin: 0;
+    justify-content: center;
+    flex-wrap: nowrap;
+    gap: 0.4rem;
   }
+  .desktop-window .window-resize { display: none; }
   .start-menu[popover] { max-height: calc(100dvh - var(--taskbar-height, 2.5rem) - 1rem); overflow: auto; }
   .desktop-bar > .taskbar-tray {
     position: absolute;
@@ -6700,23 +6790,25 @@ html[data-motion="reduced"] .desktop-dock .icon { transition: none !important; }
     font-weight: 600;
     --desktop-battery-display: inline;
   }
-  .desktop-bar > .taskbar-tray > time { order: -1; margin-inline-end: auto; }
+  .desktop-bar > .taskbar-tray > :is(time, :has(> time)) { order: -1; margin-inline-end: auto; }
   .desktop > .app-bar { padding-block-start: calc(var(--desktop-statusbar-height, 1.6rem) + 0.2rem + env(safe-area-inset-top, 0px)); }
   .taskbar-tasks { display: none; }
-  .desktop-dock { flex: 0 1 auto; justify-content: center; }
-  .desktop-launchers {
+  .desktop-dock { flex: 0 1 auto; justify-content: center; min-inline-size: 0; }
+  .desktop .desktop-bar .desktop-launchers {
     display: flex;
-    gap: 0.9rem;
-    padding: 0.5rem 0.9rem;
+    gap: 0.55rem;
+    padding: 0.45rem 0.75rem;
     border: 0;
+    box-shadow: none;
     border-radius: var(--dock-radius, 1.4rem);
     background: var(--home-dock-bg, var(--dock-bg, transparent));
   }
   .desktop-launchers > li:nth-child(n + 5) { display: none; }
   .desktop-launchers .dock-item { min-inline-size: 0; }
-  .desktop-launchers .dock-item .icon {
+  .desktop .desktop-bar .desktop-launchers .dock-item .icon {
     width: var(--home-dock-icon-size, 3.1rem);
     height: var(--home-dock-icon-size, 3.1rem);
+    min-width: var(--home-dock-icon-size, 3.1rem);
     padding: calc(var(--home-dock-icon-size, 3.1rem) * 0.2);
     border-radius: var(--home-tile-radius, 22%);
     background: var(--home-tile, var(--home-tile-gloss, var(--dock-tile-gloss, linear-gradient(transparent, transparent))), linear-gradient(180deg, color-mix(in srgb, var(--_tile, var(--accent)) 75%, #ffffff), var(--_tile, var(--accent))));
@@ -21022,7 +21114,7 @@ html[data-theme="spider-man"] {
   --vu-ink: var(--text);
   --vu-needle: var(--accent);
   --vu-zone: #ff525e;
-  --vu-radius: 5px;
+  --vu-corner: 5px;
 }
 
 }

@@ -18,11 +18,16 @@
   function os(el) { return !!el.dataset.media && matchMedia(el.dataset.media).matches; }
   function swatch(n, part) { return getComputedStyle(html).getPropertyValue("--accent-swatch-" + n + (part || "")).trim(); }
   function attr(name, v) { v ? html.setAttribute("data-" + name, v) : html.removeAttribute("data-" + name); }
+  function norm(name, v) { return name === "contrast" && v === "standard" ? "" : (v || ""); }
   // A swatch the current theme doesn't declare is never applied.
-  function apply() { for (var k in prefs) if (NAMES.test(k)) attr(k, k === "accent" && !swatch(prefs[k]) ? "" : prefs[k]); }
+  function apply() { for (var k in prefs) if (NAMES.test(k)) { var v = norm(k, prefs[k]); attr(k, k === "accent" && !swatch(v) ? "" : v); } }
   function each(fn) { document.querySelectorAll(".prefs [name]").forEach(function (el) { if (NAMES.test(el.name)) fn(el); }); }
   function sync() {
-    each(function (el) { el.checked = prefs[el.name] == null ? el.defaultChecked : el.value === prefs[el.name]; });
+    each(function (el) {
+      var cur = prefs[el.name] == null ? null : norm(el.name, prefs[el.name]);
+      var val = norm(el.name, el.value);
+      el.checked = cur == null ? el.defaultChecked : val === cur;
+    });
     each(function (el) { if (prefs[el.name] == null && os(el)) el.checked = true; });
   }
   function accents() {
@@ -62,7 +67,7 @@
     var el = e.target;
     if (!el.closest || !el.closest(".prefs") || !NAMES.test(el.name)) return;
     load();
-    var v = el.checked ? el.value : (el.dataset.off && os(el) ? el.dataset.off : "");
+    var v = norm(el.name, el.checked ? el.value : (el.dataset.off && os(el) ? el.dataset.off : ""));
     if (v) prefs[el.name] = v; else delete prefs[el.name];
     attr(el.name, v); save();
   });
