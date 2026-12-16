@@ -303,4 +303,42 @@ assert "grid-area: 1 / 1 / 2 / 2" in console_css and "grid-area: 1 / 3 / 2 / 4" 
 assert ".menubar > li.is-flip-start > ul" in nav_css
 tables_css = (ROOT / "core/components/tables.css").read_text()
 assert ".table-toggle:has(> input:checked)::before" in tables_css
+
+# Batch 5: 10 new CSS components, showcases, docs & Extensions A/B/C
+forms_css = (ROOT / "core/components/forms.css").read_text()
+for sel in (".chip-group", ".chip-remove", ".composer-input", ".swap-on"):
+    assert sel in forms_css
+prose_css = (ROOT / "core/components/prose.css").read_text()
+assert ".code-tabs-bar" in prose_css and ".guide > li" in prose_css
+surf_css = (ROOT / "core/components/surfaces.css").read_text()
+for sel in (".popconfirm", ".toggletip", ".ribbon.is-corner", ".mockup-browser", ".mockup-phone"):
+    assert sel in surf_css
+assert ".cascader-col" in nav_css
+inst_css = (ROOT / "core/components/instruments.css").read_text()
+assert ".props.is-bordered" in inst_css and "grid-template-columns: minmax(0, 1fr);" in inst_css
+assert ".timeline.is-alternate > li:not(:last-child)::after { display: none; }" in inst_css
+assert "var(--accent-text, var(--accent))" in forms_css and "var(--on-warning, #000000)" in surf_css
+desk_css = (ROOT / "core/components/desktop.css").read_text()
+assert ".window-switcher[popover]" in desk_css
+
+for fname in (
+    "components-forms.html", "components-surfaces.html", "components-prose.html",
+    "components-navigation.html", "components-instruments.html", "components.html",
+    "desktop.html", "gallery.html",
+):
+    txt = (ROOT / fname).read_text()
+    assert 'href="#"' not in txt, f"Found forbidden href=\"#\" placeholder in {fname}"
+
+assert all(id_ in (ROOT / "components-forms.html").read_text() for id_ in ("c-chip", "c-composer", "c-swap", "c-fab-dial", "c-transfer"))
+assert all(id_ in (ROOT / "components-surfaces.html").read_text() for id_ in ("c-extended-surfaces", "demo-popconfirm", "demo-toggletip", "demo-lightbox"))
+assert all(id_ in (ROOT / "components-prose.html").read_text() for id_ in ("c-code-tabs", "c-guide", "c-diff"))
+assert "c-cascader" in (ROOT / "components-navigation.html").read_text()
+assert "is-bordered" in (ROOT / "components-instruments.html").read_text() and "is-alternate" in (ROOT / "components-instruments.html").read_text()
+comp_html = (ROOT / "components.html").read_text()
+assert "token-inspector" in comp_html and "scrollspy-nav qa-jump-nav" in comp_html
+assert comp_html.index('<div class="app-main">') < comp_html.index('<nav class="scrollspy-nav qa-jump-nav"')
+gal_html = (ROOT / "gallery.html").read_text()
+assert all(s in gal_html for s in ("theme-quick-filters", "data-qf=\"nav\"", "tray-notifs", "tray-quick", "token-inspector"))
+assert all(s in (ROOT / "desktop.html").read_text() for s in ("desk-switcher", "desk-command", "desk-shortcuts", "tray-notifs", "tray-quick"))
+assert (ROOT / "assets/js/token-inspector.js").exists()
 print("feature extension checks passed (Windows and iOS theme families)")

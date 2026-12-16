@@ -944,3 +944,48 @@ kbd kbd { font-size: 0.9em; }
   .filter-bar > * { max-inline-size: 100%; }
   .filter-bar-reset { margin-inline-start: 0; }
 }
+
+/* --- .cascader — Miller columns horizontal drill-down browser ------------- */
+.cascader {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  border: 1px solid var(--cascader-border, var(--border));
+  border-radius: var(--cascader-radius, var(--radius));
+  background: var(--cascader-bg, var(--surface));
+}
+.cascader-col {
+  flex: none;
+  inline-size: var(--cascader-col-width, 13rem);
+  max-block-size: var(--cascader-height, 16rem);
+  overflow-y: auto;
+  scroll-snap-align: start;
+  border-inline-end: 1px solid var(--hairline);
+}
+.cascader-col:last-child { border-inline-end: 0; }
+.cascader-head {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--z-sticky);
+  padding: var(--space-2xs) var(--space-s);
+  background: var(--surface-2);
+  border-block-end: 1px solid var(--hairline);
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.cascader-col > .list { border: 0; border-radius: 0; }
+.cascader .has-children { display: flex; align-items: center; justify-content: space-between; gap: 0.4em; }
+.cascader .has-children::after { content: "\203A" / ""; color: var(--muted); font-size: 1.05em; line-height: 1; }
+.cascader .list-item:is(.is-active, :has(> input:checked))::after { color: inherit; }
+.cascader .has-children:dir(rtl)::after { scale: -1 1; }
+.popover > .cascader { border: 0; }
+@media (forced-colors: active) {
+  .cascader .list-item:is(.is-active, :has(> input:checked)) {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}

@@ -158,7 +158,7 @@
   }
 
   function hideStartMenu() {
-    ["start-menu", "desk-context-menu"].forEach((id) => {
+    ["start-menu", "desk-context-menu", "tray-notifs", "tray-quick", "desk-switcher"].forEach((id) => {
       try { document.getElementById(id)?.hidePopover?.(); } catch (_) {}
     });
   }
@@ -190,6 +190,13 @@
     }
     window.ftlWindows?.focus?.(win);
     window.ftlWindows?.clamp?.(win);
+    const focusTarget = win.querySelector(".terminal-input, .modal[tabindex], .modal, input:not([type='hidden']):not(.window-app):not(.window-open):not(.window-minimize):not(.window-close):not(.window-max), button");
+    if (focusTarget) {
+      if (focusTarget.classList?.contains?.("modal") && !focusTarget.hasAttribute?.("tabindex")) {
+        focusTarget.setAttribute?.("tabindex", "-1");
+      }
+      focusTarget.focus?.();
+    }
     syncTaskManager();
   }
 
@@ -571,6 +578,7 @@
       tbody.appendChild(tr);
     });
     if (statusCount) statusCount.textContent = `Windows: ${rows.length} · Processes: ${rows.length + sysRows.length}`;
+    if (typeof syncWindowSwitcher === "function") syncWindowSwitcher();
   }
 
   // --- Display Properties (Wallpaper, Theme Select, Screen Saver, PWA) ----
@@ -861,10 +869,364 @@
     });
   }
 
+  // --- Extensions A & B: Window Switcher, Quick Launcher, Shortcuts & Tray ---
+  const BUILTINS = [
+    { type: "builtin", title: "My Computer", hint: "Explorer", open: "open-computer", icon: "device-desktop" },
+    { type: "builtin", title: "Display Properties", hint: "Appearance & Themes", open: "open-display", icon: "settings" },
+    { type: "builtin", title: "readme.txt - Notepad", hint: "Text editor", open: "open-notepad", icon: "file-text" },
+    { type: "builtin", title: "Terminal", hint: "Shell", open: "open-terminal", icon: "terminal" },
+    { type: "builtin", title: "Task Manager", hint: "Processes", open: "open-taskman", icon: "activity" },
+    { type: "builtin", title: "CD Player", hint: "Audio", open: "open-player", icon: "disc" },
+    { type: "builtin", title: "Calculator", hint: "Utility", open: "open-calc", icon: "table" },
+  ];
+
+  function getOpenWindows() {
+    const wins = [];
+    stage.querySelectorAll(".desktop-window").forEach((win) => {
+      const closed = win.querySelector(":scope > input.window-close:checked");
+      if (closed) return;
+      const isMin = Boolean(win.querySelector(":scope > input.window-minimize:checked"));
+      const isActive = Boolean(win.querySelector(":scope > input.window-app:checked")) || win.classList?.contains?.("is-active");
+      const title = win.querySelector(".window-title")?.textContent || win.getAttribute("aria-label") || "Window";
+      const iconUse = win.querySelector(".modal-header use");
+      const iconHref = iconUse?.getAttribute?.("href") || "";
+      const icon = iconHref.includes("#icon-") ? iconHref.split("#icon-")[1] : "file";
+      wins.push({ win, title, isMin, isActive, icon });
+    });
+    return wins;
+  }
+
+  function syncWindowSwitcher() {
+    const listEl = document.getElementById("desk-switcher-list");
+    if (!listEl || typeof document.createElement !== "function") return;
+    const emptyEl = document.querySelector("#desk-switcher [data-switcher-empty]");
+    const wins = getOpenWindows();
+    listEl.textContent = "";
+    wins.forEach((item, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "window-switcher-item" + (item.isActive ? " is-active" : "");
+      btn.setAttribute("role", "option");
+      btn.setAttribute("aria-selected", item.isActive ? "true" : "false");
+      btn.dataset.winIdx = String(idx);
+      const icon = makeSvgIcon(item.icon);
+      const label = document.createElement("span");
+      label.textContent = item.title + (item.isMin ? " (Min)" : "");
+      btn.append(icon, label);
+      btn.addEventListener("click", () => {
+        switcherActivated = true;
+        try { document.getElementById("desk-switcher")?.hidePopover?.(); } catch (_) {}
+        focusWindow(item.win);
+      });
+      listEl.appendChild(btn);
+    });
+    if (emptyEl) emptyEl.hidden = wins.length > 0;
+  }
+
+  function cycleSwitcher(step = 1) {
+    const listEl = document.getElementById("desk-switcher-list");
+    if (!listEl) return;
+    const items = Array.from(listEl.querySelectorAll(".window-switcher-item"));
+    if (!items.length) return;
+    let cur = items.findIndex((el) => el.classList?.contains?.("is-active"));
+    if (cur < 0) cur = 0;
+    const nextIdx = (cur + step + items.length) % items.length;
+    items.forEach((el, i) => {
+      const active = i === nextIdx;
+      el.classList?.toggle?.("is-active", active);
+      el.setAttribute?.("aria-selected", active ? "true" : "false");
+    });
+    items[nextIdx]?.focus?.();
+  }
+
+  let switcherReturnFocus = null;
+  let switcherActivated = false;
+
+  function openSwitcher() {
+    const pop = document.getElementById("desk-switcher");
+    if (!pop) return false;
+    const alreadyOpen = Boolean(pop.matches?.(":popover-open"));
+    if (!alreadyOpen) {
+      switcherReturnFocus = document.activeElement || null;
+      switcherActivated = false;
+      ["start-menu", "desk-context-menu", "tray-notifs", "tray-quick"].forEach((id) => {
+        try { document.getElementById(id)?.hidePopover?.(); } catch (_) {}
+      });
+      syncWindowSwitcher();
+      pop.showPopover?.();
+      const firstActive = pop.querySelector(".window-switcher-item.is-active") || pop.querySelector(".window-switcher-item");
+      if (firstActive) firstActive.focus?.();
+      else {
+        if (!pop.hasAttribute?.("tabindex")) pop.setAttribute?.("tabindex", "-1");
+        pop.focus?.();
+      }
+    } else {
+      cycleSwitcher(1);
+    }
+    return true;
+  }
+
+  function getLauncherCatalog() {
+    const entries = BUILTINS.slice();
+    APPS.forEach((a) => {
+      entries.push({ type: "app", title: a.title, hint: a.category, href: a.href, icon: a.icon || "file" });
+    });
+    const picker = document.getElementById("theme-picker");
+    if (picker && picker.options) {
+      Array.from(picker.options).forEach((opt) => {
+        if (!opt.value) return;
+        entries.push({ type: "theme", title: `Theme: ${opt.textContent}`, hint: opt.value, value: opt.value, icon: "palette" });
+      });
+    }
+    return entries;
+  }
+
+  let refreshCommandList = null;
+  let cmdReturnFocus = null;
+  let cmdActivated = false;
+
+  function openCommandPalette() {
+    const dlg = document.getElementById("desk-command");
+    const cmdIn = document.getElementById("desk-cmd-input");
+    const cmdList = document.getElementById("desk-cmd-list");
+    if (!dlg || !cmdIn || !cmdList) return false;
+    cmdReturnFocus = document.activeElement || null;
+    cmdActivated = false;
+    cmdIn.setAttribute?.("aria-expanded", "true");
+    if (!dlg.open) dlg.showModal?.();
+    cmdIn.value = "";
+    if (typeof refreshCommandList === "function") refreshCommandList();
+    else cmdIn.dispatchEvent?.(new Event("input", { bubbles: true }));
+    cmdIn.focus?.();
+    return true;
+  }
+
+  function initQuickOverlays() {
+    const cmdBtn = document.getElementById("desk-cmd-btn");
+    const trayCmdBtn = document.getElementById("tray-cmd-open");
+    const dlg = document.getElementById("desk-command");
+    const cmdIn = document.getElementById("desk-cmd-input");
+    const cmdList = document.getElementById("desk-cmd-list");
+    const switcher = document.getElementById("desk-switcher");
+    const notifsBox = document.getElementById("tray-notifs");
+    const notifBadge = document.getElementById("tray-notif-count");
+    const quickBox = document.getElementById("tray-quick");
+
+    cmdBtn?.addEventListener("click", () => { hideStartMenu(); openCommandPalette(); });
+    trayCmdBtn?.addEventListener("click", () => {
+      try { quickBox?.hidePopover?.(); } catch (_) {}
+      openCommandPalette();
+    });
+    quickBox?.addEventListener("click", (e) => {
+      const btn = e.target?.closest?.("[data-open-target]");
+      if (btn?.dataset?.openTarget) {
+        try { quickBox?.hidePopover?.(); } catch (_) {}
+        openBuiltIn(btn.dataset.openTarget);
+      }
+    });
+
+    if (notifsBox) {
+      const syncNotifs = () => {
+        const rows = notifsBox.querySelectorAll(".notification");
+        const unread = notifsBox.querySelectorAll(".notification.is-unread").length;
+        if (notifBadge) {
+          notifBadge.textContent = String(unread);
+          notifBadge.hidden = unread === 0;
+        }
+        const emptyEl = notifsBox.querySelector("[data-notif-empty]");
+        if (emptyEl) emptyEl.hidden = rows.length > 0;
+      };
+      const activateNotif = (e) => {
+        if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+        const clearBtn = e.target?.closest?.("[data-clear-notifs]");
+        if (clearBtn) {
+          notifsBox.querySelectorAll(".notification").forEach((n) => n.remove());
+          syncNotifs();
+          return;
+        }
+        const row = e.target?.closest?.(".notification");
+        if (row) {
+          if (e.type === "keydown") e.preventDefault();
+          row.classList?.remove?.("is-unread");
+          row.querySelector?.(".visually-hidden")?.remove?.();
+          syncNotifs();
+        }
+      };
+      notifsBox.addEventListener("click", activateNotif);
+      notifsBox.addEventListener("keydown", activateNotif);
+      syncNotifs();
+    }
+
+    if (switcher) {
+      switcher.addEventListener("toggle", (e) => {
+        if (e.newState === "open") {
+          switcherActivated = false;
+          syncWindowSwitcher();
+          const firstActive = switcher.querySelector(".window-switcher-item.is-active") || switcher.querySelector(".window-switcher-item");
+          if (firstActive) firstActive.focus?.();
+          else {
+            if (!switcher.hasAttribute?.("tabindex")) switcher.setAttribute?.("tabindex", "-1");
+            switcher.focus?.();
+          }
+        } else if (e.newState === "closed" && !switcherActivated) {
+          switcherReturnFocus?.focus?.();
+          switcherReturnFocus = null;
+        }
+      });
+      switcher.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); cycleSwitcher(1); }
+        else if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); cycleSwitcher(-1); }
+        else if (e.key === "Enter") {
+          const focused = document.activeElement?.closest?.(".window-switcher-item");
+          const active = focused || switcher.querySelector(".window-switcher-item.is-active");
+          if (active) { e.preventDefault(); active.click(); }
+        } else if (e.key === "Escape") {
+          try { switcher.hidePopover?.(); } catch (_) {}
+        }
+      });
+    }
+
+    if (dlg && cmdIn && cmdList) {
+      let currentMatches = [];
+      let selectedIdx = 0;
+
+      const closeCmd = (restoringFocus) => {
+        cmdIn.setAttribute?.("aria-expanded", "false");
+        if (dlg.open) dlg.close?.();
+        if (restoringFocus && !cmdActivated && cmdReturnFocus) {
+          cmdReturnFocus.focus?.();
+        }
+        cmdReturnFocus = null;
+      };
+
+      const setSelected = (idx) => {
+        const opts = Array.from(cmdList.querySelectorAll('[role="option"]'));
+        if (!opts.length) {
+          selectedIdx = -1;
+          cmdIn.removeAttribute?.("aria-activedescendant");
+          return;
+        }
+        selectedIdx = ((idx % opts.length) + opts.length) % opts.length;
+        opts.forEach((o, i) => o.setAttribute("aria-selected", i === selectedIdx ? "true" : "false"));
+        const active = opts[selectedIdx];
+        if (active?.id) cmdIn.setAttribute("aria-activedescendant", active.id);
+        active?.scrollIntoView?.({ block: "nearest" });
+      };
+
+      const activateItem = (entry) => {
+        if (!entry) return;
+        cmdActivated = true;
+        closeCmd(false);
+        if (entry.type === "builtin") {
+          openBuiltIn(entry.open);
+        } else if (entry.type === "app") {
+          open(entry.href);
+        } else if (entry.type === "theme") {
+          const pk = document.getElementById("theme-picker");
+          if (pk) {
+            pk.value = entry.value;
+            pk.dispatchEvent(new Event("change", { bubbles: true }));
+          }
+        }
+      };
+
+      dlg.addEventListener("close", () => {
+        cmdIn.setAttribute?.("aria-expanded", "false");
+        if (!cmdActivated && cmdReturnFocus) cmdReturnFocus.focus?.();
+        cmdReturnFocus = null;
+      });
+
+      const renderCmdList = () => {
+        const q = (cmdIn.value || "").trim().toLowerCase();
+        const catalog = getLauncherCatalog();
+        currentMatches = catalog
+          .filter((item) => !q || item.title.toLowerCase().includes(q) || (item.hint || "").toLowerCase().includes(q))
+          .slice(0, 36);
+        cmdList.textContent = "";
+        if (!currentMatches.length) {
+          const empty = document.createElement("div");
+          empty.className = "command-empty";
+          empty.textContent = `No matches for "${cmdIn.value}"`;
+          cmdList.appendChild(empty);
+          setSelected(-1);
+          return;
+        }
+        const ul = document.createElement("ul");
+        ul.setAttribute("role", "group");
+        ul.setAttribute("aria-label", "Results");
+        currentMatches.forEach((entry, idx) => {
+          const li = document.createElement("li");
+          li.setAttribute("role", "option");
+          li.id = `desk-cmd-opt-${idx}`;
+          li.dataset.cmdIdx = String(idx);
+          li.setAttribute("aria-selected", idx === 0 ? "true" : "false");
+          li.appendChild(makeSvgIcon(entry.icon));
+          const titleSpan = document.createElement("span");
+          titleSpan.textContent = entry.title;
+          const hintSpan = document.createElement("span");
+          hintSpan.className = "command-hint";
+          hintSpan.textContent = entry.hint || "";
+          li.append(titleSpan, hintSpan);
+          ul.appendChild(li);
+        });
+        cmdList.appendChild(ul);
+        setSelected(0);
+      };
+
+      refreshCommandList = renderCmdList;
+      cmdIn.addEventListener("input", renderCmdList);
+      cmdIn.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowDown") { e.preventDefault(); setSelected(selectedIdx + 1); }
+        else if (e.key === "ArrowUp") { e.preventDefault(); setSelected(selectedIdx - 1); }
+        else if (e.key === "Enter" && selectedIdx >= 0 && currentMatches[selectedIdx]) {
+          e.preventDefault();
+          activateItem(currentMatches[selectedIdx]);
+        } else if (e.key === "Escape") {
+          e.preventDefault();
+          closeCmd(true);
+        }
+      });
+      cmdList.addEventListener("click", (e) => {
+        const opt = e.target?.closest?.('[role="option"]');
+        if (!opt) return;
+        const entry = currentMatches[Number(opt.dataset.cmdIdx)];
+        activateItem(entry);
+      });
+      renderCmdList();
+    }
+
+    document.addEventListener("keydown", (e) => {
+      const ae = document.activeElement;
+      const tag = (ae?.tagName || "").toUpperCase();
+      const typing = /INPUT|TEXTAREA|SELECT/.test(tag) || Boolean(ae?.isContentEditable);
+
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === "k" || e.key === "K")) {
+        e.preventDefault();
+        hideStartMenu();
+        openCommandPalette();
+        return;
+      }
+      if (e.altKey && !e.ctrlKey && !e.metaKey && (e.key === "q" || e.key === "Q")) {
+        e.preventDefault();
+        openSwitcher();
+        return;
+      }
+      if (e.key === "?" && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const sc = document.getElementById("desk-shortcuts");
+        if (sc && !sc.open) {
+          e.preventDefault();
+          hideStartMenu();
+          sc.showModal?.();
+        }
+      }
+    });
+  }
+
   initStartMenu();
   initDisplayProps();
   initCalculator();
   initNotepadMenu();
+  initQuickOverlays();
   syncTaskManager();
 
   window.osDesktopApps = {
@@ -873,5 +1235,8 @@
     openBuiltIn,
     focusWindow,
     syncTaskManager,
+    syncWindowSwitcher,
+    openSwitcher,
+    openCommandPalette,
   };
 })();

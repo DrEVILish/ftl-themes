@@ -910,11 +910,26 @@ button.color-dot:focus-visible { outline: 2px solid var(--focus); outline-offset
 }
 
 /* --- .rating.is-half — Interactive half-star rating -------------------------
- * Uses 10 radio+label pairs (values 5.0 down to 0.5 in RTL/row-reverse order);
- * odd/even labels clip to left and right star halves. */
-.rating.is-half > label { inline-size: 0.65em; overflow: hidden; }
-.rating.is-half > label:nth-of-type(odd) { padding-inline-start: 0; }
-.rating.is-half > label:nth-of-type(even) { padding-inline-end: 0; }
+ * Uses 10 radio+label pairs (values 0.5 up to 5.0);
+ * odd/even labels clip cleanly to left and right halves of each star. */
+.rating.is-half { font-size: var(--rating-size, 1.8em); }
+.rating.is-half > label {
+  min-inline-size: max(24px, 0.6em);
+  inline-size: max(24px, 0.6em);
+  min-block-size: max(var(--tap-min), 1.2em);
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  overflow: hidden;
+  padding-inline: 0;
+}
+.rating.is-half > label::before {
+  flex: none;
+  inline-size: 200%;
+  text-align: center;
+}
+.rating.is-half > label:nth-of-type(even)::before { translate: -50% 0; }
+.rating.is-half > label:dir(rtl):nth-of-type(even)::before { translate: 50% 0; }
 
 /* --- .combobox.is-multi & tree-select composition --------------------------- */
 .combobox.is-multi > .tag-input { inline-size: 100%; }
@@ -1045,10 +1060,223 @@ button.color-dot:focus-visible { outline: 2px solid var(--focus); outline-offset
 }
 .input-secret > .input[type="password"] { letter-spacing: 0.14em; }
 
+/* --- .chip & .chip-group — Interactive selectable filter chips ------------ */
+.chip-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--chip-gap, var(--space-xs));
+  align-items: center;
+}
+.chip-group.is-scroll {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}
+.chip {
+  --_chip-bg: var(--chip-bg, var(--surface-2));
+  --_chip-border: var(--chip-border, var(--border));
+  --_chip-fg: var(--chip-fg, var(--text));
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  min-block-size: max(1.75rem, var(--tap-min));
+  padding: 0.25em 0.7em;
+  border: 1px solid var(--_chip-border);
+  border-radius: var(--chip-radius, 999px);
+  background: var(--_chip-bg);
+  color: var(--_chip-fg);
+  font-size: 0.86em;
+  font-weight: 500;
+  line-height: 1.25;
+  white-space: nowrap;
+  user-select: none;
+  cursor: var(--cursor-default, default);
+}
+.chip.is-outline { --_chip-bg: transparent; }
+.chip.is-accent { --_chip-bg: color-mix(in srgb, var(--accent) 14%, transparent); --_chip-border: color-mix(in srgb, var(--accent) 45%, var(--border)); --_chip-fg: var(--accent-text, var(--accent)); }
+.chip.is-success { --_chip-bg: color-mix(in srgb, var(--success) 14%, transparent); --_chip-border: color-mix(in srgb, var(--success) 45%, var(--border)); --_chip-fg: var(--success-text, var(--success)); }
+.chip.is-warning { --_chip-bg: color-mix(in srgb, var(--warning) 16%, transparent); --_chip-border: color-mix(in srgb, var(--warning) 50%, var(--border)); --_chip-fg: var(--warning-text, var(--warning)); }
+.chip.is-danger { --_chip-bg: color-mix(in srgb, var(--danger) 14%, transparent); --_chip-border: color-mix(in srgb, var(--danger) 45%, var(--border)); --_chip-fg: var(--danger-text, var(--danger)); }
+.chip > input:is([type="checkbox"], [type="radio"]) {
+  position: absolute;
+  opacity: 0;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: 0;
+  pointer-events: none;
+}
+@media (hover: hover) {
+  label.chip:hover,
+  button.chip:hover {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--_chip-bg) 88%, var(--accent) 12%);
+  }
+}
+.chip:is(.is-selected, :has(> input:checked), [aria-pressed="true"], [aria-selected="true"]) {
+  background: var(--chip-active-bg, color-mix(in srgb, var(--accent) 16%, var(--surface)));
+  border-color: var(--chip-active-border, var(--accent));
+  color: var(--chip-active-fg, var(--accent-text, var(--accent)));
+}
+.chip:is(.is-selected, :has(> input:checked), [aria-pressed="true"], [aria-selected="true"])::before {
+  content: "\2713";
+  font-weight: 700;
+  font-size: 0.9em;
+  line-height: 1;
+}
+.chip:is(:focus-visible, :has(> input:focus-visible)) {
+  outline: 2px solid var(--focus, var(--accent));
+  outline-offset: 2px;
+}
+.chip-group.is-scroll .chip:is(:focus-visible, :has(> input:focus-visible)) {
+  outline-offset: -2px;
+}
+.chip:has(> input:disabled),
+.chip[aria-disabled="true"] {
+  opacity: 0.5;
+  pointer-events: none;
+}
+.chip-remove {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  margin-inline: 0.1em -0.35em;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  opacity: 0.72;
+  cursor: var(--cursor-default, default);
+}
+@media (pointer: coarse) {
+  .chip-remove::after {
+    content: "";
+    position: absolute;
+    inset: 50% auto auto 50%;
+    inline-size: var(--tap-min);
+    block-size: var(--tap-min);
+    transform: translate(-50%, -50%);
+  }
+}
+@media (hover: hover) {
+  .chip-remove:hover { opacity: 1; background: color-mix(in srgb, currentColor 14%, transparent); }
+}
+
+/* --- .composer — Auto-growing chat / prompt / comment box --------------- */
+.composer {
+  display: grid;
+  gap: var(--space-xs);
+  padding: var(--composer-padding, var(--space-s));
+  border: 1px solid var(--composer-border, var(--input-border, var(--border)));
+  border-radius: var(--composer-radius, var(--radius));
+  background: var(--composer-bg, var(--input-bg, var(--surface)));
+  color: var(--text);
+}
+.composer:focus-within {
+  border-color: var(--accent);
+  outline: 2px solid color-mix(in srgb, var(--accent) 26%, transparent);
+  outline-offset: -1px;
+}
+.composer-attachments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+.composer-attachments:empty { display: none; }
+.composer-input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 3.5rem;
+  max-block-size: var(--composer-max-height, 14rem);
+  padding: var(--space-2xs) 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: 1.45;
+  resize: none;
+  field-sizing: content;
+}
+.composer-input:focus { outline: none; }
+.composer-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+  padding-block-start: var(--space-2xs);
+  border-block-start: 1px solid var(--hairline);
+}
+
+/* --- .swap — CSS-only two-state icon / glyph switch ---------------------- */
+.swap {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: var(--tap-min);
+  min-block-size: var(--tap-min);
+  padding: 0.25em;
+  border-radius: var(--radius);
+  color: var(--text);
+  user-select: none;
+  cursor: var(--cursor-default, default);
+}
+.swap > input[type="checkbox"] {
+  position: absolute;
+  opacity: 0;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: 0;
+  pointer-events: none;
+}
+.swap-on,
+.swap-off {
+  grid-area: 1 / 1;
+  display: inline-grid;
+  place-items: center;
+}
+.swap-on { opacity: 0; visibility: hidden; }
+.swap-off { opacity: 1; visibility: visible; }
+.swap:has(> input:checked) .swap-on,
+.swap.is-active .swap-on { opacity: 1; visibility: visible; }
+.swap:has(> input:checked) .swap-off,
+.swap.is-active .swap-off { opacity: 0; visibility: hidden; }
+.swap.is-rotate .swap-on { rotate: -45deg; }
+.swap.is-rotate:has(> input:checked) .swap-on,
+.swap.is-rotate.is-active .swap-on { rotate: 0deg; }
+.swap.is-rotate:has(> input:checked) .swap-off,
+.swap.is-rotate.is-active .swap-off { rotate: 45deg; }
+.swap.is-flip .swap-on { transform: rotateY(180deg); }
+.swap.is-flip:has(> input:checked) .swap-on,
+.swap.is-flip.is-active .swap-on { transform: rotateY(0deg); }
+.swap.is-flip:has(> input:checked) .swap-off,
+.swap.is-flip.is-active .swap-off { transform: rotateY(180deg); }
+.swap:has(> input:focus-visible) {
+  outline: 2px solid var(--focus, var(--accent));
+  outline-offset: 2px;
+}
+.swap:has(> input:disabled) { opacity: 0.5; pointer-events: none; }
+
+@media (forced-colors: active) {
+  .chip:is(.is-selected, :has(> input:checked), [aria-pressed="true"], [aria-selected="true"]) {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+    border-color: Highlight;
+  }
+  .composer:focus-within { border-color: Highlight; outline-color: Highlight; }
+}
+
 /* --- Motion ------------------------------------------------------------------ */
 @media (prefers-reduced-motion: no-preference) {
-  html:not([data-motion="reduced"]) :is(.btn-split-toggle > .icon) { transition: rotate 0.15s ease; }
-  html:not([data-motion="reduced"]) :is(.calendar-day, .tag-remove, .input-clear, .rating > label) {
-    transition: background-color 0.12s ease, color 0.12s ease;
+  html:not([data-motion="reduced"], [data-motion="none"]) :is(.btn-split-toggle > .icon) { transition: rotate 0.15s ease; }
+  html:not([data-motion="reduced"], [data-motion="none"]) :is(.calendar-day, .tag-remove, .chip, .chip-remove, .input-clear, .rating > label) {
+    transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+  }
+  html:not([data-motion="reduced"], [data-motion="none"]) :is(.swap-on, .swap-off) {
+    transition: opacity 0.18s ease, rotate 0.2s ease, transform 0.22s ease;
   }
 }

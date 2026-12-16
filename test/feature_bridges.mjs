@@ -1999,3 +1999,496 @@ console.log('foldable CSS guard checks passed (dual-fold, tri-fold, and hinge cl
   assert.equal(deskHid >= 1, true);
   console.log('Batch 4 JS regressions passed (console per-band PEQ, desk-context-menu open/raise/dismiss)');
 }
+
+// Batch 5: token-inspector.js & desktop-apps.js Extensions A/B two-sided regressions
+{
+  // Build a tiny lightweight DOM simulator for two-sided integration tests.
+  function makeMockDom({ activeEl = null } = {}) {
+    const docLs = new Map();
+    const byId = new Map();
+    const docObj = {
+      readyState: 'complete',
+      activeElement: activeEl || { tagName: 'BODY', isContentEditable: false },
+      documentElement: { dataset: { theme: 'aqua', variant: 'graphite', scheme: 'light' }, style: {} },
+      body: null,
+      addEventListener(t, fn) {
+        if (!docLs.has(t)) docLs.set(t, []);
+        docLs.get(t).push(fn);
+      },
+      dispatchEvent(ev) {
+        for (const fn of docLs.get(ev.type) || []) fn(ev);
+      },
+      getElementById: (id) => byId.get(id) || null,
+      querySelector: (sel) => {
+        if (sel.startsWith('#')) {
+          const m = sel.match(/^#([A-Za-z0-9_-]+)/);
+          const root = m ? byId.get(m[1]) : null;
+          const rest = m ? sel.slice(m[0].length).trim() : '';
+          if (!rest) return root;
+          return root ? root.querySelector(rest) : null;
+        }
+        return docObj.body.querySelector(sel);
+      },
+      querySelectorAll: (sel) => {
+        if (sel.startsWith('#')) {
+          const m = sel.match(/^#([A-Za-z0-9_-]+)/);
+          const root = m ? byId.get(m[1]) : null;
+          const rest = m ? sel.slice(m[0].length).trim() : '';
+          if (!rest) return root ? [root] : [];
+          return root ? root.querySelectorAll(rest) : [];
+        }
+        return docObj.body.querySelectorAll(sel);
+      },
+      createElement: (tag) => makeEl(tag),
+      createElementNS: (_ns, tag) => makeEl(tag),
+    };
+
+    function makeEl(tag, id = '') {
+      const listeners = new Map();
+      const clsSet = new Set();
+      const attrs = new Map();
+      const children = [];
+      let textVal = '';
+      const el = {
+        tagName: String(tag).toUpperCase(),
+        id,
+        children,
+        dataset: {},
+        style: { cssText: '', color: '' },
+        value: '',
+        hidden: false,
+        checked: false,
+        open: false,
+        _popoverOpen: false,
+        parentElement: null,
+        get className() { return Array.from(clsSet).join(' '); },
+        set className(v) {
+          clsSet.clear();
+          String(v || '').split(/\s+/).filter(Boolean).forEach((c) => clsSet.add(c));
+        },
+        classList: {
+          add: (...cs) => cs.forEach((c) => clsSet.add(c)),
+          remove: (...cs) => cs.forEach((c) => clsSet.delete(c)),
+          contains: (c) => clsSet.has(c),
+          toggle: (c, f) => {
+            const on = f === undefined ? !clsSet.has(c) : Boolean(f);
+            if (on) clsSet.add(c); else clsSet.delete(c);
+            return on;
+          },
+        },
+        setAttribute(k, v) {
+          attrs.set(k, String(v));
+          if (k === 'id') { el.id = String(v); byId.set(el.id, el); }
+          if (k.startsWith('data-')) {
+            const prop = k.slice(5).replace(/-([a-z])/g, (_, ch) => ch.toUpperCase());
+            el.dataset[prop] = String(v);
+          }
+        },
+        getAttribute: (k) => (k === 'id' ? (el.id || attrs.get('id') || null) : (attrs.has(k) ? attrs.get(k) : null)),
+        hasAttribute: (k) => attrs.has(k) || (k === 'data-ti-probe' && attrs.has('data-ti-probe')),
+        removeAttribute(k) { attrs.delete(k); },
+        appendChild(child) {
+          child.parentElement = el;
+          children.push(child);
+          return child;
+        },
+        append(...nodes) { nodes.forEach((n) => el.appendChild(n)); },
+        remove() {
+          if (el.parentElement) {
+            const idx = el.parentElement.children.indexOf(el);
+            if (idx >= 0) el.parentElement.children.splice(idx, 1);
+            el.parentElement = null;
+          }
+        },
+        set textContent(v) {
+          textVal = String(v ?? '');
+          if (textVal === '') children.length = 0;
+        },
+        get textContent() {
+          if (!children.length) return textVal;
+          return textVal + children.map((c) => c.textContent).join('');
+        },
+        set innerHTML(_html) {
+          // Only needed for ensureShell when Drawer creates initial scaffolding;
+          // test uses pre-mounted shell elements below if needed or parses tags simply.
+          children.length = 0;
+        },
+        addEventListener(t, fn) {
+          if (!listeners.has(t)) listeners.set(t, []);
+          listeners.get(t).push(fn);
+        },
+        dispatchEvent(ev) {
+          ev.target = ev.target || el;
+          for (const fn of listeners.get(ev.type) || []) fn(ev);
+          if (ev.bubbles && el.parentElement) el.parentElement.dispatchEvent(ev);
+          else if (ev.bubbles) docObj.dispatchEvent(ev);
+        },
+        click() {
+          const ev = { type: 'click', target: el, preventDefault() {}, bubbles: true };
+          el.dispatchEvent(ev);
+        },
+        focus() { docObj.activeElement = el; },
+        showModal() { el.open = true; },
+        close() { el.open = false; },
+        showPopover() {
+          el._popoverOpen = true;
+          el.dispatchEvent({ type: 'toggle', newState: 'open', target: el, bubbles: false });
+        },
+        hidePopover() {
+          el._popoverOpen = false;
+          el.dispatchEvent({ type: 'toggle', newState: 'closed', target: el, bubbles: false });
+        },
+        matches(sel) {
+          if (sel.includes(',') && !sel.startsWith('[')) {
+            return sel.split(',').some((part) => el.matches(part.trim()));
+          }
+          if (/\s+/.test(sel) && !sel.includes(':scope >')) {
+            const parts = sel.trim().split(/\s+/);
+            if (!el.matches(parts[parts.length - 1])) return false;
+            let cur = el.parentElement;
+            for (let i = parts.length - 2; i >= 0; i--) {
+              while (cur && !cur.matches(parts[i])) cur = cur.parentElement;
+              if (!cur) return false;
+              cur = cur.parentElement;
+            }
+            return true;
+          }
+          if (sel === ':popover-open') return el._popoverOpen;
+          if (sel.includes(':checked') && !el.checked) return false;
+          const clean = sel.replace(/:scope\s*>\s*/g, '').replace(/:checked/g, '').trim();
+          if (clean === 'button[data-ti-token-value]') return el.tagName === 'BUTTON' && el.dataset.tiTokenValue != null;
+          if (clean === '.desktop-window') return clsSet.has('desktop-window');
+          if (clean === 'input.window-close') return el.tagName === 'INPUT' && clsSet.has('window-close');
+          if (clean === 'input.window-minimize') return el.tagName === 'INPUT' && clsSet.has('window-minimize');
+          if (clean === 'input.window-app') return el.tagName === 'INPUT' && clsSet.has('window-app');
+          if (clean === '.window-switcher-item.is-active') return clsSet.has('window-switcher-item') && clsSet.has('is-active');
+          if (clean === '.window-switcher-item') return clsSet.has('window-switcher-item');
+          if (clean === '.notification.is-unread') return clsSet.has('notification') && clsSet.has('is-unread');
+          if (clean === '.notification') return clsSet.has('notification');
+          if (clean === '[role="option"]') return attrs.get('role') === 'option';
+          if (clean === '[name]') return Boolean(el.name || attrs.has('name'));
+          if (clean.startsWith('[data-')) {
+            const attrName = clean.slice(1, -1).split('=')[0];
+            return attrs.has(attrName) || Boolean(el.dataset[attrName.slice(5).replace(/-([a-z])/g, (_, c) => c.toUpperCase())]);
+          }
+          if (clean.startsWith('.')) return clean.slice(1).split('.').every((c) => clsSet.has(c));
+          return el.tagName.toLowerCase() === clean.toLowerCase();
+        },
+        closest(sel) {
+          let cur = el;
+          while (cur) {
+            if (cur.matches(sel)) return cur;
+            cur = cur.parentElement;
+          }
+          return null;
+        },
+        querySelector(sel) {
+          return el.querySelectorAll(sel)[0] || null;
+        },
+        querySelectorAll(sel) {
+          const out = [];
+          const walk = (node) => {
+            for (const c of node.children) {
+              if (c.matches(sel)) out.push(c);
+              walk(c);
+            }
+          };
+          walk(el);
+          return out;
+        },
+      };
+      if (id) byId.set(id, el);
+      return el;
+    }
+
+    docObj.body = makeEl('body');
+    return { document: docObj, makeEl, byId };
+  }
+
+  // 1. token-inspector.js two-sided tests (real ensureShell DOM creation + Color 4 + MutationObserver + copy live announce)
+  const tiDom = makeMockDom();
+  const drawer = tiDom.makeEl('aside', 'token-inspector"');
+  drawer.setAttribute('id', 'token-inspector');
+  const tiThemeLink = tiDom.makeEl('link', 'theme-link');
+  tiDom.document.body.append(drawer, tiThemeLink);
+
+  let themeTokens = {
+    '--bg': '#ffffff',
+    '--surface': 'hsl(210 20% 98%)',
+    '--surface-2': 'color(srgb 0.9 0.91 0.92)',
+    '--text': '#111827',
+    '--muted': 'rgb(75 85 99 / 0.9)',
+    '--accent': '#2563eb',
+    '--on-accent': '#ffffff',
+    '--accent-2': 'color-mix(in srgb, #2563eb 70%, #000)',
+    '--border': '#d1d5db',
+    '--success': 'oklch(0.65 0.18 145)',
+    '--warning': '#d97706',
+    '--danger': '#dc2626',
+  };
+  const copied = [];
+  let tiMo = null;
+  const tiCtx = {
+    document: tiDom.document,
+    window: {},
+    navigator: { clipboard: { writeText: (t) => { copied.push(t); return Promise.resolve(); } } },
+    getComputedStyle: (el) => {
+      if (el === tiDom.document.documentElement) {
+        return { getPropertyValue: (n) => themeTokens[n] || '' };
+      }
+      return { color: el.style.color === 'var(--accent-2)' ? 'rgb(26, 69, 165)' : '' };
+    },
+    MutationObserver: class {
+      constructor(cb) { this.cb = cb; tiMo = this; }
+      observe() {}
+    },
+    requestAnimationFrame: (fn) => fn(),
+    setTimeout: () => 1,
+    clearTimeout: () => {},
+  };
+  vm.runInNewContext(fs.readFileSync(new URL('../assets/js/token-inspector.js', import.meta.url), 'utf8'), tiCtx);
+  const ti = tiCtx.window.ftlTokenInspector;
+  assert.equal(Math.round(ti.contrastRatio(ti.parseColor('#000'), ti.parseColor('#fff'))), 21);
+  assert.equal(ti.toHex(ti.parseColor('rgb(37 99 235)')), '#2563eb');
+  assert.equal(Boolean(ti.parseColor('hsl(220 90% 56%)')), true);
+  assert.equal(Boolean(ti.parseColor('oklch(0.65 0.18 145)')), true);
+  assert.equal(Boolean(ti.parseColor('color(srgb 0 1 0.25)')), true);
+
+  const tiMeta = drawer.querySelector('[data-ti-meta]');
+  const tiContrast = drawer.querySelector('[data-ti-contrast]');
+  const tiSwatches = drawer.querySelector('[data-ti-swatches]');
+  const tiSnippet = drawer.querySelector('[data-ti-snippet]');
+  const tiCopyBtn = drawer.querySelector('[data-ti-copy]');
+  const tiAnnounce = drawer.querySelector('[data-ti-announce]');
+  assert.equal(drawer.querySelector('.modal-header h2')?.textContent, 'Token Inspector');
+  assert.equal(drawer.querySelector('.btn-close')?.getAttribute('popovertarget'), 'token-inspector');
+  assert.equal(tiMeta.textContent.includes('aqua (graphite)'), true);
+  assert.equal(tiContrast.children.length, 4);
+  assert.equal(tiSwatches.querySelectorAll('button[data-ti-token-value]').length, 12);
+  assert.equal(tiSwatches.textContent.includes('#1a45a5'), true);
+  assert.equal(tiSnippet.value.includes('dist/aqua.css'), true);
+  assert.equal(tiDom.document.querySelectorAll('[data-ti-probe]').length, 0);
+
+  // Copy feedback + live region announcement + drawer open focus movement
+  tiSwatches.querySelector('button[data-ti-token-value]').click();
+  assert.equal(copied[0], '#ffffff');
+  assert.equal(tiAnnounce.textContent.includes('#ffffff'), true);
+  tiCopyBtn.click();
+  assert.equal(copied[1], tiSnippet.value);
+  assert.equal(tiCopyBtn.classList.contains('is-copied'), true);
+  drawer.showPopover();
+  assert.equal(tiDom.document.activeElement, drawer.querySelector('.btn-close'));
+
+  // Variant switch via MutationObserver without reloading #theme-link
+  tiDom.document.documentElement.dataset.variant = 'dark';
+  themeTokens = { ...themeTokens, '--bg': '#111827', '--text': '#f9fafb' };
+  tiMo?.cb?.([]);
+  assert.equal(tiMeta.textContent.includes('aqua (dark)'), true);
+  assert.equal(tiSnippet.value.includes('data-variant="dark"'), true);
+
+  // Dynamic refresh on #theme-link load
+  tiDom.document.documentElement.dataset.theme = 'matrix';
+  delete tiDom.document.documentElement.dataset.variant;
+  themeTokens = { ...themeTokens, '--bg': '#000000', '--text': '#00ff41', '--accent': '#00ff41', '--on-accent': '#000000' };
+  tiThemeLink.dispatchEvent({ type: 'load', bubbles: false });
+  assert.equal(tiMeta.textContent.includes('matrix'), true);
+  assert.equal(tiSnippet.value.includes('dist/matrix.css'), true);
+
+  // 1b. prefs.js multi-form sync & data-media OS preference toggles
+  const pfDom = makeMockDom();
+  const pfForm1 = pfDom.makeEl('form'); pfForm1.className = 'prefs';
+  const pfForm2 = pfDom.makeEl('form'); pfForm2.className = 'prefs';
+  const f1Compact = pfDom.makeEl('input'); f1Compact.name = 'density'; f1Compact.value = 'compact'; f1Compact.type = 'radio';
+  const f1Default = pfDom.makeEl('input'); f1Default.name = 'density'; f1Default.value = ''; f1Default.type = 'radio'; f1Default.checked = true; f1Default.defaultChecked = true;
+  const f2Compact = pfDom.makeEl('input'); f2Compact.name = 'density'; f2Compact.value = 'compact'; f2Compact.type = 'checkbox';
+  const f2Motion = pfDom.makeEl('input'); f2Motion.name = 'motion'; f2Motion.value = 'reduced'; f2Motion.type = 'checkbox';
+  f2Motion.setAttribute('data-media', '(prefers-reduced-motion: reduce)');
+  f2Motion.setAttribute('data-off', 'full');
+  pfForm1.append(f1Compact, f1Default);
+  pfForm2.append(f2Compact, f2Motion);
+  pfDom.document.body.append(pfForm1, pfForm2);
+  pfDom.document.documentElement.setAttribute = (k, v) => { pfDom.document.documentElement[k] = v; };
+  pfDom.document.documentElement.removeAttribute = (k) => { delete pfDom.document.documentElement[k]; };
+  pfDom.document.documentElement.hasAttribute = (k) => k in pfDom.document.documentElement;
+  const pfStore = new Map();
+  const pfCtx = {
+    document: pfDom.document,
+    window: {},
+    localStorage: { getItem: (k) => pfStore.get(k) ?? null, setItem: (k, v) => pfStore.set(k, String(v)) },
+    sessionStorage: { getItem: () => null, setItem() {} },
+    matchMedia: (q) => ({ matches: q.includes('prefers-reduced-motion') }),
+    getComputedStyle: () => ({ getPropertyValue: () => '' }),
+    addEventListener() {},
+    removeEventListener() {},
+    CustomEvent: class { constructor(t, o) { this.type = t; this.detail = o?.detail; } },
+    setTimeout: (fn) => { fn(); return 1; },
+    clearTimeout() {},
+  };
+  vm.runInNewContext(fs.readFileSync(new URL('../assets/js/prefs.js', import.meta.url), 'utf8'), pfCtx);
+  pfDom.document.dispatchEvent({ type: 'DOMContentLoaded' });
+  assert.equal(f2Motion.checked, true);
+  f2Motion.checked = false;
+  pfDom.document.dispatchEvent({ type: 'change', target: f2Motion });
+  assert.equal(pfDom.document.documentElement['data-motion'], 'full');
+  f2Compact.checked = true;
+  pfDom.document.dispatchEvent({ type: 'change', target: f2Compact });
+  assert.equal(pfDom.document.documentElement['data-density'], 'compact');
+  assert.equal(f1Compact.checked, true);
+  assert.equal(f1Default.checked, false);
+  assert.equal(tiMeta.textContent.includes('matrix'), true);
+  assert.equal(tiSnippet.value.includes('dist/matrix.css'), true);
+
+  // 2. desktop-apps.js Extensions A & B tests
+  const exDom = makeMockDom();
+  const deskScreen = exDom.makeEl('main'); deskScreen.className = 'desktop-screen';
+  const taskList = exDom.makeEl('ul'); taskList.className = 'taskbar-tasks';
+  exDom.document.body.append(deskScreen, taskList);
+
+  function addDeskWindow(id, title, { open = false, active = false, icon = 'file' } = {}) {
+    const win = exDom.makeEl('section');
+    win.className = 'desktop-window' + (active ? ' is-active' : '');
+    const appR = exDom.makeEl('input', `app-${id}`); appR.className = 'window-app'; appR.checked = active;
+    const openR = exDom.makeEl('input', `open-${id}`); openR.className = 'window-open'; openR.checked = open;
+    const minR = exDom.makeEl('input', `min-${id}`); minR.className = 'window-minimize'; minR.checked = false;
+    const closeR = exDom.makeEl('input', `closed-${id}`); closeR.className = 'window-close'; closeR.checked = !open;
+    const hdr = exDom.makeEl('div'); hdr.className = 'modal-header';
+    const use = exDom.makeEl('use'); use.setAttribute('href', `assets/icons/icons.svg#icon-${icon}`);
+    const tSpan = exDom.makeEl('span', `title-${id}`); tSpan.className = 'window-title'; tSpan.textContent = title;
+    hdr.append(use, tSpan);
+    win.append(appR, openR, minR, closeR, hdr);
+    deskScreen.appendChild(win);
+    return { win, appR, openR, minR, closeR };
+  }
+  const wComp = addDeskWindow('computer', 'My Computer', { open: true, active: true, icon: 'device-desktop' });
+  const wCalc = addDeskWindow('calc', 'Calculator', { open: true, active: false, icon: 'table' });
+  const wTerm = addDeskWindow('terminal', 'Terminal', { open: false, active: false, icon: 'terminal' });
+  const termIn = exDom.makeEl('input', 'term-in'); termIn.className = 'terminal-input';
+  wTerm.win.appendChild(termIn);
+
+  const switcher = exDom.makeEl('div', 'desk-switcher'); switcher.className = 'window-switcher';
+  const switcherList = exDom.makeEl('div', 'desk-switcher-list');
+  const switcherEmpty = exDom.makeEl('p'); switcherEmpty.setAttribute('data-switcher-empty', ''); switcherEmpty.hidden = true;
+  switcher.append(switcherList, switcherEmpty);
+
+  const cmdDlg = exDom.makeEl('dialog', 'desk-command'); cmdDlg.className = 'command';
+  const cmdIn = exDom.makeEl('input', 'desk-cmd-input');
+  const cmdList = exDom.makeEl('div', 'desk-cmd-list');
+  const cmdBtn = exDom.makeEl('button', 'desk-cmd-btn');
+  cmdDlg.append(cmdIn, cmdList);
+
+  const scDlg = exDom.makeEl('dialog', 'desk-shortcuts');
+
+  const notifs = exDom.makeEl('div', 'tray-notifs');
+  const notifCount = exDom.makeEl('span', 'tray-notif-count'); notifCount.textContent = '2';
+  const n1 = exDom.makeEl('div'); n1.className = 'notification is-unread';
+  const n2 = exDom.makeEl('div'); n2.className = 'notification is-unread';
+  const clearN = exDom.makeEl('button'); clearN.setAttribute('data-clear-notifs', '');
+  const emptyN = exDom.makeEl('p'); emptyN.setAttribute('data-notif-empty', ''); emptyN.hidden = true;
+  notifs.append(clearN, n1, n2, emptyN);
+
+  const quickBox = exDom.makeEl('div', 'tray-quick');
+  const quickDisp = exDom.makeEl('button'); quickDisp.setAttribute('data-open-target', 'open-display');
+  quickBox.appendChild(quickDisp);
+
+  const pickerEl = exDom.makeEl('select', 'theme-picker');
+  const optAqua = exDom.makeEl('option'); optAqua.value = 'aqua'; optAqua.textContent = 'Mac OS X Aqua';
+  pickerEl.options = [optAqua];
+  let pickerChanged = false;
+  pickerEl.addEventListener('change', () => { pickerChanged = true; });
+
+  const focusedWins = [];
+  exDom.document.body.append(switcher, cmdDlg, cmdBtn, scDlg, notifs, notifCount, quickBox, pickerEl);
+  const exCtx = {
+    document: exDom.document,
+    window: {
+      addEventListener() {},
+      ftlWindows: { focus: (w) => focusedWins.push(w), clamp() {} },
+    },
+    Event: class { constructor(t) { this.type = t; } },
+    MutationObserver: class { observe() {} },
+  };
+  vm.runInNewContext(fs.readFileSync(new URL('../assets/js/desktop-apps.js', import.meta.url), 'utf8'), exCtx);
+
+  // Alt+Q opens switcher with 2 open windows (excludes closed Terminal), cycles & focuses Calculator on Enter
+  exDom.document.dispatchEvent({ type: 'keydown', altKey: true, ctrlKey: false, metaKey: false, key: 'q', preventDefault() {} });
+  assert.equal(switcher._popoverOpen, true);
+  assert.equal(switcherList.querySelectorAll('.window-switcher-item').length, 2);
+  assert.equal(switcherList.children[0].classList.contains('is-active'), true);
+  exDom.document.dispatchEvent({ type: 'keydown', altKey: true, ctrlKey: false, metaKey: false, key: 'q', preventDefault() {} });
+  assert.equal(switcherList.children[1].classList.contains('is-active'), true);
+  switcher.dispatchEvent({ type: 'keydown', key: 'Enter', preventDefault() {}, bubbles: false });
+  assert.equal(focusedWins[focusedWins.length - 1], wCalc.win);
+  assert.equal(switcher._popoverOpen, false);
+
+  // Alt+Q Tab-focused item Enter + Escape focus restore + Empty switcher focus
+  exDom.document.activeElement = cmdBtn;
+  exDom.document.dispatchEvent({ type: 'keydown', altKey: true, ctrlKey: false, metaKey: false, key: 'q', preventDefault() {} });
+  assert.equal(switcher._popoverOpen, true);
+  switcher.dispatchEvent({ type: 'keydown', key: 'Escape', preventDefault() {}, bubbles: false });
+  assert.equal(switcher._popoverOpen, false);
+  assert.equal(exDom.document.activeElement, cmdBtn);
+
+  // Tab focus on item 0 overrides .is-active on Enter
+  exDom.document.dispatchEvent({ type: 'keydown', altKey: true, ctrlKey: false, metaKey: false, key: 'q', preventDefault() {} });
+  exDom.document.dispatchEvent({ type: 'keydown', altKey: true, ctrlKey: false, metaKey: false, key: 'q', preventDefault() {} });
+  switcherList.children[0].focus();
+  switcher.dispatchEvent({ type: 'keydown', key: 'Enter', preventDefault() {}, bubbles: false });
+  assert.equal(focusedWins[focusedWins.length - 1], wComp.win);
+
+  // Empty switcher focuses dialog container itself instead of stranding focus
+  wComp.closeR.checked = true;
+  wCalc.closeR.checked = true;
+  exDom.document.dispatchEvent({ type: 'keydown', altKey: true, ctrlKey: false, metaKey: false, key: 'q', preventDefault() {} });
+  assert.equal(switcherList.querySelectorAll('.window-switcher-item').length, 0);
+  assert.equal(exDom.document.activeElement, switcher);
+  switcher.dispatchEvent({ type: 'keydown', key: 'Escape', preventDefault() {}, bubbles: false });
+  wComp.closeR.checked = false;
+  wCalc.closeR.checked = false;
+
+  // Ctrl+K closes dialog BEFORE focusing Terminal input (#term-in)
+  let focusWasWhileDlgOpen = null;
+  const origTermFocus = termIn.focus.bind(termIn);
+  termIn.focus = () => {
+    focusWasWhileDlgOpen = cmdDlg.open;
+    origTermFocus();
+  };
+  exDom.document.dispatchEvent({ type: 'keydown', ctrlKey: true, altKey: false, metaKey: false, key: 'k', preventDefault() {} });
+  cmdIn.value = 'Terminal';
+  cmdIn.dispatchEvent({ type: 'input', bubbles: true });
+  cmdIn.dispatchEvent({ type: 'keydown', key: 'Enter', preventDefault() {}, bubbles: false });
+  assert.equal(focusWasWhileDlgOpen, false);
+  assert.equal(exDom.document.activeElement, termIn);
+  assert.equal(cmdIn.getAttribute('aria-expanded'), 'false');
+
+  // Ctrl+K opens command palette, filters theme, Enter applies theme change & closes dialog
+  exDom.document.dispatchEvent({ type: 'keydown', ctrlKey: true, altKey: false, metaKey: false, key: 'k', preventDefault() {} });
+  assert.equal(cmdDlg.open, true);
+  cmdIn.value = 'Aqua';
+  cmdIn.dispatchEvent({ type: 'input', bubbles: true });
+  assert.equal(cmdList.querySelectorAll('[role="option"]').length, 1);
+  cmdIn.dispatchEvent({ type: 'keydown', key: 'Enter', preventDefault() {}, bubbles: false });
+  assert.equal(pickerEl.value, 'aqua');
+  assert.equal(pickerChanged, true);
+  assert.equal(cmdDlg.open, false);
+
+  // '?' opens shortcuts dialog ONLY when not inside an input/textarea
+  exDom.document.activeElement = cmdIn;
+  exDom.document.dispatchEvent({ type: 'keydown', key: '?', ctrlKey: false, altKey: false, metaKey: false, preventDefault() {} });
+  assert.equal(scDlg.open, false);
+  exDom.document.activeElement = { tagName: 'BODY', isContentEditable: false };
+  exDom.document.dispatchEvent({ type: 'keydown', key: '?', ctrlKey: false, altKey: false, metaKey: false, preventDefault() {} });
+  assert.equal(scDlg.open, true);
+
+  // Tray notifications unread decrement + clear all + empty state
+  n1.click();
+  assert.equal(n1.classList.contains('is-unread'), false);
+  assert.equal(notifCount.textContent, '1');
+  clearN.click();
+  assert.equal(notifCount.textContent, '0');
+  assert.equal(notifCount.hidden, true);
+  assert.equal(emptyN.hidden, false);
+
+  // Suppress unused reference lint check
+  assert.equal(Boolean(wComp && wTerm), true);
+  console.log('Batch 5 regressions passed (token-inspector WCAG + Desktop Alt+Q/Ctrl+K/?/tray)');
+}

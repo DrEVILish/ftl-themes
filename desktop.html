@@ -698,6 +698,10 @@ Pick another theme and the same markup becomes another operating system's shell.
     </nav>
 
     <div class="taskbar-tray" data-audit-edge="ignore">
+      <button class="btn btn-ghost btn-icon btn-sm" type="button" id="desk-cmd-btn" aria-label="Quick launcher (Ctrl+K)" title="Quick launcher (Ctrl+K)"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-search"/></svg></button>
+      <button class="btn btn-ghost btn-icon btn-sm" type="button" popovertarget="desk-switcher" aria-label="Switch windows (Alt+Q)" title="Switch windows (Alt+Q)"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-columns"/></svg></button>
+      <button class="btn btn-ghost btn-icon btn-sm" type="button" popovertarget="tray-quick" aria-label="Quick settings"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-settings"/></svg></button>
+      <button class="btn btn-ghost btn-sm" type="button" popovertarget="tray-notifs" aria-label="Notifications"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-bell"/></svg><span class="badge badge-accent" id="tray-notif-count">2</span></button>
       <svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-wifi"/></svg>
       <svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-volume"/></svg>
       <svg class="icon is-battery" aria-hidden="true"><use href="assets/icons/icons.svg#icon-battery"/></svg>
@@ -716,6 +720,65 @@ Pick another theme and the same markup becomes another operating system's shell.
       </tbody>
     </table>
   </div>
+
+  <div class="popover stack stack-sm" popover id="tray-quick" aria-label="Quick settings">
+    <strong>Quick settings</strong>
+    <form class="prefs stack stack-xs" aria-label="Quick display toggles">
+      <label class="prefs-item"><span>Compact density</span><span class="switch"><input type="checkbox" name="density" value="compact"><span class="switch-track"><span class="switch-thumb"></span></span></span></label>
+      <label class="prefs-item"><span>Reduced motion</span><span class="switch"><input type="checkbox" name="motion" value="reduced" data-media="(prefers-reduced-motion: reduce)" data-off="full"><span class="switch-track"><span class="switch-thumb"></span></span></span></label>
+      <label class="prefs-item"><span>High contrast</span><span class="switch"><input type="checkbox" name="contrast" value="high" data-media="(prefers-contrast: more)" data-off="standard"><span class="switch-track"><span class="switch-thumb"></span></span></span></label>
+    </form>
+    <div class="cluster">
+      <button class="btn btn-sm btn-ghost" type="button" data-open-target="open-display">Display…</button>
+      <button class="btn btn-sm btn-secondary" type="button" id="tray-cmd-open">Quick launcher <kbd>Ctrl+K</kbd></button>
+    </div>
+  </div>
+
+  <div class="popover notifications stack stack-sm" popover id="tray-notifs" aria-label="Notifications">
+    <div class="toolbar is-plain">
+      <strong>Notifications</strong>
+      <button class="btn btn-sm btn-ghost push" type="button" data-clear-notifs>Clear all</button>
+    </div>
+    <div class="notification is-unread" role="button" tabindex="0">
+      <div class="notification-body"><span class="visually-hidden">Unread: </span><strong>48 apps synced</strong><p>Open any app window from Start or the quick launcher.</p></div>
+    </div>
+    <div class="notification is-unread" role="button" tabindex="0">
+      <div class="notification-body"><span class="visually-hidden">Unread: </span><strong>Keyboard shortcuts ready</strong><p>Press <kbd>?</kbd> for shortcuts, <kbd>Ctrl+K</kbd> to launch, or <kbd>Alt+Q</kbd> to switch.</p></div>
+    </div>
+    <p class="text-muted" data-notif-empty hidden style="margin:0;">All caught up.</p>
+  </div>
+
+  <div class="window-switcher" popover id="desk-switcher" role="dialog" aria-label="Open windows switcher" tabindex="-1">
+    <div class="window-switcher-head"><span>Open windows</span><kbd>Alt+Q</kbd></div>
+    <div class="window-switcher-list" id="desk-switcher-list" role="listbox" aria-label="Open windows"></div>
+    <p class="text-muted" data-switcher-empty hidden style="margin:0;">No open windows.</p>
+  </div>
+
+  <dialog class="command" id="desk-command" aria-label="Desktop quick launcher">
+    <div class="command-search">
+      <svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-search"/></svg>
+      <input class="input" id="desk-cmd-input" type="search" role="combobox" aria-expanded="false" aria-controls="desk-cmd-list" aria-label="Search apps and themes" placeholder="Launch an app or switch theme…" autocomplete="off">
+    </div>
+    <div class="command-list" role="listbox" id="desk-cmd-list" aria-label="Quick launcher results"></div>
+    <div class="command-footer"><span><kbd>&uarr;</kbd><kbd>&darr;</kbd>move</span><span><kbd>&#x21B5;</kbd>open</span><span><kbd>Esc</kbd>close</span></div>
+  </dialog>
+
+  <dialog class="modal modal-lg shortcuts" id="desk-shortcuts" aria-labelledby="desk-shortcuts-title">
+    <form id="desk-shortcuts-close" method="dialog"></form>
+    <div class="modal-header"><h2 id="desk-shortcuts-title">Desktop keyboard shortcuts</h2><button class="btn-close" aria-label="Close" form="desk-shortcuts-close" type="submit"></button></div>
+    <div class="shortcuts-groups">
+      <section><h3>Desktop shell</h3><dl>
+        <dt>Quick launcher</dt><dd><kbd><kbd>Ctrl</kbd>+<kbd>K</kbd></kbd></dd>
+        <dt>Window switcher</dt><dd><kbd><kbd>Alt</kbd>+<kbd>Q</kbd></kbd></dd>
+        <dt>Keyboard shortcuts</dt><dd><kbd>?</kbd></dd>
+      </dl></section>
+      <section><h3>Windows</h3><dl>
+        <dt>Move focused window</dt><dd><kbd><kbd>Alt</kbd>+Arrow</kbd></dd>
+        <dt>Move 24px step</dt><dd><kbd><kbd>Alt</kbd>+<kbd>Shift</kbd>+Arrow</kbd></dd>
+        <dt>Maximize / restore</dt><dd>Double-tap title bar</dd>
+      </dl></section>
+    </div>
+  </dialog>
 
   <ul class="context-menu" popover id="desk-context-menu" role="menu" aria-label="Desktop context menu">
     <li role="none"><button role="menuitem" type="button" data-open-target="open-computer">Open Explorer</button></li>

@@ -87,7 +87,37 @@
      every bit of QA-harness chrome so only the theme's own render shows,
      full width, matching what an app actually looks like at L1. */
   .qa-embed .qa-side,
-  .qa-embed .qa-mode-tabs { display: none !important; }
+  .qa-embed .qa-mode-tabs,
+  .qa-embed .qa-jump-nav,
+  .qa-embed [data-qa-inspector-trigger] { display: none !important; }
+  .qa-section { scroll-margin-top: 3.5rem; }
+  .qa-jump-nav {
+    position: sticky;
+    top: env(safe-area-inset-top, 0px);
+    z-index: var(--z-sticky);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    padding: 0.45rem 0.65rem;
+    margin-bottom: 0.75rem;
+    background: var(--surface);
+    border-bottom: 1px solid var(--hairline);
+  }
+  .qa-jump-nav .scrollspy-link {
+    padding: 0.2em 0.55em;
+    font-size: 0.78rem;
+  }
+  @media (max-width: 900px) {
+    .qa-jump-nav {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .qa-jump-nav .scrollspy-link {
+      flex-shrink: 0;
+      outline-offset: -2px;
+    }
+  }
   .qa-embed .qa-shell { grid-template-columns: 1fr; }
   body:not(.qa-embed) .qa-shell:has([name="qa-tabs-1"][value="compare"]:checked) :is(#single-controls, #single-main),
   body:not(.qa-embed) .qa-shell:not(:has([name="qa-tabs-1"][value="compare"]:checked)) :is(#compare-controls, #compare-grid) { display: none; }
@@ -173,18 +203,36 @@
         <a class="breadcrumb-item" href="#!">Home</a>
         <span class="breadcrumb-item is-current" id="crumb-theme">Theme</span>
       </nav>
+      <button class="btn btn-sm btn-secondary" type="button" popovertarget="token-inspector" data-qa-inspector-trigger>Inspect tokens</button>
     </header>
 
     <aside class="app-rail" aria-hidden="true"></aside>
 
     <div class="app-main">
+      <nav class="scrollspy-nav qa-jump-nav" aria-label="Component sections">
+        <a class="scrollspy-link" href="#qa-typography">Typography</a>
+        <a class="scrollspy-link" href="#qa-instruments">Instruments</a>
+        <a class="scrollspy-link" href="#qa-buttons">Buttons</a>
+        <a class="scrollspy-link" href="#qa-icons">Icons</a>
+        <a class="scrollspy-link" href="#qa-forms">Forms</a>
+        <a class="scrollspy-link" href="#qa-surfaces">Surfaces</a>
+        <a class="scrollspy-link" href="#qa-table">Table</a>
+        <a class="scrollspy-link" href="#qa-navigation">Navigation</a>
+        <a class="scrollspy-link" href="#qa-status">Badges</a>
+        <a class="scrollspy-link" href="#qa-feedback">Feedback</a>
+        <a class="scrollspy-link" href="#qa-empty">Empty</a>
+        <a class="scrollspy-link" href="#qa-drawers">Drawers</a>
+        <a class="scrollspy-link" href="#qa-v41">v4.1</a>
+        <a class="scrollspy-link" href="#qa-scrollspy">Scrollspy</a>
+        <a class="scrollspy-link" href="#qa-window">Window</a>
+      </nav>
       <div class="tabs qa-section" style="margin-top:0;">
         <label class="tab"><input type="radio" name="qa-tabs-2" checked>Overview</label>
         <label class="tab"><input type="radio" name="qa-tabs-2">Library</label>
         <label class="tab"><input type="radio" name="qa-tabs-2">Advanced</label>
       </div>
 
-      <section class="qa-section">
+      <section class="qa-section" id="qa-typography">
         <h2>Typography &amp; text</h2>
         <h1>Heading one</h1>
         <h2>Heading two</h2>
@@ -194,7 +242,7 @@
         <p class="qa-row">Shortcut: <kbd>Ctrl</kbd> + <kbd>S</kbd> to save, <kbd>Esc</kbd> to close. <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd><kbd>5</kbd> a themed function-key row.</p>
       </section>
 
-      <section class="qa-section">
+      <section class="qa-section" id="qa-instruments">
         <h2>Transport &amp; instruments</h2>
         <div class="transport qa-row">
           <button class="btn btn-go">Go</button>
@@ -225,7 +273,7 @@
         </div>
       </section>
 
-      <section class="qa-section">
+      <section class="qa-section" id="qa-buttons">
         <h2>Buttons</h2>
         <div class="qa-row">
           <button class="btn btn-primary">Primary</button>
@@ -259,7 +307,7 @@
         </div>
       </section>
 
-      <section class="qa-section">
+      <section class="qa-section" id="qa-icons">
         <h2>Icon pack</h2>
         <p class="qa-note">assets/icons/icons.svg — one generic outline set, colored by inheriting <code>currentColor</code>. Most themes reskin it through <code>--icon-stroke-width</code> / <code>--icon-fill</code>; 46 themes (including windows95, teletext, matrix, winxp-luna, lcars, nokia-3310) also ship real per-icon overrides in <code>themes/&lt;slug&gt;/icons.svg</code>, merged at build time into <code>dist/icons/&lt;slug&gt;.svg</code> — any icon a theme doesn't override still falls back to the generic shape. JS swaps this page's icons to the selected theme's merged sprite; the hrefs below are the pre-JS fallback. See <a href="docs/branding-guide.md">docs/branding-guide.md</a> and CONTRACT.md "Icon system".</p>
         <div class="qa-row" id="icon-pack-swatches" style="flex-wrap:wrap; gap:1rem;">
@@ -276,7 +324,7 @@
         </div>
       </section>
 
-      <section class="qa-section">
+      <section class="qa-section" id="qa-forms">
         <h2>Form controls</h2>
         <div class="qa-row qa-row-top">
           <div class="field w-14">
@@ -367,7 +415,7 @@
         </div>
       </section>
 
-      <section class="qa-section">
+      <section class="qa-section" id="qa-surfaces">
         <h2>Surfaces</h2>
         <div class="qa-row qa-row-top">
           <div class="panel w-14">
@@ -417,7 +465,7 @@
         </div>
       </section>
 
-      <section class="qa-section">
+      <section class="qa-section" id="qa-table">
         <h2>Table</h2>
         <div class="table-wrap"><table class="table">
           <thead><tr><th>Name</th><th>Status</th><th>Elapsed</th><th>Level</th></tr></thead>
@@ -430,7 +478,7 @@
         </table></div>
       </section>
 
-      <section class="qa-section">
+      <section class="qa-section" id="qa-navigation">
         <h2>Navigation</h2>
         <nav class="nav" style="border-radius:var(--radius);">
           <span class="nav-brand">Section</span>
@@ -447,7 +495,7 @@
         </nav>
       </section>
 
-      <section class="qa-section">
+      <section class="qa-section" id="qa-status">
         <h2>Badges, progress &amp; status</h2>
         <div class="qa-row">
           <span class="badge">Default</span>
@@ -465,7 +513,7 @@
         </div>
       </section>
 
-      <section class="qa-section">
+      <section class="qa-section" id="qa-feedback">
         <h2>Feedback</h2>
         <div class="qa-row qa-row-top">
           <div class="alert alert-info">Heads up — this is informational.</div>
@@ -493,7 +541,7 @@
         </div>
       </section>
 
-      <section class="qa-section">
+      <section class="qa-section" id="qa-empty">
         <h2>Empty, loading &amp; disclosure</h2>
         <div class="qa-row qa-row-top">
           <div class="empty-state w-16">
@@ -515,7 +563,7 @@
         <p class="qa-note">Divider above; <span class="divider-v" style="display:inline-block;height:1em;vertical-align:middle;"></span> vertical divider inline.</p>
       </section>
 
-      <section class="qa-section">
+      <section class="qa-section" id="qa-drawers">
         <h2>Drawer, input groups &amp; lists</h2>
         <div class="qa-row qa-row-top">
           <div class="w-16">
@@ -568,7 +616,7 @@
         </aside>
       </section>
 
-      <section class="qa-section">
+      <section class="qa-section" id="qa-v41">
         <h2>Conversation, rows &amp; charts (v4.1)</h2>
         <div class="columns" style="--columns: minmax(0, 1.3fr) minmax(0, 1fr);">
           <div class="thread">
@@ -637,7 +685,7 @@
         <p class="qa-note">.thread/.message (.is-own), .thread-divider, .typing, .attachment, two-line .list-item, .bar-chart, .value-row, .meter-bank, .table.is-matrix, .toolbar.is-plain, .hero, .band, .price, .feature-list, plus the .push, .columns and .is-auto helpers.</p>
       </section>
 
-      <section class="qa-section">
+      <section class="qa-section" id="qa-scrollspy">
         <h2>Carousel, scrollspy &amp; collapsing nav — no JS</h2>
         <div class="w-16">
           <div tabindex="0" class="carousel">
@@ -677,7 +725,7 @@
         <p class="qa-note">Collapsing nav: hamburger below 720px, full bar above — native <code>&lt;details&gt;</code>, no script.</p>
       </section>
 
-      <section class="qa-section">
+      <section class="qa-section" id="qa-window">
         <h2>Window pattern — min/max, maximize, minimize, drag</h2>
         <input type="checkbox" class="window-min" id="qa-wclose">
         <input type="checkbox" class="window-min" id="qa-wmin">
@@ -725,11 +773,13 @@
 </div>
 
 <div class="toast-region" aria-hidden="true"></div>
+<aside class="drawer" popover id="token-inspector" aria-label="Live theme token inspector"></aside>
 
 <script src="assets/js/window.js"></script>
 <script src="assets/js/carousel.js"></script>
 <script src="assets/js/tint.js"></script>
 <script src="assets/js/theme-loader.js" data-helpers-only></script>
+<script src="assets/js/token-inspector.js"></script>
 <script>
   (function () {
     var grid = document.getElementById("icon-pack-swatches");
@@ -976,6 +1026,9 @@
     if (currentIndex < 0) currentIndex = 0;
     themeIndexEl.textContent = themes.length ? (currentIndex + 1) + " / " + themes.length : "";
     loadReadme(slug);
+    if (typeof CustomEvent === "function") {
+      document.dispatchEvent(new CustomEvent("themechange", { detail: { theme: slug, variant: variant || null } }));
+    }
   }
 
   function stepTheme(delta) {

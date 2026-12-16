@@ -65,7 +65,7 @@
     animation: skeleton-shimmer 1.4s ease-in-out infinite;
   }
 }
-html[data-motion="reduced"] .card.has-media > * { animation: none; }
+html:is([data-motion="reduced"], [data-motion="none"]) .card.has-media > * { animation: none; }
 
 /* Overlay title: the body sits on the bottom of the media behind a scrim.
    The scrim is dark enough for white text over any image (≥ 4.5:1 even
@@ -358,7 +358,7 @@ html[data-motion="reduced"] .card.has-media > * { animation: none; }
   pointer-events: auto;
 }
 @media (prefers-reduced-motion: no-preference) {
-  html:not([data-motion="reduced"]) .hover-card-panel {
+  html:not([data-motion="reduced"], [data-motion="none"]) .hover-card-panel {
     transition: opacity 0.15s ease 0.12s, visibility 0.15s ease 0.12s;
   }
 }
@@ -384,6 +384,14 @@ html[data-motion="reduced"] .card.has-media > * { animation: none; }
 .compare > .compare-after {
   clip-path: inset(0 calc(100% - var(--pos, 50%)) 0 0);
 }
+.compare:dir(rtl) > .compare-after {
+  clip-path: inset(0 0 0 calc(100% - var(--pos, 50%)));
+}
+.compare:has(> .compare-range:focus-visible) {
+  outline: 2px solid var(--focus, var(--accent));
+  outline-offset: 2px;
+}
+.compare:has(> .compare-range:focus-visible)::after { inline-size: 3px; }
 .compare::after {
   content: "";
   grid-area: 1 / 1;
@@ -491,6 +499,7 @@ dialog.lightbox::backdrop { background: var(--overlay-bg, rgb(0 0 0 / 0.8)); }
   font-weight: 600;
   cursor: var(--cursor-pointer, pointer);
 }
+.spoiler-check:focus-visible ~ .spoiler-toggle { outline: 2px solid var(--focus, var(--accent)); outline-offset: 2px; border-radius: var(--radius); }
 .spoiler-toggle::before { content: var(--spoiler-more, "Show more"); }
 .spoiler-check:checked ~ .spoiler-toggle::before { content: var(--spoiler-less, "Show less"); }
 
@@ -521,6 +530,7 @@ dialog.lightbox::backdrop { background: var(--overlay-bg, rgb(0 0 0 / 0.8)); }
 @media (prefers-reduced-motion: reduce) {
   .marquee { overflow-x: auto; mask-image: none; }
 }
+html:is([data-motion="reduced"], [data-motion="none"]) .marquee { overflow-x: auto; mask-image: none; }
 
 /* --- .scroll-progress & .back-to-top ---------------------------------------- */
 .scroll-progress {
@@ -534,6 +544,7 @@ dialog.lightbox::backdrop { background: var(--overlay-bg, rgb(0 0 0 / 0.8)); }
   scale: 0 1;
   pointer-events: none;
 }
+.scroll-progress:dir(rtl) { transform-origin: 100% 50%; }
 @keyframes scroll-progress-grow { from { scale: 0 1; } to { scale: 1 1; } }
 @supports (animation-timeline: scroll()) {
   .scroll-progress {
@@ -576,4 +587,190 @@ dialog.lightbox::backdrop { background: var(--overlay-bg, rgb(0 0 0 / 0.8)); }
   margin-block-start: var(--space-s);
   font-size: 0.85rem;
   color: var(--muted);
+}
+
+/* --- .popconfirm — Native [popover] inline confirmation bubble ------------ */
+.popconfirm.popconfirm {
+  inline-size: min(var(--popconfirm-width, 18rem), calc(100vw - 1.5rem - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
+  max-inline-size: calc(100vw - 1.5rem - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+  padding: var(--popover-pad, var(--space-s));
+  display: grid;
+  gap: var(--popconfirm-gap, var(--space-s));
+  --_pc-tone: var(--popconfirm-tone, var(--warning));
+}
+.popconfirm.is-danger { --_pc-tone: var(--danger); }
+.popconfirm.is-info { --_pc-tone: var(--accent); }
+.popconfirm-body {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-xs);
+  align-items: start;
+}
+.popconfirm-body p { margin: 0.2rem 0 0; color: var(--muted); font-size: 0.88em; }
+.popconfirm-icon { color: var(--_pc-tone); margin-block-start: 0.1rem; }
+.popconfirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2xs);
+}
+
+/* --- .toggletip — Accessible click-triggered contextual help bubble ------- */
+.toggletip-trigger { min-inline-size: var(--tap-min); min-block-size: var(--tap-min); }
+.toggletip.toggletip {
+  inline-size: min(var(--toggletip-width, 19rem), calc(100vw - 1.5rem - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
+  max-inline-size: calc(100vw - 1.5rem - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+  padding: var(--popover-pad, var(--space-s));
+  display: grid;
+  gap: var(--space-2xs);
+  font-size: 0.88em;
+  color: var(--toggletip-fg, var(--muted));
+}
+.toggletip p { margin: 0; }
+.toggletip-title { color: var(--toggletip-title-fg, var(--text)); font-weight: 600; font-size: 1.04em; }
+.toggletip-footer {
+  margin-block-start: 0.2rem;
+  padding-block-start: var(--space-2xs);
+  border-block-start: 1px solid var(--hairline);
+}
+.popconfirm[popover]:not(:popover-open),
+.toggletip[popover]:not(:popover-open) { display: none; }
+
+/* --- .ribbon & .ribbon-wrap — Folded edge ribbon and diagonal sash -------- */
+.ribbon-wrap { position: relative; }
+.ribbon-wrap:has(> .ribbon.is-corner) { overflow: hidden; }
+.ribbon {
+  --_rb-bg: var(--ribbon-bg, var(--accent));
+  --_rb-fg: var(--ribbon-fg, var(--on-accent));
+  position: absolute;
+  inset-block-start: var(--ribbon-top, 0.75rem);
+  inset-inline-end: calc(-1 * var(--ribbon-fold, 0.45rem));
+  z-index: var(--z-raised);
+  padding: 0.2em 0.75em;
+  border-start-start-radius: var(--ribbon-radius, calc(var(--radius) * 0.5));
+  border-start-end-radius: var(--ribbon-radius, calc(var(--radius) * 0.5));
+  border-end-start-radius: var(--ribbon-radius, calc(var(--radius) * 0.5));
+  border-end-end-radius: 0;
+  background: var(--_rb-bg);
+  color: var(--_rb-fg);
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.35;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.ribbon::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline-end: 0;
+  inline-size: var(--ribbon-fold, 0.45rem);
+  block-size: var(--ribbon-fold, 0.45rem);
+  background: color-mix(in srgb, var(--_rb-bg) 58%, #000000);
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+.ribbon:dir(rtl)::after { clip-path: polygon(0 0, 100% 0, 100% 100%); }
+.ribbon.is-start {
+  inset-inline-end: auto;
+  inset-inline-start: calc(-1 * var(--ribbon-fold, 0.45rem));
+  border-end-end-radius: var(--ribbon-radius, calc(var(--radius) * 0.5));
+  border-end-start-radius: 0;
+}
+.ribbon.is-start::after {
+  inset-inline-end: auto;
+  inset-inline-start: 0;
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+}
+.ribbon.is-start:dir(rtl)::after { clip-path: polygon(0 0, 100% 0, 0 100%); }
+.ribbon.is-corner {
+  inset-block-start: 1rem;
+  inset-inline-end: -2.25rem;
+  inline-size: 8.5rem;
+  text-align: center;
+  border-radius: 0;
+  transform: rotate(45deg);
+}
+.ribbon.is-corner:dir(rtl) { transform: rotate(-45deg); }
+.ribbon.is-corner.is-start {
+  inset-inline-end: auto;
+  inset-inline-start: -2.25rem;
+  transform: rotate(-45deg);
+}
+.ribbon.is-corner.is-start:dir(rtl) { transform: rotate(45deg); }
+.ribbon.is-corner::after { display: none; }
+.ribbon.is-accent { --_rb-bg: var(--accent); --_rb-fg: var(--on-accent); }
+.ribbon.is-success { --_rb-bg: var(--success); --_rb-fg: var(--on-success); }
+.ribbon.is-warning { --_rb-bg: var(--warning); --_rb-fg: var(--on-warning, #000000); }
+.ribbon.is-danger { --_rb-bg: var(--danger); --_rb-fg: var(--on-danger); }
+
+/* --- .mockup-browser & .mockup-phone — Themed preview frames -------------- */
+.mockup-browser,
+.mockup-phone {
+  margin: 0;
+  background: var(--mockup-bg, var(--surface));
+  color: var(--text);
+  border: 1px solid var(--mockup-border, var(--border));
+  border-radius: var(--mockup-radius, var(--panel-radius, var(--radius)));
+  box-shadow: var(--mockup-shadow, var(--panel-shadow, none));
+  overflow: hidden;
+}
+.mockup-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+  padding: var(--space-xs) var(--space-s);
+  background: var(--mockup-chrome-bg, var(--surface-2));
+  border-block-end: 1px solid var(--hairline);
+}
+.mockup-dots { display: inline-flex; align-items: center; gap: 0.35rem; flex: none; }
+.mockup-dots > i {
+  inline-size: 0.65rem;
+  block-size: 0.65rem;
+  border-radius: 999px;
+  background: var(--border);
+}
+.mockup-dots > i:nth-child(1) { background: var(--danger); }
+.mockup-dots > i:nth-child(2) { background: var(--warning); }
+.mockup-dots > i:nth-child(3) { background: var(--success); }
+.mockup-url {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  padding: 0.2em 0.6em;
+  border-radius: calc(var(--radius) * 0.75);
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.78em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mockup-body { padding: var(--space-m); background: var(--bg); }
+.mockup-phone {
+  inline-size: min(100%, 20rem);
+  padding: var(--mockup-bezel, 0.65rem);
+  border-radius: calc(var(--mockup-radius, var(--radius)) * 2 + var(--mockup-bezel, 0.65rem));
+  background: var(--mockup-chrome-bg, var(--surface-2));
+}
+.mockup-notch {
+  inline-size: 5.5rem;
+  block-size: 0.9rem;
+  margin: 0 auto var(--space-xs);
+  border-radius: 999px;
+  background: var(--border);
+}
+.mockup-screen {
+  border-radius: var(--mockup-radius, var(--radius));
+  border: 1px solid var(--hairline);
+  background: var(--mockup-bg, var(--surface));
+  padding: var(--space-m);
+  overflow: hidden;
+}
+
+@media (forced-colors: active) {
+  .ribbon { forced-color-adjust: none; background: Highlight; color: HighlightText; border: 1px solid ButtonText; }
+  .ribbon::after { forced-color-adjust: none; background: ButtonText; }
+  .mockup-dots > i { forced-color-adjust: none; background: CanvasText; }
+  .mockup-notch { forced-color-adjust: none; background: CanvasText; }
+  .scroll-progress { forced-color-adjust: none; background: Highlight; }
 }

@@ -120,6 +120,7 @@
   }
   .theme-browser-bar > .input { flex: 1 1 10rem; min-inline-size: 0; }
   .theme-browser-bar > .select { flex: 0 1 12rem; min-inline-size: 0; }
+  .theme-browser-bar > .chip-group { flex: 1 0 100%; min-inline-size: 0; }
   #balloon { inset: auto 1rem calc(var(--taskbar-height, 2.5rem) + .75rem) auto; margin: 0; }
   #balloon p { margin: .2rem 0 0; }
   .theme-card h3 { margin: 0; font-size: .95rem; }
@@ -342,6 +343,7 @@
       </ul>
     </nav>
     <div class="cluster push">
+      <button class="btn btn-sm" type="button" popovertarget="token-inspector">Inspect tokens</button>
       <label class="btn btn-sm btn-primary" for="open-themes"><span>Themes (<span data-theme-count>87</span>)</span></label>
       <label class="btn btn-sm" for="open-display">Display</label>
     </div>
@@ -509,6 +511,12 @@
                   <option value="finance-terminal">Finance terminals</option>
                   <option value="app-shell">App shells</option>
                 </select>
+                <div class="chip-group is-scroll" id="theme-quick-filters" role="group" aria-label="Quick theme filters">
+                  <label class="chip"><input type="checkbox" data-qf="light"> Light</label>
+                  <label class="chip"><input type="checkbox" data-qf="dark"> Dark</label>
+                  <label class="chip is-accent"><input type="checkbox" data-qf="nav"> Nav patterns</label>
+                  <label class="chip is-outline"><input type="checkbox" data-qf="variants"> Variants</label>
+                </div>
               </div>
               <div class="theme-grid" id="theme-grid" aria-live="polite">
                 <p class="field-hint">Loading themes…</p>
@@ -974,6 +982,8 @@ GAPS THIS DESKTOP FOUND
     </nav>
     <div class="taskbar-tray" data-audit-edge="ignore">
       <button class="btn btn-ghost btn-icon btn-sm" type="button" popovertarget="tray-volume" aria-label="Volume"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-volume"/></svg></button>
+      <button class="btn btn-ghost btn-icon btn-sm" type="button" popovertarget="tray-quick" aria-label="Quick settings"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-settings"/></svg></button>
+      <button class="btn btn-ghost btn-sm" type="button" popovertarget="tray-notifs" aria-label="Notifications"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-bell"/></svg><span class="badge badge-accent" id="tray-notif-count">2</span></button>
       <label class="btn btn-ghost btn-icon btn-sm" for="open-messenger"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-message"/></svg><span class="visually-hidden">Messenger: online</span></label>
       <svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-wifi"/></svg>
       <svg class="icon is-battery" aria-hidden="true"><use href="assets/icons/icons.svg#icon-battery"/></svg>
@@ -988,6 +998,33 @@ GAPS THIS DESKTOP FOUND
       <label class="check"><input type="checkbox"> Mute</label>
       <label class="btn btn-sm" for="open-volume">Mixer…</label>
     </div>
+  </div>
+
+  <div class="popover stack stack-sm" popover id="tray-quick" aria-label="Quick settings">
+    <strong>Quick settings</strong>
+    <form class="prefs stack stack-xs" aria-label="Quick display toggles">
+      <label class="prefs-item"><span>Compact density</span><span class="switch"><input type="checkbox" name="density" value="compact"><span class="switch-track"><span class="switch-thumb"></span></span></span></label>
+      <label class="prefs-item"><span>Reduced motion</span><span class="switch"><input type="checkbox" name="motion" value="reduced" data-media="(prefers-reduced-motion: reduce)" data-off="full"><span class="switch-track"><span class="switch-thumb"></span></span></span></label>
+      <label class="prefs-item"><span>High contrast</span><span class="switch"><input type="checkbox" name="contrast" value="high" data-media="(prefers-contrast: more)" data-off="standard"><span class="switch-track"><span class="switch-thumb"></span></span></span></label>
+    </form>
+    <div class="cluster">
+      <label class="btn btn-sm btn-ghost" for="open-display">Display…</label>
+      <button class="btn btn-sm btn-secondary" type="button" popovertarget="token-inspector">Inspect tokens</button>
+    </div>
+  </div>
+
+  <div class="popover notifications stack stack-sm" popover id="tray-notifs" aria-label="Notifications">
+    <div class="toolbar is-plain">
+      <strong>Notifications</strong>
+      <button class="btn btn-sm btn-ghost push" type="button" data-clear-notifs>Clear all</button>
+    </div>
+    <div class="notification is-unread" role="button" tabindex="0">
+      <div class="notification-body"><span class="visually-hidden">Unread: </span><strong>87 themes ready</strong><p>Filter by light/dark scheme, nav pattern, or variants.</p></div>
+    </div>
+    <div class="notification is-unread" role="button" tabindex="0">
+      <div class="notification-body"><span class="visually-hidden">Unread: </span><strong>Token inspector available</strong><p>Inspect computed colours and WCAG contrast.</p></div>
+    </div>
+    <p class="text-muted" data-notif-empty hidden style="margin:0;">All caught up.</p>
   </div>
 
   <div class="toast-region" popover="manual" id="balloon">
@@ -1073,6 +1110,9 @@ fetch("dist/themes.json").then(function (r) { return r.json(); }).then(function 
     var card = document.createElement("article");
     card.className = "theme-card";
     card.dataset.category = t.category || "";
+    card.dataset.scheme = t.scheme || "dark";
+    card.dataset.hasNav = t.navigationPatterns && t.navigationPatterns.length ? "true" : "false";
+    card.dataset.hasVariants = t.variants && t.variants.length ? "true" : "false";
     card.dataset.search = (t.label + " " + t.slug + " " + (t.description || "") + " " + (t.category || "")).toLowerCase();
     card.innerHTML = '<img loading="lazy" width="320" height="200" alt=""><h3></h3><p></p><div class="cluster"><button class="btn btn-sm btn-primary" type="button">Apply</button><a class="btn btn-sm" data-dash>Dashboard</a><a class="btn btn-sm btn-ghost" data-qa>QA</a></div>';
     var img = card.querySelector("img");
@@ -1109,16 +1149,26 @@ fetch("dist/themes.json").then(function (r) { return r.json(); }).then(function 
     var q = (searchEl && searchEl.value || "").trim().toLowerCase();
     var checked = document.querySelector('input[name="theme-cat"]:checked');
     var cat = checked ? checked.value : "all";
+    var qfBox = document.getElementById("theme-quick-filters");
+    var wantLight = Boolean(qfBox && qfBox.querySelector('[data-qf="light"]:checked'));
+    var wantDark = Boolean(qfBox && qfBox.querySelector('[data-qf="dark"]:checked'));
+    var wantNav = Boolean(qfBox && qfBox.querySelector('[data-qf="nav"]:checked'));
+    var wantVariants = Boolean(qfBox && qfBox.querySelector('[data-qf="variants"]:checked'));
     var shown = 0;
     cards.forEach(function (card) {
       var matchSearch = !q || card.dataset.search.indexOf(q) !== -1;
-      card.hidden = !matchSearch;
-      if (matchSearch && (cat === "all" || card.dataset.category === cat)) shown++;
+      var matchScheme = (!wantLight && !wantDark) || (wantLight && card.dataset.scheme === "light") || (wantDark && card.dataset.scheme === "dark");
+      var matchNav = !wantNav || card.dataset.hasNav === "true";
+      var matchVariants = !wantVariants || card.dataset.hasVariants === "true";
+      var matchAll = matchSearch && matchScheme && matchNav && matchVariants;
+      card.hidden = !matchAll;
+      if (matchAll && (cat === "all" || card.dataset.category === cat)) shown++;
     });
     updateCount(shown);
   }
 
   if (searchEl) searchEl.addEventListener("input", applyFilters);
+  document.getElementById("theme-quick-filters")?.addEventListener("change", applyFilters);
   if (catSelect) {
     catSelect.addEventListener("change", function () {
       var target = document.querySelector('input[name="theme-cat"][value="' + catSelect.value + '"]');
@@ -1140,6 +1190,42 @@ fetch("dist/themes.json").then(function (r) { return r.json(); }).then(function 
   var balloon = document.getElementById("balloon");
   if (balloon.showPopover) setTimeout(function () { balloon.showPopover(); }, 1200);
 });
+(function () {
+  var box = document.getElementById("tray-notifs");
+  var badge = document.getElementById("tray-notif-count");
+  if (!box) return;
+  function syncNotifs() {
+    var rows = box.querySelectorAll(".notification");
+    var unread = box.querySelectorAll(".notification.is-unread").length;
+    if (badge) {
+      badge.textContent = String(unread);
+      badge.hidden = unread === 0;
+    }
+    var emptyEl = box.querySelector("[data-notif-empty]");
+    if (emptyEl) emptyEl.hidden = rows.length > 0;
+  }
+  function activate(e) {
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    var clearBtn = e.target.closest("[data-clear-notifs]");
+    if (clearBtn) {
+      box.querySelectorAll(".notification").forEach(function (n) { n.remove(); });
+      syncNotifs();
+      return;
+    }
+    var row = e.target.closest(".notification");
+    if (row) {
+      if (e.type === "keydown") e.preventDefault();
+      row.classList.remove("is-unread");
+      row.querySelector(".visually-hidden")?.remove();
+      syncNotifs();
+    }
+  }
+  box.addEventListener("click", activate);
+  box.addEventListener("keydown", activate);
+  syncNotifs();
+})();
 </script>
+<aside class="drawer" popover id="token-inspector" aria-label="Live theme token inspector"></aside>
+<script src="assets/js/token-inspector.js"></script>
 </body>
 </html>

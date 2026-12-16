@@ -248,3 +248,43 @@ Spotify"), `<button>` for an action. In forced-colors mode the button gets a
 ## Draggable & Resizable Modals (`[data-drag][data-resize]`)
 
 Add `data-resize` (or `.is-resizable`) alongside `data-drag` on `.modal` and load `assets/js/window.js` to inject 8-way `.window-resize` edge and corner handles (minimum 16px/26px touch hit targets) with viewport and safe-area clamping.
+
+---
+
+## Inline Confirmation `.popconfirm` & Contextual `.toggletip`
+
+```html
+<button class="btn btn-danger" popovertarget="confirm-del">Delete</button>
+<div class="popover popconfirm is-danger" popover id="confirm-del">
+  <div class="popconfirm-body">
+    <svg class="icon popconfirm-icon" aria-hidden="true">…</svg>
+    <div><strong>Delete item?</strong><p>This cannot be undone.</p></div>
+  </div>
+  <div class="popconfirm-actions">
+    <button class="btn btn-sm btn-ghost" popovertarget="confirm-del" popovertargetaction="hide">Cancel</button>
+    <button class="btn btn-sm btn-danger" popovertarget="confirm-del" popovertargetaction="hide">Confirm</button>
+  </div>
+</div>
+```
+
+- **`.popconfirm`**: Native `[popover]` confirmation bubble (modifiers `.is-danger`, `.is-info`; tokens `--popconfirm-width`, `--popconfirm-gap`, `--popconfirm-tone`).
+- **`.toggletip`**: Accessible click-triggered contextual help `[popover]` (`.toggletip-trigger`, `.toggletip-title`, `.toggletip-footer`; tokens `--toggletip-width`, `--toggletip-fg`, `--toggletip-title-fg`).
+
+## Ribbons `.ribbon-wrap` + `.ribbon`
+
+Wrap a `.card` or surface in `.ribbon-wrap` and place `<span class="ribbon is-accent">Featured</span>` inside.
+- Modifiers: `.is-start`, `.is-corner` (diagonal sash), `.is-accent`, `.is-success`, `.is-warning`, `.is-danger`.
+- Tokens: `--ribbon-top`, `--ribbon-fold`, `--ribbon-bg`, `--ribbon-fg`, `--ribbon-radius`.
+
+## Device & Browser Mockups `.mockup-browser`, `.mockup-phone`
+
+- **`.mockup-browser`**: `.mockup-toolbar` (`.mockup-dots` `<i></i><i></i><i></i>` + `.mockup-url`) + `.mockup-body`.
+- **`.mockup-phone`**: `.mockup-notch` + `.mockup-screen`.
+- Tokens: `--mockup-bg`, `--mockup-chrome-bg`, `--mockup-border`, `--mockup-radius`, `--mockup-shadow`, `--mockup-bezel`.
+
+## Surface Utilities
+
+- **`.hover-card`** + **`.hover-card-panel`**: Hover/focus-revealed summary card.
+- **`.compare`**: Before/after comparison slider (`.compare-before`, `.compare-after`, `<input class="compare-range" type="range">`, `--pos`).
+- **`dialog.lightbox`**: Full-bleed modal viewer (`.lightbox-stage`, `.lightbox-caption`).
+- **`.masonry`**, **`.watermark[data-watermark]`**, CSS-only **`.spoiler`** (`.spoiler-check`, `.spoiler-body`, `.spoiler-toggle`), **`.marquee`** (`.marquee-track`), **`.scroll-progress`**, **`.back-to-top`**, **`.tour-spotlight`** + **`.tour-popover`** (`.tour-footer`), and **`.scroll.has-shadows.is-inline`** (`core.css` scroll shadows).

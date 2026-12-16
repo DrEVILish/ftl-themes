@@ -230,3 +230,29 @@ featured card map to system colours.
   `autocapitalize="characters"`).
 - **Pasting:** with `maxlength="6"` a pasted "123 456" is cut to "123 45" before any
   script sees it. Leave room in `maxlength` (or drop it) and strip separators on `input`.
+
+---
+
+## Code tabs `.code-tabs` (CSS-only language switcher)
+
+```html
+<div class="code-tabs">
+  <div class="code-tabs-bar" role="radiogroup" aria-label="Install snippets">
+    <label class="code-tab"><input type="radio" name="lang" checked>HTML</label>
+    <label class="code-tab"><input type="radio" name="lang">CSS</label>
+  </div>
+  <pre class="code-tab-panel"><code>&lt;link rel="stylesheet" href="dist/aqua.css"&gt;</code></pre>
+  <pre class="code-tab-panel"><code>:root { --accent: #2563eb; }</code></pre>
+</div>
+```
+
+Pairs up to 8 radio-backed `.code-tab` triggers with `.code-tab-panel` blocks without JavaScript (`--code-tab-fg`, `--code-tab-bg-active`, `--code-tab-fg-active`, `--code-tab-indicator`).
+
+## Documentation guide `ol.guide`
+
+Numbered vertical step guide driven by CSS counters with connecting rails (`--guide-gap`, `--guide-badge-size`, `--guide-badge-bg`, `--guide-badge-fg`, `--guide-badge-border`, `--guide-rail`). Step states: `.is-done` (`✓`), `.is-current`, and default pending steps.
+
+## Structured diff `.diff` & object inspector `.inspector`
+
+- **`.diff`** (`.is-split` for side-by-side layout on wide viewports): `.diff-header`, `.diff-hunk`, `.diff-row`, `.diff-ln`, `.diff-code` (`.is-add`, `.is-del`, `<ins>`, `<del>`). Tokens: `--diff-border`, `--diff-radius`, `--diff-bg`, `--diff-font-size`.
+- **`.inspector`**: Collapsible `<details>` JSON/object tree using `.inspector-row`, `.inspector-key`, `.inspector-str`, `.inspector-num`, `.inspector-bool`, `.inspector-null`, `.inspector-meta` (`--inspector-font-size`).

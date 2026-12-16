@@ -632,3 +632,55 @@ Compact inspector key/value rows and copy/reveal form groups:
 ```
 
 Tokens: `--prop-bg`, `--prop-border`, `--prop-radius`, `--prop-gap`, `--prop-padding`, `--prop-title-fg`, `--prop-label-fg`. Note `.btn-group.is-attached` collapses borders cleanly into a joined segmented row and scrolls horizontally on narrow phones.
+
+---
+
+## Filter chips `.chip` & `.chip-group`
+
+```html
+<div class="chip-group" role="group" aria-label="Filters">
+  <label class="chip"><input type="checkbox" checked> Dark</label>
+  <label class="chip is-accent"><input type="checkbox"> Shell-aware</label>
+  <span class="chip">aqua <button class="chip-remove" type="button" aria-label="Remove aqua">&times;</button></span>
+</div>
+```
+
+- CSS-only selection via hidden checkbox/radio inside `<label class="chip">`, `.is-selected`, `[aria-pressed="true"]`, or `[aria-selected="true"]` (renders a `✓` glyph via CSS, never colour alone).
+- Modifiers: `.chip-group.is-scroll` (single horizontal scrollable row), `.is-outline`, `.is-accent`, `.is-success`, `.is-warning`, `.is-danger`. `.chip-remove` preserves `--tap-min` touch target hit area.
+- Tokens: `--chip-bg`, `--chip-border`, `--chip-fg`, `--chip-radius`, `--chip-gap`, `--chip-active-bg`, `--chip-active-border`, `--chip-active-fg`.
+
+## Composer `.composer`
+
+```html
+<div class="composer">
+  <div class="composer-attachments"><span class="chip">patch.syx</span></div>
+  <textarea class="composer-input" placeholder="Write a message..."></textarea>
+  <div class="composer-toolbar">
+    <button class="btn btn-sm btn-ghost" type="button">Attach</button>
+    <button class="btn btn-sm btn-primary push" type="button">Send</button>
+  </div>
+</div>
+```
+
+- Auto-grows cleanly via `field-sizing: content` between `3.5rem` and `--composer-max-height` (`14rem`). `.composer-attachments:empty` collapses automatically.
+- Tokens: `--composer-bg`, `--composer-border`, `--composer-radius`, `--composer-padding`, `--composer-max-height`.
+
+## Two-state toggle `.swap`
+
+```html
+<label class="swap is-rotate">
+  <input type="checkbox" aria-label="Play or pause">
+  <span class="swap-off">Play</span>
+  <span class="swap-on">Pause</span>
+</label>
+```
+
+- Zero-JS icon/glyph switch stacking `.swap-off` and `.swap-on` in one `inline-grid` cell (`--tap-min` hit target). Add `.is-rotate` or `.is-flip` (guarded by `prefers-reduced-motion` and `[data-motion="reduced|none"]`).
+
+## Speed dial `.fab-dial`, strength meter `.strength-meter`, transfer `.transfer`, `.rating.is-half`, `.color-picker`
+
+- **`.fab-dial`**: `<details class="fab-dial"><summary class="btn btn-primary btn-icon fab">…</summary><div class="fab-dial-actions">…</div></details>` stacks actions above the primary FAB; add `.is-horizontal` to expand sideways (`--fab-inset`).
+- **`.strength-meter`**: `<div class="strength-meter" data-strength="1..4" role="meter">` with four `<span>` segments (`--strength-meter-height`, `--strength-meter-track`).
+- **`.transfer`**: dual `.transfer-pane` containers (each holding `.transfer-header` + `.list`) flanking `.transfer-actions`.
+- **`.rating.is-half`**: ten-step `0.5..5.0` half-star rating radio group.
+- **`.color-picker`**: 2D saturation/brightness `.color-plane` (`--picker-hue`, `--picker-x`, `--picker-y`) + `.color-hue` and `.color-alpha` range inputs.

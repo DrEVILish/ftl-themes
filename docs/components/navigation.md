@@ -491,3 +491,20 @@ highlighted option shows through `aria-selected`.
 ```
 
 Responsive search/facet bar for tables, ticket queues, and dashboards (`--filter-bar-bg`, `--filter-bar-border`, `--filter-bar-radius`, `--filter-bar-gap`, `--filter-bar-padding`). Note that touch `.menubar` submenus open via `:focus-within`, `.is-open`, and `[aria-expanded="true"]`, and flip with `.is-flip` when near the viewport edge.
+
+---
+
+## Miller columns cascader `.cascader`
+
+```html
+<div class="cascader" role="group" aria-label="Hierarchy">
+  <div class="cascader-col">
+    <div class="cascader-head" id="cg1">Group</div>
+    <div class="list" role="listbox" aria-labelledby="cg1">
+      <button class="list-item has-children is-active" type="button" role="option" aria-selected="true">Navigation</button>
+    </div>
+  </div>
+</div>
+```
+
+Horizontal multi-column browser with scroll-snap columns (`.cascader-col`), sticky `.cascader-head` labels, and `.has-children` chevrons (mirrored in RTL). Works standalone or borderless inside `.popover`. Tokens: `--cascader-bg`, `--cascader-border`, `--cascader-radius`, `--cascader-col-width`, `--cascader-height`.

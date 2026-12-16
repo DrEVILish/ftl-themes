@@ -474,3 +474,8 @@ g.call(d3.axisLeft(y)).attr('class', 'chart-axis');   // d3 axes draw with curre
 `--gauge-linear-label-room` now defaults to 1.8 × `--gauge-linear-label-size`, so scaling
 the label size (in `cqi`, say) scales the gauge's room for labels with it. A
 `.gauge-mark.is-needle` is a "now" line with a head and no label (`--gauge-needle`).
+
+## Bordered multi-column property grid `dl.props.is-bordered` & `.timeline.is-alternate`
+
+- **`dl.props.is-bordered`**: Renders key/value rows inside bordered table-like cells (`--props-cols` sets column count; add `.is-span` on a `<div>` wrapper for full-width rows like URLs/checksums; collapses automatically below 600px / 26rem container).
+- **`.timeline.is-alternate`**: Centers the vertical spine and alternates milestones left/right across wide screens.

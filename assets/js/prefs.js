@@ -15,8 +15,8 @@
   function load() { try { prefs = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { prefs = {}; } }
   load();
   try { if (sessionStorage.getItem("splash-seen")) html.setAttribute("data-splash-seen", ""); } catch (e) {}
-  function os(el) { return !!el.dataset.media && matchMedia(el.dataset.media).matches; }
-  function swatch(n, part) { return getComputedStyle(html).getPropertyValue("--accent-swatch-" + n + (part || "")).trim(); }
+  function os(el) { return Boolean(el?.dataset?.media && typeof matchMedia === "function" && matchMedia(el.dataset.media).matches); }
+  function swatch(n, part) { return typeof getComputedStyle === "function" ? getComputedStyle(html).getPropertyValue("--accent-swatch-" + n + (part || "")).trim() : ""; }
   function attr(name, v) { v ? html.setAttribute("data-" + name, v) : html.removeAttribute("data-" + name); }
   function norm(name, v) { return name === "contrast" && v === "standard" ? "" : (v || ""); }
   // A swatch the current theme doesn't declare is never applied.
@@ -76,10 +76,10 @@
     if (!osSynced) load();
     var v = norm(el.name, el.checked ? el.value : (el.dataset.off && os(el) ? el.dataset.off : ""));
     if (v) prefs[el.name] = v; else delete prefs[el.name];
-    attr(el.name, v); save();
+    attr(el.name, v); save(); sync();
   });
   document.addEventListener("reset", function (e) {
-    if (!e.target.matches(".prefs")) return;
+    if (!e?.target?.matches?.(".prefs")) return;
     for (var k in prefs) attr(k, "");
     prefs = {}; save(); setTimeout(sync);
   });
