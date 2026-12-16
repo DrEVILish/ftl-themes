@@ -1,6 +1,6 @@
 # Page templates (v5)
 
-Six ready pages an app can copy (PLAN.md §22). Each is a plain HTML file at
+Seven ready pages an app can copy (PLAN.md §22). Each is a plain HTML file at
 the repo root using the full app shell (`.app` with bar, rail, main and
 status), only library classes, and **no JavaScript** for anything HTML and
 CSS can do: tabs and selection are radios, sections switch with radios,
@@ -21,6 +21,7 @@ the content. The extra components they need live in
 | `inbox.html` | Folders, message list, reading pane | `.master-detail` + `.nav-rail`, `.toolbar`, `.prose` message bodies |
 | `onboarding.html` | Five-step setup wizard with back, skip and continue | `ol.steps` as a radio group, `.wizard`, `.dropzone`, `.radio-group` |
 | `pricing.html` | Plan cards, highlighted plan, monthly/annual toggle, comparison table, FAQ | `.pricing` + `data-billing`, `.card.is-featured`, `.price`, `.feature-list`, `.table`, `.accordion-item` |
+| `404.html` | Not-found page (also the GitHub Pages 404) | `.empty-state.is-404`, `.app` shell, `.cluster` actions |
 
 ---
 
@@ -173,3 +174,12 @@ buttons with tooltips.
   "not included" is a dash with a visually hidden "Not included".
 - **FAQ:** `details.accordion-item` with a shared `name`, so one is open at
   a time.
+
+## `404.html`
+
+- **Centred empty state:** `.empty-state.is-404` sits directly inside
+  `.app-main` and delegates styling to the active theme, with `.cluster`
+  action links back to `index.html` and `gallery.html`.
+- **GitHub Pages root resolution:** includes a tiny inline `<base>` script
+  when hosted on `*.github.io` so root-relative stylesheets, icons, and scripts
+  still load cleanly from any mistyped deep URL path.

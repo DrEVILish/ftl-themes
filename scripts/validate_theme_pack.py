@@ -145,8 +145,14 @@ if args.preview:
     preview_css = css_path.parent / ".ftl-preview-theme.css"
     preview_css.write_text("@layer ui {\n" + css_path.read_text(encoding="utf-8") + "\n}\n", encoding="utf-8")
     css_href = preview_css.relative_to(root).as_posix().replace("&", "&amp;").replace('"', "&quot;")
-    layout = (Path(__file__).resolve().parents[1] / "core" / "layout.css").read_text(encoding="utf-8")
-    core_href = (Path(__file__).resolve().parents[1] / "dist" / "core.css").as_uri()
+    repo_root = Path(__file__).resolve().parents[1]
+    layout = (repo_root / "core" / "layout.css").read_text(encoding="utf-8").replace("</style", "<\\/style")
+    core_src = repo_root / "dist" / "core.css"
+    if core_src.is_file():
+        (root / ".ftl-preview-core.css").write_text(core_src.read_text(encoding="utf-8"), encoding="utf-8")
+        core_href = ".ftl-preview-core.css"
+    else:
+        core_href = core_src.as_uri()
     html = ('<!doctype html><html lang="en" data-theme="%s"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width"><title>%s preview</title>'
             '<link rel="stylesheet" href="%s"><link rel="stylesheet" href="%s">'

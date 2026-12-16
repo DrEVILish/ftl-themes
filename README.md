@@ -143,7 +143,7 @@ something a user will notice.
 
 - **Use the theme's icons** ("Icon system"). Point
   `<svg class="icon"><use href="…#icon-name">` at
-  `dist/icons/<slug>.svg`. Forty-five themes redraw the 178-icon core set
+  `dist/icons/<slug>.svg`. Forty-six themes redraw the 178-icon core set
   in their own style, while all 87 ship a merged sprite backed by the
   1,000+ generic icon set. Markup that points at `assets/icons/icons.svg`
   still works and shows the generic shapes.
@@ -151,9 +151,9 @@ something a user will notice.
   ("Favicons and share cards"): an SVG favicon, a maskable icon, and
   180/192/512 PNGs for the Apple touch icon and the PWA manifest.
 - **Start from a template** ([`docs/templates.md`](docs/templates.md)).
-  `auth`, `settings`, `master-detail`, `inbox`, `onboarding` and `pricing`
-  are complete, JS-free pages: copy one, drop the demo picker, and replace
-  the content.
+  `auth`, `settings`, `master-detail`, `inbox`, `onboarding`, `pricing` and
+  `404` are complete, JS-free pages: copy one, drop the demo picker, and
+  replace the content.
 
 ### Beyond the web page
 

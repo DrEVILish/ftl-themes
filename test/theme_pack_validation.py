@@ -84,6 +84,23 @@ html[data-theme="test"] .badge::after { content:"@import url(https://example.inv
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('PACK-SLUG', result.stderr)
 
+    def test_preview_uses_local_core_stylesheet_not_file_uri(self):
+        with tempfile.TemporaryDirectory(prefix='ftl-pack-preview-') as temp:
+            pack = Path(temp)
+            (pack / 'theme.css').write_text(BASE)
+            (pack / 'LICENSE.txt').write_text('CC0')
+            manifest = dict(formatVersion=1, name='Preview Test', slug='test', contract=4,
+                            minimumLibraryVersion='5.1.0', css='theme.css', assets=[],
+                            license=dict(name='CC0', notice='LICENSE.txt'))
+            (pack / 'manifest.json').write_text(json.dumps(manifest))
+            result = subprocess.run(['python3', str(ROOT / 'scripts/validate_theme_pack.py'), temp, '--preview'],
+                                    capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            preview = (pack / 'preview.html').read_text(encoding='utf-8')
+            self.assertTrue((pack / '.ftl-preview-core.css').is_file())
+            self.assertIn('href=".ftl-preview-core.css"', preview)
+            self.assertNotIn('file://', preview)
+
 
 if __name__ == '__main__':
     unittest.main()

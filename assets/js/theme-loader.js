@@ -6,16 +6,6 @@
  * via ?theme=<slug>, for visual QA and screenshot automation.
  */
 (function () {
-  var params = new URLSearchParams(location.search);
-  var isEmbed = params.get("embed") === "1";
-  if (isEmbed && document.documentElement && document.documentElement.dataset) {
-    document.documentElement.dataset.embed = "1";
-  }
-  var link = document.getElementById("theme-link");
-  var picker = document.getElementById("theme-picker");
-  var known = null; // slugs from dist/themes.json; null until it loads
-  var entries = {}; // slug -> themes.json entry
-  var syncedTintToken = null;
 
   // Keeps every .icon's <use> pointed at the current theme's merged
   // icon sprite (dist/icons/<slug>.svg — generic icons plus that theme's
@@ -67,6 +57,7 @@
   }
 
   function applyIcons(slug) {
+    if (!slug) return;
     activeIconSlug = slug;
     rewriteIconRefs("dist/icons/" + slug + ".svg");
     if (typeof fetch !== "function" || typeof DOMParser !== "function" || !document.body) return;
@@ -105,6 +96,115 @@
     ["other", "Other Themes"]
   ];
 
+  function populateThemeSelect(sel, list) {
+    if (!sel || !list) return;
+    sel.textContent = "";
+    var groups = {};
+    list.forEach(function (t) {
+      var cat = t.category || "other";
+      (groups[cat] = groups[cat] || []).push(t);
+    });
+    function appendGroup(label, items) {
+      var og = document.createElement("optgroup");
+      og.label = label;
+      items.forEach(function (t) {
+        var o = document.createElement("option");
+        o.value = t.slug;
+        o.textContent = t.label;
+        og.appendChild(o);
+        (t.variants || []).forEach(function (v) {
+          var vo = document.createElement("option");
+          vo.value = t.slug + ":" + v.id;
+          vo.textContent = t.label + " — " + v.label;
+          og.appendChild(vo);
+        });
+      });
+      sel.appendChild(og);
+    }
+    CATEGORY_ORDER.forEach(function (pair) {
+      var items = groups[pair[0]];
+      if (!items || !items.length) return;
+      delete groups[pair[0]];
+      appendGroup(pair[1], items);
+    });
+    Object.keys(groups).forEach(function (cat) {
+      appendGroup(cat, groups[cat]);
+    });
+  }
+
+  function firstGradientColor(bgImage) {
+    if (!bgImage || bgImage === "none") return "";
+    var matches = bgImage.match(/rgba?\([^)]+\)|#[0-9a-fA-F]{3,8}\b/g);
+    if (!matches) return "";
+    for (var i = 0; i < matches.length; i++) {
+      var c = matches[i];
+      if (!/^rgba\([^)]*,\s*0(?:\.0+)?\s*\)$/i.test(c)) return c;
+    }
+    return "";
+  }
+
+  // Keep iOS Safari / Liquid Glass status bar & floating chrome tinted to
+  // the active theme's .app-bar (or page background) on load and switch.
+  function syncThemeColor() {
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (!meta && document.head) {
+      meta = document.createElement("meta");
+      meta.name = "theme-color";
+      document.head.appendChild(meta);
+    }
+    if (!meta || typeof getComputedStyle !== "function") return;
+    var candidates = [
+      document.querySelector(".app-bar > .nav-brand"),
+      document.querySelector(".app-bar"),
+      document.body,
+      document.documentElement
+    ];
+    for (var i = 0; i < candidates.length; i++) {
+      var el = candidates[i];
+      if (!el) continue;
+      var cs = getComputedStyle(el);
+      var bg = cs.backgroundColor;
+      if (bg && bg !== "transparent" && bg !== "rgba(0, 0, 0, 0)") {
+        meta.content = bg;
+        return;
+      }
+      var stop = firstGradientColor(cs.backgroundImage);
+      if (stop) {
+        meta.content = stop;
+        return;
+      }
+    }
+    var rootBg = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
+    if (rootBg) meta.content = rootBg;
+  }
+
+  if (typeof window !== "undefined") {
+    window.__ftlThemeHelpers = {
+      CATEGORY_ORDER: CATEGORY_ORDER,
+      applyIcons: applyIcons,
+      populateSelect: populateThemeSelect,
+      syncThemeColor: syncThemeColor
+    };
+  }
+  var curScript = typeof document !== "undefined" ? document.currentScript : null;
+  if (curScript && curScript.hasAttribute && curScript.hasAttribute("data-helpers-only")) return;
+
+  var params = new URLSearchParams(location.search);
+  var isEmbed = params.get("embed") === "1";
+  if (isEmbed && document.documentElement && document.documentElement.dataset) {
+    document.documentElement.dataset.embed = "1";
+  }
+  var link = document.getElementById("theme-link");
+  var picker = document.getElementById("theme-picker");
+  var known = null; // slugs from dist/themes.json; null until it loads
+  var entries = {}; // slug -> themes.json entry
+  var syncedTintToken = null;
+
+  function originTarget() {
+    var curOrigin = (typeof location !== "undefined" && location.origin) || "";
+    return curOrigin && curOrigin !== "null" ? curOrigin : "*";
+  }
+
   // Restore display prefs stored by prefs.js or the demo quick popover so
   // text size, contrast, and motion choices carry across every demo page.
   var PREF_KEYS = ["text-size", "density", "contrast", "motion", "transparency", "pointer", "underline-links", "accent"];
@@ -134,6 +234,15 @@
   }
   loadStoredPrefs(false);
 
+  var receivedParentSync = false;
+
+  function notifyParentSync(themeVal, prefsObj) {
+    if (!isEmbed || typeof window === "undefined" || !window.parent || window.parent === window) return;
+    try {
+      window.parent.postMessage({ type: "os:child-sync", theme: themeVal || null, prefs: prefsObj || null }, originTarget());
+    } catch (_) {}
+  }
+
   function broadcastSync(overrideTint) {
     if (isEmbed || !document.querySelectorAll) return;
     var frames = document.querySelectorAll("iframe.app-window-frame");
@@ -150,10 +259,11 @@
     });
     var tintPayload = overrideTint || (typeof window !== "undefined" && window.__themeTintApplied) || null;
     var msg = { type: "os:sync", theme: themeVal, prefs: prefsCopy, tint: tintPayload };
+    var target = originTarget();
     frames.forEach(function (fr) {
       try {
         if (fr && fr.contentWindow && typeof fr.contentWindow.postMessage === "function") {
-          fr.contentWindow.postMessage(msg, "*");
+          fr.contentWindow.postMessage(msg, target);
         }
       } catch (_) {}
     });
@@ -176,12 +286,14 @@
       document.dispatchEvent(new CustomEvent("ftl:prefs-change", { detail: { source: "theme-loader" } }));
     }
     broadcastSync();
+    notifyParentSync(null, storedPrefs);
   }
   document.addEventListener("ftl:prefs-change", function (e) {
     if (e && e.detail && e.detail.source === "theme-loader") return;
     loadStoredPrefs(true);
     syncAppearanceUI();
     broadcastSync();
+    notifyParentSync(null, storedPrefs);
   });
   document.addEventListener("ftl:tint-change", function (e) {
     broadcastSync(e && e.detail ? { token: e.detail.token, value: e.detail.value } : null);
@@ -189,56 +301,13 @@
   document.addEventListener("themechange", function () {
     loadStoredPrefs(true);
     broadcastSync();
+    notifyParentSync(null, storedPrefs);
   });
 
-  // Extract first non-transparent color stop from a computed background-image
-  // gradient so gradient-backed .app-bar themes still tint iOS theme-color.
-  function firstGradientColor(bgImage) {
-    if (!bgImage || bgImage === "none") return "";
-    var matches = bgImage.match(/rgba?\([^)]+\)|#[0-9a-fA-F]{3,8}\b/g);
-    if (!matches) return "";
-    for (var i = 0; i < matches.length; i++) {
-      var c = matches[i];
-      if (!/^rgba\([^)]*,\s*0(?:\.0+)?\s*\)$/i.test(c)) return c;
-    }
-    return "";
-  }
-
-  // Keep iOS Safari / Liquid Glass status bar & floating chrome tinted to
-  // the active theme's .app-bar (or page background) on load and switch.
-  function syncThemeColor() {
-    var meta = document.querySelector('meta[name="theme-color"]');
-    if (!meta) {
-      meta = document.createElement("meta");
-      meta.name = "theme-color";
-      document.head.appendChild(meta);
-    }
-    var candidates = [
-      document.querySelector(".app-bar > .nav-brand"),
-      document.querySelector(".app-bar"),
-      document.body,
-      document.documentElement
-    ];
-    for (var i = 0; i < candidates.length; i++) {
-      var el = candidates[i];
-      if (!el) continue;
-      var cs = getComputedStyle(el);
-      var bg = cs.backgroundColor;
-      if (bg && bg !== "transparent" && bg !== "rgba(0, 0, 0, 0)") {
-        meta.content = bg;
-        return;
-      }
-      var stop = firstGradientColor(cs.backgroundImage);
-      if (stop) {
-        meta.content = stop;
-        return;
-      }
-    }
-    var rootBg = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
-    if (rootBg) meta.content = rootBg;
-  }
   document.addEventListener("DOMContentLoaded", syncThemeColor);
-  window.addEventListener("load", syncThemeColor);
+  if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+    window.addEventListener("load", syncThemeColor);
+  }
 
   // The tab icon and home-screen icon follow the theme
   // (dist/favicons/<slug>.svg and -180.png, built by build_favicons.py).
@@ -309,6 +378,7 @@
     if (window.themeTint) window.themeTint(picker, entries[slug], persist && before !== slug + ":" + (variant || ""));
     syncAppearanceUI();
     broadcastSync();
+    if (persist) notifyParentSync(value, null);
     return ready;
   }
 
@@ -468,42 +538,17 @@
     // Page default (its own data-theme) before the first theme alphabetically.
     var initial = [wanted, stored, document.documentElement.dataset.theme, known[0]].filter(function (v) { return v && valid(String(v).split(/[:~]/)[0]); })[0];
     if (picker) {
-      picker.textContent = "";
-      var groups = {};
-      list.forEach(function (t) {
-        var cat = t.category || "other";
-        (groups[cat] = groups[cat] || []).push(t);
-      });
-      function appendGroup(label, items) {
-        var og = document.createElement("optgroup");
-        og.label = label;
-        items.forEach(function (t) {
-          var o = document.createElement("option");
-          o.value = t.slug;
-          o.textContent = t.label;
-          og.appendChild(o);
-          (t.variants || []).forEach(function (v) {
-            var vo = document.createElement("option");
-            vo.value = t.slug + ":" + v.id;
-            vo.textContent = t.label + " — " + v.label;
-            og.appendChild(vo);
-          });
-        });
-        picker.appendChild(og);
-      }
-      CATEGORY_ORDER.forEach(function (pair) {
-        var items = groups[pair[0]];
-        if (!items || !items.length) return;
-        delete groups[pair[0]];
-        appendGroup(pair[1], items);
-      });
-      Object.keys(groups).forEach(function (cat) {
-        appendGroup(cat, groups[cat]);
-      });
+      populateThemeSelect(picker, list);
       picker.addEventListener("change", function () { switchTheme(picker.value); });
       initQuickAppearance();
+      if (typeof CustomEvent === "function" && document.dispatchEvent) {
+        document.dispatchEvent(new CustomEvent("ftl:themes-loaded"));
+      }
     }
-    apply(initial, false);
+    var applyVal = receivedParentSync && document.documentElement.dataset.theme
+      ? document.documentElement.dataset.theme + (document.documentElement.dataset.variant ? ":" + document.documentElement.dataset.variant : "")
+      : initial;
+    apply(applyVal, false);
   }).catch(function () {
     var wanted = params.get("theme");
     apply(valid(wanted) ? wanted : "aqua", false);
@@ -525,7 +570,7 @@
     document.addEventListener("click", function (e) {
       var trigger = e.target && e.target.closest && e.target.closest(":is(.menubar, .context-menu) .has-submenu > :is(button, a)");
       if (!trigger) {
-        if (!e.target || !e.target.closest || !e.target.closest(".menubar, .context-menu")) closeMenus(null);
+        if (!e.target || !e.target.closest || !e.target.closest(".menubar, .context-menu") || e.target.closest(':is(.menubar, .context-menu) :is(a, button, label, [role^="menuitem"])')) closeMenus(null);
         return;
       }
       var li = trigger.parentElement;
@@ -554,10 +599,15 @@
   if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
     window.addEventListener("message", function (e) {
       var curOrigin = (typeof location !== "undefined" && location.origin) || "";
-      if (curOrigin && curOrigin !== "null" && e && e.origin && e.origin !== "null" && e.origin !== curOrigin) return;
+      if (curOrigin && curOrigin !== "null") {
+        if (!e || e.origin !== curOrigin) return;
+      } else if (e && e.origin && e.origin !== "null") {
+        return;
+      }
       var d = e && e.data;
       if (!d || typeof d !== "object") return;
       if (d.type === "os:sync") {
+        receivedParentSync = true;
         var html = document.documentElement;
         if (d.prefs && html && html.setAttribute) {
           PREF_KEYS.forEach(function (k) {
@@ -571,12 +621,16 @@
           }
         }
         if (d.tint && html && html.style) {
-          if (syncedTintToken && syncedTintToken !== d.tint.token) html.style.removeProperty(syncedTintToken);
-          if (d.tint.token && d.tint.value) {
-            syncedTintToken = d.tint.token;
-            html.style.setProperty(d.tint.token, d.tint.value);
-          } else if (d.tint.token) {
-            html.style.removeProperty(d.tint.token);
+          var tok = typeof d.tint.token === "string" && /^--[a-z0-9-]+$/i.test(d.tint.token) ? d.tint.token : "";
+          var val = typeof d.tint.value === "string" && /^#[0-9a-f]{6}$/i.test(d.tint.value) ? d.tint.value : "";
+          if (syncedTintToken && syncedTintToken !== tok) html.style.removeProperty(syncedTintToken);
+          if (tok && val) {
+            syncedTintToken = tok;
+            html.style.setProperty(tok, val);
+          } else if (tok && (d.tint.value == null || d.tint.value === "")) {
+            html.style.removeProperty(tok);
+            syncedTintToken = null;
+          } else {
             syncedTintToken = null;
           }
         } else if (syncedTintToken && html && html.style) {
@@ -584,6 +638,22 @@
           syncedTintToken = null;
         }
         if (d.theme) apply(d.theme, false);
+      } else if (!isEmbed && d.type === "os:child-sync") {
+        var pHtml = document.documentElement;
+        if (d.prefs && pHtml && pHtml.setAttribute) {
+          PREF_KEYS.forEach(function (k) {
+            var v = normalizePref(k, d.prefs[k]);
+            if (v) { storedPrefs[k] = v; pHtml.setAttribute("data-" + k, v); }
+            else { delete storedPrefs[k]; pHtml.removeAttribute && pHtml.removeAttribute("data-" + k); }
+          });
+          try { localStorage.setItem("display-prefs", JSON.stringify(storedPrefs)); } catch (_) {}
+          syncAppearanceUI();
+          if (typeof CustomEvent === "function" && document.dispatchEvent) {
+            document.dispatchEvent(new CustomEvent("ftl:prefs-change", { detail: { source: "theme-loader" } }));
+          }
+        }
+        if (d.theme) apply(d.theme, true);
+        else broadcastSync();
       }
     });
   }
@@ -591,9 +661,7 @@
   if (isEmbed && typeof window !== "undefined" && window.parent && window.parent !== window) {
     document.addEventListener("pointerdown", function () {
       try {
-        var curOrigin = (typeof location !== "undefined" && location.origin) || "";
-        var target = curOrigin && curOrigin !== "null" ? curOrigin : "*";
-        window.parent.postMessage({ type: "os:focus", win: params.get("win") || "" }, target);
+        window.parent.postMessage({ type: "os:focus", win: params.get("win") || "" }, originTarget());
       } catch (_) {}
     }, true);
   }
@@ -614,6 +682,13 @@
     s.defer = true;
     document.head.appendChild(s);
   }
-  loadSharedExtension("assets/js/pwa.js", "osPwa");
-  loadSharedExtension("assets/js/context-menu.js", "osContextMenu");
+  function loadExtensions() {
+    loadSharedExtension("assets/js/pwa.js", "osPwa");
+    loadSharedExtension("assets/js/context-menu.js", "osContextMenu");
+  }
+  if (document.readyState === "loading" && document.addEventListener) {
+    document.addEventListener("DOMContentLoaded", loadExtensions, { once: true });
+  } else {
+    loadExtensions();
+  }
 })();

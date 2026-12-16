@@ -315,7 +315,7 @@
    PWA standalone mode: compact vertical chrome and preserve left/right
    Dynamic Island safe-area clearance on .app-bar, .app-main, and .app-status. */
 @media (orientation: landscape) and (max-height: 500px) {
-  .app > .app-bar {
+  .app:not(.desktop) > .app-bar {
     gap: 0.4rem 0.65rem;
     padding-block-start: calc(0.3rem + env(safe-area-inset-top, 0px));
     padding-block-end: 0.3rem;
@@ -351,11 +351,12 @@
   }
   .app-rail:not([hidden]):not(:empty) { display: flex; }
   /* Physical left/width matches physical env(viewport-segment-left) in both LTR and RTL. */
-  .app-status {
+  .app > .app-status:not(.desktop-bar) {
     position: fixed;
     left: env(viewport-segment-left 1 0);
     inset-block-end: 0;
     width: env(viewport-segment-width 1 0);
+    z-index: var(--z-sticky);
   }
   .app-main { padding-block-end: var(--app-fold-status-space, calc(3.25rem + env(safe-area-inset-bottom, 0px))); }
   /* Without a visible non-empty rail, let .app-main span both segments instead
@@ -364,22 +365,28 @@
     grid-template-areas: var(--app-fold-book-areas-no-rail, "bar bar" "main main");
     grid-template-columns: env(viewport-segment-width 0 0) env(viewport-segment-width 1 0);
   }
+  .app:not(:has(> .app-rail:not([hidden]):not(:empty))) > .app-rail:empty { display: none; }
   /* Align two-pane content layouts to the physical segments and hinge gap. */
   .master-detail:not(:has(> .nav-rail)) {
     grid-template-columns: env(viewport-segment-width 0 0) env(viewport-segment-width 1 0);
     column-gap: var(--fold-hinge-x);
   }
-  .columns:not(.is-stacked) {
+  .columns:not(.is-stacked):not([style*="--columns"]):has(> :nth-child(2):last-child) {
     grid-template-columns: env(viewport-segment-width 0 0) env(viewport-segment-width 1 0);
     column-gap: var(--fold-hinge-x);
   }
   /* Confine overlays to segment (1, 0) so dialogs/palettes never straddle the hinge. */
-  .modal-overlay,
-  .command,
-  .sheet {
+  .modal-overlay {
     left: env(viewport-segment-left 1 0);
     right: auto;
     width: env(viewport-segment-width 1 0);
+  }
+  .modal-overlay > .modal { max-inline-size: calc(env(viewport-segment-width 1 0) - 2rem); }
+  :is(dialog.modal:modal, .modal[popover]:popover-open, dialog.lightbox:modal, dialog.sheet:modal, .sheet[popover]:popover-open, dialog.command:modal, .command[popover]:popover-open) {
+    left: env(viewport-segment-left 1 0);
+    right: calc(100vw - env(viewport-segment-right 1 0));
+    max-width: calc(env(viewport-segment-width 1 0) - 1rem);
+    max-inline-size: calc(env(viewport-segment-width 1 0) - 1rem);
   }
   .drawer { max-inline-size: env(viewport-segment-width 1 0); }
   .drawer.is-start { max-inline-size: env(viewport-segment-width 0 0); }
@@ -402,7 +409,7 @@
     row-gap: var(--app-fold-hinge-y);
   }
   .app-rail { display: none !important; }
-  .app-status { position: fixed; left: 0; inset-block-end: 0; width: 100%; }
+  .app > .app-status:not(.desktop-bar) { position: fixed; left: 0; inset-block-end: 0; width: 100%; z-index: var(--z-sticky); }
   .app-main { padding-block-end: var(--app-fold-status-space, calc(3.25rem + env(safe-area-inset-bottom, 0px))); }
   .app:not(:has(> .app-rail:not([hidden]))) {
     grid-template-areas: var(--app-fold-tabletop-areas, "bar" "main");
@@ -413,13 +420,15 @@
     grid-template-rows: env(viewport-segment-height 0 0) env(viewport-segment-height 0 1);
   }
   /* Confine overlays to the lower interactive segment (0, 1) so dialogs never cross the fold. */
-  .modal-overlay,
-  .command,
-  .sheet,
-  .drawer {
+  :is(.modal-overlay, dialog.modal:modal, .modal[popover]:popover-open, dialog.lightbox:modal, dialog.command:modal, .command[popover]:popover-open) {
     top: env(viewport-segment-top 0 1);
+    bottom: 0;
     max-block-size: env(viewport-segment-height 0 1);
   }
+  :is(dialog.sheet:modal, .sheet[popover]:popover-open, .drawer) {
+    max-block-size: env(viewport-segment-height 0 1);
+  }
+  .drawer:not(.is-bottom) { top: env(viewport-segment-top 0 1); }
 }
 
 /* Tri-fold horizontal (e.g. Mate XT / Galaxy Z TriFold): 3 horizontal segments
@@ -443,16 +452,18 @@
   }
   .app-rail:not([hidden]):not(:empty) { display: flex; }
   /* Place .app-status cleanly in segment (1, 0) instead of creating an implicit 6th column. */
-  .app-status {
+  .app > .app-status:not(.desktop-bar) {
     position: fixed;
     left: env(viewport-segment-left 1 0);
     inset-block-end: 0;
     width: env(viewport-segment-width 1 0);
+    z-index: var(--z-sticky);
   }
   .app-main { padding-block-end: var(--app-fold-status-space, calc(3.25rem + env(safe-area-inset-bottom, 0px))); }
   .app:not(:has(> .app-rail:not([hidden]):not(:empty))) {
     grid-template-areas: var(--app-fold-trifold-areas-no-rail, "bar bar bar bar bar" "main main main main main");
   }
+  .app:not(:has(> .app-rail:not([hidden]):not(:empty))) > .app-rail:empty { display: none; }
   /* 3-pane master-detail (rail + list + detail) maps cleanly across the 3 segments. */
   .master-detail:has(> .nav-rail) {
     grid-template-columns:
@@ -462,12 +473,17 @@
     column-gap: max(var(--fold-hinge-x1), var(--fold-hinge-x2));
   }
   /* Confine overlays to the center segment (1, 0), clear of both hinges. */
-  .modal-overlay,
-  .command,
-  .sheet {
+  .modal-overlay {
     left: env(viewport-segment-left 1 0);
     right: auto;
     width: env(viewport-segment-width 1 0);
+  }
+  .modal-overlay > .modal { max-inline-size: calc(env(viewport-segment-width 1 0) - 2rem); }
+  :is(dialog.modal:modal, .modal[popover]:popover-open, dialog.lightbox:modal, dialog.sheet:modal, .sheet[popover]:popover-open, dialog.command:modal, .command[popover]:popover-open) {
+    left: env(viewport-segment-left 1 0);
+    right: calc(100vw - env(viewport-segment-right 1 0));
+    max-width: calc(env(viewport-segment-width 1 0) - 1rem);
+    max-inline-size: calc(env(viewport-segment-width 1 0) - 1rem);
   }
   .drawer { max-inline-size: env(viewport-segment-width 2 0); }
   .drawer.is-start { max-inline-size: env(viewport-segment-width 0 0); }
@@ -482,13 +498,15 @@
     --fold-hinge-y2: max(0px, calc(env(viewport-segment-top 0 2) - env(viewport-segment-bottom 0 1)));
   }
   .app-rail { display: none !important; }
-  .modal-overlay,
-  .command,
-  .sheet,
-  .drawer {
+  :is(.modal-overlay, dialog.modal:modal, .modal[popover]:popover-open, dialog.lightbox:modal, dialog.command:modal, .command[popover]:popover-open) {
     top: env(viewport-segment-top 0 2);
+    bottom: 0;
     max-block-size: env(viewport-segment-height 0 2);
   }
+  :is(dialog.sheet:modal, .sheet[popover]:popover-open, .drawer) {
+    max-block-size: env(viewport-segment-height 0 2);
+  }
+  .drawer:not(.is-bottom) { top: env(viewport-segment-top 0 2); }
 }
 
 /* --- Viewport-locked touch shell & responsive controller deck ---------------
@@ -518,7 +536,7 @@
 /* Short landscape phones (e.g. iPhone 667x375..932x430): tighten bar/status
    vertical chrome while preserving full Dynamic Island / safe-area insets. */
 @media (orientation: landscape) and (max-height: 500px) {
-  .app.is-locked > .app-bar {
+  .app.is-locked:not(.desktop) > .app-bar {
     padding-block-start: calc(0.25rem + env(safe-area-inset-top, 0px));
     padding-block-end: 0.25rem;
     padding-inline: max(0.75rem, env(safe-area-inset-left, 0px)) max(0.75rem, env(safe-area-inset-right, 0px));

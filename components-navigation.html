@@ -526,7 +526,19 @@
   document.addEventListener('keydown', function (e) {
     if (e.key === '?' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) document.getElementById('shortcuts').showModal();
   });
+  if (typeof HTMLButtonElement === 'undefined' || !('commandForElement' in HTMLButtonElement.prototype)) {
+    document.addEventListener('click', function (e) {
+      var btn = e.target.closest && e.target.closest('button[commandfor]');
+      if (!btn) return;
+      var dlg = document.getElementById(btn.getAttribute('commandfor'));
+      if (!dlg) return;
+      var cmd = (btn.getAttribute('command') || '').toLowerCase();
+      if (cmd === 'show-modal') dlg.showModal && dlg.showModal();
+      else if (cmd === 'close') dlg.close && dlg.close();
+    });
+  }
 </script>
+<script src="assets/js/window.js"></script>
 <script src="assets/js/tint.js"></script>
 <script src="assets/js/theme-loader.js"></script>
 </body>

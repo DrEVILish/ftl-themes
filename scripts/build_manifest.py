@@ -269,6 +269,7 @@ def write_manifest():
             "label": label,
             "description": header_field(src, "Description"),
             "hasChrome": os.path.exists(os.path.join(os.path.dirname(path), "chrome.css")),
+            "hasBaseline": os.path.isfile("test/visual-baseline/%s/dashboard.png" % slug),
             "shellAware": bool(re.search(r"--app-[A-Za-z0-9-]+\s*:",
                                          cssparse.strip_comments(inherited))),
             "version": version_,

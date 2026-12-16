@@ -21,7 +21,12 @@ DEMOS = {
     "prose": "components-prose.html", "social": "components-social.html",
     "surfaces": "components-surfaces.html", "tables": "components-tables.html",
     "live": "mission-control.html", "desktop": "desktop.html",
-    "audio": "audio-components.html", "console": "proseries.html", "signage": "signage.html", "sections": "components-sections.html", "shop": "components-shop.html",
+    "audio": "audio-components.html", "console": "proseries.html", "signage": "signage.html",
+    "sections": "components-sections.html", "shop": "components-shop.html",
+    "hud": "hud.html", "ops": "smart-home.html", "planner": "planner.html",
+    "media": "player.html", "media-devices": "media-decks.html",
+    "metering": "metering.html", "graphs": "media-decks.html",
+    "vehicles": "cockpit-car.html",
 }
 
 records = []

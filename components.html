@@ -250,7 +250,7 @@
 
       <section class="qa-section">
         <h2>Icon pack</h2>
-        <p class="qa-note">assets/icons/icons.svg — one generic outline set, colored by inheriting <code>currentColor</code>. Most themes reskin it through <code>--icon-stroke-width</code> / <code>--icon-fill</code>; a few (windows95, teletext, matrix, winxp-luna, lcars, nokia-3310) also ship real per-icon overrides in <code>themes/&lt;slug&gt;/icons.svg</code>, merged at build time into <code>dist/icons/&lt;slug&gt;.svg</code> — any icon a theme doesn't override still falls back to the generic shape. JS swaps this page's icons to the selected theme's merged sprite; the hrefs below are the pre-JS fallback. See <a href="docs/branding-guide.md">docs/branding-guide.md</a> and CONTRACT.md "Icon system".</p>
+        <p class="qa-note">assets/icons/icons.svg — one generic outline set, colored by inheriting <code>currentColor</code>. Most themes reskin it through <code>--icon-stroke-width</code> / <code>--icon-fill</code>; 46 themes (including windows95, teletext, matrix, winxp-luna, lcars, nokia-3310) also ship real per-icon overrides in <code>themes/&lt;slug&gt;/icons.svg</code>, merged at build time into <code>dist/icons/&lt;slug&gt;.svg</code> — any icon a theme doesn't override still falls back to the generic shape. JS swaps this page's icons to the selected theme's merged sprite; the hrefs below are the pre-JS fallback. See <a href="docs/branding-guide.md">docs/branding-guide.md</a> and CONTRACT.md "Icon system".</p>
         <div class="qa-row" id="icon-pack-swatches" style="flex-wrap:wrap; gap:1rem;">
           <!-- populated by JS below from the icon sprite's symbol ids -->
         </div>
@@ -324,8 +324,8 @@
           <label class="toggle-btn"><input type="checkbox"><span class="toggle-btn-off">Arm</span><span class="toggle-btn-on">Armed</span></label>
           <label class="toggle-btn is-danger"><input type="checkbox" checked><span class="toggle-btn-off">Mute</span><span class="toggle-btn-on">Unmute</span></label>
           <label class="toggle-btn is-danger"><input type="checkbox"><span class="toggle-btn-off">Mute</span><span class="toggle-btn-on">Unmute</span></label>
-          <time class="schedule" datetime="00:00"><svg class="icon"><use href="#icon-clock"/></svg><span>00:00</span></time>
-          <time class="schedule" datetime="14:30"><svg class="icon"><use href="#icon-clock"/></svg><span>14:30</span></time>
+          <time class="schedule" datetime="00:00"><svg class="icon"><use href="assets/icons/icons.svg#icon-clock"/></svg><span>00:00</span></time>
+          <time class="schedule" datetime="14:30"><svg class="icon"><use href="assets/icons/icons.svg#icon-clock"/></svg><span>14:30</span></time>
           <span class="btn-group"><button class="btn btn-sm">A</button><button class="btn btn-sm">B</button><button class="btn btn-sm">C</button></span>
           <span class="btn-toolbar"><button class="btn btn-sm btn-primary">Play</button><button class="btn btn-sm btn-secondary">Stop</button></span>
         </div>
@@ -716,6 +716,7 @@
 <script src="assets/js/window.js"></script>
 <script src="assets/js/carousel.js"></script>
 <script src="assets/js/tint.js"></script>
+<script src="assets/js/theme-loader.js" data-helpers-only></script>
 <script>
   (function () {
     var grid = document.getElementById("icon-pack-swatches");
@@ -731,62 +732,9 @@
     }).catch(function () { grid.textContent = "assets/icons/icons.svg unavailable (serve over HTTP)."; });
   })();
 
-  // Keeps every .icon's <use> pointed at the current theme's merged
-  // icon sprite (dist/icons/<slug>.svg — generic icons plus that theme's
-  // own overrides; see CONTRACT.md "Icon system" and
-  // assets/js/theme-loader.js). Mounts gradient sprites inline so WebKit/Safari
-  // renders multi-stop gradients reliably.
-  var iconSpriteCache = {};
-  var activeIconSlug = "";
-  function rewriteIconUses(targetPrefix) {
-    var uses = document.querySelectorAll(".icon use");
-    for (var i = 0; i < uses.length; i++) {
-      var use = uses[i];
-      var href = use.getAttribute("href") || use.getAttribute("xlink:href") || "";
-      var hash = href.indexOf("#");
-      if (hash < 0) continue;
-      var target = targetPrefix + href.slice(hash);
-      use.setAttribute("href", target);
-      if (use.hasAttribute("xlink:href")) use.setAttribute("xlink:href", target);
-    }
-  }
-  function mountQaIconSprite(slug, text) {
-    if (document.documentElement.dataset.theme !== slug || activeIconSlug !== slug) return;
-    var old = document.getElementById("theme-icon-sprite");
-    if (old && old.parentNode) old.parentNode.removeChild(old);
-    if (!text || (text.indexOf("<linearGradient") < 0 && text.indexOf("<radialGradient") < 0)) {
-      rewriteIconUses("dist/icons/" + slug + ".svg");
-      return;
-    }
-    var parsed = new DOMParser().parseFromString(text, "image/svg+xml");
-    if (!parsed || !parsed.documentElement || parsed.querySelector("parsererror")) return;
-    var node = document.importNode ? document.importNode(parsed.documentElement, true) : parsed.documentElement.cloneNode(true);
-    node.id = "theme-icon-sprite";
-    node.setAttribute("aria-hidden", "true");
-    node.style.cssText = "position:fixed;width:0;height:0;overflow:hidden;pointer-events:none";
-    document.body.appendChild(node);
-    rewriteIconUses("");
-  }
+  var helpers = window.__ftlThemeHelpers || {};
   function applyIconTheme(slug) {
-    if (!slug) return;
-    activeIconSlug = slug;
-    rewriteIconUses("dist/icons/" + slug + ".svg");
-    if (typeof fetch !== "function" || typeof DOMParser !== "function" || !document.body) return;
-    if (typeof iconSpriteCache[slug] === "string") {
-      mountQaIconSprite(slug, iconSpriteCache[slug]);
-      return;
-    }
-    if (!iconSpriteCache[slug]) {
-      iconSpriteCache[slug] = fetch("dist/icons/" + slug + ".svg")
-        .then(function (r) { return r && r.ok ? r.text() : ""; })
-        .then(function (txt) {
-          if (txt) iconSpriteCache[slug] = txt;
-          else delete iconSpriteCache[slug];
-          return txt;
-        })
-        .catch(function () { delete iconSpriteCache[slug]; return ""; });
-    }
-    iconSpriteCache[slug].then(function (txt) { if (txt) mountQaIconSprite(slug, txt); });
+    if (typeof helpers.applyIcons === "function") helpers.applyIcons(slug);
   }
 
   var link = document.getElementById("theme-link");
@@ -801,11 +749,34 @@
   var params = new URLSearchParams(location.search);
   var themes = [];
   var currentIndex = 0;
-  // embed=1: this page loaded inside a compare-mode iframe. Strip all QA
-  // chrome via CSS (.qa-embed, see <style>) — everything else below still
-  // runs normally, so the theme itself renders exactly as it would at L1.
-  var isEmbed = params.get("embed") === "1";
-  if (isEmbed) document.body.classList.add("qa-embed");
+  // comparePane=1 (or embed=1 without a Desktop win id): compare-mode iframe.
+  // Desktop OS app windows pass ?embed=1&win=... and keep sidebar/mode UI usable.
+  var winParam = params.get("win") || "";
+  var isComparePane = params.get("comparePane") === "1" || (params.get("embed") === "1" && !winParam);
+  if (isComparePane) document.body.classList.add("qa-embed");
+  if (winParam && window.parent && window.parent !== window) {
+    document.addEventListener("pointerdown", function () {
+      try {
+        var curOrigin = location.origin && location.origin !== "null" ? location.origin : "*";
+        window.parent.postMessage({ type: "os:focus", win: winParam }, curOrigin);
+      } catch (_) {}
+    }, true);
+    window.addEventListener("message", function (e) {
+      var curOrigin = location.origin || "";
+      if (curOrigin && curOrigin !== "null") { if (!e || e.origin !== curOrigin) return; }
+      else if (e && e.origin && e.origin !== "null") return;
+      var d = e && e.data;
+      if (!d || d.type !== "os:sync") return;
+      if (d.prefs && document.documentElement) {
+        ["text-size", "density", "contrast", "motion", "transparency", "pointer", "underline-links", "accent"].forEach(function (k) {
+          var v = d.prefs[k];
+          if (v) document.documentElement.setAttribute("data-" + k, v);
+          else document.documentElement.removeAttribute("data-" + k);
+        });
+      }
+      if (d.theme && themes.length) applyTheme(d.theme, false);
+    });
+  }
 
   function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function read(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -911,7 +882,7 @@
   // otherwise the sidebar shows one theme's checklist over another's render.
   var readmeRequest = 0;
   function loadReadme(slug) {
-    if (isEmbed) return; // the sidebar is hidden in a compare pane
+    if (isComparePane) return; // the sidebar is hidden in a compare pane
     var request = ++readmeRequest;
     readmePanel.innerHTML = '<p class="qa-note">Loading README.md&hellip;</p>';
     fetch("themes/" + slug + "/README.md")
@@ -925,78 +896,12 @@
       });
   }
 
-  var QA_CATEGORIES = [
-    ["os-shell", "OS Shells"],
-    ["design-system", "Design Systems"],
-    ["superhero", "Superheroes (Marvel & DC)"],
-    ["sci-fi", "Sci-Fi"],
-    ["game-ui", "Game UI"],
-    ["media-player", "Media Players"],
-    ["handheld-device", "Handheld Devices"],
-    ["broadcast", "Broadcast"],
-    ["finance-terminal", "Finance Terminals"],
-    ["toy-brand", "Toy Brands"],
-    ["app-shell", "App Shells"],
-    ["other", "Other Themes"]
-  ];
-
   function populateCategorySelect(sel, list) {
-    sel.textContent = "";
-    var groups = {};
-    list.forEach(function (t) {
-      var cat = t.category || "other";
-      (groups[cat] = groups[cat] || []).push(t);
-    });
-    function appendGroup(label, items) {
-      var og = document.createElement("optgroup");
-      og.label = label;
-      items.forEach(function (t) {
-        var o = document.createElement("option");
-        o.value = t.slug;
-        o.textContent = t.label;
-        og.appendChild(o);
-        (t.variants || []).forEach(function (v) {
-          var vo = document.createElement("option");
-          vo.value = t.slug + ":" + v.id;
-          vo.textContent = t.label + " — " + v.label;
-          og.appendChild(vo);
-        });
-      });
-      sel.appendChild(og);
-    }
-    QA_CATEGORIES.forEach(function (pair) {
-      if (groups[pair[0]] && groups[pair[0]].length) {
-        appendGroup(pair[1], groups[pair[0]]);
-        delete groups[pair[0]];
-      }
-    });
-    Object.keys(groups).forEach(function (cat) { appendGroup(cat, groups[cat]); });
+    if (typeof helpers.populateSelect === "function") helpers.populateSelect(sel, list);
   }
 
   function syncThemeColor() {
-    var meta = document.querySelector('meta[name="theme-color"]');
-    if (!meta) return;
-    var candidates = [document.querySelector(".app-bar"), document.body, document.documentElement];
-    for (var i = 0; i < candidates.length; i++) {
-      var el = candidates[i];
-      if (!el) continue;
-      var cs = getComputedStyle(el);
-      if (cs.backgroundColor && cs.backgroundColor !== "transparent" && cs.backgroundColor !== "rgba(0, 0, 0, 0)") {
-        meta.content = cs.backgroundColor;
-        return;
-      }
-      if (cs.backgroundImage && cs.backgroundImage !== "none") {
-        var stops = cs.backgroundImage.match(/rgba?\([^)]+\)|#[0-9a-fA-F]{3,8}\b/g) || [];
-        for (var j = 0; j < stops.length; j++) {
-          if (!/^rgba\([^)]*,\s*0(?:\.0+)?\s*\)$/i.test(stops[j])) {
-            meta.content = stops[j];
-            return;
-          }
-        }
-      }
-    }
-    var rootBg = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
-    if (rootBg) meta.content = rootBg;
+    if (typeof helpers.syncThemeColor === "function") helpers.syncThemeColor();
   }
   if (link) link.addEventListener("load", syncThemeColor);
 
@@ -1016,7 +921,7 @@
     if (window.themeTint) window.themeTint(picker, themes.find(function (x) { return x.slug === slug; }), userPick);
     // Compare-mode panes are copies of this page; letting them persist
     // would make whichever pane loaded last the single-mode theme.
-    if (!isEmbed) store("qa-theme", value);
+    if (!isComparePane) store("qa-theme", value);
     var t = themes.find(function (x) { return x.slug === slug; });
     desc.textContent = t ? t.description : "";
     crumbTheme.textContent = t ? t.label : slug;
@@ -1033,7 +938,7 @@
     if (!themes.length) return;
     var next = (currentIndex + delta + themes.length) % themes.length;
     picker.value = themes[next].slug;
-    applyTheme(themes[next].slug);
+    applyTheme(themes[next].slug, true);
   }
 
   fetch("dist/themes.json")
@@ -1048,7 +953,7 @@
       // An unknown variant shows its base theme rather than a blank picker.
       if (picker.selectedIndex < 0) picker.value = String(initial).split(/[:~]/)[0];
       applyTheme(initial);
-      if (!isEmbed) initCompareMode(list, initial);
+      if (!isComparePane) initCompareMode(list, initial);
     })
     .catch(function () {
       desc.textContent = "themes.json unavailable (serve the folder over HTTP for the full theme list)";
@@ -1111,7 +1016,8 @@
 
     // Default B to a genuinely different theme (next in the catalog) so
     // the first compare view isn't two copies of the same render.
-    var idxA = list.findIndex(function (t) { return t.slug === defaultSlug; });
+    var baseDefault = String(defaultSlug || "").split(/[:~]/)[0];
+    var idxA = list.findIndex(function (t) { return t.slug === baseDefault; });
     if (idxA < 0) idxA = 0;
     var defaultB = list[(idxA + 1) % list.length].slug;
 
@@ -1122,7 +1028,7 @@
       var v = t && variant && (t.variants || []).find(function (x) { return x.id === variant; });
       label.textContent = t ? (v ? t.label + " — " + v.label : t.label) : value;
       shellEl.textContent = t && t.shellAware ? "shellAware" : "palette-only";
-      iframe.src = "components.html?theme=" + encodeURIComponent(slug) + (variant ? "&variant=" + encodeURIComponent(variant) : "") + "&embed=1";
+      iframe.src = "components.html?theme=" + encodeURIComponent(slug) + (variant ? "&variant=" + encodeURIComponent(variant) : "") + "&embed=1&comparePane=1";
       // Same out-of-order guard as loadReadme, per pane.
       var request = sigEl.dataset.request = String(+(sigEl.dataset.request || 0) + 1);
       fetch("themes/" + slug + "/README.md")
@@ -1148,14 +1054,18 @@
     selectB.value = validCompareValue(valB) ? valB : defaultB;
     if (selectB.selectedIndex < 0) selectB.value = String(valB).split(":")[0];
     if (!validCompareValue(selectB.value) || selectB.selectedIndex < 0) selectB.value = defaultB;
-    updateA();
-    updateB();
+    var compareLoaded = false;
     selectA.addEventListener("change", updateA);
     selectB.addEventListener("change", updateB);
 
     function setMode(mode) {
       var compare = mode === "compare";
       store("qa-mode", mode);
+      if (compare && !compareLoaded) {
+        compareLoaded = true;
+        updateA();
+        updateB();
+      }
       modeTabs.querySelectorAll(".tab").forEach(function (btn) {
         btn.classList.toggle("is-active", btn.dataset.mode === mode);
       });

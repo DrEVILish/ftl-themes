@@ -50,7 +50,7 @@
       html.dataset.pwaOnline = s.online ? "1" : "0";
     }
     document.querySelectorAll?.("[data-pwa-install]").forEach((btn) => {
-      btn.disabled = !s.canInstall && !s.installed;
+      btn.disabled = !s.canInstall || s.installed;
       if (s.installed) {
         btn.textContent = btn.dataset.pwaInstalledLabel || "Installed as App";
       } else if (s.canInstall) {
@@ -195,7 +195,14 @@
     syncWco();
     const p = parentPwa();
     if (p) {
-      try { window.parent.document?.addEventListener?.("pwa:state", syncDom); } catch (_) {}
+      try {
+        window.parent.document?.addEventListener?.("pwa:state", syncDom);
+        const cleanup = () => {
+          try { window.parent?.document?.removeEventListener?.("pwa:state", syncDom); } catch (_) {}
+        };
+        window.addEventListener?.("pagehide", cleanup, { once: true });
+        window.addEventListener?.("unload", cleanup, { once: true });
+      } catch (_) {}
       syncDom();
       return;
     }

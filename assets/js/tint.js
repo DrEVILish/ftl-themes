@@ -42,6 +42,7 @@
         if (!entry || !entry.tint) return;
         set(entry.tint.token, input.value);
         store(entry.slug, input.value);
+        if (typeof window !== "undefined") window.__themeTintApplied = { token: entry.tint.token, value: input.value };
         if (typeof CustomEvent === "function" && document.dispatchEvent) {
           document.dispatchEvent(new CustomEvent("ftl:tint-change", { detail: { slug: entry.slug, token: entry.tint.token, value: input.value } }));
         }
@@ -53,7 +54,11 @@
       input.hidden = !t;
       if (t) input.title = input.ariaLabel = t.label || "Theme tint";
     }
-    if (!t) { set(null, null); return; }
+    if (!t) {
+      set(null, null);
+      if (typeof window !== "undefined") window.__themeTintApplied = null;
+      return;
+    }
     if (presetChanged) store(theme.slug, null);
     var v = new URLSearchParams(location.search).get("tint") || stored(theme.slug);
     var active = v && hex.test(v) ? v : null;

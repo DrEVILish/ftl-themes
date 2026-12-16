@@ -117,6 +117,36 @@
     return `theme=${encodeURIComponent(t)}` + (v ? `&variant=${encodeURIComponent(v)}` : "");
   }
 
+  function cssEsc(val) {
+    if (typeof CSS !== "undefined" && typeof CSS.escape === "function") return CSS.escape(String(val));
+    return String(val).replace(/["\\\]\[]/g, "\\$&");
+  }
+
+  function buildAppIframeSrc(hrefOrId, appHref, winId) {
+    const raw = String(hrefOrId || "");
+    const hashIdx = raw.indexOf("#");
+    const beforeHash = hashIdx >= 0 ? raw.slice(0, hashIdx) : raw;
+    const hash = hashIdx >= 0 ? raw.slice(hashIdx) : "";
+    const qIdx = beforeHash.indexOf("?");
+    const existing = qIdx >= 0 ? beforeHash.slice(qIdx + 1) : "";
+    const ds = document.documentElement?.dataset || {};
+    const theme = ds.theme || "windows95";
+    const variant = ds.variant || "";
+    if (typeof URLSearchParams === "function") {
+      const qs = new URLSearchParams(existing);
+      qs.set("embed", "1");
+      qs.set("theme", theme);
+      if (variant) qs.set("variant", variant);
+      else qs.delete("variant");
+      qs.set("win", winId);
+      return `${appHref}?${qs.toString()}${hash}`;
+    }
+    const filtered = existing
+      ? existing.split("&").filter((p) => p && !/^(theme|variant|embed|win)=/i.test(p)).join("&")
+      : "";
+    return `${appHref}?${filtered ? filtered + "&" : ""}embed=1&${currentThemeQuery()}&win=${encodeURIComponent(winId)}${hash}`;
+  }
+
   function makeSvgIcon(iconName) {
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("class", "icon");
@@ -165,7 +195,7 @@
     const app = findApp(hrefOrId);
     if (!app) return null;
 
-    const existing = stage.querySelector(`.desktop-window[data-app-href="${app.href}"]`);
+    const existing = stage.querySelector(`.desktop-window[data-app-href="${cssEsc(app.href)}"]`);
     if (existing) {
       focusWindow(existing);
       hideStartMenu();
@@ -267,8 +297,7 @@
     iframe.className = "app-window-frame";
     iframe.title = app.title;
     iframe.loading = "eager";
-    const extraQuery = (String(hrefOrId).includes("?") ? String(hrefOrId).split("?")[1] + "&" : "");
-    iframe.src = `${app.href}?${extraQuery}embed=1&${currentThemeQuery()}&win=${encodeURIComponent(winId)}`;
+    iframe.src = buildAppIframeSrc(hrefOrId, app.href, winId);
     iframe.addEventListener("load", () => {
       window.__osThemeSync?.();
       syncTaskManager();
@@ -297,7 +326,10 @@
     const tr = document.createElement("label");
     tr.className = "taskbar-restore";
     tr.htmlFor = openId;
-    tr.innerHTML = `<span class="visually-hidden">Restore ${app.title}</span>`;
+    const trSpan = document.createElement("span");
+    trSpan.className = "visually-hidden";
+    trSpan.textContent = `Restore ${app.title}`;
+    tr.appendChild(trSpan);
     li.append(tb, tr);
     taskbarList.appendChild(li);
 
@@ -339,10 +371,14 @@
   // Receive focus pings from inside child iframes
   window.addEventListener("message", (e) => {
     const curOrigin = window.location?.origin || "";
-    if (curOrigin && curOrigin !== "null" && e.origin && e.origin !== "null" && e.origin !== curOrigin) return;
+    if (curOrigin && curOrigin !== "null") {
+      if (!e || e.origin !== curOrigin) return;
+    } else if (e && e.origin && e.origin !== "null") {
+      return;
+    }
     const d = e?.data;
     if (!d || d.type !== "os:focus" || !d.win) return;
-    const win = stage.querySelector(`.desktop-window[data-win-key="${CSS.escape ? CSS.escape(d.win) : d.win}"]`);
+    const win = stage.querySelector(`.desktop-window[data-win-key="${cssEsc(d.win)}"]`);
     if (win) window.ftlWindows?.focus?.(win);
   });
 
@@ -486,7 +522,7 @@
         "run…": () => openBuiltIn("open-terminal", () => document.getElementById("term-in")?.focus?.()),
       };
       const labelTxt = (btn.textContent || "").trim().toLowerCase();
-      if (btn.tagName === "BUTTON" && !btn.closest(".has-submenu") && !btn.hasAttribute("popovertarget")) {
+      if (btn.tagName === "BUTTON" && !btn.hasAttribute("aria-haspopup") && !btn.parentElement?.querySelector?.(":scope > ul") && !btn.hasAttribute("popovertarget")) {
         const fn = actionMap[labelTxt];
         if (fn) fn();
       }
@@ -656,12 +692,11 @@
     const dp = document.getElementById("display-theme-picker");
     if (pk && dp) {
       const mirror = () => {
-        if (!pk.options.length) return;
+        if (!pk.options?.length) return;
         dp.innerHTML = pk.innerHTML;
         dp.value = pk.value;
       };
-      const obs = new MutationObserver(mirror);
-      obs.observe(pk, { childList: true });
+      document.addEventListener("ftl:themes-loaded", mirror);
       mirror();
       pk.addEventListener("change", () => { dp.value = pk.value; });
       dp.addEventListener("change", () => {
@@ -796,12 +831,14 @@
       } else if (k === "C") {
         cur = "0"; prev = null; op = null; fresh = true;
       } else if (k === "neg") {
-        if (cur !== "0") cur = cur.startsWith("-") ? cur.slice(1) : "-" + cur;
+        if (cur === "Error") { cur = "0"; fresh = true; }
+        else if (cur !== "0") cur = cur.startsWith("-") ? cur.slice(1) : "-" + cur;
       } else if (k === "%") {
-        cur = String(parseFloat(cur || "0") / 100);
-        fresh = true;
+        if (cur === "Error") { cur = "0"; fresh = true; }
+        else { cur = String(parseFloat(cur || "0") / 100); fresh = true; }
       } else if (["+", "-", "*", "/"].includes(k)) {
-        const val = parseFloat(cur || "0");
+        const parsed = cur === "Error" ? 0 : parseFloat(cur || "0");
+        const val = Number.isFinite(parsed) ? parsed : 0;
         if (prev !== null && op && !fresh) {
           const res = compute(prev, val, op);
           cur = Number.isFinite(res) ? String(Number(res.toPrecision(12))) : "Error";

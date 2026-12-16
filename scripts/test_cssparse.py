@@ -64,6 +64,21 @@ def test_parse_color_syntaxes():
     assert p("oklch(0.7 0.1 150)") is None
 
 
+def test_compact_css_preserves_strings_and_calc():
+    raw = """
+    /* strip this comment */
+    .a {
+      content: "/* keep literal */";
+      width: calc(100% - 1rem);
+    }
+    """
+    out = build_bundles.compact_css(raw)
+    assert "strip this comment" not in out
+    assert 'content: "/* keep literal */";' in out
+    assert "width: calc(100% - 1rem);" in out
+    assert "\n\n" not in out
+
+
 if __name__ == "__main__":
     tests = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_")]
     failed = 0

@@ -253,7 +253,9 @@
   var STEPS = [0.1, 0.25, 0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600];
   function ruler(wf, a, b, min, max) {
     document.querySelectorAll(".waveform-ruler[data-for='" + wf.id + "']").forEach(function (el) {
-      var t0 = min + a * (max - min), t1 = min + b * (max - min), want = (t1 - t0) / Math.max(2, el.clientWidth / 80);
+      var t0 = min + a * (max - min), t1 = min + b * (max - min);
+      if (!(t1 > t0)) { el.innerHTML = ""; return; }
+      var want = (t1 - t0) / Math.max(2, el.clientWidth / 80);
       var step = STEPS.find(function (x) { return x >= want; }) || 3600, out = [];
       for (var t = Math.ceil(t0 / step) * step; t <= t1 + 1e-9; t += step) {
         var label = step < 1 ? time(Math.floor(t)) + "." + String(Math.round((t % 1) * 100)).padStart(2, "0") : time(t);
@@ -328,7 +330,7 @@
   function clearKeyBipolar() { keyBipolar = null; }
   document.addEventListener("keydown", function (e) {
     var t = e.target;
-    if (t && t.matches && t.matches("input.is-bipolar") && /^(Arrow|Home|End|PageUp|PageDown)/.test(e.key)) {
+    if (t && t.matches && t.matches("input.is-bipolar, .knob.is-bipolar input[type=range]") && /^(Arrow|Home|End|PageUp|PageDown)/.test(e.key)) {
       keyBipolar = t;
     }
   });
@@ -337,7 +339,7 @@
   document.addEventListener("blur", clearKeyBipolar, true);
   document.addEventListener("input", function (e) {
     var t = e.target, param = t.closest && t.closest(".param");
-    if (t.matches("input.is-bipolar") && t !== keyBipolar) {
+    if (t.matches("input.is-bipolar, .knob.is-bipolar input[type=range]") && t !== keyBipolar) {
       var min = +t.min || 0, max = t.max === "" ? 100 : +t.max, mid = (min + max) / 2;
       if (+t.value !== mid && Math.abs(t.value - mid) < (max - min) * 0.02) set(t, mid);
     }

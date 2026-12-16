@@ -2596,7 +2596,7 @@ html[data-motion="reduced"] .scrollspy-body { scroll-behavior: auto; }
 .nav-toggle::before { content: "\2630"; }
 .nav-collapse[open] > .nav-toggle::before { content: "\d7"; }
 .nav-collapse:not([open]) > .nav { display: none; }
-@media (max-width: 900px) {
+@media (max-width: 900px), (max-width: 1024px) and (pointer: coarse) {
   .nav-collapse[open] > .nav {
     flex-direction: column;
     align-items: stretch;
@@ -2621,7 +2621,7 @@ html[data-motion="reduced"] .scrollspy-body { scroll-behavior: auto; }
     box-shadow: var(--panel-shadow, 0 6px 18px rgb(0 0 0 / 0.2));
   }
 }
-@media (min-width: 901px) {
+@media (min-width: 901px) and (pointer: fine), (min-width: 1025px) {
   .nav-collapse > .nav-toggle { display: none; }
   /* Outranks the UA's `details:not([open]) > :not(summary)` hide, so the
      nav lays out on desktop whether or not the details is open. */
@@ -3769,7 +3769,7 @@ html[data-motion="reduced"] .typing::before { animation: none; }
 }
 .columns.is-sidebar { --columns: var(--columns-sidebar, 14rem minmax(0, 1fr)); }
 .columns > * { min-width: 0; }
-@media (max-width: 900px) {
+@media (max-width: 900px), (max-width: 1024px) and (pointer: coarse) {
   .columns { grid-template-columns: var(--columns-narrow, minmax(0, 1fr)); }
 }
 @container (max-width: 480px) {
@@ -4071,7 +4071,10 @@ input[type="color"] { min-block-size: var(--tap-min); min-inline-size: var(--tap
 .app .toast-region,
 .app .toast-region[popover] {
   top: calc(var(--app-bar-height, 3.5rem) + env(safe-area-inset-top, 0px) + var(--toast-offset-top, 1rem));
-  top: max(var(--toast-offset-top, 1rem), calc(anchor(--app-bar-anchor bottom, var(--app-bar-height, 3.5rem)) + var(--toast-offset-top, 1rem)));
+  top: max(
+    calc(env(safe-area-inset-top, 0px) + var(--toast-offset-top, 1rem)),
+    calc(anchor(--app-bar-anchor bottom, calc(var(--app-bar-height, 3.5rem) + env(safe-area-inset-top, 0px))) + var(--toast-offset-top, 1rem))
+  );
 }
 /* XL: toasts line up with the content's edge, not the far screen edge. */
 @media (min-width: 1801px) {
@@ -4089,7 +4092,11 @@ input[type="color"] { min-block-size: var(--tap-min); min-inline-size: var(--tap
    a .panel-header inside it. */
 .drawer {
   --surface-pad: var(--drawer-pad, var(--space-m));
-  padding: var(--surface-pad);
+  padding:
+    calc(var(--surface-pad) + env(safe-area-inset-top, 0px))
+    max(var(--surface-pad), env(safe-area-inset-right, 0px))
+    calc(var(--surface-pad) + env(safe-area-inset-bottom, 0px))
+    max(var(--surface-pad), env(safe-area-inset-left, 0px));
 }
 
 /* Sticky headers in a padded scroller (a modal) stick to the scroller's

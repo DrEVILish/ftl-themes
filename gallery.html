@@ -968,7 +968,7 @@ GAPS THIS DESKTOP FOUND
         <li><label class="dock-item" for="open-player"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-music"/></svg><span class="visually-hidden">Media Player</span></label></li>
         <li><label class="dock-item" for="open-messenger"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-message"/></svg><span class="visually-hidden">Messenger</span></label></li>
         <li><label class="dock-item" for="open-themes"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-palette"/></svg><span class="visually-hidden">Theme Browser</span></label></li>
-        <li class="is-trash"><label class="dock-item" for="open-notepad"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-trash"/></svg><span class="visually-hidden">Recycle Bin</span></label></li>
+        <li class="is-trash"><label class="dock-item" for="open-computer"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-trash"/></svg><span class="visually-hidden">Recycle Bin</span></label></li>
       </ul>
       <ul class="taskbar-tasks" aria-label="Open windows"><li><label class="taskbar-task" for="app-display"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-settings"/></svg><span>Display Properties</span></label><label class="taskbar-restore" for="open-display"><span class="visually-hidden">Restore Display Properties</span></label></li><li><label class="taskbar-task" for="app-themes"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-palette"/></svg><span>Theme Browser</span></label><label class="taskbar-restore" for="open-themes"><span class="visually-hidden">Restore Theme Browser</span></label></li><li><label class="taskbar-task" for="app-player"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-music"/></svg><span>Windows Media Player</span></label><label class="taskbar-restore" for="open-player"><span class="visually-hidden">Restore Windows Media Player</span></label></li><li><label class="taskbar-task" for="app-messenger"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-message"/></svg><span>Messenger</span></label><label class="taskbar-restore" for="open-messenger"><span class="visually-hidden">Restore Messenger</span></label></li><li><label class="taskbar-task" for="app-volume"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-volume"/></svg><span>Volume Control</span></label><label class="taskbar-restore" for="open-volume"><span class="visually-hidden">Restore Volume Control</span></label></li><li><label class="taskbar-task" for="app-ie"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-globe"/></svg><span>ftl Store — Internet Explorer</span></label><label class="taskbar-restore" for="open-ie"><span class="visually-hidden">Restore ftl Store — Internet Explorer</span></label></li><li><label class="taskbar-task" for="app-taskmgr"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-activity"/></svg><span>Task Manager</span></label><label class="taskbar-restore" for="open-taskmgr"><span class="visually-hidden">Restore Task Manager</span></label></li><li><label class="taskbar-task" for="app-computer"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-device-desktop"/></svg><span>My Computer — every example</span></label><label class="taskbar-restore" for="open-computer"><span class="visually-hidden">Restore My Computer — every example</span></label></li><li><label class="taskbar-task" for="app-cmd"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-terminal"/></svg><span>Command Prompt</span></label><label class="taskbar-restore" for="open-cmd"><span class="visually-hidden">Restore Command Prompt</span></label></li><li><label class="taskbar-task" for="app-notepad"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file-text"/></svg><span>readme.txt - Notepad</span></label><label class="taskbar-restore" for="open-notepad"><span class="visually-hidden">Restore readme.txt - Notepad</span></label></li><li><label class="taskbar-task" for="app-welcome"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-star"/></svg><span>Welcome to ftl-themes</span></label><label class="taskbar-restore" for="open-welcome"><span class="visually-hidden">Restore Welcome to ftl-themes</span></label></li></ul>
     </nav>
@@ -1013,8 +1013,6 @@ GAPS THIS DESKTOP FOUND
 <script src="assets/js/controls.js"></script>
 <script src="assets/js/tint.js"></script>
 <script src="assets/js/theme-loader.js"></script>
-<script src="assets/js/pwa.js"></script>
-<script src="assets/js/context-menu.js"></script>
 <script>
 (function () {
   var WP_KEY = "gallery-wallpaper";
@@ -1070,6 +1068,24 @@ fetch("dist/themes.json").then(function (r) { return r.json(); }).then(function 
   var catRadios = document.querySelectorAll('input[name="theme-cat"]');
   grid.textContent = "";
   var cards = [];
+  function buildLiveThumb(t) {
+    var pal = t.palette;
+    if (!pal) {
+      var none = document.createElement("div");
+      none.className = "theme-thumb-missing";
+      none.textContent = "Live preview unavailable — apply to view.";
+      return none;
+    }
+    var live = document.createElement("div");
+    live.className = "theme-thumb-live";
+    live.style.cssText = "--p-bg:" + pal.bg + ";--p-surface:" + pal.surface + ";--p-bar:" + pal.barBg + ";--p-accent:" + pal.accent + ";--p-accent2:" + pal.accent2 + ";--p-text:" + pal.text;
+    live.innerHTML =
+      '<div class="theme-thumb-bar"><span></span><span class="theme-thumb-dots"><i></i><i></i></span></div>' +
+      '<div class="theme-thumb-body"><div class="theme-thumb-rail"></div><div class="theme-thumb-card"><strong></strong><span class="theme-thumb-pill">Apply</span></div></div>';
+    live.querySelector(".theme-thumb-bar > span").textContent = t.label;
+    live.querySelector(".theme-thumb-card > strong").textContent = (t.scheme || "dark").toUpperCase();
+    return live;
+  }
   themes.forEach(function (t) {
     var card = document.createElement("article");
     card.className = "theme-card";
@@ -1077,27 +1093,15 @@ fetch("dist/themes.json").then(function (r) { return r.json(); }).then(function 
     card.dataset.search = (t.label + " " + t.slug + " " + (t.description || "") + " " + (t.category || "")).toLowerCase();
     card.innerHTML = '<img loading="lazy" width="320" height="200" alt=""><h3></h3><p></p><div class="cluster"><button class="btn btn-sm btn-primary" type="button">Apply</button><a class="btn btn-sm" data-dash>Dashboard</a><a class="btn btn-sm btn-ghost" data-qa>QA</a></div>';
     var img = card.querySelector("img");
-    img.src = "test/visual-baseline/" + t.slug + "/dashboard.png";
-    img.alt = t.label + " dashboard";
-    img.addEventListener("error", function () {
-      var pal = t.palette;
-      if (!pal) {
-        var none = document.createElement("div");
-        none.className = "theme-thumb-missing";
-        none.textContent = "Live preview unavailable — apply to view.";
-        this.replaceWith(none);
-        return;
-      }
-      var live = document.createElement("div");
-      live.className = "theme-thumb-live";
-      live.style.cssText = "--p-bg:" + pal.bg + ";--p-surface:" + pal.surface + ";--p-bar:" + pal.barBg + ";--p-accent:" + pal.accent + ";--p-accent2:" + pal.accent2 + ";--p-text:" + pal.text;
-      live.innerHTML =
-        '<div class="theme-thumb-bar"><span></span><span class="theme-thumb-dots"><i></i><i></i></span></div>' +
-        '<div class="theme-thumb-body"><div class="theme-thumb-rail"></div><div class="theme-thumb-card"><strong></strong><span class="theme-thumb-pill">Apply</span></div></div>';
-      live.querySelector(".theme-thumb-bar > span").textContent = t.label;
-      live.querySelector(".theme-thumb-card > strong").textContent = (t.scheme || "dark").toUpperCase();
-      this.replaceWith(live);
-    });
+    if (t.hasBaseline === false) {
+      img.replaceWith(buildLiveThumb(t));
+    } else {
+      img.src = "test/visual-baseline/" + t.slug + "/dashboard.png";
+      img.alt = t.label + " dashboard";
+      img.addEventListener("error", function () {
+        this.replaceWith(buildLiveThumb(t));
+      });
+    }
     card.querySelector("h3").textContent = t.label + (t.variants && t.variants.length ? " (+" + t.variants.length + ")" : "");
     card.querySelector("p").textContent = t.description || "";
     card.querySelector("[data-dash]").href = "dashboard.html?theme=" + t.slug;
@@ -1116,7 +1120,6 @@ fetch("dist/themes.json").then(function (r) { return r.json(); }).then(function 
   function updateCount(n) {
     var countEl = document.getElementById("theme-count");
     if (countEl) countEl.textContent = n;
-    document.querySelectorAll("[data-theme-count]").forEach(function (el) { el.textContent = n; });
   }
 
   function applyFilters() {

@@ -607,7 +607,8 @@ console.log('foldable CSS guard checks passed (dual-fold, tri-fold, and hinge cl
   };
   const twinA = { value: '50', dataset: { link: 'gain' }, dispatchEvent() {} };
   const twinB = { value: '10', dataset: { link: 'gain' }, dispatchEvent() {} };
-  const cb1 = { type: 'checkbox', checked: true, closest: (s) => (s === '[data-history]' ? patchEl : null) };
+  const cbEvents = [];
+  const cb1 = { type: 'checkbox', checked: true, dispatchEvent(ev) { cbEvents.push(ev.type); }, closest: (s) => (s === '[data-history]' ? patchEl : null) };
   const patchEl = { id: 'p1', querySelectorAll: () => [cb1] };
   const undoBtn = { hasAttribute: (a) => a === 'data-undo', dataset: { for: 'p1' }, closest: (s) => (s.includes('data-undo') ? undoBtn : null) };
   const ctx = {
@@ -632,6 +633,11 @@ console.log('foldable CSS guard checks passed (dual-fold, tri-fold, and hinge cl
   assert.equal(twinB.value, '50');
   for (const fn of docListeners.get('change') || []) fn({ target: cb1, isTrusted: true });
   assert.equal(cb1.checked, true);
+  for (const fn of docListeners.get('click') || []) fn({ target: undoBtn });
+  assert.equal(cb1.checked, false);
+  assert.ok(cbEvents.includes('change'));
+  // Synthetic change (isTrusted: false) must not record another undo entry
+  for (const fn of docListeners.get('change') || []) fn({ target: cb1, isTrusted: false });
   for (const fn of docListeners.get('click') || []) fn({ target: undoBtn });
   assert.equal(cb1.checked, false);
   console.log('console.js curves, links, and undo checks passed');
@@ -783,4 +789,788 @@ console.log('foldable CSS guard checks passed (dual-fold, tri-fold, and hinge cl
   assert.equal(preventedPage, true);
   assert.equal(menuShown, true);
   console.log('pwa.js, desktop-apps.js, and context-menu.js bridge checks passed');
+}
+
+// desktop-apps.js: Start Menu submenu buttons, hash-safe URLs, XSS-free labels, strict origin
+{
+  const makeNode = (tag) => {
+    const ls = new Map();
+    const el = {
+      tagName: String(tag).toUpperCase(),
+      dataset: {},
+      style: {},
+      attributes: {},
+      children: [],
+      html: '',
+      _text: '',
+      _checked: false,
+      set innerHTML(v) { this.html = String(v); },
+      get innerHTML() { return this.html; },
+      set textContent(v) { this._text = String(v); },
+      get textContent() { return this._text || this.children.map((c) => c.textContent).join(''); },
+      setAttribute(k, v) { this.attributes[k] = String(v); },
+      getAttribute(k) { return k in this.attributes ? this.attributes[k] : null; },
+      hasAttribute(k) { return k in this.attributes; },
+      removeAttribute(k) { delete this.attributes[k]; },
+      appendChild(c) { c.parentElement = el; this.children.push(c); return c; },
+      append(...cs) { cs.forEach((c) => this.appendChild(c)); },
+      remove() { if (this.parentElement) this.parentElement.children = this.parentElement.children.filter((x) => x !== el); },
+      addEventListener(t, fn) { if (!ls.has(t)) ls.set(t, []); ls.get(t).push(fn); },
+      dispatchEvent(ev) { for (const fn of ls.get(ev.type) || []) fn(ev); },
+      closest: () => null,
+      querySelector: () => null,
+      querySelectorAll: () => [],
+      getBoundingClientRect: () => ({ width: 1024, height: 640 }),
+    };
+    return el;
+  };
+  const winListeners = new Map();
+  const docListeners = new Map();
+  const appendedWins = [];
+  const taskbarItems = [];
+  const stageEl = makeNode('main');
+  stageEl.appendChild = (c) => { c.parentElement = stageEl; stageEl.children.push(c); appendedWins.push(c); return c; };
+  stageEl.querySelector = (sel) => {
+    const mKey = sel.match(/data-win-key="([^"]+)"/);
+    if (mKey) return appendedWins.find((w) => w.dataset.winKey === mKey[1]) || null;
+    const mHref = sel.match(/data-app-href="([^"]+)"/);
+    if (mHref) return appendedWins.find((w) => w.dataset.appHref === mHref[1]) || null;
+    return null;
+  };
+  stageEl.querySelectorAll = () => appendedWins;
+  const taskbarEl = makeNode('ul');
+  taskbarEl.appendChild = (c) => { taskbarEl.children.push(c); taskbarItems.push(c); return c; };
+
+  const startMenuEl = makeNode('div');
+  const openCalcRadio = { checked: false, dispatchEvent() {}, closest: () => null };
+  const parentMenuBtn = makeNode('button');
+  parentMenuBtn.setAttribute('aria-haspopup', 'menu');
+  const leafCalcBtn = makeNode('button');
+  leafCalcBtn.textContent = 'Calculator';
+  const leafPaintBtn = makeNode('button');
+  leafPaintBtn.textContent = 'Paint';
+  const leafFreecellBtn = makeNode('button');
+  leafFreecellBtn.textContent = 'FreeCell';
+
+  let focusedWin = null;
+  const dCtx = {
+    URLSearchParams,
+    CSS: { escape: (s) => String(s).replace(/["\\]/g, '\\$&') },
+    Event: class { constructor(t) { this.type = t; } },
+    document: {
+      documentElement: { dataset: { theme: 'windows95' } },
+      createElement: (t) => makeNode(t),
+      createElementNS: (_, t) => makeNode(t),
+      querySelector: (s) => (s === '.desktop-screen' ? stageEl : s === '.taskbar-tasks' ? taskbarEl : null),
+      querySelectorAll: () => [],
+      getElementById: (id) => (id === 'start-menu' ? startMenuEl : id === 'open-calc' ? openCalcRadio : null),
+      addEventListener: (t, fn) => { if (!docListeners.has(t)) docListeners.set(t, []); docListeners.get(t).push(fn); },
+    },
+    window: {
+      location: { origin: 'https://example.com' },
+      addEventListener: (t, fn) => { if (!winListeners.has(t)) winListeners.set(t, []); winListeners.get(t).push(fn); },
+      ftlWindows: { focus: (w) => { focusedWin = w; }, init() {}, clamp() {} },
+    },
+    MutationObserver: class { observe() {} },
+  };
+  vm.runInNewContext(fs.readFileSync(new URL('../assets/js/desktop-apps.js', import.meta.url), 'utf8'), dCtx);
+
+  // Start menu clicks inside .has-submenu ancestors
+  for (const fn of startMenuEl.children.length ? [] : []) fn();
+  startMenuEl.dispatchEvent({ type: 'click', target: { closest: () => parentMenuBtn } });
+  assert.equal(openCalcRadio.checked, false);
+  startMenuEl.dispatchEvent({ type: 'click', target: { closest: () => leafCalcBtn } });
+  assert.equal(openCalcRadio.checked, true);
+  startMenuEl.dispatchEvent({ type: 'click', target: { closest: () => leafPaintBtn } });
+  assert.equal(appendedWins.some((w) => w.dataset.appHref === 'components-surfaces.html'), true);
+  startMenuEl.dispatchEvent({ type: 'click', target: { closest: () => leafFreecellBtn } });
+  assert.equal(appendedWins.some((w) => w.dataset.appHref === 'hud.html'), true);
+
+  // Hash & query preservation + no duplicate theme= + XSS-free restore span
+  const winComp = dCtx.window.osDesktopApps.open('components.html?foo=1&theme=old#buttons');
+  const findTag = (node, tag) => {
+    if (!node) return null;
+    if (node.tagName === tag) return node;
+    for (const c of node.children || []) { const hit = findTag(c, tag); if (hit) return hit; }
+    return null;
+  };
+  const frameEl = findTag(winComp, 'IFRAME');
+  assert.match(frameEl.src, /^components\.html\?foo=1&theme=windows95&embed=1&win=dyn-components-\d+#buttons$/);
+  const evilWin = dCtx.window.osDesktopApps.open('x<img src=x>.html');
+  assert.ok(evilWin);
+  const evilTask = taskbarItems.at(-1);
+  const restoreLbl = evilTask.children.find((c) => c.className === 'taskbar-restore');
+  assert.equal(restoreLbl.html, '');
+  assert.equal(restoreLbl.children[0].textContent.includes('<img src=x>'), true);
+
+  // Strict origin check on os:focus
+  focusedWin = null;
+  for (const fn of winListeners.get('message') || []) {
+    fn({ origin: 'null', data: { type: 'os:focus', win: winComp.dataset.winKey } });
+  }
+  assert.equal(focusedWin, null);
+  for (const fn of winListeners.get('message') || []) {
+    fn({ origin: 'https://example.com', data: { type: 'os:focus', win: winComp.dataset.winKey } });
+  }
+  assert.equal(focusedWin, winComp);
+  console.log('desktop-apps.js Start Menu submenus, URL/XSS safety, and origin checks passed');
+}
+
+// context-menu.js: proportional 70% fader reset, .ps-mute over 48V, active bank channel name
+{
+  const cmListeners = new Map();
+  const renderedItems = [];
+  const faderSM = { value: '200', min: '0', max: '1000', step: '1', dispatchEvent() {} };
+  const stripSM = {
+    querySelector: (s) => (s.includes('fader') ? faderSM : s.includes('scribble-name') ? { textContent: 'Kick' } : null),
+    querySelectorAll: () => [],
+  };
+  const phantomCb = { checked: true, getAttribute: () => 'Mic1 phantom power', closest: () => ({ textContent: '48V' }), dispatchEvent() {} };
+  const psMuteCb = { checked: false, getAttribute: () => 'Mic1 mute', closest: () => ({ textContent: 'MUTE' }), dispatchEvent() {} };
+  const faderPS = { value: '50', min: '0', max: '100', step: '1', dispatchEvent() {} };
+  const stripPS = {
+    querySelector: (s) => {
+      if (s.includes('scribble-name [data-bank="1"]')) return { innerText: 'Kick' };
+      if (s.includes('.ps-mute')) return psMuteCb;
+      if (s.includes('fader')) return faderPS;
+      return null;
+    },
+    querySelectorAll: () => [phantomCb, psMuteCb],
+  };
+  let curMenuItems = [];
+  const makeMenuBtn = () => ({
+    setAttribute() {},
+    addEventListener(t, fn) { if (t === 'click') this._click = fn; },
+    set textContent(v) { this._lbl = v; curMenuItems.push(this); },
+    get textContent() { return this._lbl; },
+  });
+  const fakeMenuEl = {
+    style: {},
+    set textContent(_) { curMenuItems = []; },
+    showPopover() { renderedItems.push(curMenuItems); },
+    hidePopover() {},
+    querySelector: () => null,
+    querySelectorAll: () => [],
+    getBoundingClientRect: () => ({ width: 180, height: 120 }),
+    addEventListener() {},
+    setAttribute() {},
+    appendChild(li) { return li; },
+  };
+  const cCtx = {
+    Event: class { constructor(t) { this.type = t; } },
+    document: {
+      documentElement: { clientWidth: 1280, clientHeight: 800, dataset: { theme: 'proseries' } },
+      body: { appendChild() {} },
+      getElementById: (id) => (id === 'os-ctx-menu' ? fakeMenuEl : null),
+      createElement: (tag) => (tag === 'button' ? makeMenuBtn() : { setAttribute() {}, appendChild() {} }),
+      querySelector: (s) => (s.includes('ps-bank') ? { value: 'b1' } : null),
+      querySelectorAll: () => [],
+      addEventListener: (t, fn) => { if (!cmListeners.has(t)) cmListeners.set(t, []); cmListeners.get(t).push(fn); },
+    },
+    window: { innerWidth: 1280, innerHeight: 800, location: { href: 'https://example.com/proseries.html' }, getSelection: () => ({ toString: () => '' }) },
+  };
+  vm.runInNewContext(fs.readFileSync(new URL('../assets/js/context-menu.js', import.meta.url), 'utf8'), cCtx);
+
+  for (const fn of cmListeners.get('contextmenu') || []) {
+    fn({ type: 'contextmenu', clientX: 100, clientY: 100, target: { closest: (s) => (s.includes('.strip') ? stripSM : null) }, preventDefault() {}, stopPropagation() {} });
+  }
+  const resetBtnSM = renderedItems.at(-1).find((b) => b._lbl === 'Reset Fader (70%)');
+  resetBtnSM._click();
+  assert.equal(faderSM.value, '700');
+
+  for (const fn of cmListeners.get('contextmenu') || []) {
+    fn({ type: 'contextmenu', clientX: 100, clientY: 100, target: { closest: (s) => (s.includes('.strip') ? stripPS : null) }, preventDefault() {}, stopPropagation() {} });
+  }
+  assert.equal(renderedItems.at(-1)[0]._lbl, 'Channel: Kick');
+  renderedItems.at(-1).find((b) => b._lbl === 'Toggle Mute')._click();
+  assert.equal(phantomCb.checked, true);
+  assert.equal(psMuteCb.checked, true);
+  renderedItems.at(-1).find((b) => b._lbl === 'Reset Fader (70%)')._click();
+  assert.equal(faderPS.value, '70');
+  console.log('context-menu.js 70% fader scaling and ProSeries mute/bank checks passed');
+}
+
+// tint.js + theme-loader.js: __themeTintApplied sync, os:sync security, data-helpers-only, ftl:themes-loaded
+{
+  let inputFn = null;
+  const props = {};
+  const picker = { insertAdjacentElement() {} };
+  const tCtx = {
+    localStorage: { _m: {}, getItem(k) { return this._m[k] || null; }, setItem(k, v) { this._m[k] = v; }, removeItem(k) { delete this._m[k]; } },
+    location: { search: '' },
+    URLSearchParams: class { get() { return null; } },
+    getComputedStyle: () => ({ getPropertyValue: () => '#3f7fb8' }),
+    document: {
+      documentElement: { style: { setProperty: (k, v) => { props[k] = v; }, removeProperty: (k) => { delete props[k]; } } },
+      createElement: () => ({ addEventListener: (_, fn) => { inputFn = fn; }, style: {} }),
+      getElementById: () => null,
+    },
+    window: {},
+  };
+  let trackedInput = null;
+  const tCtx2 = {
+    ...tCtx,
+    document: {
+      ...tCtx.document,
+      createElement: () => { trackedInput = { addEventListener: (_, fn) => { inputFn = fn; }, style: {} }; return trackedInput; },
+    },
+    window: {},
+  };
+  vm.runInNewContext(fs.readFileSync(new URL('../assets/js/tint.js', import.meta.url), 'utf8'), tCtx2);
+  tCtx2.window.themeTint(picker, { slug: 'win7-aero', tint: { token: '--win7-glass', default: '#3f7fb8' } }, false);
+  trackedInput.value = '#aabbcc';
+  inputFn();
+  assert.equal(tCtx2.window.__themeTintApplied?.token, '--win7-glass');
+  assert.equal(tCtx2.window.__themeTintApplied?.value, '#aabbcc');
+  tCtx2.window.themeTint(picker, { slug: 'aqua' }, false);
+  assert.equal(tCtx2.window.__themeTintApplied, null);
+
+  // theme-loader.js data-helpers-only skips fetch
+  let fetchCalled = false;
+  const hCtx = {
+    URLSearchParams: class { get() { return null; } },
+    location: { search: '', origin: 'https://example.com' },
+    fetch: () => { fetchCalled = true; return Promise.resolve({ ok: true, json: () => Promise.resolve([]) }); },
+    document: {
+      currentScript: { hasAttribute: (a) => a === 'data-helpers-only' },
+      documentElement: { dataset: {} },
+      getElementById: () => null,
+    },
+    window: {},
+  };
+  vm.runInNewContext(fs.readFileSync(new URL('../assets/js/theme-loader.js', import.meta.url), 'utf8'), hCtx);
+  assert.equal(fetchCalled, false);
+  assert.equal(typeof hCtx.window.__ftlThemeHelpers.populateSelect, 'function');
+
+  // theme-loader.js os:sync rejects origin "null" & invalid tint tokens, broadcasts to exact origin, emits ftl:themes-loaded
+  const winListeners = new Map();
+  const docDispatched = [];
+  const posted = [];
+  const inlineStyles = {};
+  const frameMock = { contentWindow: { postMessage: (m, target) => posted.push({ m, target }) } };
+  const pkEl = { value: 'aqua', selectedIndex: 0, textContent: '', closest: () => null, appendChild() {}, addEventListener() {} };
+  const lCtx = {
+    URLSearchParams: class { get() { return null; } },
+    location: { search: '', origin: 'https://example.com' },
+    localStorage: { getItem: () => null, setItem() {} },
+    fetch: () => Promise.resolve({ ok: true, json: () => Promise.resolve([{ slug: 'aqua', label: 'Aqua', category: 'os-shell' }]) }),
+    matchMedia: () => ({ matches: false }),
+    getComputedStyle: () => ({ backgroundColor: '#112233', backgroundImage: 'none', getPropertyValue: () => '' }),
+    CustomEvent: class { constructor(t, o) { this.type = t; this.detail = o?.detail; } },
+    setTimeout,
+    document: {
+      documentElement: {
+        dataset: { theme: 'aqua' },
+        style: { setProperty: (k, v) => { inlineStyles[k] = v; }, removeProperty: (k) => { delete inlineStyles[k]; } },
+        setAttribute() {},
+        removeAttribute() {},
+      },
+      head: { appendChild() {} },
+      body: { appendChild() {} },
+      createElement: () => ({ appendChild() {}, style: {} }),
+      getElementById: (id) => (id === 'theme-picker' ? pkEl : null),
+      querySelector: () => null,
+      querySelectorAll: (s) => (s.includes('app-window-frame') ? [frameMock] : []),
+      addEventListener() {},
+      dispatchEvent: (ev) => docDispatched.push(ev.type),
+    },
+    window: { addEventListener: (t, fn) => { if (!winListeners.has(t)) winListeners.set(t, []); winListeners.get(t).push(fn); } },
+  };
+  vm.runInNewContext(fs.readFileSync(new URL('../assets/js/theme-loader.js', import.meta.url), 'utf8'), lCtx);
+  await new Promise((r) => setTimeout(r, 15));
+  assert.equal(docDispatched.includes('ftl:themes-loaded'), true);
+  for (const fn of winListeners.get('message') || []) {
+    fn({ origin: 'null', data: { type: 'os:sync', tint: { token: '--win7-glass', value: '#ff0000' } } });
+    fn({ origin: 'https://example.com', data: { type: 'os:sync', tint: { token: 'display', value: 'none' } } });
+    fn({ origin: 'https://example.com', data: { type: 'os:sync', tint: { token: '--win7-glass', value: 'url(evil)' } } });
+  }
+  assert.deepEqual(inlineStyles, {});
+  for (const fn of winListeners.get('message') || []) {
+    fn({ origin: 'https://example.com', data: { type: 'os:sync', tint: { token: '--win7-glass', value: '#112233' } } });
+  }
+  assert.equal(inlineStyles['--win7-glass'], '#112233');
+  lCtx.window.__osThemeSync();
+  assert.equal(posted.at(-1).target, 'https://example.com');
+  console.log('tint.js and theme-loader.js security, sync, and helper checks passed');
+}
+
+// pwa.js: iframe detaches parent listener on pagehide
+{
+  const parentListeners = new Set();
+  const winListeners = new Map();
+  const pCtx = {
+    navigator: { onLine: true },
+    matchMedia: () => ({ matches: false }),
+    CustomEvent: class { constructor(t, o) { this.type = t; this.detail = o?.detail; } },
+    document: { readyState: 'complete', documentElement: { dataset: {}, style: {} }, querySelectorAll: () => [], dispatchEvent() {}, addEventListener() {} },
+    window: {
+      location: { protocol: 'https:' },
+      addEventListener: (t, fn) => { if (!winListeners.has(t)) winListeners.set(t, []); winListeners.get(t).push(fn); },
+      parent: {
+        osPwa: { getState: () => ({ canInstall: false, installed: false, standalone: false, online: true, sw: 'active', wco: false }) },
+        document: {
+          addEventListener: (_, fn) => parentListeners.add(fn),
+          removeEventListener: (_, fn) => parentListeners.delete(fn),
+        },
+      },
+    },
+  };
+  pCtx.window.parent.window = pCtx.window.parent;
+  vm.runInNewContext(fs.readFileSync(new URL('../assets/js/pwa.js', import.meta.url), 'utf8'), pCtx);
+  assert.equal(parentListeners.size, 1);
+  for (const fn of winListeners.get('pagehide') || []) fn();
+  assert.equal(parentListeners.size, 0);
+  console.log('pwa.js iframe pagehide cleanup passed');
+}
+
+// window.js: resize handle pointerdown + pointerup without pointermove keeps modal position
+{
+  const docListeners = new Map();
+  const makeCls = (init = []) => {
+    const s = new Set(init);
+    return { add: (...a) => a.forEach((x) => s.add(x)), remove: (...a) => a.forEach((x) => s.delete(x)), toggle: (c, f) => (f ? s.add(c) : s.delete(c)), contains: (c) => s.has(c) };
+  };
+  const modal = {
+    tagName: 'DIV',
+    dataset: {},
+    style: {},
+    offsetWidth: 320,
+    offsetHeight: 220,
+    classList: makeCls(['modal']),
+    attributes: { 'data-resize': '' },
+    setAttribute(k, v) { this.attributes[k] = String(v); },
+    getAttribute(k) { return this.attributes[k] ?? null; },
+    matches: (s) => s.split(',').some((p) => p.trim() === '[data-drag]' || p.trim() === '.modal[data-resize]'),
+    closest: (s) => (s.includes('[data-drag]') ? modal : null),
+    getBoundingClientRect: () => (modal.style.left === '0px' && modal.style.top === '0px' ? { left: 0, top: 0, width: 320, height: 220 } : { left: 120, top: 90, width: 320, height: 220 }),
+    appendChild() {},
+    querySelectorAll: () => [],
+  };
+  const hLs = new Map();
+  const handle = {
+    classList: makeCls(['window-resize']),
+    getAttribute: (k) => (k === 'data-resize' ? 'se' : null),
+    closest: (s) => (s.includes('window-resize') ? handle : s.includes('[data-drag]') ? modal : null),
+    addEventListener: (t, fn) => { if (!hLs.has(t)) hLs.set(t, []); hLs.get(t).push(fn); },
+    removeEventListener: () => {},
+    setPointerCapture: () => {},
+  };
+  const wCtx = {
+    document: {
+      readyState: 'complete',
+      documentElement: { clientWidth: 1024, clientHeight: 768, dataset: {} },
+      createElement: () => ({ className: '', setAttribute() {}, addEventListener() {} }),
+      querySelectorAll: () => [],
+      addEventListener: (t, fn) => { if (!docListeners.has(t)) docListeners.set(t, []); docListeners.get(t).push(fn); },
+    },
+    window: { addEventListener() {} },
+  };
+  vm.runInNewContext(fs.readFileSync(new URL('../assets/js/window.js', import.meta.url), 'utf8'), wCtx);
+  for (const fn of docListeners.get('pointerdown') || []) fn({ isPrimary: true, button: 0, pointerId: 1, clientX: 440, clientY: 310, target: handle });
+  for (const fn of hLs.get('pointerup') || []) fn();
+  assert.equal(modal.style.left, '120px');
+  assert.equal(modal.style.top, '90px');
+  console.log('window.js non-drag resize tap position preservation passed');
+}
+
+// controls.js zero-length ruler + console.js escaped selector guards
+{
+  const rulerEl = { clientWidth: 400, innerHTML: 'stale' };
+  const wf = {
+    id: 'wf0',
+    dataset: {},
+    style: { getPropertyValue: () => '', setProperty() {} },
+    matches: (s) => s.includes('.waveform'),
+    querySelector: () => ({ min: '10', max: '10', value: '10', closest: () => wf, matches: () => false, style: { setProperty() {} } }),
+    querySelectorAll: () => [],
+  };
+  const cCtx = {
+    getComputedStyle: () => ({ getPropertyValue: () => '' }),
+    document: {
+      documentElement: { classList: { add() {}, remove() {} } },
+      querySelectorAll: (s) => (s === '.waveform[id]' ? [wf] : s.includes('waveform-ruler') ? [rulerEl] : []),
+      addEventListener() {},
+    },
+    window: { addEventListener() {} },
+    Event: class { constructor(t) { this.type = t; } },
+  };
+  vm.runInNewContext(fs.readFileSync(new URL('../assets/js/controls.js', import.meta.url), 'utf8'), cCtx);
+  assert.equal(rulerEl.innerHTML, '');
+
+  const docLs = new Map();
+  let seenLinkQuery = '';
+  const strangeTwin = { value: '42', dataset: { link: 'bus["A"]' }, closest: () => null };
+  const conCtx = {
+    CSS: { escape: (s) => String(s).replace(/["\\\]\[]/g, '\\$&') },
+    document: {
+      documentElement: { style: { setProperty() {} } },
+      querySelectorAll: (s) => { if (s.includes('data-link')) seenLinkQuery = s; return []; },
+      addEventListener: (t, fn) => { if (!docLs.has(t)) docLs.set(t, []); docLs.get(t).push(fn); },
+    },
+    Event: class { constructor(t) { this.type = t; } },
+  };
+  vm.runInNewContext(fs.readFileSync(new URL('../assets/js/console.js', import.meta.url), 'utf8'), conCtx);
+  for (const fn of docLs.get('input') || []) fn({ target: strangeTwin });
+  assert.equal(seenLinkQuery, '[data-link="bus\\[\\"A\\"\\]"]');
+  console.log('controls.js zero-length ruler and console.js CSS.escape guards passed');
+}
+
+// sw.js: strips query params into one pathname cache key and keeps worker alive with waitUntil
+{
+  const listeners = new Map();
+  const putKeys = [];
+  const waitPromises = [];
+  const fakeCache = {
+    put: async (k) => { putKeys.push(k); },
+    add: async () => {},
+  };
+  const sCtx = {
+    URL,
+    Request: class { constructor(u) { this.url = u; } },
+    self: {
+      location: { origin: 'https://example.com' },
+      addEventListener: (t, fn) => listeners.set(t, fn),
+      skipWaiting() {},
+      clients: { claim() {} },
+    },
+    caches: {
+      open: async () => fakeCache,
+      match: async () => null,
+      keys: async () => [],
+    },
+    fetch: async () => ({ ok: true, type: 'basic', clone() { return this; } }),
+  };
+  vm.runInNewContext(fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), sCtx);
+  const onFetch = listeners.get('fetch');
+  let respP;
+  onFetch({
+    request: { method: 'GET', mode: 'navigate', url: 'https://example.com/proseries.html?embed=1&win=dyn-proseries-1' },
+    respondWith: (p) => { respP = p; },
+    waitUntil: (p) => waitPromises.push(p),
+  });
+  await respP;
+  await Promise.all(waitPromises);
+  assert.deepEqual(putKeys, ['https://example.com/proseries.html']);
+
+  waitPromises.length = 0;
+  onFetch({
+    request: { method: 'GET', mode: 'cors', url: 'https://example.com/dist/aqua.css?v=1' },
+    respondWith: (p) => { respP = p; },
+    waitUntil: (p) => waitPromises.push(p),
+  });
+  await respP;
+  assert.equal(waitPromises.length, 1);
+  await Promise.all(waitPromises);
+  assert.deepEqual(putKeys, ['https://example.com/proseries.html', 'https://example.com/dist/aqua.css']);
+  console.log('sw.js pathname cache deduplication and waitUntil checks passed');
+}
+
+// Round 2 regressions: window.js already-checked label/snap/clamp/home drag, context-menu.js cleanup/Pan,
+// controls.js wrapper .knob.is-bipolar, console.js numeric band sort, and pwa.js installed disable state.
+{
+  const makeClassList = (initial = []) => {
+    const s = new Set(initial);
+    return {
+      add: (...c) => c.forEach((x) => s.add(x)),
+      remove: (...c) => c.forEach((x) => s.delete(x)),
+      toggle: (c, f) => (f === undefined ? (s.has(c) ? (s.delete(c), false) : (s.add(c), true)) : (f ? (s.add(c), true) : (s.delete(c), false))),
+      contains: (c) => s.has(c),
+    };
+  };
+  const docLs = new Map();
+  let homeMode = false;
+  const makeEl = (tag, classes = [], attrs = {}) => {
+    const lmap = new Map();
+    const props = {};
+    const el = {
+      tagName: tag.toUpperCase(),
+      dataset: {},
+      style: {
+        setProperty: (k, v) => { props[k] = v; },
+        removeProperty: (k) => { delete props[k]; },
+        getPropertyValue: (k) => props[k] || '',
+      },
+      _props: props,
+      attributes: { ...attrs },
+      children: [],
+      classList: makeClassList(classes),
+      getAttribute: (k) => (k in el.attributes ? el.attributes[k] : null),
+      setAttribute: (k, v) => { el.attributes[k] = String(v); },
+      removeAttribute: (k) => { delete el.attributes[k]; },
+      hasAttribute: (k) => k in el.attributes,
+      appendChild: (c) => { c.parentElement = el; el.children.push(c); return c; },
+      matches: (sel) => sel.split(',').map((s) => s.trim()).some((s) => {
+        if (s === '.desktop-window') return el.classList.contains('desktop-window');
+        if (s === '.desktop-window > input.window-open') return el.tagName === 'INPUT' && el.classList.contains('window-open') && el.parentElement?.classList.contains('desktop-window');
+        if (s === '.desktop-window > input.window-app') return el.tagName === 'INPUT' && el.classList.contains('window-app') && el.parentElement?.classList.contains('desktop-window');
+        if (s === '.window-max:checked') return el.classList.contains('window-max') && el.checked;
+        if (s === 'input.window-max') return el.tagName === 'INPUT' && el.classList.contains('window-max');
+        if (s === '.desktop-icon') return el.classList.contains('desktop-icon');
+        if (s === '.desktop-screen') return el.classList.contains('desktop-screen');
+        if (s === '.desktop') return el.classList.contains('desktop');
+        return false;
+      }),
+      closest: (sel) => {
+        let cur = el;
+        while (cur) {
+          if (cur.matches && cur.matches(sel)) return cur;
+          cur = cur.parentElement;
+        }
+        return null;
+      },
+      addEventListener: (t, fn) => { if (!lmap.has(t)) lmap.set(t, []); lmap.get(t).push(fn); },
+      removeEventListener: (t, fn) => { lmap.set(t, (lmap.get(t) || []).filter((f) => f !== fn)); },
+      dispatchEvent: (ev) => { for (const fn of [...(lmap.get(ev.type) || [])]) fn(ev); },
+      querySelector: () => null,
+      querySelectorAll: () => [],
+      setPointerCapture: () => { el._captured = true; },
+      getBoundingClientRect: () => ({ left: 40, top: 30, width: 400, height: 280 }),
+    };
+    return el;
+  };
+
+  const stage = makeEl('main', ['desktop-screen']);
+  stage.getBoundingClientRect = () => ({ left: 0, top: 0, width: 1024, height: 768 });
+  const win = makeEl('section', ['desktop-window'], { 'data-minimized': '1' });
+  win.parentElement = stage;
+  const openBox = makeEl('input', ['window-open']);
+  openBox.type = 'checkbox';
+  openBox.checked = true;
+  openBox.parentElement = win;
+  const maxBox = makeEl('input', ['window-max']);
+  maxBox.type = 'checkbox';
+  maxBox.checked = true;
+  maxBox.parentElement = win;
+  win.querySelector = (sel) => {
+    if (sel === ':scope > input.window-max:checked') return maxBox.checked ? maxBox : null;
+    if (sel === ':scope > input.window-max') return maxBox;
+    if (sel === ':scope > input.window-open') return openBox;
+    return null;
+  };
+  const lbl = makeEl('label', [], { for: 'open-r2' });
+  lbl.matches = (sel) => sel === 'label[for]';
+  const startMenu = { hid: false, hidePopover() { this.hid = true; } };
+  const iconHome = makeEl('div', ['desktop-icon']);
+  iconHome.parentElement = stage;
+
+  const wCtx = {
+    matchMedia: () => ({ matches: homeMode }),
+    document: {
+      readyState: 'complete',
+      documentElement: { clientWidth: 1024, clientHeight: 768, dataset: {} },
+      createElement: (tag) => makeEl(tag),
+      getElementById: (id) => (id === 'open-r2' ? openBox : null),
+      querySelectorAll: (sel) => {
+        if (sel.includes('.desktop-window, .modal[data-resize]')) return [win];
+        if (sel.includes('.start-menu')) return [startMenu];
+        return [];
+      },
+      addEventListener: (t, fn) => { if (!docLs.has(t)) docLs.set(t, []); docLs.get(t).push(fn); },
+    },
+    window: { addEventListener() {} },
+    Event: class { constructor(type) { this.type = type; } },
+    setTimeout,
+  };
+  vm.runInNewContext(fs.readFileSync(new URL('../assets/js/window.js', import.meta.url), 'utf8'), wCtx);
+
+  // clamp() skips minimized windows; label[for] on already-checked .window-open focuses, un-minimizes, snaps off max, clamps & closes start menu
+  win._props['--x'] = '123px';
+  wCtx.window.ftlWindows.clamp(win);
+  assert.equal(win._props['--x'], '123px');
+
+  // snap() unchecks .window-max and clamps/places onto left half when not in home mode
+  wCtx.window.ftlWindows.snap(win, 'left');
+  assert.equal(maxBox.checked, false);
+  assert.equal(win.classList.contains('is-snapped-left'), true);
+
+  // snap() is a no-op in home mode
+  homeMode = true;
+  wCtx.window.ftlWindows.snap(win, 'right');
+  assert.equal(win.classList.contains('is-snapped-right'), false);
+
+  // Home mode skips desktop icon drag (>=10px pointermove does not set data-pos or --icon-x)
+  for (const fn of docLs.get('pointerdown') || []) fn({ isPrimary: true, button: 0, pointerType: 'touch', pointerId: 1, clientX: 20, clientY: 20, target: iconHome });
+  iconHome.dispatchEvent({ type: 'pointermove', clientX: 100, clientY: 80 });
+  iconHome.dispatchEvent({ type: 'pointerup', clientX: 100, clientY: 80, preventDefault() {} });
+  assert.equal(iconHome.getAttribute('data-pos'), null);
+  assert.equal(iconHome._props['--icon-x'], undefined);
+
+  // Already-checked label[for] click clears data-minimized, raises zIndex, clamps, and hides start menu
+  homeMode = false;
+  win.setAttribute('data-minimized', '1');
+  const prevZ = Number(win.style.zIndex || 0);
+  for (const fn of docLs.get('click') || []) fn({ target: lbl });
+  assert.equal(win.hasAttribute('data-minimized'), false);
+  assert.ok(Number(win.style.zIndex) > prevZ);
+  assert.equal(win._props['--x'], '40px');
+  assert.equal(startMenu.hid, true);
+
+  // context-menu.js: is-at-pointer cleanup via close() and toggle newState=closed, plus Pan over EQ HF
+  const cmLs = new Map();
+  const menuListeners = new Map();
+  const rendered = [];
+  const propsMap = {};
+  const clsSet = new Set();
+  const fakeCm = {
+    style: {
+      setProperty: (k, v) => { propsMap[k] = v; },
+      removeProperty: (k) => { delete propsMap[k]; },
+      getPropertyValue: (k) => propsMap[k] || '',
+    },
+    classList: {
+      add: (c) => clsSet.add(c),
+      remove: (c) => clsSet.delete(c),
+      contains: (c) => clsSet.has(c),
+    },
+    set textContent(_) { curBtns = []; },
+    showPopover() {},
+    hidePopover() {},
+    querySelector: () => null,
+    querySelectorAll: () => [],
+    getBoundingClientRect: () => ({ width: 180, height: 120 }),
+    addEventListener: (t, fn) => { if (!menuListeners.has(t)) menuListeners.set(t, []); menuListeners.get(t).push(fn); },
+    setAttribute() {},
+    appendChild(li) { return li; },
+  };
+  let curBtns = [];
+  const hfKnob = {
+    value: '6', min: '-15', max: '15',
+    getAttribute: (a) => (a === 'aria-label' ? 'HF gain' : null),
+    closest: () => ({ textContent: 'HF' }),
+    dispatchEvent() {},
+  };
+  const panEvents = [];
+  const panKnob = {
+    value: '0.8', min: '-1', max: '1',
+    getAttribute: (a) => (a === 'aria-label' ? 'Pan' : null),
+    closest: () => ({ textContent: 'Pan' }),
+    dispatchEvent(ev) { panEvents.push(ev.type); },
+  };
+  const stripEl = {
+    querySelector: () => null,
+    querySelectorAll: (sel) => (sel.includes('is-bipolar') ? [hfKnob, panKnob] : []),
+  };
+  const cmCtx = {
+    Event: class { constructor(t) { this.type = t; } },
+    document: {
+      documentElement: { clientWidth: 1280, clientHeight: 800, dataset: { theme: 'soundmixer' } },
+      body: { appendChild() {} },
+      getElementById: (id) => (id === 'os-ctx-menu' ? fakeCm : null),
+      createElement: (tag) => (tag === 'button'
+        ? { setAttribute() {}, addEventListener(t, fn) { if (t === 'click') this._click = fn; }, set textContent(v) { this._lbl = v; curBtns.push(this); } }
+        : { setAttribute() {}, appendChild() {} }),
+      querySelector: () => null,
+      querySelectorAll: () => [],
+      addEventListener: (t, fn) => { if (!cmLs.has(t)) cmLs.set(t, []); cmLs.get(t).push(fn); },
+    },
+    window: { innerWidth: 1280, innerHeight: 800, location: { href: 'https://example.com/soundmixer.html' }, getSelection: () => ({ toString: () => '' }) },
+  };
+  vm.runInNewContext(fs.readFileSync(new URL('../assets/js/context-menu.js', import.meta.url), 'utf8'), cmCtx);
+  for (const fn of cmLs.get('contextmenu') || []) {
+    fn({ type: 'contextmenu', clientX: 220, clientY: 160, target: { closest: (s) => (s.includes('.strip') ? stripEl : null) }, preventDefault() {}, stopPropagation() {} });
+  }
+  assert.equal(clsSet.has('is-at-pointer'), true);
+  assert.ok(propsMap['--x']);
+  rendered.push(curBtns);
+  curBtns.find((b) => b._lbl === 'Center Balance / Pan')._click();
+  assert.equal(panKnob.value, '0');
+  assert.equal(hfKnob.value, '6');
+  assert.deepEqual(panEvents, ['input', 'change']);
+  assert.equal(clsSet.has('is-at-pointer'), false);
+  assert.equal(propsMap['--x'], undefined);
+  assert.equal(fakeCm.style.left, '');
+
+  for (const fn of cmLs.get('contextmenu') || []) {
+    fn({ type: 'contextmenu', clientX: 300, clientY: 200, target: { closest: () => null }, preventDefault() {}, stopPropagation() {} });
+  }
+  assert.equal(clsSet.has('is-at-pointer'), true);
+  for (const fn of menuListeners.get('toggle') || []) fn({ newState: 'closed' });
+  assert.equal(clsSet.has('is-at-pointer'), false);
+  assert.equal(propsMap['--y'], undefined);
+
+  // controls.js: .knob.is-bipolar input[type=range] preserves keyboard ArrowRight without snapping back to center
+  const ctrlLs = new Map();
+  const knobInput = {
+    type: 'range', min: '-1', max: '1', step: '0.1', value: '0',
+    style: { setProperty() {} },
+    matches: (s) => s.split(',').some((p) => p.trim() === '.knob.is-bipolar input[type=range]'),
+    closest: (s) => (s.includes('.knob') ? { style: { setProperty() {} } } : null),
+  };
+  const ctrlCtx = {
+    document: {
+      documentElement: { classList: { add() {}, remove() {} } },
+      querySelectorAll: () => [],
+      addEventListener: (t, fn) => { if (!ctrlLs.has(t)) ctrlLs.set(t, []); ctrlLs.get(t).push(fn); },
+    },
+    window: { addEventListener() {} },
+    Event: class { constructor(t) { this.type = t; } },
+  };
+  vm.runInNewContext(fs.readFileSync(new URL('../assets/js/controls.js', import.meta.url), 'utf8'), ctrlCtx);
+  for (const fn of ctrlLs.get('keydown') || []) fn({ target: knobInput, key: 'ArrowRight' });
+  knobInput.value = '0.4';
+  for (const fn of ctrlLs.get('input') || []) fn({ target: knobInput });
+  assert.equal(knobInput.value, '0.4');
+  for (const fn of ctrlLs.get('keyup') || []) fn({ target: knobInput });
+
+  // console.js: drawPeq sorts band keys numerically (1, 2, 10) instead of lexicographically (1, 10, 2)
+  const curveAttrs = {};
+  const peqCurve = { setAttribute: (k, v) => { curveAttrs[k] = v; } };
+  const makeBand = (band, param, val, checked = false) => ({
+    type: param === 'shelf' ? 'checkbox' : 'range',
+    value: String(val),
+    checked,
+    dataset: { band: String(band), param },
+  });
+  const peqInputs = [
+    makeBand(1, 'f', 0.1), makeBand(1, 'g', 0),
+    makeBand(2, 'f', 0.5), makeBand(2, 'g', 0),
+    makeBand(10, 'f', 0.9), makeBand(10, 'g', 12), makeBand(10, 'q', 10), makeBand(10, 'shelf', 1, true),
+  ];
+  const peqBox = {
+    dataset: { range: '15' },
+    querySelector: (s) => (s.includes('eq-graph-curve') ? peqCurve : null),
+    querySelectorAll: () => peqInputs,
+  };
+  vm.runInNewContext(fs.readFileSync(new URL('../assets/js/console.js', import.meta.url), 'utf8'), {
+    document: {
+      documentElement: { style: { setProperty() {} } },
+      querySelectorAll: (s) => (s === '[data-peq]' ? [peqBox] : []),
+      addEventListener() {},
+    },
+    Event: class { constructor(t) { this.type = t; } },
+  });
+  const endY = Number(curveAttrs.d.trim().split(' ').pop());
+  assert.ok(endY < 80, `expected high-shelf boost on band 10 at x=1.0 (endY=${endY} < 80)`);
+
+  // pwa.js: install button disables and updates label when installed becomes true
+  const pwaWinLs = new Map();
+  const installBtn = { disabled: false, textContent: '', dataset: {} };
+  let beforeInstallEv = null;
+  const pwaCtx = {
+    document: {
+      readyState: 'complete',
+      documentElement: { dataset: {}, style: { setProperty() {}, removeProperty() {} } },
+      addEventListener() {},
+      querySelectorAll: (s) => (s === '[data-pwa-install]' ? [installBtn] : []),
+      dispatchEvent() {},
+    },
+    navigator: { onLine: true },
+    matchMedia: () => ({ matches: false, addEventListener() {} }),
+    CustomEvent: class { constructor(t, o) { this.type = t; this.detail = o?.detail; } },
+    window: {
+      location: { protocol: 'file:' },
+      addEventListener: (t, fn) => { if (!pwaWinLs.has(t)) pwaWinLs.set(t, []); pwaWinLs.get(t).push(fn); },
+    },
+  };
+  vm.runInNewContext(fs.readFileSync(new URL('../assets/js/pwa.js', import.meta.url), 'utf8'), pwaCtx);
+  for (const fn of pwaWinLs.get('beforeinstallprompt') || []) {
+    fn(beforeInstallEv = { preventDefault() {}, prompt() {}, userChoice: Promise.resolve({ outcome: 'accepted' }) });
+  }
+  assert.equal(installBtn.disabled, false);
+  for (const fn of pwaWinLs.get('appinstalled') || []) fn();
+  assert.equal(pwaCtx.window.osPwa.getState().installed, true);
+  assert.equal(installBtn.disabled, true);
+  assert.equal(installBtn.textContent, 'Installed as App');
+
+  console.log('Round 2 JS regressions passed (window, context-menu, controls, console, pwa)');
 }

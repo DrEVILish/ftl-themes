@@ -679,9 +679,27 @@
 /* Demo wiring only; apps provide their own behaviour. */
 document.addEventListener("click", e => {
   const clear = e.target.closest(".input-clear");
-  if (clear) { const f = clear.previousElementSibling; f.value = ""; f.focus(); }
+  if (clear) {
+    const f = clear.previousElementSibling;
+    if (f) {
+      f.value = "";
+      f.dispatchEvent(new Event("input", { bubbles: true }));
+      f.dispatchEvent(new Event("change", { bubbles: true }));
+      f.focus();
+    }
+  }
   const step = e.target.closest(".stepper [data-step]");
-  if (step) { const f = step.parentElement.querySelector("input"); f.value = (+f.value || 0) + +step.dataset.step; }
+  if (step) {
+    const f = step.parentElement.querySelector("input");
+    if (f) {
+      let next = (+f.value || 0) + +step.dataset.step;
+      if (f.min !== "" && !Number.isNaN(Number(f.min))) next = Math.max(Number(f.min), next);
+      if (f.max !== "" && !Number.isNaN(Number(f.max))) next = Math.min(Number(f.max), next);
+      f.value = String(next);
+      f.dispatchEvent(new Event("input", { bubbles: true }));
+      f.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+  }
 });
 document.querySelectorAll(".slider.is-range").forEach(r => r.addEventListener("input", () => {
   const [a, b] = r.querySelectorAll("input");
@@ -691,14 +709,31 @@ document.querySelectorAll(".slider.is-range").forEach(r => r.addEventListener("i
   if (out && r.contains(document.activeElement)) out.textContent = `€${Math.min(a.value, b.value)} – €${Math.max(a.value, b.value)}`;
 }));
 const cb = document.getElementById("cb-live"), lb = document.getElementById("cb-live-list");
+let cbIdx = -1;
+const visibleOpts = () => Array.from(lb.querySelectorAll("[role=option]")).filter(o => !o.hidden);
+const highlightOpt = (idx) => {
+  const vis = visibleOpts();
+  vis.forEach((o, i) => o.classList.toggle("is-active", i === idx));
+  cbIdx = idx;
+  if (idx >= 0 && vis[idx]?.id) cb.setAttribute("aria-activedescendant", vis[idx].id);
+  else cb.removeAttribute("aria-activedescendant");
+};
 const filter = () => {
   const q = cb.value.trim().toLowerCase(); let n = 0;
   lb.querySelectorAll("[role=option]").forEach(o => { o.hidden = !o.textContent.toLowerCase().includes(q); n += !o.hidden; });
   lb.querySelector(".listbox-empty").hidden = n > 0;
+  highlightOpt(-1);
 };
 cb.addEventListener("focus", () => { filter(); lb.showPopover(); cb.setAttribute("aria-expanded", "true"); });
 cb.addEventListener("input", filter);
-cb.addEventListener("blur", () => { lb.hidePopover(); cb.setAttribute("aria-expanded", "false"); });
+cb.addEventListener("keydown", e => {
+  const vis = visibleOpts();
+  if (e.key === "ArrowDown") { e.preventDefault(); if (vis.length) highlightOpt((cbIdx + 1) % vis.length); }
+  else if (e.key === "ArrowUp") { e.preventDefault(); if (vis.length) highlightOpt((cbIdx - 1 + vis.length) % vis.length); }
+  else if (e.key === "Enter" && cbIdx >= 0 && vis[cbIdx]) { e.preventDefault(); cb.value = vis[cbIdx].textContent; lb.hidePopover(); cb.setAttribute("aria-expanded", "false"); }
+  else if (e.key === "Escape") { lb.hidePopover(); cb.setAttribute("aria-expanded", "false"); highlightOpt(-1); }
+});
+cb.addEventListener("blur", () => { lb.hidePopover(); cb.setAttribute("aria-expanded", "false"); highlightOpt(-1); });
 lb.addEventListener("mousedown", e => { const o = e.target.closest("[role=option]"); if (o) { cb.value = o.textContent; e.preventDefault(); cb.blur(); } });
 </script>
 <script src="assets/js/tint.js"></script>

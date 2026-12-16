@@ -1821,7 +1821,7 @@ edge). Works for `.popover`, `.context-menu` and `.dropdown`.
   <div class="panel-header">Settings</div>
   …
 </aside>
-<script>settings-open.onclick = () => settings-drawer.classList.toggle('is-open')</script>
+<script>document.getElementById('settings-open').onclick = () => document.getElementById('settings-drawer').classList.toggle('is-open')</script>
 
 <!-- Input group (joined addons: unit, prefix, attached button) -->
 <div class="input-group">
@@ -1942,11 +1942,11 @@ native primitives only — no script, no checkbox hacks:
 </details>
 ```
 
-- **`.nav-collapse`** — below 720px (the same breakpoint the app
-  shell collapses at) the summary renders as a ☰/× toggle and the nav
-  stacks only while open; above it the toggle hides and the nav always
-  lays out (in a row, even if the `<details>` is open — including on
-  Chromium 131+, whose `::details-content` hides a closed `<details>`).
+- **`.nav-collapse`** — below 900px (and coarse-pointer tablets up to 1024px —
+  the same breakpoints the app shell collapses at) the summary renders as a
+  ☰/× toggle and the nav stacks only while open; above it the toggle hides and
+  the nav always lays out (in a row, even if the `<details>` is open — including
+  on Chromium 131+, whose `::details-content` hides a closed `<details>`).
   No checkbox hack: `<details>` disclosure is keyboard-operable and
   announced correctly with zero ARIA upkeep.
 
@@ -2059,7 +2059,8 @@ and `.app-bar > .nav.is-subrow` opts into a full-width second-row
 scrolling nav across all viewport widths.
 `.columns` lays out fixed-ratio columns from `--columns` (any
 `grid-template-columns` value, e.g. `style="--columns: 2fr 1fr"`) and
-switches to `--columns-narrow` (default one column) below 960px.
+switches to `--columns-narrow` (default one column) below 900px (and
+coarse-pointer tablets up to 1024px).
 `.select.is-auto` / `.input.is-auto` size to content instead of filling
 the row.
 

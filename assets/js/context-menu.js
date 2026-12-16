@@ -20,15 +20,47 @@
     return Boolean(nativeInput);
   }
 
+  const boundToggle = new WeakSet();
+
+  function resetPointerStyles(menu) {
+    if (!menu) return;
+    menu.classList?.remove?.("is-at-pointer");
+    if (menu.style) {
+      menu.style.removeProperty?.("--x");
+      menu.style.removeProperty?.("--y");
+      menu.style.left = "";
+      menu.style.top = "";
+      menu.style.inset = "";
+      menu.style.position = "";
+    }
+  }
+
+  function bindToggleReset(menu) {
+    if (!menu || boundToggle.has(menu) || typeof menu.addEventListener !== "function") return;
+    boundToggle.add(menu);
+    menu.addEventListener("toggle", (ev) => {
+      if (ev.newState === "closed") {
+        resetPointerStyles(menu);
+        if (activeMenu === menu) activeMenu = null;
+      }
+    });
+  }
+
   function clampAndShow(menu, clientX, clientY) {
     if (!menu) return;
     if (activeMenu && activeMenu !== menu) {
-      try { activeMenu.hidePopover?.(); } catch (_) {}
+      closeMenu(false);
     }
-    menu.style.inset = "auto";
-    menu.style.position = "fixed";
-    menu.style.left = "0px";
-    menu.style.top = "0px";
+    bindToggleReset(menu);
+    menu.classList?.add?.("is-at-pointer");
+    if (menu.style) {
+      menu.style.inset = "auto";
+      menu.style.position = "fixed";
+      menu.style.setProperty?.("--x", "0px");
+      menu.style.setProperty?.("--y", "0px");
+      menu.style.left = "0px";
+      menu.style.top = "0px";
+    }
     try { menu.showPopover?.(); } catch (_) {}
     const rect = menu.getBoundingClientRect?.() || { width: 200, height: 180 };
     const vw = window.innerWidth || document.documentElement?.clientWidth || 1024;
@@ -37,8 +69,14 @@
     const h = Math.max(80, rect.height || 180);
     const x = Math.max(8, Math.min(clientX, vw - w - 8));
     const y = Math.max(8, Math.min(clientY, vh - h - 8));
-    menu.style.left = `${Math.round(x)}px`;
-    menu.style.top = `${Math.round(y)}px`;
+    const rx = `${Math.round(x)}px`;
+    const ry = `${Math.round(y)}px`;
+    if (menu.style) {
+      menu.style.setProperty?.("--x", rx);
+      menu.style.setProperty?.("--y", ry);
+      menu.style.left = rx;
+      menu.style.top = ry;
+    }
     activeMenu = menu;
     const first = menu.querySelector?.('[role^="menuitem"]:not([disabled]):not([aria-disabled="true"])');
     first?.focus?.({ preventScroll: true });
@@ -49,6 +87,7 @@
     const m = activeMenu;
     activeMenu = null;
     try { m.hidePopover?.(); } catch (_) {}
+    resetPointerStyles(m);
     if (restoreFocus && returnFocusEl?.focus) {
       try { returnFocusEl.focus({ preventScroll: true }); } catch (_) {}
     }
@@ -64,9 +103,7 @@
     el.setAttribute("role", "menu");
     el.setAttribute("aria-label", "Context actions");
     document.body?.appendChild?.(el);
-    el.addEventListener("toggle", (ev) => {
-      if (ev.newState === "closed" && activeMenu === el) activeMenu = null;
-    });
+    bindToggleReset(el);
     return el;
   }
 
@@ -129,11 +166,16 @@
     const winHeader = target.closest?.(".desktop-window > .modal > .modal-header");
     if (winHeader) {
       const win = winHeader.closest(".desktop-window");
-      const isMax = Boolean(win?.querySelector(":scope > input.window-max:checked"));
+      const isMax = Boolean(win?.classList?.contains("is-maximized") || win?.querySelector(":scope > input.window-max:checked"));
       return [
         { label: isMax ? "Restore Window" : "Maximize Window", action: () => {
+          if (typeof window.ftlWindows?.maximize === "function") {
+            window.ftlWindows.maximize(win);
+            return;
+          }
           const maxBox = win?.querySelector(":scope > input.window-max");
           if (maxBox) { maxBox.checked = !maxBox.checked; maxBox.dispatchEvent(new Event("change", { bubbles: true })); }
+          win?.classList?.toggle?.("is-maximized", Boolean(maxBox?.checked));
         }},
         { label: "Minimize", action: () => {
           const r = win?.querySelector(":scope > input.window-minimize");
@@ -193,7 +235,27 @@
       ];
       if (launchHref) {
         const theme = document.documentElement?.dataset?.theme || "windows95";
-        items.push({ label: "Open in New Tab", action: () => window.open(`${launchHref}?theme=${theme}`, "_blank", "noopener") });
+        const variant = document.documentElement?.dataset?.variant || "";
+        items.push({ label: "Open in New Tab", action: () => {
+          const hashIdx = launchHref.indexOf("#");
+          const beforeHash = hashIdx >= 0 ? launchHref.slice(0, hashIdx) : launchHref;
+          const hash = hashIdx >= 0 ? launchHref.slice(hashIdx) : "";
+          const qIdx = beforeHash.indexOf("?");
+          const path = qIdx >= 0 ? beforeHash.slice(0, qIdx) : beforeHash;
+          const qs = typeof URLSearchParams === "function"
+            ? new URLSearchParams(qIdx >= 0 ? beforeHash.slice(qIdx + 1) : "")
+            : null;
+          let urlStr;
+          if (qs) {
+            qs.set("theme", theme);
+            if (variant) qs.set("variant", variant);
+            else qs.delete("variant");
+            urlStr = `${path}?${qs.toString()}${hash}`;
+          } else {
+            urlStr = `${path}?theme=${encodeURIComponent(theme)}${variant ? `&variant=${encodeURIComponent(variant)}` : ""}${hash}`;
+          }
+          window.open(urlStr, "_blank", "noopener");
+        }});
       }
       items.push({ divider: true });
       items.push({ label: "Copy Label", action: () => copyText(lbl) });
@@ -228,21 +290,48 @@
 
     const strip = target.closest?.(".strip, .ps-strip");
     if (strip) {
-      const chName = strip.querySelector(".scribble-name, .ps-tag, h3, .strip-label")?.textContent?.trim() || "Channel";
+      const bankInput = document.querySelector?.('input[name="ps-bank"]:checked');
+      const bankIdx = bankInput?.value?.replace(/^b/, "");
+      const bankSpan = (bankIdx != null && strip.querySelector(`.scribble-name [data-bank="${bankIdx}"]`))
+        || strip.querySelector('.scribble-name [data-bank="0"]');
+      const labelEl = bankSpan || strip.querySelector(".scribble-name, .ps-tag, h3, .strip-label");
+      const chName = (labelEl?.innerText || labelEl?.textContent || "Channel").trim() || "Channel";
       return [
         { label: `Channel: ${chName}`, disabled: true },
         { divider: true },
         { label: "Toggle Mute", action: () => {
-          const mute = strip.querySelector('.key-mute input[type="checkbox"], input[type="checkbox"]');
+          const allKeyMutes = Array.from(strip.querySelectorAll('.key-mute input[type="checkbox"]') || []);
+          const mute = strip.querySelector('.ps-mute input[type="checkbox"]')
+            || allKeyMutes.find((cb) => /\bmute\b/i.test(cb.getAttribute?.("aria-label") || cb.closest(".key-mute")?.textContent || ""))
+            || allKeyMutes.find((cb) => !/48v|phantom|\beq\b|stereo|\bst\b/i.test(cb.getAttribute?.("aria-label") || cb.closest(".key-mute")?.textContent || ""))
+            || allKeyMutes[0]
+            || strip.querySelector('input[type="checkbox"]');
           if (mute) { mute.checked = !mute.checked; mute.dispatchEvent(new Event("change", { bubbles: true })); }
         }},
         { label: "Reset Fader (70%)", action: () => {
           const f = strip.querySelector('input.fader, input[type="range"]');
-          if (f) { f.value = "70"; f.dispatchEvent(new Event("input", { bubbles: true })); }
+          if (f) {
+            const min = f.min !== "" && !Number.isNaN(Number(f.min)) ? Number(f.min) : 0;
+            const max = f.max !== "" && !Number.isNaN(Number(f.max)) ? Number(f.max) : 100;
+            const raw = min + 0.7 * (max - min);
+            const step = Number(f.step);
+            const snapped = step > 0 ? Math.round((raw - min) / step) * step + min : Math.round(raw);
+            f.value = String(Math.max(min, Math.min(max, snapped)));
+            f.dispatchEvent(new Event("input", { bubbles: true }));
+          }
         }},
         { label: "Center Balance / Pan", action: () => {
-          const k = strip.querySelector('.knob.is-bipolar input[type="range"]');
-          if (k) { k.value = "0"; k.dispatchEvent(new Event("input", { bubbles: true })); }
+          const bipolars = Array.from(strip.querySelectorAll('.knob.is-bipolar input[type="range"], input.is-bipolar[type="range"]') || []);
+          const k = bipolars.find((el) => /\b(pan|bal|balance)\b/i.test(el.getAttribute?.("aria-label") || el.closest(".knob, label")?.textContent || ""))
+            || strip.querySelector('.knob.is-pan input[type="range"]')
+            || bipolars[bipolars.length - 1];
+          if (k) {
+            const min = k.min !== "" && !Number.isNaN(Number(k.min)) ? Number(k.min) : -1;
+            const max = k.max !== "" && !Number.isNaN(Number(k.max)) ? Number(k.max) : 1;
+            k.value = String((min + max) / 2);
+            k.dispatchEvent(new Event("input", { bubbles: true }));
+            k.dispatchEvent(new Event("change", { bubbles: true }));
+          }
         }},
         { divider: true },
         { label: "Copy Channel Name", action: () => copyText(chName) },
@@ -348,7 +437,8 @@
       popMenu.querySelectorAll('[role="menuitemradio"]').forEach((r) => r.setAttribute("aria-checked", r === item ? "true" : "false"));
     }
     try { popMenu.hidePopover?.(); } catch (_) {}
-    activeMenu = null;
+    resetPointerStyles(popMenu);
+    if (activeMenu === popMenu) activeMenu = null;
   });
 
   document.addEventListener("keydown", (e) => {

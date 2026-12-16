@@ -1,4 +1,4 @@
-const CACHE_NAME = "os-shell-cache-v5";
+const CACHE_NAME = "os-shell-cache-v6";
 
 const CORE_ASSETS = [
   "./",
@@ -59,6 +59,10 @@ self.addEventListener("message", (event) => {
   }
 });
 
+function cacheKeyFor(url) {
+  return url.origin + url.pathname;
+}
+
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
@@ -72,34 +76,38 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
   if (url.protocol !== "http:" && url.protocol !== "https:") return;
 
+  const cacheKey = cacheKeyFor(url);
+
   if (req.mode === "navigate") {
     event.respondWith(
       fetch(req)
         .then((res) => {
           if (res && res.ok) {
             const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+            const putPromise = caches.open(CACHE_NAME).then((cache) => cache.put(cacheKey, copy)).catch(() => {});
+            if (typeof event.waitUntil === "function") event.waitUntil(putPromise);
           }
           return res;
         })
         .catch(() =>
-          caches.match(req).then((hit) => hit || caches.match("./desktop.html"))
+          caches.match(cacheKey).then((hit) => hit || caches.match("./desktop.html"))
         )
     );
     return;
   }
 
   event.respondWith(
-    caches.match(req).then((cached) => {
+    caches.match(cacheKey).then((cached) => {
       const fresh = fetch(req)
         .then((res) => {
           if (res && res.ok && res.type !== "opaque") {
             const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+            return caches.open(CACHE_NAME).then((cache) => cache.put(cacheKey, copy)).catch(() => {}).then(() => res);
           }
           return res;
         })
         .catch(() => cached);
+      if (typeof event.waitUntil === "function") event.waitUntil(fresh);
       return cached || fresh;
     })
   );

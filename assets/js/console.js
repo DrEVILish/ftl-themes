@@ -32,6 +32,10 @@
  * Listens for "input" on the document, so controls.js's knob drags update
  * the curves too. Each group is drawn once on load. */
 (function () {
+  function cssEsc(v) {
+    if (typeof CSS !== "undefined" && typeof CSS.escape === "function") return CSS.escape(String(v));
+    return String(v).replace(/["\\\]\[]/g, "\\$&");
+  }
   function num(el, scope, param, fallback) {
     var input = scope.querySelector('[data-param="' + param + '"]');
     var v = input ? +input.value : +scope.dataset[param];
@@ -51,7 +55,7 @@
       var b = bands[i.dataset.band] || (bands[i.dataset.band] = { f: 0.5, g: 0, q: 1, shelf: false });
       b[i.dataset.param] = i.type === "checkbox" ? i.checked : +i.value;
     });
-    var keys = Object.keys(bands).sort();
+    var keys = Object.keys(bands).sort(function (a, b) { return (+a) - (+b); });
     function db(x) {
       var sum = 0;
       keys.forEach(function (k, n) {
@@ -113,7 +117,7 @@
   function link(target) {
     var name = target.dataset && target.dataset.link;
     if (!name) return;
-    document.querySelectorAll('[data-link="' + name + '"]').forEach(function (other) {
+    document.querySelectorAll('[data-link="' + cssEsc(name) + '"]').forEach(function (other) {
       if (other === target || other.value === target.value) return;
       other.value = target.value;
       other.dispatchEvent(new Event("input", { bubbles: true }));
@@ -126,7 +130,7 @@
     if (peq) drawPeq(peq);
     var dyn = target.closest && target.closest("[data-dyn]");
     if (dyn) drawDyn(dyn);
-    if (target.id) document.querySelectorAll('output[for~="' + target.id + '"]').forEach(show);
+    if (target.id) document.querySelectorAll('output[for~="' + cssEsc(target.id) + '"]').forEach(show);
   }
   document.addEventListener("click", function (e) {
     var item = e.target.closest && e.target.closest("[popover] label[for]");
@@ -154,7 +158,7 @@
   document.addEventListener("click", function (e) {
     var b = e.target.closest && e.target.closest("[data-scene-step]");
     if (!b) return;
-    var radios = [].slice.call(document.querySelectorAll('[name="' + (b.dataset.sceneGroup || "ps-scene") + '"]'));
+    var radios = [].slice.call(document.querySelectorAll('[name="' + cssEsc(b.dataset.sceneGroup || "ps-scene") + '"]'));
     var i = radios.findIndex(function (r) { return r.checked; }) + (+b.dataset.sceneStep);
     if (radios[i]) { radios[i].checked = true; radios[i].dispatchEvent(new Event("change", { bubbles: true })); }
   });
@@ -164,7 +168,13 @@
   function scope(id) { return hist[id] || (hist[id] = { done: [], undone: [], mark: null }); }
   function boxes(id) { var r = document.getElementById(id); return r ? [].slice.call(r.querySelectorAll("input[type=checkbox]")) : []; }
   function snap(id) { return boxes(id).map(function (b) { return b.checked; }); }
-  function apply(id, state) { boxes(id).forEach(function (b, i) { b.checked = state[i]; }); }
+  function apply(id, state) {
+    boxes(id).forEach(function (b, i) {
+      if (b.checked === state[i]) return;
+      b.checked = state[i];
+      b.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+  }
   document.addEventListener("change", function (e) {
     var r = e.target.closest && e.target.closest("[data-history]");
     if (!r || e.target.type !== "checkbox" || e.isTrusted === false) return;

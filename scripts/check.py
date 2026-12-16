@@ -516,6 +516,10 @@ def main(argv=None):
             except ET.ParseError as e:
                 fail(theme, "icons", f"{icon_override_path} is not well-formed XML: {e}")
 
+        for fav_path in (f"dist/favicons/{theme}.svg", f"dist/favicons/{theme}-180.png"):
+            if not os.path.exists(fav_path):
+                fail(theme, "favicons", f"missing {fav_path} — run scripts/build.sh")
+
     LEGACY_RE = re.compile(r"(?<![A-Za-z0-9_])(?:--)?ftl-(?!themes)[A-Za-z0-9]")
     for path in sorted(glob.glob("core/*.css") + glob.glob("core/components/*.css") + glob.glob("themes/*/*.css")
                        + glob.glob("themes/*/icons.svg") + glob.glob("assets/js/*.js")

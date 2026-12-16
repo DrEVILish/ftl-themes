@@ -211,10 +211,10 @@ assert "li.innerHTML" not in soundmixer_html
 gallery_card_line = next(line for line in gallery_html.splitlines() if "data-dash" in line)
 assert "data-demo-link" not in gallery_card_line
 desktop_html = (ROOT / "desktop.html").read_text()
-assert desktop_html.index('deskMenu.style.inset = "auto"') < desktop_html.index("deskMenu.style.left")
+assert desktop_html.index('deskMenu.style.inset = "auto"') < desktop_html.index("deskMenu.style.left = Math.min")
 assert "Array.from(pk.options)" in desktop_html
 components_html = (ROOT / "components.html").read_text()
-assert '["other", "Other Themes"]' in components_html and "validCompareValue" in components_html
+assert '["other", "Other Themes"]' in loader_js and "validCompareValue" in components_html
 assert "--z-popover:" in core_src and "var(--z-popover, var(--z-dropdown))" in (ROOT / "core/components/surfaces.css").read_text()
 assert "env(viewport-segment-left 1 0)" in layout.split("@media (horizontal-viewport-segments: 3)")[1]
 assert ".terminal-prompt:focus-within" in desktop_css
@@ -254,4 +254,22 @@ assert "#icon-sliders" not in desktop_html
 assert 'id="start-menu-search"' in desktop_html and 'id="open-calc"' in desktop_html
 assert "osDesktopApps" in (ROOT / "assets/js/desktop-apps.js").read_text()
 assert "osContextMenu" in (ROOT / "assets/js/context-menu.js").read_text()
+assert all(isinstance(row.get("hasBaseline"), bool) for row in catalogue)
+assert all((ROOT / "dist/favicons" / f"{row['slug']}-180.png").is_file() for row in catalogue)
+
+# Round 2 CSS responsiveness, foldable confinement, and component index regressions
+demo_css = (ROOT / "assets/css/demo.css").read_text()
+demo_760 = demo_css.split("@media (max-width: 760px)")[1].split("\n}")[0]
+assert "flex-wrap: wrap;" in demo_760 and "overflow: visible;" in demo_760
+assert "overflow-x: auto" not in demo_760
+assert ".app:not(.desktop) > .app-bar" in layout
+assert '.columns:not(.is-stacked):not([style*="--columns"]):has(> :nth-child(2):last-child)' in layout
+assert ":is(dialog.modal:modal, .modal[popover]:popover-open, dialog.lightbox:modal, dialog.sheet:modal, .sheet[popover]:popover-open, dialog.command:modal, .command[popover]:popover-open)" in layout
+surfaces_css = (ROOT / "core/components/surfaces.css").read_text()
+max_rule = surfaces_css.split(".modal[data-drag]:is(.is-maximized, .window-max:checked + *)")[1].split("}")[0]
+assert "height: 100% !important;" in max_rule
+comp_idx = json.loads((ROOT / "docs/components/index.json").read_text())
+comp_by_id = {g["id"]: g for g in comp_idx["groups"]}
+for grp in ("hud", "ops", "planner", "media", "media-devices", "metering", "graphs", "vehicles"):
+    assert comp_by_id[grp]["example"] != "components.html", f"{grp} still fell back to components.html"
 print("feature extension checks passed (Windows and iOS theme families)")

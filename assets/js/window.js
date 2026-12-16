@@ -43,7 +43,7 @@
     const box = win.matches?.('.desktop-window')
       ? win.querySelector(':scope > input.window-max')
       : win.previousElementSibling?.matches?.('input.window-max') ? win.previousElementSibling : null;
-    if (box) {
+    if (box && box.checked !== next) {
       box.checked = next;
       box.dispatchEvent?.(new Event('change', { bubbles: true }));
     }
@@ -93,6 +93,7 @@
       else modalZ += 1;
       win.style.zIndex = String(isDesk ? deskZ : modalZ);
       if (isDesk) {
+        win.removeAttribute?.('data-minimized');
         const desk = win.closest?.('.desktop, .desktop-screen') || document;
         const shell = win.closest?.('.desktop') || desk;
         desk.querySelectorAll?.('.desktop-window.is-active').forEach((w) => {
@@ -120,6 +121,20 @@
     }
   };
 
+  const placeModal = (win, x, y, w, h) => {
+    const v = viewportSize();
+    const ox = Number(win.dataset.dragX) || 0;
+    const oy = Number(win.dataset.dragY) || 0;
+    const curW = w != null ? Math.min(Math.max(220, w), v.w - 8) : (win.offsetWidth || 320);
+    const curH = h != null ? Math.min(Math.max(150, h), v.h - 8) : (win.offsetHeight || 220);
+    const cx = Math.max(0, Math.min(x, v.w - curW));
+    const cy = Math.max(0, Math.min(y, v.h - curH));
+    win.style.left = (cx - ox) + 'px';
+    win.style.top = (cy - oy) + 'px';
+    if (w != null) win.style.width = Math.round(curW) + 'px';
+    if (h != null) win.style.height = Math.round(curH) + 'px';
+  };
+
   const pinModal = (win) => {
     const r = win.getBoundingClientRect?.() || { left: 0, top: 0, width: win.offsetWidth || 320, height: win.offsetHeight || 220 };
     if (!win.dataset.dragX) {
@@ -127,6 +142,7 @@
       const o = win.getBoundingClientRect?.() || { left: 0, top: 0 };
       win.dataset.dragX = String(o.left || 0);
       win.dataset.dragY = String(o.top || 0);
+      placeModal(win, r.left, r.top);
     }
     return r;
   };
@@ -143,23 +159,11 @@
     win.style.setProperty('--h', Math.round(ch) + 'px');
   };
 
-  const placeModal = (win, x, y, w, h) => {
-    const v = viewportSize();
-    const ox = Number(win.dataset.dragX) || 0;
-    const oy = Number(win.dataset.dragY) || 0;
-    const curW = w != null ? Math.min(Math.max(220, w), v.w - 8) : (win.offsetWidth || 320);
-    const curH = h != null ? Math.min(Math.max(150, h), v.h - 8) : (win.offsetHeight || 220);
-    const cx = Math.max(0, Math.min(x, v.w - curW));
-    const cy = Math.max(0, Math.min(y, v.h - curH));
-    win.style.left = (cx - ox) + 'px';
-    win.style.top = (cy - oy) + 'px';
-    if (w != null) win.style.width = Math.round(curW) + 'px';
-    if (h != null) win.style.height = Math.round(curH) + 'px';
-  };
-
   const snap = (win, side) => {
     if (!win || !win.matches?.('.desktop-window')) return;
-    win.classList.remove('is-maximized', 'is-snapped-left', 'is-snapped-right');
+    if (isHomeMode(win)) return;
+    setMax(win, false);
+    win.classList.remove('is-snapped-left', 'is-snapped-right');
     const b = stageBounds(win);
     const half = b.book ? Math.floor((b.width - 20) / 2) : Math.floor(b.width / 2);
     win.style.setProperty('--snap-w', half + 'px');
@@ -183,9 +187,11 @@
 
   const clamp = (win) => {
     if (!win || maxed(win)) return;
+    if (win.hasAttribute?.('data-minimized')) return;
+    if (win.querySelector?.(':scope > input.window-minimize:checked, :scope > input.window-close:checked')) return;
     if (win.matches?.('.desktop-window') && isHomeMode(win)) return;
     const r = win.getBoundingClientRect?.();
-    if (!r) return;
+    if (!r || (r.width === 0 && r.height === 0)) return;
     if (win.matches?.('.desktop-window')) {
       const b = stageBounds(win);
       applyDesktopRect(win, r.left - b.left, r.top - b.top, r.width || win.offsetWidth || 420, r.height || win.offsetHeight || 280);
@@ -324,6 +330,7 @@
     if (iconEl && !target?.closest?.('.desktop-window')) {
       const stage = iconEl.closest?.('.desktop-screen');
       const pointerType = e.pointerType || 'mouse';
+      const inHome = isHomeMode(iconEl);
       const sx = e.clientX, sy = e.clientY;
       const ir = iconEl.getBoundingClientRect?.() || { left: 0, top: 0, width: 88, height: 80 };
       const sr = stage?.getBoundingClientRect?.() || { left: 0, top: 0, width: 1024, height: 768 };
@@ -334,7 +341,9 @@
       const move = (ev) => {
         const dist = Math.hypot(ev.clientX - sx, ev.clientY - sy);
         if (!moved && dist < 10) return;
+        if (!moved && !inHome) iconEl.setPointerCapture?.(e.pointerId);
         moved = true;
+        if (inHome) return;
         iconEl.classList.add('is-dragging');
         iconEl.setAttribute('data-pos', '1');
         const nx = Math.max(0, Math.min(startX + (ev.clientX - sx), sr.width - (ir.width || 88)));
@@ -348,8 +357,10 @@
         iconEl.removeEventListener('pointerup', up);
         iconEl.removeEventListener('pointercancel', up);
         if (moved) {
-          iconEl.dataset.justDragged = '1';
-          setTimeout(() => { if (iconEl.dataset) delete iconEl.dataset.justDragged; }, 60);
+          if (!inHome) {
+            iconEl.dataset.justDragged = '1';
+            setTimeout(() => { if (iconEl.dataset) delete iconEl.dataset.justDragged; }, 350);
+          }
           return;
         }
         if (pointerType === 'touch' || pointerType === 'pen') {
@@ -358,19 +369,31 @@
             radio.checked = true;
             radio.dispatchEvent?.(new Event('change', { bubbles: true }));
           }
+          const appHref = iconEl.dataset?.appLaunch;
+          if (appHref && typeof window !== 'undefined' && typeof window.osDesktopApps?.open === 'function') {
+            iconEl.dataset.justDragged = '1';
+            setTimeout(() => { if (iconEl.dataset) delete iconEl.dataset.justDragged; }, 350);
+            window.osDesktopApps.open(appHref);
+            ev.preventDefault?.();
+            return;
+          }
           const openLabel = iconEl.querySelector('.desktop-icon-open, .desktop-icon-launch');
           const forId = openLabel?.getAttribute?.('for');
           const targetInput = forId ? document.getElementById(forId) : null;
           if (targetInput) {
-            targetInput.checked = true;
-            targetInput.dispatchEvent?.(new Event('change', { bubbles: true }));
+            if (!targetInput.checked) {
+              targetInput.checked = true;
+              targetInput.dispatchEvent?.(new Event('change', { bubbles: true }));
+            }
             const win = targetInput.closest?.('.desktop-window');
             if (win) focus(win);
+            if (iconEl.dataset?.deskDir && typeof window !== 'undefined' && typeof window.osExplorerOpen === 'function') {
+              window.osExplorerOpen(iconEl.dataset.deskDir);
+            }
             ev.preventDefault?.();
           }
         }
       };
-      iconEl.setPointerCapture?.(e.pointerId);
       iconEl.addEventListener('pointermove', move);
       iconEl.addEventListener('pointerup', up);
       iconEl.addEventListener('pointercancel', up);
@@ -380,6 +403,7 @@
     // 5. Window title bar drag + double-tap maximize + edge snap
     const [win, h] = headerOf(target);
     if (!win) return;
+    if (win.matches?.('.desktop-window') && isHomeMode(win)) return;
     if (e.timeStamp - lastTap.t < 380 && lastTap.win === win && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 18) {
       lastTap = { t: 0, win: null, x: 0, y: 0 };
       setMax(win);
@@ -486,7 +510,7 @@
     document.addEventListener('click', (e) => {
       const trigger = e.target?.closest?.(':is(.menubar, .context-menu) .has-submenu > :is(button, a)');
       if (!trigger) {
-        if (!e.target?.closest?.('.menubar, .context-menu')) closeAll(null);
+        if (!e.target?.closest?.('.menubar, .context-menu') || e.target?.closest?.(':is(.menubar, .context-menu) :is(a, button, label, [role^="menuitem"])')) closeAll(null);
         return;
       }
       const li = trigger.parentElement;
@@ -551,6 +575,29 @@
       document.querySelectorAll?.('.start-menu[popover], .start-menu:popover-open').forEach((menu) => {
         try { menu.hidePopover?.(); } catch (_) {}
       });
+    }
+  });
+
+  // Focus/restore built-in windows even when their <input class="window-open|window-app"> is already checked
+  document.addEventListener('click', (e) => {
+    const lbl = e.target?.closest?.('label[for]');
+    const forId = lbl?.getAttribute?.('for');
+    if (!forId) return;
+    const targetInput = document.getElementById(forId);
+    if (!targetInput) return;
+    const isOpen = Boolean(targetInput.matches?.('.desktop-window > input.window-open'));
+    const isApp = Boolean(targetInput.matches?.('.desktop-window > input.window-app'));
+    if (!isOpen && !isApp) return;
+    const win = targetInput.closest?.('.desktop-window');
+    if (!win) return;
+    if (targetInput.checked) {
+      focus(win);
+      if (isOpen) {
+        clamp(win);
+        document.querySelectorAll?.('.start-menu[popover], .start-menu:popover-open').forEach((menu) => {
+          try { menu.hidePopover?.(); } catch (_) {}
+        });
+      }
     }
   });
 

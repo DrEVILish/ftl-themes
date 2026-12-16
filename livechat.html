@@ -139,7 +139,7 @@
         </div>
         <div class="input-group" style="margin:0.9rem;">
           <button class="btn btn-secondary btn-icon" type="button" aria-label="Attach"><svg class="icon"><use href="assets/icons/icons.svg#icon-download"/></svg></button>
-          <input class="input" id="lc-input" type="text" placeholder="Message #general&hellip;" aria-label="Message">
+          <input class="input" id="lc-input" type="text" maxlength="500" placeholder="Message #general&hellip;" aria-label="Message">
           <span class="input-addon" id="lc-count">0/500</span>
           <button class="btn btn-go" id="lc-send" type="button">Send</button>
         </div>
@@ -240,7 +240,7 @@
   <p class="notifications-paused" role="status">Paused until the show comes down.</p>
   <ul class="list">
     <li class="notification is-unread"><span class="avatar avatar-sm" data-color="3">PN</span><div class="notification-body"><p><span class="visually-hidden">Unread: </span>Priya Nair mentioned you in <a href="livechat.html"># general</a></p><time datetime="2026-10-03T09:43">2 min ago</time></div>
-      <div class="notification-actions"><button class="btn btn-icon btn-sm is-clear" popovertarget="msg-menu" aria-haspopup="menu" aria-label="More actions"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-more-horizontal"/></svg></button></div></li>
+      <div class="notification-actions"><button class="btn btn-icon btn-sm is-clear" type="button" data-notif-read aria-label="Mark notification read"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-check"/></svg></button></div></li>
     <li class="notification is-unread"><span class="avatar avatar-sm" data-color="2">AT</span><div class="notification-body"><p><span class="visually-hidden">Unread: </span>Ava Thompson reacted &#128077; to your message</p><time datetime="2026-10-03T09:42">3 min ago</time></div></li>
     <li class="notification"><span class="avatar avatar-sm" data-color="5">LK</span><div class="notification-body"><p>Leo Kim pinned a message in <a href="livechat.html"># releases</a></p><time datetime="2026-10-02T18:05">Yesterday</time></div></li>
   </ul>
@@ -257,7 +257,9 @@
     var msg = document.createElement("div"); msg.className = "message is-own";
     msg.innerHTML = '<span class="avatar" data-color="1">SM</span><div class="message-bubble"><div class="message-meta"><strong>Sam Morgan</strong> <time>' + hh + ':' + mm + '</time></div><p></p></div>';
     msg.querySelector("p").textContent = txt;
-    thr.appendChild(msg);
+    var typ = thr.querySelector(".typing");
+    if (typ) thr.insertBefore(msg, typ);
+    else thr.appendChild(msg);
     inp.value = ""; if (cnt) cnt.textContent = "0/500";
     thr.scrollTop = thr.scrollHeight;
   }

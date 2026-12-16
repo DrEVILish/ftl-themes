@@ -271,8 +271,6 @@
 
 <script src="assets/js/tint.js"></script>
 <script src="assets/js/theme-loader.js"></script>
-<script src="assets/js/pwa.js"></script>
-<script src="assets/js/context-menu.js"></script>
 <script>
 (function () {
   var statusFooter = document.getElementById("settings-save-time");
@@ -286,6 +284,14 @@
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       var st = form.querySelector('[role="status"]');
+      if (passIn && form.contains(passIn)) {
+        checkPass();
+        if (passIn.getAttribute("aria-invalid") === "true") {
+          if (st) st.textContent = "Fix validation errors before saving.";
+          passIn.focus();
+          return;
+        }
+      }
       if (st) st.textContent = "Changes saved.";
       stamp("Saved");
     });
@@ -312,7 +318,7 @@
       sel.innerHTML = pk.innerHTML;
       sel.value = pk.value;
     };
-    new MutationObserver(sync).observe(pk, { childList: true });
+    document.addEventListener("ftl:themes-loaded", sync);
     sync();
     pk.addEventListener("change", function () { sel.value = pk.value; });
     sel.addEventListener("change", function () { pk.value = sel.value; pk.dispatchEvent(new Event("change")); });
