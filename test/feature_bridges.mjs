@@ -1574,3 +1574,331 @@ console.log('foldable CSS guard checks passed (dual-fold, tri-fold, and hinge cl
 
   console.log('Round 2 JS regressions passed (window, context-menu, controls, console, pwa)');
 }
+
+// Round 3 JS regressions: two-sided parent<->child os:sync (no 2^n storm/clobbering),
+// window.js icon release outside iconEl + is-flip-start, context-menu .kanban-column + gallery wallpaper,
+// controls.js coarse step +/-0.5dB + no mid-drag change, console.js restore/clear, desktop-apps Calc & Display Cancel, sw.js offline fallback.
+{
+  const makeClassList = (initial = []) => {
+    const s = new Set(initial);
+    return {
+      add: (...c) => c.forEach((x) => s.add(x)),
+      remove: (...c) => c.forEach((x) => s.delete(x)),
+      toggle: (c, f) => (f === undefined ? (s.has(c) ? (s.delete(c), false) : (s.add(c), true)) : (f ? (s.add(c), true) : (s.delete(c), false))),
+      contains: (c) => s.has(c),
+    };
+  };
+
+  // 1. Two-sided parent <-> child theme-loader.js + prefs.js os:sync round-trip
+  let pToC = 0, cToP = 0;
+  const makeFrameDoc = (opts) => {
+    const attrs = new Map(Object.entries(opts.attrs || {}));
+    const docLs = new Map();
+    const winLs = new Map();
+    const html = {
+      dataset: { ...opts.dataset },
+      style: { setProperty() {}, removeProperty() {} },
+      setAttribute: (k, v) => attrs.set(k, String(v)),
+      getAttribute: (k) => (attrs.has(k) ? attrs.get(k) : null),
+      removeAttribute: (k) => attrs.delete(k),
+      hasAttribute: (k) => attrs.has(k),
+      classList: makeClassList(),
+    };
+    const linkEl = { getAttribute: (a) => (a === 'href' ? html._href : null), set href(v) { html._href = v; }, addEventListener(t, fn) { if (t === 'load') setTimeout(fn, 0); } };
+    html._href = `dist/${html.dataset.theme}.css`;
+    return {
+      winLs,
+      attrs,
+      ctx: {
+        URLSearchParams: class { constructor(s) { this._m = new Map(String(s || '').replace(/^\?/, '').split('&').filter(Boolean).map((p) => p.split('='))); } get(k) { return this._m.get(k) || null; } },
+        location: { search: opts.search, origin: 'https://example.com' },
+        localStorage: { _m: { ...(opts.ls || {}) }, getItem(k) { return this._m[k] || null; }, setItem(k, v) { this._m[k] = v; }, removeItem(k) { delete this._m[k]; } },
+        sessionStorage: { getItem: () => null, setItem() {} },
+        fetch: () => Promise.resolve({ ok: true, json: () => Promise.resolve([{ slug: 'win7-aero', label: 'Win7' }, { slug: 'aqua', label: 'Aqua' }]) }),
+        matchMedia: () => ({ matches: false }),
+        getComputedStyle: () => ({ backgroundColor: '#fff', backgroundImage: 'none', getPropertyValue: () => '' }),
+        CustomEvent: class { constructor(t, o) { this.type = t; this.detail = o?.detail; } },
+        Event: class { constructor(t) { this.type = t; } },
+        setTimeout, clearTimeout,
+        document: {
+          readyState: 'complete',
+          documentElement: html,
+          head: { appendChild() {} },
+          body: { appendChild() {} },
+          createElement: () => ({ appendChild() {}, style: {} }),
+          getElementById: (id) => (id === 'theme-link' ? linkEl : null),
+          querySelector: () => null,
+          querySelectorAll: (s) => (opts.queryFrames && s.includes('app-window-frame') ? opts.queryFrames() : []),
+          addEventListener: (t, fn) => { if (!docLs.has(t)) docLs.set(t, []); docLs.get(t).push(fn); },
+          dispatchEvent: (ev) => { for (const fn of [...(docLs.get(ev.type) || [])]) fn(ev); },
+        },
+        window: {
+          addEventListener: (t, fn) => { if (!winLs.has(t)) winLs.set(t, []); winLs.get(t).push(fn); },
+          removeEventListener() {},
+        },
+      },
+    };
+  };
+
+  let childFrame, parentCtxWrap;
+  const parentWin = { contentWindow: null };
+  const childCtxWrap = makeFrameDoc({
+    search: '?embed=1&win=w1',
+    dataset: { theme: 'aqua' },
+    ls: { 'display-prefs': JSON.stringify({ density: 'comfortable' }) },
+  });
+  parentWin.contentWindow = {
+    postMessage: (m, origin) => {
+      cToP++;
+      for (const fn of parentCtxWrap.winLs.get('message') || []) fn({ origin, source: childFrame.contentWindow, data: m });
+    },
+  };
+  childCtxWrap.ctx.window.parent = parentWin.contentWindow;
+  childFrame = {
+    contentWindow: {
+      postMessage: (m, origin) => {
+        pToC++;
+        for (const fn of childCtxWrap.winLs.get('message') || []) fn({ origin, source: parentWin.contentWindow, data: m });
+      },
+    },
+  };
+  parentCtxWrap = makeFrameDoc({
+    search: '',
+    dataset: { theme: 'win7-aero' },
+    attrs: { 'data-density': 'compact' },
+    queryFrames: () => [childFrame],
+  });
+  let p2ToC2 = 0;
+  const child2Attrs = new Map();
+  const child2Frame = {
+    contentWindow: {
+      postMessage: (m) => { p2ToC2++; if (m?.prefs) for (const [k, v] of Object.entries(m.prefs)) child2Attrs.set(`data-${k}`, v); },
+    },
+  };
+  vm.runInNewContext(fs.readFileSync(new URL('../assets/js/theme-loader.js', import.meta.url), 'utf8'), parentCtxWrap.ctx);
+  vm.runInNewContext(fs.readFileSync(new URL('../assets/js/theme-loader.js', import.meta.url), 'utf8'), childCtxWrap.ctx);
+  vm.runInNewContext(fs.readFileSync(new URL('../assets/js/prefs.js', import.meta.url), 'utf8'), childCtxWrap.ctx);
+  await new Promise((r) => setTimeout(r, 20));
+  // Child initial boot before os:sync must NOT push child's stale localStorage prefs up to parent
+  assert.equal(cToP, 0);
+  assert.equal(parentCtxWrap.attrs.get('data-density'), 'compact');
+
+  pToC = 0; cToP = 0;
+  parentCtxWrap.ctx.window.__osThemeSync();
+  await new Promise((r) => setTimeout(r, 25));
+  assert.equal(pToC, 1, `expected single os:sync to child, got ${pToC}`);
+  assert.equal(cToP, 0, `expected zero echo os:child-sync back to parent, got ${cToP}`);
+  assert.equal(childCtxWrap.ctx.document.documentElement.dataset.theme, 'win7-aero');
+  assert.equal(childCtxWrap.attrs.get('data-density'), 'compact');
+
+  // os:sync tint must persist even when apply(d.theme) invokes window.themeTint with localStorage stale value
+  const childTintStyles = {};
+  childCtxWrap.ctx.document.documentElement.style = { setProperty: (k, v) => { childTintStyles[k] = v; }, removeProperty: (k) => { delete childTintStyles[k]; } };
+  childCtxWrap.ctx.window.themeTint = () => { childTintStyles['--win7-glass'] = '#stale0'; };
+  for (const fn of childCtxWrap.winLs.get('message') || []) {
+    fn({ origin: 'https://example.com', source: parentWin.contentWindow, data: { type: 'os:sync', theme: 'aqua', prefs: { density: 'compact' }, tint: { token: '--win7-glass', value: '#123456' } } });
+  }
+  await new Promise((r) => setTimeout(r, 15));
+  assert.equal(childTintStyles['--win7-glass'], '#123456');
+
+  // Child prefs.js change preserves os:sync density='compact' (does not clobber from localStorage) & propagates to parent -> child2 only
+  parentCtxWrap.ctx.document.querySelectorAll = (s) => (s.includes('app-window-frame') ? [childFrame, child2Frame] : []);
+  const motionEl = { name: 'motion', value: 'reduced', checked: true, defaultChecked: false, dataset: {}, closest: () => ({ matches: (s) => s === '.prefs' }) };
+  pToC = 0; p2ToC2 = 0; cToP = 0;
+  childCtxWrap.ctx.document.dispatchEvent({ type: 'change', target: motionEl });
+  await new Promise((r) => setTimeout(r, 15));
+  assert.equal(cToP, 1);
+  assert.equal(childCtxWrap.attrs.get('data-density'), 'compact');
+  assert.equal(parentCtxWrap.attrs.get('data-motion'), 'reduced');
+  assert.equal(p2ToC2, 1);
+  assert.equal(pToC, 0); // did NOT echo back to sending child1!
+
+  // 2. window.js: icon pointerup outside iconEl (on window) cleans up without ghost dragging + menubar is-flip-start
+  const wWinLs = new Map();
+  const wDocLs = new Map();
+  const stageEl = { matches: (s) => s === '.desktop-screen', closest(s) { return s === '.desktop-screen' ? this : null; }, getBoundingClientRect: () => ({ left: 0, top: 0, width: 400, height: 600 }), querySelector: () => null, querySelectorAll: () => [] };
+  const iconLs = new Map();
+  const iconAttrs = {};
+  const iconEl = {
+    dataset: {},
+    style: { setProperty() {} },
+    classList: makeClassList(['desktop-icon']),
+    matches: (s) => s.includes('.desktop-icon'),
+    closest(s) { return s === '.desktop-icon' ? this : s === '.desktop-screen' ? stageEl : null; },
+    addEventListener: (t, fn) => { if (!iconLs.has(t)) iconLs.set(t, []); iconLs.get(t).push(fn); },
+    removeEventListener: (t, fn) => { iconLs.set(t, (iconLs.get(t) || []).filter((f) => f !== fn)); },
+    getAttribute: (k) => iconAttrs[k] || null,
+    setAttribute: (k, v) => { iconAttrs[k] = String(v); },
+    getBoundingClientRect: () => ({ left: 10, top: 10, width: 80, height: 80 }),
+    querySelector: () => null,
+  };
+  const endLi = { classList: makeClassList(['has-submenu', 'is-end']), querySelector: () => endUl };
+  const endBtn = { tagName: 'BUTTON', getAttribute: () => null, setAttribute() {}, closest: (s) => (s.includes('has-submenu >') ? endBtn : null), parentElement: endLi };
+  const endUl = { getBoundingClientRect: () => ({ left: -40, right: 120 }) };
+  const wCtx3 = {
+    matchMedia: () => ({ matches: false }),
+    document: {
+      readyState: 'complete',
+      documentElement: { clientWidth: 400, clientHeight: 600, dataset: {} },
+      querySelectorAll: () => [],
+      addEventListener: (t, fn) => { if (!wDocLs.has(t)) wDocLs.set(t, []); wDocLs.get(t).push(fn); },
+    },
+    window: {
+      addEventListener: (t, fn) => { if (!wWinLs.has(t)) wWinLs.set(t, []); wWinLs.get(t).push(fn); },
+      removeEventListener: (t, fn) => { wWinLs.set(t, (wWinLs.get(t) || []).filter((f) => f !== fn)); },
+    },
+    Event: class { constructor(t) { this.type = t; } },
+    setTimeout,
+  };
+  vm.runInNewContext(fs.readFileSync(new URL('../assets/js/window.js', import.meta.url), 'utf8'), wCtx3);
+  for (const fn of wDocLs.get('pointerdown') || []) fn({ isPrimary: true, button: 0, pointerType: 'mouse', pointerId: 1, clientX: 12, clientY: 12, target: iconEl });
+  for (const fn of [...(wWinLs.get('pointerup') || [])]) fn({ pointerId: 1, clientX: 15, clientY: 15 });
+  assert.equal((iconLs.get('pointermove') || []).length, 0);
+  assert.equal((wWinLs.get('pointermove') || []).length, 0);
+  assert.equal((wWinLs.get('pointerup') || []).length, 0);
+  assert.equal(iconAttrs['data-pos'], undefined);
+  for (const fn of wDocLs.get('click') || []) fn({ target: endBtn, preventDefault() {} });
+  assert.equal(endLi.classList.contains('is-flip-start'), true);
+  // Clicking trigger again closes submenu AND clears is-flip / is-flip-start
+  for (const fn of wDocLs.get('click') || []) fn({ target: endBtn, preventDefault() {} });
+  assert.equal(endLi.classList.contains('is-open'), false);
+  assert.equal(endLi.classList.contains('is-flip-start'), false);
+
+  // 3. context-menu.js: .kanban-column hits #col-menu, fader reset emits change, and gallery vs desktop wallpaper
+  const cmLs3 = new Map();
+  let shownCol = false, shownDyn = false;
+  const fader3 = { value: '10', min: '0', max: '100', step: '1', evs: [], dispatchEvent(e) { this.evs.push(e.type); } };
+  const strip3 = { querySelector: (s) => (s.includes('fader') ? fader3 : null), querySelectorAll: () => [] };
+  let btns3 = [];
+  const colMenuEl = { style: {}, showPopover() { shownCol = true; }, hidePopover() {}, querySelector: () => null, addEventListener() {}, classList: makeClassList() };
+  const dynMenuEl = { style: {}, classList: makeClassList(), set textContent(_) { btns3 = []; }, showPopover() { shownDyn = true; }, hidePopover() {}, querySelector: () => null, addEventListener() {}, appendChild() {}, getBoundingClientRect: () => ({ width: 180, height: 120 }) };
+  const kanbanCol = { matches: (s) => s.includes('.kanban-column') };
+  let deskMenuStub = null;
+  const cmCtx3 = {
+    Event: class { constructor(t) { this.type = t; } },
+    document: {
+      documentElement: { clientWidth: 1280, clientHeight: 800, dataset: { theme: 'aqua' } },
+      body: { appendChild() {} },
+      getElementById: (id) => (id === 'os-ctx-menu' ? dynMenuEl : id === 'desk-context-menu' ? deskMenuStub : null),
+      createElement: (tag) => (tag === 'button' ? { setAttribute() {}, addEventListener(t, fn) { if (t === 'click') this._click = fn; }, set textContent(v) { this._lbl = v; btns3.push(this); } } : { setAttribute() {}, appendChild() {} }),
+      querySelector: (s) => (s === '#col-menu' ? colMenuEl : null),
+      querySelectorAll: () => [],
+      addEventListener: (t, fn) => { if (!cmLs3.has(t)) cmLs3.set(t, []); cmLs3.get(t).push(fn); },
+    },
+    window: { innerWidth: 1280, innerHeight: 800, location: { href: 'https://example.com/gallery.html' }, getSelection: () => ({ toString: () => '' }) },
+  };
+  vm.runInNewContext(fs.readFileSync(new URL('../assets/js/context-menu.js', import.meta.url), 'utf8'), cmCtx3);
+  for (const fn of cmLs3.get('contextmenu') || []) fn({ type: 'contextmenu', clientX: 50, clientY: 50, target: { closest: (s) => (s.includes('.kanban-column') ? kanbanCol : null) }, preventDefault() {}, stopPropagation() {} });
+  assert.equal(shownCol, true);
+  for (const fn of cmLs3.get('contextmenu') || []) fn({ type: 'contextmenu', clientX: 50, clientY: 50, target: { closest: (s) => (s.includes('.desktop-screen') ? {} : null) }, preventDefault() {}, stopPropagation() {} });
+  assert.equal(shownDyn, true);
+  shownDyn = false; deskMenuStub = { style: {} };
+  for (const fn of cmLs3.get('contextmenu') || []) fn({ type: 'contextmenu', clientX: 50, clientY: 50, target: { closest: (s) => (s.includes('.desktop-screen') ? {} : null) }, preventDefault() {}, stopPropagation() {} });
+  assert.equal(shownDyn, false);
+  for (const fn of cmLs3.get('contextmenu') || []) fn({ type: 'contextmenu', clientX: 50, clientY: 50, target: { closest: (s) => (s.includes('.strip') ? strip3 : null) }, preventDefault() {}, stopPropagation() {} });
+  btns3.find((b) => b._lbl === 'Reset Fader (70%)')._click();
+  assert.deepEqual(fader3.evs, ['input', 'change']);
+
+  // 4. controls.js: ±15 dB step 0.5 allows 0.5; balance -100..100 snaps 3->0 without firing change mid-drag
+  const ctrLs3 = new Map();
+  const eqEvs = [], balEvs = [];
+  const eqK = { type: 'range', min: '-15', max: '15', step: '0.5', value: '0.5', style: { setProperty() {} }, matches: (s) => s.includes('.knob.is-bipolar'), closest: () => null, dispatchEvent(e) { eqEvs.push(e.type); } };
+  const balS = { type: 'range', min: '-100', max: '100', step: '1', value: '3', style: { setProperty() {} }, matches: (s) => s.includes('input.is-bipolar'), closest: () => null, dispatchEvent(e) { balEvs.push(e.type); } };
+  vm.runInNewContext(fs.readFileSync(new URL('../assets/js/controls.js', import.meta.url), 'utf8'), {
+    document: { documentElement: { classList: { add() {}, remove() {} } }, querySelectorAll: () => [], addEventListener: (t, fn) => { if (!ctrLs3.has(t)) ctrLs3.set(t, []); ctrLs3.get(t).push(fn); } },
+    window: { addEventListener() {} },
+    Event: class { constructor(t) { this.type = t; } },
+  });
+  for (const fn of ctrLs3.get('input') || []) { fn({ target: eqK }); fn({ target: balS }); }
+  assert.equal(eqK.value, '0.5');
+  assert.equal(balS.value, '0');
+  assert.deepEqual(balEvs, ['input']);
+
+  // 5. desktop-apps.js: Calculator Error clears dangling op + Display Properties snaps after themechange (not premature ftl:themes-loaded)
+  const dLs = new Map();
+  const cPadLs = new Map();
+  const cDisp = { value: '0' };
+  const pkMock = { value: 'windows95', options: [{ value: 'windows95' }, { value: 'lcars' }], innerHTML: '<option value="windows95">Win95</option><option value="lcars">LCARS</option>', addEventListener() {}, dispatchEvent() {} };
+  const dpMock = { value: '', innerHTML: '', addEventListener() {} };
+  const cancelBtn = { listeners: {}, addEventListener(t, fn) { this.listeners[t] = fn; } };
+  const openDisp = { checked: true, addEventListener() {} };
+  const dDocHtml = { dataset: { theme: 'windows95' } };
+  const dCtx3 = {
+    localStorage: { getItem: () => null, setItem() {} },
+    document: {
+      documentElement: dDocHtml,
+      querySelector: (sel) => (sel === '.desktop-screen' || sel === '.taskbar-tasks' ? { style: {}, dataset: {}, querySelector: () => null, querySelectorAll: () => [] } : null),
+      querySelectorAll: () => [],
+      getElementById: (id) => ({ 'calc-pad': { addEventListener: (t, fn) => cPadLs.set(t, fn) }, 'calc-display': cDisp, 'theme-picker': pkMock, 'display-theme-picker': dpMock, 'display-cancel': cancelBtn, 'open-display': openDisp }[id] || null),
+      addEventListener: (t, fn) => { if (!dLs.has(t)) dLs.set(t, []); dLs.get(t).push(fn); },
+    },
+    window: { addEventListener() {} },
+    Event: class { constructor(t) { this.type = t; } },
+    MutationObserver: class { observe() {} },
+  };
+  vm.runInNewContext(fs.readFileSync(new URL('../assets/js/desktop-apps.js', import.meta.url), 'utf8'), dCtx3);
+  const pressCalc = (k) => cPadLs.get('click')({ target: { closest: () => ({ dataset: { k } }) } });
+  for (const k of ['5', '/', '0', '+']) pressCalc(k);
+  assert.equal(cDisp.value, 'Error');
+  pressCalc('+');
+  assert.equal(cDisp.value, 'Error');
+  for (const k of ['3', '=']) pressCalc(k);
+  assert.equal(cDisp.value, '3');
+  for (const k of ['C', '5', '/', '0', '=', '+', '2', '=']) pressCalc(k);
+  assert.equal(cDisp.value, '2');
+  // Simulate real order: ftl:themes-loaded while still windows95, then apply() sets lcars and emits themechange
+  for (const fn of dLs.get('ftl:themes-loaded') || []) fn();
+  dDocHtml.dataset.theme = 'lcars';
+  pkMock.value = 'lcars';
+  for (const fn of dLs.get('themechange') || []) fn();
+  pkMock.value = 'windows95';
+  cancelBtn.listeners.click();
+  assert.equal(pkMock.value, 'lcars');
+  pkMock.value = 'aqua';
+  for (const fn of dLs.get('themechange') || []) fn();
+  assert.equal(dpMock.value, 'aqua');
+
+  // 5b. console.js: data-restore clears undone redo stack and data-clear ignores redundant empty snapshot
+  const con3Ls = new Map();
+  const hCb1 = { type: 'checkbox', checked: false, dispatchEvent() {}, closest: (s) => (s === '[data-history]' ? hBox : null) };
+  const hBox = { id: 'hp1', querySelectorAll: () => [hCb1] };
+  const cpBtn = { hasAttribute: (a) => a === 'data-checkpoint', dataset: { for: 'hp1' }, closest() { return this; } };
+  const rstBtn = { hasAttribute: (a) => a === 'data-restore', dataset: { for: 'hp1' }, closest() { return this; } };
+  const clrBtn = { hasAttribute: (a) => a === 'data-clear', dataset: { for: 'hp1' }, closest() { return this; } };
+  const undo3Btn = { hasAttribute: (a) => a === 'data-undo', dataset: { for: 'hp1' }, closest() { return this; } };
+  const redo3Btn = { hasAttribute: (a) => a === 'data-redo', dataset: { for: 'hp1' }, closest() { return this; } };
+  vm.runInNewContext(fs.readFileSync(new URL('../assets/js/console.js', import.meta.url), 'utf8'), {
+    performance: { now: () => 100 },
+    document: { documentElement: { style: { setProperty() {} } }, getElementById: (id) => (id === 'hp1' ? hBox : null), querySelectorAll: () => [], addEventListener: (t, fn) => { if (!con3Ls.has(t)) con3Ls.set(t, []); con3Ls.get(t).push(fn); } },
+    Event: class { constructor(t) { this.type = t; } },
+  });
+  for (const fn of con3Ls.get('click') || []) fn({ target: clrBtn }); // already empty -> no undo pushed
+  for (const fn of con3Ls.get('click') || []) fn({ target: cpBtn }); // mark = [false]
+  hCb1.checked = true;
+  for (const fn of con3Ls.get('change') || []) fn({ target: hCb1, isTrusted: true });
+  hCb1.checked = false;
+  for (const fn of con3Ls.get('change') || []) fn({ target: hCb1, isTrusted: true });
+  for (const fn of con3Ls.get('click') || []) fn({ target: undo3Btn }); // undone = [[false]], checked = true
+  for (const fn of con3Ls.get('click') || []) fn({ target: rstBtn }); // restores [false] AND clears undone
+  assert.equal(hCb1.checked, false);
+  for (const fn of con3Ls.get('click') || []) fn({ target: clrBtn }); // already false -> must NOT push undo
+  for (const fn of con3Ls.get('click') || []) fn({ target: redo3Btn });
+  assert.equal(hCb1.checked, false);
+
+  // 6. sw.js: offline non-navigation GET cache miss returns Response error instead of undefined
+  const swLs = new Map();
+  let swRes = null;
+  vm.runInNewContext(fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), {
+    URL,
+    Response: class { constructor(b, o) { this.body = b; this.status = o?.status; this.ok = false; } static error() { return { ok: false, type: 'error', status: 0 }; } },
+    Request: class { constructor(u) { this.url = u; } },
+    self: { location: { origin: 'https://example.com' }, addEventListener: (t, fn) => swLs.set(t, fn), skipWaiting() {}, clients: { claim() {} } },
+    caches: { open: async () => ({ put: async () => {} }), match: async () => undefined, keys: async () => [] },
+    fetch: async () => Promise.reject(new Error('offline')),
+  });
+  swLs.get('fetch')({ request: { method: 'GET', mode: 'cors', url: 'https://example.com/dist/aqua.css' }, respondWith: (p) => { swRes = p; }, waitUntil() {} });
+  const offRes = await swRes;
+  assert.ok(offRes && offRes.ok === false);
+
+  console.log('Round 3 JS regressions passed (cross-frame sync, drag leak, detent, calc, display, sw)');
+}

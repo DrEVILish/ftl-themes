@@ -190,8 +190,8 @@
     if (b.hasAttribute("data-undo") && h.done.length) { h.undone.push(now); apply(id, h.done.pop()); }
     else if (b.hasAttribute("data-redo") && h.undone.length) { h.done.push(now); apply(id, h.undone.pop()); }
     else if (b.hasAttribute("data-checkpoint")) h.mark = now;
-    else if (b.hasAttribute("data-restore") && h.mark) { h.done.push(now); apply(id, h.mark); }
-    else if (b.hasAttribute("data-clear")) { h.done.push(now); apply(id, now.map(function () { return false; })); }
+    else if (b.hasAttribute("data-restore") && h.mark) { h.done.push(now); h.undone = []; apply(id, h.mark); }
+    else if (b.hasAttribute("data-clear") && now.some(Boolean)) { h.done.push(now); h.undone = []; apply(id, now.map(function () { return false; })); }
   });
 
   document.addEventListener("input", function (e) { update(e.target); });

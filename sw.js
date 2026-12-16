@@ -106,7 +106,9 @@ self.addEventListener("fetch", (event) => {
           }
           return res;
         })
-        .catch(() => cached);
+        .catch(() => cached || (typeof Response !== "undefined" && typeof Response.error === "function"
+          ? Response.error()
+          : new Response("Offline", { status: 503 })));
       if (typeof event.waitUntil === "function") event.waitUntil(fresh);
       return cached || fresh;
     })

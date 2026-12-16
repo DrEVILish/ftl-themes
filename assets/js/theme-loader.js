@@ -243,7 +243,7 @@
     } catch (_) {}
   }
 
-  function broadcastSync(overrideTint) {
+  function broadcastSync(overrideTint, excludeSource) {
     if (isEmbed || !document.querySelectorAll) return;
     var frames = document.querySelectorAll("iframe.app-window-frame");
     if (!frames || !frames.length) return;
@@ -262,7 +262,7 @@
     var target = originTarget();
     frames.forEach(function (fr) {
       try {
-        if (fr && fr.contentWindow && typeof fr.contentWindow.postMessage === "function") {
+        if (fr && fr.contentWindow && fr.contentWindow !== excludeSource && typeof fr.contentWindow.postMessage === "function") {
           fr.contentWindow.postMessage(msg, target);
         }
       } catch (_) {}
@@ -270,7 +270,7 @@
   }
 
   function setStoredPref(name, val) {
-    loadStoredPrefs(false);
+    if (!receivedParentSync) loadStoredPrefs(false);
     var html = document.documentElement;
     val = normalizePref(name, val);
     if (val) {
@@ -280,17 +280,32 @@
       delete storedPrefs[name];
       html.removeAttribute("data-" + name);
     }
-    try { localStorage.setItem("display-prefs", JSON.stringify(storedPrefs)); } catch (e) {}
+    if (!isEmbed) {
+      try { localStorage.setItem("display-prefs", JSON.stringify(storedPrefs)); } catch (e) {}
+    }
     syncAppearanceUI();
     if (typeof CustomEvent === "function" && document.dispatchEvent) {
-      document.dispatchEvent(new CustomEvent("ftl:prefs-change", { detail: { source: "theme-loader" } }));
+      document.dispatchEvent(new CustomEvent("ftl:prefs-change", { detail: { source: "theme-loader", prefs: Object.assign({}, storedPrefs) } }));
     }
     broadcastSync();
     notifyParentSync(null, storedPrefs);
   }
   document.addEventListener("ftl:prefs-change", function (e) {
-    if (e && e.detail && e.detail.source === "theme-loader") return;
-    loadStoredPrefs(true);
+    var src = e && e.detail && e.detail.source;
+    if (src === "theme-loader" || src === "os-sync") return;
+    if (receivedParentSync && e && e.detail && e.detail.prefs) {
+      storedPrefs = Object.assign({}, e.detail.prefs);
+      var html = document.documentElement;
+      if (html) {
+        PREF_KEYS.forEach(function (k) {
+          var v = normalizePref(k, storedPrefs[k]);
+          if (v) html.setAttribute("data-" + k, v);
+          else html.removeAttribute && html.removeAttribute("data-" + k);
+        });
+      }
+    } else {
+      loadStoredPrefs(true);
+    }
     syncAppearanceUI();
     broadcastSync();
     notifyParentSync(null, storedPrefs);
@@ -298,8 +313,10 @@
   document.addEventListener("ftl:tint-change", function (e) {
     broadcastSync(e && e.detail ? { token: e.detail.token, value: e.detail.value } : null);
   });
-  document.addEventListener("themechange", function () {
-    loadStoredPrefs(true);
+  document.addEventListener("themechange", function (e) {
+    var src = e && e.detail && e.detail.source;
+    if (!receivedParentSync) loadStoredPrefs(false);
+    if (src === "os-sync" || src === "init" || src === "child-sync") return;
     broadcastSync();
     notifyParentSync(null, storedPrefs);
   });
@@ -333,7 +350,7 @@
   // variants"); the variant only ever lands in a data attribute, but is
   // held to the same charset as a slug anyway. "slug~variant" (the audit
   // scripts' spelling) is read the same way.
-  function apply(value, persist) {
+  function apply(value, persist, syncSource) {
     var parts = String(value == null ? "" : value).split(/[:~]/);
     var slug = parts[0], variant = parts[1];
     if (!valid(slug)) return Promise.resolve();
@@ -352,7 +369,7 @@
       link.href = href;
     }).then(function () {
       syncThemeColor();
-      document.dispatchEvent(new CustomEvent("themechange"));
+      document.dispatchEvent(new CustomEvent("themechange", syncSource ? { detail: { source: syncSource } } : undefined));
     });
     applyIcons(slug);
     setIcon("icon", "dist/favicons/" + slug + ".svg", "image/svg+xml");
@@ -377,8 +394,8 @@
     // replaces any custom colour; a load from storage/URL keeps it.
     if (window.themeTint) window.themeTint(picker, entries[slug], persist && before !== slug + ":" + (variant || ""));
     syncAppearanceUI();
-    broadcastSync();
-    if (persist) notifyParentSync(value, null);
+    if (syncSource !== "os-sync" && syncSource !== "child-sync") broadcastSync();
+    if (persist && syncSource !== "os-sync" && syncSource !== "child-sync") notifyParentSync(value, null);
     return ready;
   }
 
@@ -548,7 +565,7 @@
     var applyVal = receivedParentSync && document.documentElement.dataset.theme
       ? document.documentElement.dataset.theme + (document.documentElement.dataset.variant ? ":" + document.documentElement.dataset.variant : "")
       : initial;
-    apply(applyVal, false);
+    apply(applyVal, false, receivedParentSync ? "os-sync" : "init");
   }).catch(function () {
     var wanted = params.get("theme");
     apply(valid(wanted) ? wanted : "aqua", false);
@@ -562,7 +579,7 @@
       document.querySelectorAll(":is(.menubar, .context-menu) .has-submenu.is-open, :is(.menubar, .context-menu) .has-submenu > [aria-expanded=\"true\"]").forEach(function (el) {
         var li = el.matches && el.matches(".has-submenu") ? el : el.parentElement;
         if (except && li && (except === li || (except.closest && except.closest(".has-submenu") === li) || (li.contains && li.contains(except)))) return;
-        if (li && li.classList) li.classList.remove("is-open");
+        if (li && li.classList) li.classList.remove("is-open", "is-flip", "is-flip-start");
         var trg = li && li.querySelector && li.querySelector(":scope > :is(button, a)");
         if (trg && trg.setAttribute) trg.setAttribute("aria-expanded", "false");
       });
@@ -583,11 +600,19 @@
       closeMenus(li);
       li.classList.toggle("is-open", willOpen);
       trigger.setAttribute("aria-expanded", willOpen ? "true" : "false");
+      if (!willOpen) li.classList.remove("is-flip", "is-flip-start");
       if (willOpen && ul.getBoundingClientRect) {
-        li.classList.remove("is-flip");
+        li.classList.remove("is-flip", "is-flip-start");
         var ur = ul.getBoundingClientRect();
         var vw = (document.documentElement && document.documentElement.clientWidth) || 1024;
-        if (ur.right > vw - 6) li.classList.add("is-flip");
+        if (ur.right > vw - 6) {
+          li.classList.add("is-flip");
+          ur = ul.getBoundingClientRect();
+        }
+        if (ur.left < 6) {
+          li.classList.remove("is-flip");
+          li.classList.add("is-flip-start");
+        }
       }
     });
     document.addEventListener("keydown", function (e) {
@@ -617,43 +642,60 @@
           });
           syncAppearanceUI();
           if (typeof CustomEvent === "function" && document.dispatchEvent) {
-            document.dispatchEvent(new CustomEvent("ftl:prefs-change", { detail: { source: "os-sync" } }));
+            document.dispatchEvent(new CustomEvent("ftl:prefs-change", { detail: { source: "os-sync", prefs: Object.assign({}, storedPrefs) } }));
           }
         }
-        if (d.tint && html && html.style) {
-          var tok = typeof d.tint.token === "string" && /^--[a-z0-9-]+$/i.test(d.tint.token) ? d.tint.token : "";
-          var val = typeof d.tint.value === "string" && /^#[0-9a-f]{6}$/i.test(d.tint.value) ? d.tint.value : "";
-          if (syncedTintToken && syncedTintToken !== tok) html.style.removeProperty(syncedTintToken);
-          if (tok && val) {
-            syncedTintToken = tok;
-            html.style.setProperty(tok, val);
-          } else if (tok && (d.tint.value == null || d.tint.value === "")) {
-            html.style.removeProperty(tok);
-            syncedTintToken = null;
-          } else {
+        var applySyncedTint = function () {
+          if (d.tint && html && html.style) {
+            var tok = typeof d.tint.token === "string" && /^--[a-z0-9-]+$/i.test(d.tint.token) ? d.tint.token : "";
+            var val = typeof d.tint.value === "string" && /^#[0-9a-f]{6}$/i.test(d.tint.value) ? d.tint.value : "";
+            if (syncedTintToken && syncedTintToken !== tok) html.style.removeProperty(syncedTintToken);
+            if (tok && val) {
+              syncedTintToken = tok;
+              html.style.setProperty(tok, val);
+            } else if (tok && (d.tint.value == null || d.tint.value === "")) {
+              html.style.removeProperty(tok);
+              syncedTintToken = null;
+            } else {
+              syncedTintToken = null;
+            }
+          } else if (syncedTintToken && html && html.style) {
+            html.style.removeProperty(syncedTintToken);
             syncedTintToken = null;
           }
-        } else if (syncedTintToken && html && html.style) {
-          html.style.removeProperty(syncedTintToken);
-          syncedTintToken = null;
-        }
-        if (d.theme) apply(d.theme, false);
+        };
+        if (d.theme) apply(d.theme, false, "os-sync");
+        applySyncedTint();
       } else if (!isEmbed && d.type === "os:child-sync") {
         var pHtml = document.documentElement;
+        var prefsChanged = false;
         if (d.prefs && pHtml && pHtml.setAttribute) {
           PREF_KEYS.forEach(function (k) {
             var v = normalizePref(k, d.prefs[k]);
+            var curV = pHtml.getAttribute ? (pHtml.getAttribute("data-" + k) || "") : "";
+            if ((storedPrefs[k] || curV || "") !== v) prefsChanged = true;
             if (v) { storedPrefs[k] = v; pHtml.setAttribute("data-" + k, v); }
             else { delete storedPrefs[k]; pHtml.removeAttribute && pHtml.removeAttribute("data-" + k); }
           });
-          try { localStorage.setItem("display-prefs", JSON.stringify(storedPrefs)); } catch (_) {}
-          syncAppearanceUI();
-          if (typeof CustomEvent === "function" && document.dispatchEvent) {
-            document.dispatchEvent(new CustomEvent("ftl:prefs-change", { detail: { source: "theme-loader" } }));
+          if (prefsChanged) {
+            try { localStorage.setItem("display-prefs", JSON.stringify(storedPrefs)); } catch (_) {}
+            syncAppearanceUI();
+            if (typeof CustomEvent === "function" && document.dispatchEvent) {
+              document.dispatchEvent(new CustomEvent("ftl:prefs-change", { detail: { source: "theme-loader" } }));
+            }
           }
         }
-        if (d.theme) apply(d.theme, true);
-        else broadcastSync();
+        if (d.theme) {
+          var curTheme = pHtml && pHtml.dataset ? (pHtml.dataset.theme + (pHtml.dataset.variant ? ":" + pHtml.dataset.variant : "")) : "";
+          if (String(d.theme).replace("~", ":") !== curTheme) {
+            apply(d.theme, true, "child-sync");
+            broadcastSync(null, e.source);
+          } else if (prefsChanged) {
+            broadcastSync(null, e.source);
+          }
+        } else if (prefsChanged) {
+          broadcastSync(null, e.source);
+        }
       }
     });
   }

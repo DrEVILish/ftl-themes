@@ -46,12 +46,14 @@
     });
     apply(); sync();
   }
-  var saving = false;
+  var saving = false, osSynced = false;
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify(prefs)); } catch (e) {}
+    if (!osSynced) {
+      try { localStorage.setItem(KEY, JSON.stringify(prefs)); } catch (e) {}
+    }
     if (!saving && typeof CustomEvent === "function" && document.dispatchEvent) {
       saving = true;
-      try { document.dispatchEvent(new CustomEvent("ftl:prefs-change", { detail: { source: "prefs" } })); }
+      try { document.dispatchEvent(new CustomEvent("ftl:prefs-change", { detail: { source: "prefs", prefs: Object.assign({}, prefs) } })); }
       finally { saving = false; }
     }
   }
@@ -59,14 +61,19 @@
   document.addEventListener("ftl:prefs-change", function (e) {
     if (e && e.detail && e.detail.source === "prefs") return;
     var prev = prefs;
-    load();
+    if (e && e.detail && e.detail.source === "os-sync" && e.detail.prefs) {
+      osSynced = true;
+      prefs = Object.assign({}, e.detail.prefs);
+    } else {
+      load();
+    }
     for (var k in prev) if (NAMES.test(k) && !(k in prefs)) attr(k, "");
     apply(); sync();
   });
   document.addEventListener("change", function (e) {
     var el = e.target;
     if (!el.closest || !el.closest(".prefs") || !NAMES.test(el.name)) return;
-    load();
+    if (!osSynced) load();
     var v = norm(el.name, el.checked ? el.value : (el.dataset.off && os(el) ? el.dataset.off : ""));
     if (v) prefs[el.name] = v; else delete prefs[el.name];
     attr(el.name, v); save();

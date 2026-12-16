@@ -151,7 +151,7 @@
     const pairs = [
       ["#track-menu", ".track"],
       ["#msg-menu", ".message"],
-      ["#col-menu", ".kanban-col, .kanban-card"],
+      ["#col-menu", ".kanban-column, .kanban-card"],
       ["#pad-menu", ".pad"],
       ["#mp-track-menu", ".track"],
     ];
@@ -290,10 +290,11 @@
 
     const strip = target.closest?.(".strip, .ps-strip");
     if (strip) {
-      const bankInput = document.querySelector?.('input[name="ps-bank"]:checked');
-      const bankIdx = bankInput?.value?.replace(/^b/, "");
-      const bankSpan = (bankIdx != null && strip.querySelector(`.scribble-name [data-bank="${bankIdx}"]`))
-        || strip.querySelector('.scribble-name [data-bank="0"]');
+      const bankInput = document.querySelector?.('input[name="ps-bank"]:checked, input[name="mixer-bank"]:checked');
+      const rawBank = bankInput?.value || "";
+      const bankIdx = /^b\d+$/.test(rawBank) ? rawBank.slice(1) : rawBank;
+      const bankSpan = (bankIdx && strip.querySelector(`.scribble-name [data-bank="${bankIdx}"]`))
+        || strip.querySelector('.scribble-name [data-bank="0"], .scribble-name [data-bank="bank1"]');
       const labelEl = bankSpan || strip.querySelector(".scribble-name, .ps-tag, h3, .strip-label");
       const chName = (labelEl?.innerText || labelEl?.textContent || "Channel").trim() || "Channel";
       return [
@@ -318,6 +319,7 @@
             const snapped = step > 0 ? Math.round((raw - min) / step) * step + min : Math.round(raw);
             f.value = String(Math.max(min, Math.min(max, snapped)));
             f.dispatchEvent(new Event("input", { bubbles: true }));
+            f.dispatchEvent(new Event("change", { bubbles: true }));
           }
         }},
         { label: "Center Balance / Pan", action: () => {
@@ -392,12 +394,12 @@
     if (shouldAllowNative(e)) return;
     const t = e.target;
 
-    // On desktop.html bare wallpaper (not an icon/window/taskbar), preserve #desk-context-menu
+    // On desktop.html bare wallpaper (where #desk-context-menu exists), preserve #desk-context-menu
     const inDesk = Boolean(t.closest?.(".desktop-screen"));
+    const dm = document.getElementById("desk-context-menu");
     const desktopSpecific = buildDesktopItems(t);
-    if (inDesk && !desktopSpecific && !t.closest?.(".desktop-window")) {
+    if (inDesk && dm && !desktopSpecific && !t.closest?.(".desktop-window")) {
       if (e.type === "keydown") {
-        const dm = document.getElementById("desk-context-menu");
         if (dm?.showPopover) {
           e.preventDefault();
           returnFocusEl = document.activeElement;

@@ -340,8 +340,12 @@
   document.addEventListener("input", function (e) {
     var t = e.target, param = t.closest && t.closest(".param");
     if (t.matches("input.is-bipolar, .knob.is-bipolar input[type=range]") && t !== keyBipolar) {
-      var min = +t.min || 0, max = t.max === "" ? 100 : +t.max, mid = (min + max) / 2;
-      if (+t.value !== mid && Math.abs(t.value - mid) < (max - min) * 0.02) set(t, mid);
+      var min = +t.min || 0, max = t.max === "" ? 100 : +t.max, span = max - min, mid = (min + max) / 2;
+      var st = +t.step || 0, tol = st > 0 && st / span >= 0.01 ? st * 0.45 : span * 0.02;
+      if (+t.value !== mid && Math.abs(t.value - mid) < tol) {
+        t.value = String(mid);
+        t.dispatchEvent(new Event("input", { bubbles: true }));
+      }
     }
     if (!param) return;
     var slider = param.querySelector("input[type=range]"), num = param.querySelector("input[type=number]");

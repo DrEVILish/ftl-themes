@@ -20,6 +20,13 @@
       addEventListener(type, fn, opts);
     }
   };
+  const offWin = (type, fn, opts) => {
+    if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
+      window.removeEventListener(type, fn, opts);
+    } else if (typeof removeEventListener === 'function') {
+      removeEventListener(type, fn, opts);
+    }
+  };
   const winBox = (el) => el?.closest?.('.desktop-window, [data-drag]') || null;
   const headerOf = (target) => {
     const h = target?.closest?.('.modal-header');
@@ -335,10 +342,15 @@
       const ir = iconEl.getBoundingClientRect?.() || { left: 0, top: 0, width: 88, height: 80 };
       const sr = stage?.getBoundingClientRect?.() || { left: 0, top: 0, width: 1024, height: 768 };
       let moved = false;
+      let finished = false;
+      let lastMoveEv = null;
       const startX = ir.left - sr.left;
       const startY = ir.top - sr.top;
 
       const move = (ev) => {
+        if (finished || ev === lastMoveEv) return;
+        if (ev.pointerId != null && e.pointerId != null && ev.pointerId !== e.pointerId) return;
+        lastMoveEv = ev;
         const dist = Math.hypot(ev.clientX - sx, ev.clientY - sy);
         if (!moved && dist < 10) return;
         if (!moved && !inHome) iconEl.setPointerCapture?.(e.pointerId);
@@ -352,10 +364,16 @@
         iconEl.style.setProperty('--icon-y', Math.round(ny) + 'px');
       };
       const up = (ev) => {
+        if (finished) return;
+        if (ev?.pointerId != null && e.pointerId != null && ev.pointerId !== e.pointerId) return;
+        finished = true;
         iconEl.classList.remove('is-dragging');
         iconEl.removeEventListener('pointermove', move);
         iconEl.removeEventListener('pointerup', up);
         iconEl.removeEventListener('pointercancel', up);
+        offWin('pointermove', move);
+        offWin('pointerup', up);
+        offWin('pointercancel', up);
         if (moved) {
           if (!inHome) {
             iconEl.dataset.justDragged = '1';
@@ -397,6 +415,9 @@
       iconEl.addEventListener('pointermove', move);
       iconEl.addEventListener('pointerup', up);
       iconEl.addEventListener('pointercancel', up);
+      onWin('pointermove', move);
+      onWin('pointerup', up);
+      onWin('pointercancel', up);
       return;
     }
 
@@ -502,7 +523,7 @@
       document.querySelectorAll?.(':is(.menubar, .context-menu) .has-submenu.is-open, :is(.menubar, .context-menu) .has-submenu > [aria-expanded="true"]').forEach((el) => {
         const li = el.matches?.('.has-submenu') ? el : el.parentElement;
         if (except && li && (except === li || except.closest?.('.has-submenu') === li || li.contains?.(except))) return;
-        li?.classList?.remove('is-open');
+        li?.classList?.remove('is-open', 'is-flip', 'is-flip-start');
         const trg = li?.querySelector?.(':scope > :is(button, a)');
         trg?.setAttribute?.('aria-expanded', 'false');
       });
@@ -521,11 +542,19 @@
       closeAll(li);
       li.classList.toggle('is-open', willOpen);
       trigger.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      if (!willOpen) li.classList.remove('is-flip', 'is-flip-start');
       if (willOpen && ul.getBoundingClientRect) {
-        li.classList.remove('is-flip');
-        const ur = ul.getBoundingClientRect();
+        li.classList.remove('is-flip', 'is-flip-start');
+        let ur = ul.getBoundingClientRect();
         const vw = viewportSize().w;
-        if (ur.right > vw - 6) li.classList.add('is-flip');
+        if (ur.right > vw - 6) {
+          li.classList.add('is-flip');
+          ur = ul.getBoundingClientRect();
+        }
+        if (ur.left < 6) {
+          li.classList.remove('is-flip');
+          li.classList.add('is-flip-start');
+        }
       }
     });
     document.addEventListener('keydown', (e) => {
@@ -572,7 +601,7 @@
     focus(win);
     if (isOpen) {
       clamp(win);
-      document.querySelectorAll?.('.start-menu[popover], .start-menu:popover-open').forEach((menu) => {
+      document.querySelectorAll?.('.start-menu[popover], .start-menu:popover-open, #desk-context-menu[popover], #desk-context-menu:popover-open').forEach((menu) => {
         try { menu.hidePopover?.(); } catch (_) {}
       });
     }
@@ -594,7 +623,7 @@
       focus(win);
       if (isOpen) {
         clamp(win);
-        document.querySelectorAll?.('.start-menu[popover], .start-menu:popover-open').forEach((menu) => {
+        document.querySelectorAll?.('.start-menu[popover], .start-menu:popover-open, #desk-context-menu[popover], #desk-context-menu:popover-open').forEach((menu) => {
           try { menu.hidePopover?.(); } catch (_) {}
         });
       }

@@ -690,6 +690,17 @@
     // Mirror #display-theme-picker with #theme-picker once options load
     const pk = document.getElementById("theme-picker");
     const dp = document.getElementById("display-theme-picker");
+    let snappedInitialTheme = false;
+    const syncDisplayTheme = () => {
+      if (dp && pk) dp.value = pk.value;
+    };
+    document.addEventListener("themechange", () => {
+      if (!snappedInitialTheme && document.documentElement?.dataset?.theme) {
+        snappedInitialTheme = true;
+        takeSnap();
+      }
+      syncDisplayTheme();
+    });
     if (pk && dp) {
       const mirror = () => {
         if (!pk.options?.length) return;
@@ -698,7 +709,7 @@
       };
       document.addEventListener("ftl:themes-loaded", mirror);
       mirror();
-      pk.addEventListener("change", () => { dp.value = pk.value; });
+      pk.addEventListener("change", syncDisplayTheme);
       dp.addEventListener("change", () => {
         pk.value = dp.value;
         pk.dispatchEvent(new Event("change"));
@@ -837,18 +848,25 @@
         if (cur === "Error") { cur = "0"; fresh = true; }
         else { cur = String(parseFloat(cur || "0") / 100); fresh = true; }
       } else if (["+", "-", "*", "/"].includes(k)) {
-        const parsed = cur === "Error" ? 0 : parseFloat(cur || "0");
+        if (cur === "Error") return;
+        const parsed = parseFloat(cur || "0");
         const val = Number.isFinite(parsed) ? parsed : 0;
         if (prev !== null && op && !fresh) {
           const res = compute(prev, val, op);
-          cur = Number.isFinite(res) ? String(Number(res.toPrecision(12))) : "Error";
-          prev = Number.isFinite(res) ? res : null;
+          if (!Number.isFinite(res)) {
+            cur = "Error"; prev = null; op = null; fresh = true;
+            render();
+            return;
+          }
+          cur = String(Number(res.toPrecision(12)));
+          prev = res;
         } else {
           prev = val;
         }
         op = k;
         fresh = true;
       } else if (k === "=") {
+        if (cur === "Error") return;
         if (prev !== null && op) {
           const res = compute(prev, parseFloat(cur || "0"), op);
           cur = Number.isFinite(res) ? String(Number(res.toPrecision(12))) : "Error";
