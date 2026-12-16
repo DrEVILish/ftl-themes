@@ -7,13 +7,13 @@
   default, sized/weighted entirely through `--icon-fill` and
   `--icon-stroke-width` (`core/core.css`, `.icon`). No per-icon
   color or stroke-width is ever baked into a symbol — that's what lets one
-  sprite reskin across the 45-theme catalogue. The original 100 are in-house
+  sprite reskin across the 87-theme catalogue. The original 100 are in-house
   line drawings; the other 920 are bulk-vendored, unmodified-artwork icons
   from **Tabler Icons** (MIT license, v3.48.0) — see `assets/icons/NOTICE.md`
   for the full attribution, exact commit/version, and exactly what was
   mechanically normalized (symbol wrapper, stripped presentation
   attributes) versus left untouched (all path data).
-- All **46 themes** provide the 178-icon core set (plus `proseries`'s console set). Twenty-one have full
+- **46 core icon sets** provide custom overrides for the 178-icon core set (plus `proseries`'s console set), while the full **87-theme** catalogue inherits or falls back cleanly via the generic sprite. Twenty-one have full
   icon sets drawn in their own style; the other 24 have completed partial
   sets topped up to core coverage. See the changelog and each theme README.
 - `scripts/build_icons.py` merges generic + override by id into
@@ -29,8 +29,8 @@
   visualization, security, dev tooling, directional/arrows, status/emoji
   faces, and seasonal/misc, without a consuming app ever needing to draw
   its own icon for a common concept.
-- **Per-theme core coverage is complete** for the current 45-theme
-  catalogue. Further theme-specific icons are optional extensions, not a
+- **Per-theme core coverage is complete** for the original 46 custom icon-set
+  themes across the 87-theme catalogue. Further theme-specific icons are optional extensions, not a
   coverage requirement.
 
 The longer-term target of **2,000 generic icons** remains; the current set
@@ -123,7 +123,7 @@ removes an existing id (per-theme overrides and consumer apps' `<use
 href="...#icon-name">` references must never break), and gets verified
 with `scripts/check.py` before merging.
 
-### Phase 3 — Per-theme core coverage (COMPLETE for 46 themes)
+### Phase 3 — Per-theme core coverage (COMPLETE for 46 custom icon sets across 87 themes)
 
 The original plan identified each theme's recognizable icon categories,
 then drew or adapted enough theme-style icons to cover the 178-icon core

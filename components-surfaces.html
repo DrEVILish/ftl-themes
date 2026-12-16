@@ -11,12 +11,7 @@
 <link id="theme-link" rel="stylesheet" href="dist/blue-future.css">
 <link rel="stylesheet" href="assets/css/demo.css">
 <style>
-  #w-demo:has(#w1-closed:checked) #w1,
-  #w-demo:has(#w2-closed:checked) #w2 { display: none; }
-  #w-demo:not(:has(#w1-closed:checked, #w2-closed:checked)) #reopen { display: none; }
-  #w-demo:has(#w1-closed:focus-visible) label[for="w1-closed"],
-  #w-demo:has(#w2-closed:focus-visible) label[for="w2-closed"],
-  #w-demo:has(#w1max:focus-visible) label[for="w1max"] { outline: 2px solid var(--focus, var(--accent)); outline-offset: 2px; }
+  #w-demo:not(:has(.modal[hidden])) #reopen { display: none; }
 </style>
 <script src="assets/js/foldable.js" defer></script>
 </head>
@@ -234,26 +229,23 @@
       <h2>Draggable window <code>.modal[data-drag]</code></h2>
       <p class="text-muted">Drag the title bar with a mouse, pen or finger. Double-click or double-tap it to maximize. Tab to the title bar and press Alt+Arrow keys to move it (Shift for 24px steps). The window stays inside the viewport.</p>
 
-      <form id="w-demo">
+      <div id="w-demo">
       <div class="cluster">
-        <input type="checkbox" id="w1-closed" class="visually-hidden">
-        <input type="checkbox" class="window-max" id="w1max">
         <div class="modal modal-sm" data-drag role="dialog" aria-labelledby="w1title" id="w1">
           <div class="modal-header" tabindex="0" aria-describedby="drag-hint">
             <span id="w1title">Uploads</span>
-            <label for="w1max" class="btn-max"><span class="visually-hidden">Maximize</span></label>
-            <label class="btn-close" for="w1-closed"><span class="visually-hidden">Close</span></label>
+            <button type="button" class="btn-max" aria-label="Maximize" aria-pressed="false" data-win-max></button>
+            <button type="button" class="btn-close" aria-label="Close" data-win-close></button>
           </div>
           <div class="stack stack-sm">
             <div class="field"><label class="label" for="up1">holiday-2026.zip</label><progress class="progress" id="up1" max="100" value="64"></progress></div>
             <div class="field"><label class="label" for="up2">scan-0042.pdf</label><progress class="progress" id="up2" max="100" value="100"></progress></div>
           </div>
         </div>
-        <input type="checkbox" id="w2-closed" class="visually-hidden">
         <div class="modal modal-sm" data-drag role="dialog" aria-labelledby="w2title" id="w2">
           <div class="modal-header" tabindex="0" aria-describedby="drag-hint">
             <span id="w2title">Notes</span>
-            <label class="btn-close" for="w2-closed"><span class="visually-hidden">Close</span></label>
+            <button type="button" class="btn-close" aria-label="Close" data-win-close></button>
           </div>
           <p>A second window: focusing one raises it above the other (<code>--z-window</code>).</p>
           <div class="modal-footer"><button class="btn btn-primary btn-sm" type="button">Save</button></div>
@@ -262,9 +254,9 @@
       <p class="visually-hidden" id="drag-hint">Draggable. Alt plus arrow keys move the window; double-click maximizes.</p>
       <div class="cluster">
         <button class="btn btn-secondary" type="button" popovertarget="w3">Open floating window</button>
-        <button class="btn btn-ghost" type="reset" id="reopen">Reopen closed windows</button>
+        <button class="btn btn-ghost" type="button" id="reopen">Reopen closed windows</button>
       </div>
-      </form>
+      </div>
       <div class="modal" popover id="w3" data-drag data-resize role="dialog" aria-labelledby="w3title">
         <div class="modal-header" tabindex="0" aria-describedby="drag-hint">
           <span id="w3title">Floating window (draggable &amp; 8-way resizable)</span>
@@ -439,9 +431,14 @@
 
         <div class="card ribbon-wrap stack stack-sm">
           <span class="ribbon is-corner is-warning">New</span>
-          <span class="ribbon is-start is-success" style="--ribbon-top: 3.2rem">v5.2</span>
-          <h3>Corner &amp; start ribbons</h3>
-          <p class="text-muted">Combine corner sashes and start-edge badges inside any <code>.ribbon-wrap</code>.</p>
+          <h3>Corner ribbon sash</h3>
+          <p class="text-muted">A corner sash inside its own <code>.ribbon-wrap</code> container.</p>
+        </div>
+
+        <div class="card ribbon-wrap stack stack-sm">
+          <span class="ribbon is-start is-success" style="--ribbon-top: 1rem">v5.2</span>
+          <h3>Start-edge ribbon</h3>
+          <p class="text-muted">Overhanging folded start-edge ribbon badge inside a separate <code>.ribbon-wrap</code>.</p>
         </div>
       </div>
 
@@ -490,7 +487,7 @@
             <button class="btn btn-secondary btn-sm" type="button" commandfor="demo-lightbox" command="show-modal">Open lightbox</button>
             <a class="btn btn-sm btn-ghost back-to-top" href="#c-image-card" style="position:relative;inset:auto;">Back to top &uarr;</a>
           </div>
-          <div class="scroll-progress" style="position:relative;scale:0.68 1;" aria-hidden="true"></div>
+          <div class="scroll-progress" style="position:relative;scale:0.68 1;animation:none;" aria-hidden="true"></div>
           <div class="spoiler">
             <input type="checkbox" class="spoiler-check" id="demo-spoiler">
             <div class="spoiler-body">Long configuration manifest note: this multi-line block gently fades at <code>--spoiler-max</code> height until the CSS-only checkbox label toggles full height without JS measurement. Line four reveals the complete details safely.</div>
@@ -542,8 +539,27 @@
 
 <script src="assets/js/window.js"></script>
 <script>
-// Demo clipboard & reveal toggles (window close/reopen is CSS/reset in #w-demo).
+// Demo clipboard, reveal, and window close/max/reopen handlers for #w-demo.
 document.addEventListener("click", (e) => {
+  const maxBtn = e.target.closest("#w-demo [data-win-max]");
+  if (maxBtn) {
+    const m = maxBtn.closest(".modal");
+    const on = m?.classList.toggle("is-maximized");
+    maxBtn.setAttribute("aria-pressed", String(Boolean(on)));
+    return;
+  }
+  const closeBtn = e.target.closest("#w-demo [data-win-close]");
+  if (closeBtn) {
+    closeBtn.closest(".modal")?.setAttribute("hidden", "");
+    document.getElementById("reopen")?.focus();
+    return;
+  }
+  if (e.target.closest("#w-demo #reopen")) {
+    const mods = document.querySelectorAll("#w-demo .modal[hidden]");
+    mods.forEach((m) => m.removeAttribute("hidden"));
+    mods[0]?.querySelector(".btn-close")?.focus();
+    return;
+  }
   const copyBtn = e.target.closest("[data-copy]");
   if (copyBtn) {
     const inp = copyBtn.closest(".copy-field")?.querySelector("input");

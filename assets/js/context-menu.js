@@ -35,6 +35,8 @@
     }
   }
 
+  let closingRestoresFocus = false;
+
   function bindToggleReset(menu) {
     if (!menu || boundToggle.has(menu) || typeof menu.addEventListener !== "function") return;
     boundToggle.add(menu);
@@ -42,6 +44,11 @@
       if (ev.newState === "closed") {
         resetPointerStyles(menu);
         if (activeMenu === menu) activeMenu = null;
+        if (closingRestoresFocus && returnFocusEl?.focus) {
+          try { returnFocusEl.focus({ preventScroll: true }); } catch (_) {}
+        }
+        closingRestoresFocus = false;
+        returnFocusEl = null;
       }
     });
   }
@@ -85,11 +92,14 @@
   function closeMenu(restoreFocus = false) {
     if (!activeMenu) return;
     const m = activeMenu;
+    const ret = returnFocusEl;
     activeMenu = null;
+    closingRestoresFocus = false;
+    returnFocusEl = null;
     try { m.hidePopover?.(); } catch (_) {}
     resetPointerStyles(m);
-    if (restoreFocus && returnFocusEl?.focus) {
-      try { returnFocusEl.focus({ preventScroll: true }); } catch (_) {}
+    if (restoreFocus && ret?.focus) {
+      try { ret.focus({ preventScroll: true }); } catch (_) {}
     }
   }
 
@@ -398,13 +408,12 @@
     const inDesk = Boolean(t.closest?.(".desktop-screen"));
     const dm = document.getElementById("desk-context-menu");
     const desktopSpecific = buildDesktopItems(t);
-    if (inDesk && dm && !desktopSpecific && !t.closest?.(".desktop-window")) {
-      if (e.type === "keydown") {
-        if (dm?.showPopover) {
-          e.preventDefault();
-          returnFocusEl = document.activeElement;
-          clampAndShow(dm, x, y);
-        }
+    if (inDesk && dm && !desktopSpecific && !t.closest?.(".desktop-window, .desktop-icon")) {
+      if (dm?.showPopover) {
+        e.preventDefault();
+        returnFocusEl = e.type === "keydown" ? document.activeElement : null;
+        closingRestoresFocus = e.type === "keydown";
+        clampAndShow(dm, x, y);
       }
       return;
     }
@@ -414,6 +423,7 @@
       e.preventDefault();
       e.stopPropagation();
       returnFocusEl = e.target || document.activeElement;
+      closingRestoresFocus = true;
       clampAndShow(pagePop.menu, x, y);
       return;
     }
@@ -427,7 +437,7 @@
   }
 
   document.addEventListener("contextmenu", (e) => {
-    handleOpenAt(e, e.clientX || 120, e.clientY || 120);
+    handleOpenAt(e, e.clientX ?? 120, e.clientY ?? 120);
   }, true);
 
   document.addEventListener("click", (e) => {
@@ -438,9 +448,15 @@
     if (item.getAttribute("role") === "menuitemradio") {
       popMenu.querySelectorAll('[role="menuitemradio"]').forEach((r) => r.setAttribute("aria-checked", r === item ? "true" : "false"));
     }
+    const ret = returnFocusEl;
+    closingRestoresFocus = false;
+    returnFocusEl = null;
     try { popMenu.hidePopover?.(); } catch (_) {}
     resetPointerStyles(popMenu);
     if (activeMenu === popMenu) activeMenu = null;
+    if (ret?.focus) {
+      try { ret.focus({ preventScroll: true }); } catch (_) {}
+    }
   });
 
   document.addEventListener("keydown", (e) => {

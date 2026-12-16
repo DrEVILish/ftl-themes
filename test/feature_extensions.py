@@ -275,7 +275,7 @@ for grp in ("hud", "ops", "planner", "media", "media-devices", "metering", "grap
 
 # Batch 3 regressions: button rhythm/variant isolation/surface headers, console touch, foldable & nav CSS
 core_css = (ROOT / "core/core.css").read_text()
-assert "--control-line-height:" in core_css and ":root .btn.is-active" in core_css
+assert "--control-line-height:" in core_css and ":where(.btn.is-active):not(.btn-primary, .btn-danger, .btn-success, .btn-secondary, .btn-tertiary, .btn-ghost, .btn-clear)" in core_css
 assert "--control-pad-y: calc(" not in core_css and "--control-pad-y-sm: calc(" not in core_css
 assert "--btn-variant-bg-hover" in core_css and "--btn-variant-border-hover" in core_css
 assert "--btn-bg-hover: var(--btn-primary-bg-hover, var(--btn-bg));" in core_css
@@ -341,4 +341,75 @@ gal_html = (ROOT / "gallery.html").read_text()
 assert all(s in gal_html for s in ("theme-quick-filters", "data-qf=\"nav\"", "tray-notifs", "tray-quick", "token-inspector"))
 assert all(s in (ROOT / "desktop.html").read_text() for s in ("desk-switcher", "desk-command", "desk-shortcuts", "tray-notifs", "tray-quick"))
 assert (ROOT / "assets/js/token-inspector.js").exists()
+
+# Step 7 structural html.parser audit across all root HTML pages + index.json parity
+from html.parser import HTMLParser
+import json as _json
+
+
+class _PageAudit(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.ids = set()
+        self.frags = []
+        self.bad_href = []
+        self.pag_no_href = 0
+        self.hidden_win = []
+        self.unnamed_roles = []
+        self.navs = []
+        self.notif_div = 0
+
+    def handle_starttag(self, tag, attrs):
+        d = dict(attrs)
+        if d.get("id"):
+            self.ids.add(d["id"])
+        cls = set((d.get("class") or "").split())
+        role = d.get("role", "")
+        if tag == "a":
+            if "href" in d:
+                h = d["href"]
+                if h in ("#", "#!"):
+                    self.bad_href.append(h)
+                elif h.startswith("#") and len(h) > 1:
+                    self.frags.append(h[1:])
+            elif "pagination-item" in cls:
+                self.pag_no_href += 1
+        if tag == "input" and "hidden" in d and cls & {"window-max", "window-min", "window-close", "window-minimize"}:
+            self.hidden_win.append(d.get("id") or tag)
+        has_name = bool(d.get("aria-label") or d.get("aria-labelledby"))
+        if role == "radiogroup" and not has_name:
+            self.unnamed_roles.append(f"{tag}[role={role}]")
+        if role == "menu" and ("context-menu" in cls or "popover" in d) and not has_name:
+            self.unnamed_roles.append(f"{tag}#{d.get('id', '')}[role=menu]")
+        if tag == "nav":
+            self.navs.append((has_name, d.get("class", "")))
+        if tag == "div" and "notification" in cls and role == "button":
+            self.notif_div += 1
+
+
+for html_path in sorted(ROOT.glob("*.html")):
+    aud = _PageAudit()
+    aud.feed(html_path.read_text(encoding="utf-8"))
+    broken = [f for f in aud.frags if f not in aud.ids]
+    unnamed_navs = [c for (has_n, c) in aud.navs if not has_n] if len(aud.navs) > 1 else []
+    assert not aud.bad_href, f"{html_path.name}: forbidden placeholder hrefs {aud.bad_href}"
+    assert not aud.pag_no_href, f"{html_path.name}: <a class='pagination-item'> without href"
+    assert not broken, f"{html_path.name}: broken #fragment links {broken}"
+    assert not aud.hidden_win, f"{html_path.name}: [hidden] window control inputs {aud.hidden_win}"
+    assert not aud.unnamed_roles, f"{html_path.name}: unnamed interactive groups/menus {aud.unnamed_roles}"
+    assert not unnamed_navs, f"{html_path.name}: unnamed secondary <nav> landmarks {unnamed_navs}"
+    if html_path.name in ("desktop.html", "gallery.html"):
+        assert not aud.notif_div, f"{html_path.name}: found <div class='notification' role='button'>"
+
+assert "overflow-x: clip;" in comp_html and ".qa-main { padding:" in comp_html
+soc_html = (ROOT / "components-social.html").read_text()
+assert soc_html.index('<footer class="app-status">') < soc_html.index('<script src="assets/js/tint.js">')
+assert ".popconfirm.is-warning" in surf_css
+
+idx_groups = {g["id"]: g["classes"] for g in _json.loads((ROOT / "docs/components/index.json").read_text())["groups"]}
+assert "is-half" in idx_groups["forms"]
+assert "is-bordered" in idx_groups["instruments"]
+assert {"is-corner", "is-start", "is-warning"}.issubset(set(idx_groups["surfaces"]))
+trailing_dash = [c for cls_list in idx_groups.values() for c in cls_list if c.endswith("-")]
+assert not trailing_dash, f"Comment fragments leaked into index.json: {trailing_dash}"
 print("feature extension checks passed (Windows and iOS theme families)")

@@ -55,7 +55,9 @@
       var b = bands[i.dataset.band] || (bands[i.dataset.band] = { f: 0.5, g: 0, q: 1, shelf: false, on: true, type: "" });
       var p = i.dataset.param;
       if (p === "on" || p === "shelf" || i.type === "checkbox") b[p] = Boolean(i.checked);
-      else if (p === "type" || i.tagName === "SELECT") b.type = String(i.value || "").trim().toLowerCase().replace(/\s+/g, "-");
+      else if (i.type === "radio") {
+        if (i.checked) b[p] = p === "type" ? String(i.value || "").trim().toLowerCase().replace(/\s+/g, "-") : +i.value;
+      } else if (p === "type" || (i.tagName && i.tagName.toUpperCase() === "SELECT")) b.type = String(i.value || "").trim().toLowerCase().replace(/\s+/g, "-");
       else b[p] = +i.value;
     });
     var keys = Object.keys(bands).sort(function (a, b) { return (+a) - (+b); });
@@ -94,7 +96,7 @@
     keys.forEach(function (k, n) {
       var b = bands[k];
       var kind = resolveType(b, n);
-      var bPath = box.querySelector('.eq-graph-curve path.is-band[data-band="' + k + '"]');
+      var bPath = box.querySelector('.eq-graph-curve path.is-band[data-band="' + cssEsc(k) + '"]');
       if (bPath) {
         if (!eqOn || !b.on) {
           bPath.setAttribute("d", "");
@@ -107,7 +109,7 @@
           bPath.setAttribute("d", bd);
         }
       }
-      var node = box.querySelector('.eq-node[data-band="' + k + '"]');
+      var node = box.querySelector('.eq-node[data-band="' + cssEsc(k) + '"]');
       if (!node) return;
       var nodeG = kind === "low-cut" || kind === "high-cut" ? 0 : b.g;
       node.style.setProperty("--f", b.f.toFixed(4));
@@ -230,7 +232,7 @@
   });
 
   document.addEventListener("input", function (e) { update(e.target); });
-  document.addEventListener("change", function (e) { if (e.target.type === "checkbox" || e.target.tagName === "SELECT") update(e.target); });
+  document.addEventListener("change", function (e) { if (e.target.type === "checkbox" || (e.target.tagName && e.target.tagName.toUpperCase() === "SELECT")) update(e.target); });
   document.querySelectorAll("[data-peq]").forEach(drawPeq);
   document.querySelectorAll("[data-dyn]").forEach(drawDyn);
   document.querySelectorAll("output[for]").forEach(show);

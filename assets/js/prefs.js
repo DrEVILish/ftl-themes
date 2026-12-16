@@ -42,7 +42,8 @@
         l.lastChild.textContent = swatch(n, "-name").replace(/^["']|["']$/g, "") || "Accent " + n;
         box.appendChild(l);
       }
-      box.closest(".prefs-item").hidden = !box.querySelector("[data-swatch]");
+      var item = box.closest && box.closest(".prefs-item");
+      if (item) item.hidden = !box.querySelector("[data-swatch]");
     });
     apply(); sync();
   }
@@ -61,7 +62,7 @@
   document.addEventListener("ftl:prefs-change", function (e) {
     if (e && e.detail && e.detail.source === "prefs") return;
     var prev = prefs;
-    if (e && e.detail && e.detail.source === "os-sync" && e.detail.prefs) {
+    if (e && e.detail && (e.detail.source === "os-sync" || osSynced) && e.detail.prefs) {
       osSynced = true;
       prefs = Object.assign({}, e.detail.prefs);
     } else {

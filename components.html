@@ -13,19 +13,12 @@
   .tint-picker { inline-size: 2.4rem; block-size: 2rem; padding: 0; flex: none; cursor: default; }
   /* QA-harness-only helpers, not part of the ftl-themes contract. */
   * { box-sizing: border-box; }
-  /* Window-pattern demo: the restore control shows only while its
-     window is minimized (same sibling technique apps use for trays). */
+  /* Window-pattern demo: buttons toggle window state cleanly without hidden checkbox tab stops. */
+  .qa-section:has(#qa-win-modal.is-minimized) .qa-restore { display: inline-flex; }
+  .qa-section:has(#qa-win-modal[data-closed]) #qa-win-modal { display: none; }
+  .qa-section:has(#qa-win-modal[data-closed]) .qa-reopen { display: inline-flex; }
   .qa-restore,
   .qa-reopen { display: none; }
-  .qa-section:has(#qa-wmin:checked) .modal,
-  .qa-section:has(#qa-wclose:checked) .modal { display: none; }
-  .qa-section:has(#qa-wmin:checked) .qa-restore { display: inline-flex; }
-  .qa-section:has(#qa-wclose:checked) .qa-reopen { display: inline-flex; }
-  .qa-section:has(#qa-wmin:focus-visible) .btn-min,
-  .qa-section:has(#qa-wmax:focus-visible) .btn-max,
-  .qa-section:has(#qa-wclose:focus-visible) .btn-close,
-  .qa-section:has(#qa-wmin:focus-visible) .qa-restore,
-  .qa-section:has(#qa-wclose:focus-visible) .qa-reopen { outline: 2px solid var(--focus, var(--accent)); outline-offset: 2px; }
   .qa-shell { display: grid; grid-template-columns: 20rem minmax(0, 1fr); min-height: 100svh; min-height: 100dvh; }
   .qa-side {
     background: var(--surface);
@@ -37,7 +30,7 @@
     position: sticky;
     top: 0;
   }
-  .qa-main { padding: 1.25rem max(1.25rem, env(safe-area-inset-right, 0px)) calc(1.25rem + env(safe-area-inset-bottom, 0px)) max(1.25rem, env(safe-area-inset-left, 0px)); overflow-x: hidden; }
+  .qa-main { padding: 1.25rem max(1.25rem, env(safe-area-inset-right, 0px)) calc(1.25rem + env(safe-area-inset-bottom, 0px)) max(1.25rem, env(safe-area-inset-left, 0px)); overflow-x: clip; }
   .qa-row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin: 0.75rem 0; }
   .qa-row-top { align-items: flex-start; }
   .qa-section { margin: 2rem 0; padding-top: 0.5rem; border-top: 1px dashed var(--hairline); }
@@ -59,7 +52,7 @@
   .qa-static-popover { position: relative; display: inline-block; }
   .qa-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0.75rem; }
   code.qa-tag { font-size: 0.72em; opacity: 0.6; }
-  @media (max-width: 900px) {
+  @media (max-width: 900px), (max-width: 1024px) and (pointer: coarse) {
     .qa-shell { grid-template-columns: 1fr; }
     .qa-side { position: static; max-height: none; border-right: none; border-bottom: 1px solid var(--hairline); padding: calc(1rem + env(safe-area-inset-top, 0px)) max(1rem, env(safe-area-inset-right, 0px)) 1rem max(1rem, env(safe-area-inset-left, 0px)); }
     .qa-main { padding: 0.75rem max(0.75rem, env(safe-area-inset-right, 0px)) calc(1rem + env(safe-area-inset-bottom, 0px)) max(0.75rem, env(safe-area-inset-left, 0px)); }
@@ -78,7 +71,7 @@
   .qa-compare-iframe { flex: 1; width: 100%; border: 0; min-height: 80vh; background: transparent; }
   .qa-sig-list { font-size: 0.78em; line-height: 1.45; margin: 0.4rem 0 0; padding-left: 1.1rem; }
   .qa-sig-list li { margin: 0.3rem 0; }
-  @media (max-width: 900px) {
+  @media (max-width: 900px), (max-width: 1024px) and (pointer: coarse) {
     .qa-compare-grid { grid-template-columns: 1fr; }
     .qa-compare-pane { border-right: none; border-bottom: 1px solid var(--hairline); }
   }
@@ -107,7 +100,7 @@
     padding: 0.2em 0.55em;
     font-size: 0.78rem;
   }
-  @media (max-width: 900px) {
+  @media (max-width: 900px), (max-width: 1024px) and (pointer: coarse) {
     .qa-jump-nav {
       flex-wrap: nowrap;
       overflow-x: auto;
@@ -195,15 +188,17 @@
     <header class="app-bar">
       <span class="nav-brand">ftl-themes QA</span>
       <nav class="nav" aria-label="QA sections">
-        <a class="nav-item is-active" href="#!">Dashboard</a>
-        <a class="nav-item" href="#!">Settings</a>
-        <a class="nav-item" href="#!">Logs</a>
+        <a class="nav-item is-active" href="#qa-instruments">Dashboard</a>
+        <a class="nav-item" href="#qa-forms">Settings</a>
+        <a class="nav-item" href="#qa-surfaces">Logs</a>
       </nav>
-      <nav class="breadcrumbs push">
-        <a class="breadcrumb-item" href="#!">Home</a>
-        <span class="breadcrumb-item is-current" id="crumb-theme">Theme</span>
-      </nav>
-      <button class="btn btn-sm btn-secondary" type="button" popovertarget="token-inspector" data-qa-inspector-trigger>Inspect tokens</button>
+      <div class="cluster push">
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+          <a class="breadcrumb-item" href="#qa-typography">Home</a>
+          <span class="breadcrumb-item is-current" id="crumb-theme">Theme</span>
+        </nav>
+        <button class="btn btn-sm btn-secondary" type="button" popovertarget="token-inspector" data-qa-inspector-trigger>Inspect tokens</button>
+      </div>
     </header>
 
     <aside class="app-rail" aria-hidden="true"></aside>
@@ -237,7 +232,7 @@
         <h1>Heading one</h1>
         <h2>Heading two</h2>
         <h3>Heading three</h3>
-        <p>Body text — the quick brown fox jumps over the lazy dog. <a href="#!">A link</a> sits inline.</p>
+        <p>Body text — the quick brown fox jumps over the lazy dog. <a href="#qa-buttons">A link</a> sits inline.</p>
         <p class="qa-row"><span class="mono">00:12:04.128</span> <span class="mono">CH04 &bull; 48kHz</span></p>
         <p class="qa-row">Shortcut: <kbd>Ctrl</kbd> + <kbd>S</kbd> to save, <kbd>Esc</kbd> to close. <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd><kbd>5</kbd> a themed function-key row.</p>
       </section>
@@ -480,18 +475,18 @@
 
       <section class="qa-section" id="qa-navigation">
         <h2>Navigation</h2>
-        <nav class="nav" style="border-radius:var(--radius);">
+        <nav class="nav" aria-label="Section tabs" style="border-radius:var(--radius);">
           <span class="nav-brand">Section</span>
           <label class="nav-item"><input type="radio" name="qa-nav-3" checked>Overview</label>
           <label class="nav-item"><input type="radio" name="qa-nav-3">Settings</label>
           <label class="nav-item"><input type="radio" name="qa-nav-3">History</label>
         </nav>
-        <nav class="pagination qa-row">
-          <a class="pagination-item is-disabled">&lsaquo;</a>
+        <nav class="pagination qa-row" aria-label="QA pagination">
+          <span class="pagination-item is-disabled" aria-disabled="true">&lsaquo;</span>
           <label class="pagination-item"><input type="radio" name="components-page-1" checked>1</label>
           <label class="pagination-item"><input type="radio" name="components-page-1">2</label>
           <label class="pagination-item"><input type="radio" name="components-page-1">3</label>
-          <a class="pagination-item">&rsaquo;</a>
+          <a class="pagination-item" href="#qa-navigation" aria-label="Next page">&rsaquo;</a>
         </nav>
       </section>
 
@@ -598,7 +593,7 @@
           <div class="card w-16" style="position:relative;">
             <span class="stat-value">Session 12</span>
             <span class="stat-label">Whole card is one link</span>
-            <a class="stretched-link" href="#!" aria-label="Open session 12"></a>
+            <a class="stretched-link" href="#qa-drawers" aria-label="Open session 12"></a>
           </div>
         </div>
         <div class="qa-row">
@@ -715,33 +710,30 @@
         </div>
         <details class="nav-collapse" style="margin-top:0.75rem;">
           <summary class="nav-toggle" aria-label="Menu"></summary>
-          <nav class="nav">
+          <nav class="nav" aria-label="Demo navigation">
             <span class="nav-brand">Demo</span>
             <label class="nav-item"><input type="radio" name="qa-nav-4" checked>Home</label>
             <label class="nav-item"><input type="radio" name="qa-nav-4">Sessions</label>
             <label class="nav-item"><input type="radio" name="qa-nav-4">Settings</label>
           </nav>
         </details>
-        <p class="qa-note">Collapsing nav: hamburger below 720px, full bar above — native <code>&lt;details&gt;</code>, no script.</p>
+        <p class="qa-note">Collapsing nav: hamburger at 900px and below (1024px on coarse-pointer tablets), full bar above — native <code>&lt;details&gt;</code>, no script.</p>
       </section>
 
       <section class="qa-section" id="qa-window">
-        <h2>Window pattern — min/max, maximize, minimize, drag</h2>
-        <input type="checkbox" class="window-min" id="qa-wclose">
-        <input type="checkbox" class="window-min" id="qa-wmin">
-        <input type="checkbox" class="window-max" id="qa-wmax">
-        <div class="modal is-resizable" data-drag role="dialog" aria-labelledby="qa-wtitle" tabindex="-1" style="max-width:26rem;">
+        <h2>Window pattern — minimize, maximize, close, drag</h2>
+        <div class="modal is-resizable" id="qa-win-modal" data-drag role="dialog" aria-labelledby="qa-wtitle" tabindex="-1" style="max-width:26rem;">
           <div class="modal-header">
             <span id="qa-wtitle">Uploads</span>
-            <label for="qa-wmin" class="btn-min"><span class="visually-hidden">Minimize</span></label>
-            <label for="qa-wmax" class="btn-max"><span class="visually-hidden">Maximize</span></label>
-            <label for="qa-wclose" class="btn-close"><span class="visually-hidden">Close</span></label>
+            <button type="button" class="btn-min" id="qa-btn-min" aria-label="Minimize"></button>
+            <button type="button" class="btn-max" id="qa-btn-max" aria-label="Maximize" aria-pressed="false"></button>
+            <button type="button" class="btn-close" id="qa-btn-close" aria-label="Close"></button>
           </div>
-          <p class="qa-note">Drag by the header (assets/js/window.js is loaded on this page). Min/max/close labels need no script; resize from the corner.</p>
+          <p class="qa-note">Drag by the header (assets/js/window.js is loaded on this page) or resize from the edges and corners.</p>
         </div>
         <div class="qa-row">
-          <label for="qa-wmin" class="btn btn-secondary qa-restore">Restore Uploads</label>
-          <label for="qa-wclose" class="btn btn-secondary qa-reopen">Reopen Uploads</label>
+          <button type="button" class="btn btn-secondary qa-restore" id="qa-btn-restore">Restore Uploads</button>
+          <button type="button" class="btn btn-secondary qa-reopen" id="qa-btn-reopen">Reopen Uploads</button>
         </div>
       </section>
     </div>
@@ -1181,6 +1173,17 @@
     var b = e.target.closest && e.target.closest("button.switch[role=switch]");
     if (b) b.setAttribute("aria-checked", b.getAttribute("aria-checked") !== "true");
   });
+  var qw = document.getElementById("qa-win-modal");
+  var qMin = document.getElementById("qa-btn-min"), qMax = document.getElementById("qa-btn-max"), qClose = document.getElementById("qa-btn-close");
+  var qRestore = document.getElementById("qa-btn-restore"), qReopen = document.getElementById("qa-btn-reopen");
+  qMin?.addEventListener("click", function () { qw?.classList.add("is-minimized"); qRestore?.focus(); });
+  qMax?.addEventListener("click", function () {
+    var m = qw?.classList.toggle("is-maximized");
+    qMax.setAttribute("aria-pressed", String(Boolean(m)));
+  });
+  qClose?.addEventListener("click", function () { qw?.setAttribute("data-closed", ""); qReopen?.focus(); });
+  qRestore?.addEventListener("click", function () { qw?.classList.remove("is-minimized"); qMin?.focus(); });
+  qReopen?.addEventListener("click", function () { qw?.removeAttribute("data-closed"); qClose?.focus(); });
 })();
 </script>
 </body>

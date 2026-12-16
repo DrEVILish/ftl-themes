@@ -6,6 +6,7 @@ import re
 import argparse
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import cssparse
 from build_manifest import CONTRACT
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -36,9 +37,15 @@ for name in sorted(os.listdir(CSS_DIR)):
     group = name[:-4]
     source = os.path.join(CSS_DIR, name)
     text = open(source, encoding="utf-8").read()
-    classes = sorted(set(re.findall(r"(?<![\w-])\.([a-z][a-z0-9-]*)", text)) -
+    cleaned = cssparse.strip_comments(text)
+    raw_classes = set()
+    for rule in cssparse.rules(text):
+        for cls in re.findall(r"(?<![0-9])\.([a-z][a-z0-9-]*)", rule.selector):
+            if not cls.endswith("-"):
+                raw_classes.add(cls)
+    classes = sorted(raw_classes -
                      {"is-active", "is-disabled", "is-error", "is-loading", "is-open", "is-selected", "is-stale", "is-updated"})
-    tokens = sorted(set(re.findall(r"var\((--[a-z][a-z0-9-]*)", text)))
+    tokens = sorted(set(re.findall(r"var\((--[a-z][a-z0-9-]*)", cleaned)))
     docs = os.path.join("docs", "components", group + ".md")
     records.append({
         "id": group,

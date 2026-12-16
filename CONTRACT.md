@@ -589,12 +589,12 @@ v5 adds component groups, each in its own `core/components/<group>.css`
 | Surfaces | [`docs/components/surfaces.md`](docs/components/surfaces.md) | `components-surfaces.html` | `.card.has-media` image cards, draggable/8-way resizable windows (`assets/js/window.js`), `.popconfirm`, `.toggletip`, `.ribbon`/`.ribbon-wrap`, `.mockup-browser`/`.mockup-phone`, `.hover-card`, `.compare`, `dialog.lightbox`, `.masonry`, `.watermark`, `.spoiler`, `.marquee`, `.scroll-progress`, `.back-to-top`, `.tour-popover`, `.btn-brand` sign-in buttons (company rules, not themed) |
 | Display settings | [`docs/components/experience.md`](docs/components/experience.md) | `components-experience.html` | `data-text-size`/`-density`/`-contrast`/`-motion`/`-transparency`/`-underline-links`, forced colours, the `.prefs` panel + `assets/js/prefs.js`, motion tokens and theme-switch view transitions (`--motion-leave` themed exits), accent swatches, `.splash`, themed empty/error/offline/404 states, `404.html` |
 | Collaboration | [`docs/components/social.md`](docs/components/social.md) | `components-social.html` | Collaboration and notifications: presence, live cursors, comment threads, mentions, typing indicator, notification centre, activity feed |
-| Game HUD | [`docs/components/hud.md`](docs/components/hud.md) | `hud.html` | `.hud` overlay regions, `.hud-bar` (health/mana/stamina, `--value` + damage `--trail`, low/regen/segmented/centred), `.hud-minimap`, `.hud-quests`, `.hud-slot` hotbar/inventory (`--cooldown`, `data-rarity`), `.hud-float` numbers, `.hud-achievement` toast, `.hud-prompt` + `kbd.hud-pad` |
+| Game HUD | [`docs/components/hud.md`](docs/components/hud.md) | `hud.html` | `.hud` overlay regions, `.hud-bar` (health/mana/stamina, `--value` + damage `--trail`, low/regen/segmented/centred), `.hud-minimap`, `.hud-quests`, `.hud-slot` hotbar/inventory (`--cooldown`, `data-rarity`), `.hud-float` numbers, `.hud-achievement` toast, `.hud-prompt` + `kbd.hud-pad`, `.stick-zone`/`.stick`/`.stick-knob`, `.action-btn`/`.action-cluster` |
 | Productivity | [`docs/components/planner.md`](docs/components/planner.md) | `planner.html` | `.kanban` board (WIP limits, drag states), `.calendar.is-planner` month/week/day views, `.gantt` timeline (bars, milestones, today, dependency links), `.schedule-list` |
 | Media | [`docs/components/media.md`](docs/components/media.md), [`docs/components/media-devices.md`](docs/components/media-devices.md) | `player.html`, `media-decks.html`, `audio-components.html` | `ol.tracklist` rows, `.equaliser`, `.scrubber`, `.volume`, `.waveform` (+ `.waveform-region`, `.waveform-marker`, hover time, `.is-bottom`/`.is-envelope`/`.is-loading`), `.now-playing`, `.album-grid`, lyrics/queue; `.media-deck` SVG transports with play/record/pause state, reel-to-reel, vinyl, portable cassette and MiniDisc |
 | Vehicles | [`docs/components/vehicles.md`](docs/components/vehicles.md) | `cockpit-car.html`, `cockpit-plane.html`, `cockpit-jet.html`, `cockpit-boat.html`, `cockpit-submarine.html`, `cockpit-spaceship.html` | `.attitude` horizon (`--pitch`/`--roll`), `.tape` speed/altitude tapes, `.radar` (sweep, sector, RWR, friend/foe/unknown blips; also sonar), `.annunciator` caption lights + master caution/warning, `.telltale`, `.tyres`, `.mfd` soft-key displays, `.guard` covered switch, `.checklist`, `.throttle`, `.pfd`, `.flight-hud`, `.radar-line`/`.radar-vrm`, `.ownship`, `.dial-bug`, `.annunciator-switch`, `.waterfall` (sonar), `.orbit` |
 | Desktop shell | [`docs/components/desktop.md`](docs/components/desktop.md) | `desktop.html` | One markup becomes each OS's shell (PLAN §23 signature navigation): `--desktop-shell: taskbar` (Windows 95/XP/7 taskbar, Start menu popover from nested `ul`s, `--start-menu-layout: classic|columns`), `dock` (Mac OS X menu bar + magnifying Dock) or `home` (iOS home grid + dock; every theme on phones). `.desktop-window`s open, minimise, maximise, close and come to the front with radios and `:has()` |
-| Live data and dashboards | [`docs/components/live.md`](docs/components/live.md) | `mission-control.html`, `trading.html` | PLAN §18: `.is-updated` flash (static marker under reduced motion), `.is-up`/`.is-down`/`.is-flat` with arrows, `.is-stale` + `data-age`, `.connection[data-state=live\|reconnecting\|offline]`, `time.updated`, `.feed` (+ paused marker), `.depth-bar`; `<html data-alert="yellow|red">` page alert level; `.dashboard` of `.widget`s (`--cols`/`--rows`, 12/2/1 columns per tier, container-query widgets) with a styled edit mode (`.is-editing` or a CSS-only `input.dashboard-edit`) |
+| Live data and dashboards | [`docs/components/live.md`](docs/components/live.md) | `mission-control.html`, `trading.html`, `dashboard.html` | PLAN §18: `.is-updated` flash (static marker under reduced motion), `.is-up`/`.is-down`/`.is-flat` with arrows, `.is-stale` + `data-age`, `.connection[data-state=live\|reconnecting\|offline]`, `time.updated`, `.feed` (+ paused marker), `.depth-bar`, `.match-score`, `.reconcile-row`, `.job-list`/`.job`, `.worker-strip`; `<html data-alert="yellow|red">` page alert level; `.dashboard` of `.widget`s (`--cols`/`--rows`, 12/2/1 columns per tier, container-query widgets) with a styled edit mode (`.is-editing` or a CSS-only `input.dashboard-edit`) |
 | Audio controls | [`docs/components/audio.md`](docs/components/audio.md) | `audio-components.html`, `audio-blocks.html` | AudioCN parity: `.meter-rms`, `.meter.is-gradient`, `.meter-pair`, `.clip`, `.visualizer` (`.is-mirror`/`-idle`/`-loading`/`-electric`), `.trace` (live, smooth, `.is-electric`), `.param`, `.slider.is-bipolar`, `.device-select[data-state]`, `.channel` rows + `.channel-list`, `.pad` + `.soundboard`, `.scrubber.has-buffer`, `.rta.is-area`; `controls.js` param sync, reset and centre detent. Waveform regions and markers are in Media |
 | Event displays and signage | [`docs/components/signage.md`](docs/components/signage.md) | `signage.html` | `.countdown[data-state]` timer states, `.timeline-bar` day bar, `.stage-edge`, `.is-attention`/`.is-urgent`, `.lower-third`, `.qr-card`, `.word-cloud`, `.ranked-list`, `.count` count-up, `[data-enter]`/`[data-exit]`, `html[data-surface="signage"]` + `.safe-area`, and `html[data-motion="always"]` for unattended screens |
 | Console | [`docs/components/console.md`](docs/components/console.md) | `proseries.html` | `.scribble[data-color]` name tags, `.sends` aux blocks, `.dyn-graph` transfer curves, `.rack`/`.rack-unit` (finishes, 1–6U, selectable), `.faceplate` + `.faceplate-group`, `.assignable` soft-key panel, `.geq` graphic EQ, `.patchbay`/`.patch-device`/`.patch-point`; `assets/js/console.js` draws PEQ responses and dynamics curves, readouts and linked controls |
@@ -1297,7 +1297,7 @@ data row; otherwise it is `--row-alt-bg` exactly.
   </div>
 </div>
 
-<div class="dropdown"><a class="dropdown-item" href="#">Item</a><button class="dropdown-item is-danger">Panic</button></div>
+<div class="dropdown"><a class="dropdown-item" href="/item">Item</a><button class="dropdown-item is-danger">Panic</button></div>
 <div class="toolbar">…</div>
 ```
 
@@ -1477,7 +1477,7 @@ existing component.
 ```html
 <nav class="nav">
   <span class="nav-brand">App</span>
-  <a class="nav-item is-active" href="#">Home</a>
+  <a class="nav-item is-active" href="/home" aria-current="page">Home</a>
 </nav>
 <div class="tabs">
   <button class="tab is-active">One</button>
@@ -1641,17 +1641,17 @@ class or token renamed.
 </details>
 
 <!-- Breadcrumbs -->
-<nav class="breadcrumbs">
-  <a class="breadcrumb-item" href="#">Home</a>
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a class="breadcrumb-item" href="/home">Home</a>
   <span class="breadcrumb-item is-current">Settings</span>
 </nav>
 
 <!-- Pagination -->
-<nav class="pagination">
-  <a class="pagination-item is-disabled">‹</a>
-  <a class="pagination-item is-active">1</a>
-  <a class="pagination-item">2</a>
-  <a class="pagination-item">›</a>
+<nav class="pagination" aria-label="Pagination">
+  <span class="pagination-item is-disabled" aria-disabled="true">‹</span>
+  <a class="pagination-item is-active" href="/page/1" aria-current="page">1</a>
+  <a class="pagination-item" href="/page/2">2</a>
+  <a class="pagination-item" href="/page/2" aria-label="Next page">›</a>
 </nav>
 
 <!-- Alert (persistent, inline — unlike .toast) -->
@@ -1833,7 +1833,7 @@ edge). Works for `.popover`, `.context-menu` and `.dropdown`.
 
 <!-- List (bordered row stack — queues, menus, activity) -->
 <ul class="list">
-  <li><a class="list-item is-active" href="#">Take 04 — selected</a></li>
+  <li><a class="list-item is-active" href="/takes/4">Take 04 — selected</a></li>
   <li><button class="list-item">Take 05</button></li>
 </ul>
 
@@ -1842,7 +1842,7 @@ edge). Works for `.popover`, `.context-menu` and `.dropdown`.
 <p class="text-truncate">A single-line title that never wraps.</p>
 <p class="clamp-2">A summary that never runs past two lines.</p>
 <div class="card" style="position:relative">
-  <a class="stretched-link" href="#">Open session</a>
+  <a class="stretched-link" href="/sessions/1">Open session</a>
 </div>
 <div class="divide-y"><span>Row one</span><span>Row two</span></div>
 <div class="container">Centered, max-width content.</div>
@@ -1936,9 +1936,9 @@ native primitives only — no script, no checkbox hacks:
 <!-- Responsive nav toggler: native <details>, no JS, browser-handled a11y -->
 <details class="nav-collapse">
   <summary class="nav-toggle" aria-label="Menu"></summary>
-  <nav class="nav">
+  <nav class="nav" aria-label="Primary navigation">
     <span class="nav-brand">App</span>
-    <a class="nav-item" href="#">Home</a>
+    <a class="nav-item" href="/home">Home</a>
   </nav>
 </details>
 ```

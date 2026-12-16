@@ -215,7 +215,7 @@ def check_contrast(theme, tokens, exempt):
         if hv_tok not in tokens:
             continue
         fg = resolve(tokens, tokens.get(fg_tok, ""))
-        stops = [over(s, base_surf) for s in color_stops(tokens, tokens[hv_tok])]
+        stops = [over(s, base_surf) for s in background_stops(tokens, tokens[hv_tok])]
         if not (fg and stops):
             continue
         worst = min(contrast(over(fg, s), s) for s in stops)
@@ -284,8 +284,12 @@ def background_stops(tokens, value):
     return opaque or [s for lst in kept for s in lst]
 
 
-def color_stops(tokens, value):
+def color_stops(tokens, value, _seen=None):
     """Every resolvable color in a (possibly gradient) background value."""
+    seen = set() if _seen is None else set(_seen)
+    if value in seen:
+        return []
+    seen.add(value)
     stops = []
     value = mix_colors(tokens, value)
     for m in re.finditer(r"#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|var\(--[a-z0-9-]+\)", value):
@@ -293,7 +297,7 @@ def color_stops(tokens, value):
         if c is None and m.group(0).startswith("var("):
             name = m.group(0)[len("var(--"):-1]
             inner = tokens.get(name, "")
-            stops.extend(color_stops(tokens, inner) if inner and inner != value else [])
+            stops.extend(color_stops(tokens, inner, seen) if inner and inner != value else [])
         elif c:
             stops.append(c)
     return stops
@@ -409,6 +413,8 @@ FORBIDDEN_ON_BARE_BTN = [
 CALC_LENGTH_TOKENS = (
     "--btn-border-width", "--toggle-btn-border-width",
     "--input-border-width", "--btn-seam-width",
+    "--radius", "--panel-radius", "--mockup-radius",
+    "--btn-radius", "--btn-icon-radius", "--btn-close-radius",
 )
 
 
@@ -446,6 +452,12 @@ def main(argv=None):
         if missing:
             fail(theme, "tokens", f"missing required token(s): {', '.join('--' + t for t in missing)}")
 
+        variants = {}
+        for r in theme_rules:
+            v = variant_of(r.selector)
+            if v and r.selector == f'{root_sel}[data-variant="{v}"]' and cssparse.unconditional(r.context):
+                variants.setdefault(v, dict(tokens)).update(token_decls(r.body))
+
         own_scheme_matches = [m for r in own_rules
                               if r.selector == root_sel and cssparse.unconditional(r.context)
                               for m in re.findall(r"color-scheme\s*:\s*(light|dark)\s*;", r.body)]
@@ -478,38 +490,51 @@ def main(argv=None):
         for m in re.finditer(r"@import\s+(?:url\()?['\"]?(https?:)?//", strip_comments(chrome)):
             fail(theme, "remote-url", f"chrome.css contains a remote `@import` (`{m.group(0)}`).")
 
-        top_variant_toks = {v: {} for v in ("btn-primary", "btn-danger", "btn-success", "btn-secondary")}
+        top_variant_toks = {}
         top_variant_hover_fg = {}
         hover_gate = re.compile(r"hover\s*:\s*hover", re.I)
+        v_classes = ("btn-primary", "btn-danger", "btn-success", "btn-secondary")
         for rule in theme_rules:
-            s_parts = [s.strip() for s in rule.selector.split(",")]
+            s_parts = cssparse.split_top(rule.selector)
             if cssparse.unconditional(rule.context):
                 tdecls = token_decls(rule.body)
                 for sp in s_parts:
-                    for vcls in top_variant_toks:
-                        if sp == f"{root_sel} .{vcls}":
-                            top_variant_toks[vcls].update(tdecls)
+                    vname = variant_of(sp)
+                    prefix = f'{root_sel}[data-variant="{vname}"]' if vname else root_sel
+                    for vcls in v_classes:
+                        if sp == f"{prefix} .{vcls}":
+                            top_variant_toks.setdefault((vname, vcls), {}).update(tdecls)
             if cssparse.unconditional(rule.context) or all(hover_gate.search(c) for c in rule.context):
                 rprops = dict(cssparse.declarations(rule.body))
                 hfg = rprops.get("--btn-fg") or rprops.get("color")
                 if hfg:
                     for sp in s_parts:
-                        for vcls in top_variant_toks:
-                            if sp == f"{root_sel} .{vcls}:hover":
-                                top_variant_hover_fg[vcls] = hfg
+                        vname = variant_of(sp)
+                        prefix = f'{root_sel}[data-variant="{vname}"]' if vname else root_sel
+                        for vcls in v_classes:
+                            if sp == f"{prefix} .{vcls}:hover":
+                                top_variant_hover_fg[(vname, vcls)] = hfg
 
-        for vcls, dfg in (("btn-primary", "on-accent"), ("btn-danger", "on-danger"),
-                          ("btn-success", "on-success"), ("btn-secondary", "accent-text")):
-            merged = top_variant_toks[vcls]
-            if "--btn-bg-hover" in merged:
-                vtoks = {**tokens, **merged}
-                vfg = resolve(vtoks, top_variant_hover_fg.get(vcls, vtoks.get("btn-fg", vtoks.get(dfg, ""))))
-                vsurf = resolve(vtoks, vtoks.get("surface", "")) or (0, 0, 0, 1.0)
-                vstops = [over(s, vsurf) for s in background_stops(vtoks, merged["--btn-bg-hover"])]
-                if vfg and vstops:
-                    vworst = min(contrast(over(vfg, s), s) for s in vstops)
-                    if vworst < 4.5:
-                        fail(theme, "contrast", f"`{root_sel} .{vcls}` hover: fg {vfg[:3]} on `{merged['--btn-bg-hover']}` = {vworst:.1f}:1 (floor 4.5:1)")
+        for vname in [None, *variants.keys()]:
+            base_toks = variants[vname] if vname else tokens
+            tlabel = f"{theme}[{vname}]" if vname else theme
+            prefix = f'{root_sel}[data-variant="{vname}"]' if vname else root_sel
+            for vcls, dfg, dbg in (("btn-primary", "on-accent", "accent"), ("btn-danger", "on-danger", "danger"),
+                                   ("btn-success", "on-success", "success"), ("btn-secondary", "accent-text", "surface")):
+                merged = {}
+                if vname is not None:
+                    merged.update(top_variant_toks.get((None, vcls), {}))
+                merged.update(top_variant_toks.get((vname, vcls), {}))
+                if "btn-bg-hover" in merged:
+                    vtoks = {**base_toks, "btn-bg": f"var(--{dbg})", "btn-fg": f"var(--{dfg})", **merged}
+                    hfg_raw = top_variant_hover_fg.get((vname, vcls), top_variant_hover_fg.get((None, vcls)))
+                    vfg = resolve(vtoks, hfg_raw or merged.get("btn-fg", vtoks.get(dfg, "")))
+                    vsurf = resolve(vtoks, vtoks.get("surface", "")) or (0, 0, 0, 1.0)
+                    vstops = [over(s, vsurf) for s in background_stops(vtoks, merged["btn-bg-hover"])]
+                    if vfg and vstops:
+                        vworst = min(contrast(over(vfg, s), s) for s in vstops)
+                        if vworst < 4.5:
+                            fail(tlabel, "contrast", f"`{prefix} .{vcls}` hover: fg {vfg[:3]} on `{merged['btn-bg-hover']}` = {vworst:.1f}:1 (floor 4.5:1)")
 
         for rule in theme_rules:
             sel, decls = rule.selector, rule.body
@@ -528,28 +553,42 @@ def main(argv=None):
                                  f"`{sel}` sets `{prop}` on a base component — this outranks "
                                  f"core's .{comp}-* variant rules and erases them. Set "
                                  f"--{comp}-bg / --{comp}-fg at root scope instead.")
-            if len(sel.split()) == 2 and sel.startswith(root_sel) and classes == {"btn"} and not has_pseudo:
-                for prop in FORBIDDEN_ON_BARE_BTN:
-                    if prop in props:
-                        fail(theme, "variants",
-                             f"`{sel}` sets `{prop}` on bare `.btn` — use `--btn-*` tokens or "
-                             f"guard with `:not(.btn-clear, .btn-icon.is-clear, .btn-ghost, .btn-tertiary)`.")
+            for sp in cssparse.split_top(sel):
+                sp_parts = sp.split()
+                if len(sp_parts) == 2 and sp_parts[0].startswith(root_sel):
+                    sp_last = sp_parts[1]
+                    sp_pos = re.sub(r":not\([^)]*\)", "", sp_last)
+                    sp_pos_cls = set(re.findall(r"\.([\w-]+)", sp_pos))
+                    sp_has_non_not = bool(re.search(r":[\w-]+", sp_pos))
+                    if sp_pos_cls == {"btn"} and not sp_has_non_not:
+                        nots = " ".join(re.findall(r":not\([^)]*\)", sp_last))
+                        missing_ex = [req for req in (".btn-clear", ".btn-ghost", ".btn-tertiary") if req not in nots]
+                        if missing_ex:
+                            for prop in FORBIDDEN_ON_BARE_BTN:
+                                if prop in props:
+                                    fail(theme, "variants",
+                                         f"`{sp}` sets `{prop}` on bare `.btn` — use `--btn-*` tokens or "
+                                         f"guard with `:not(.btn-clear, .btn-icon.is-clear, .btn-ghost, .btn-tertiary)`.")
+                                    break
             for tok in CALC_LENGTH_TOKENS:
                 if props.get(tok, "").strip() == "0":
                     fail(theme, "tokens",
                          f"`{sel}` sets `{tok}: 0` without a unit — use `0px` so CSS calc() keeps valid length units.")
-            for vcls, dfg in (("btn-primary", "on-accent"), ("btn-danger", "on-danger"),
-                              ("btn-success", "on-success"), ("btn-secondary", "accent-text")):
-                if (vcls in pos_classes and sel.strip() != f"{root_sel} .{vcls}"
+            rv = variant_of(sel)
+            rbase = variants.get(rv, tokens) if rv else tokens
+            rpref = f'{root_sel}[data-variant="{rv}"]' if rv else root_sel
+            for vcls, dfg, dbg in (("btn-primary", "on-accent", "accent"), ("btn-danger", "on-danger", "danger"),
+                                   ("btn-success", "on-success", "success"), ("btn-secondary", "accent-text", "surface")):
+                if (vcls in pos_classes and sel.strip() != f"{rpref} .{vcls}"
                         and "--btn-bg-hover" in props and cssparse.unconditional(rule.context)):
-                    vtoks = {**tokens, **token_decls(decls)}
+                    vtoks = {**rbase, "btn-bg": f"var(--{dbg})", "btn-fg": f"var(--{dfg})", **token_decls(decls)}
                     vfg = resolve(vtoks, props.get("--btn-fg", vtoks.get(dfg, "")))
                     vsurf = resolve(vtoks, vtoks.get("surface", "")) or (0, 0, 0, 1.0)
                     vstops = [over(s, vsurf) for s in background_stops(vtoks, props["--btn-bg-hover"])]
                     if vfg and vstops:
                         vworst = min(contrast(over(vfg, s), s) for s in vstops)
                         if vworst < 4.5:
-                            fail(theme, "contrast", f"`{sel}` hover: fg {vfg[:3]} on `{props['--btn-bg-hover']}` = {vworst:.1f}:1 (floor 4.5:1)")
+                            fail(f"{theme}[{rv}]" if rv else theme, "contrast", f"`{sel}` hover: fg {vfg[:3]} on `{props['--btn-bg-hover']}` = {vworst:.1f}:1 (floor 4.5:1)")
             if re.match(r"(none|0)\b", props.get("outline", "")) and "focus" in sel:
                 fail(theme, "focus",
                      f"`{sel}` removes the focus outline. Recolor via --focus or add a "
@@ -584,12 +623,6 @@ def main(argv=None):
             have = tokens.get(tm.group(1)[2:], "").strip().lower()
             if have != tm.group(2).lower():
                 fail(theme, "tint", f"Tint header names {tm.group(1)} {tm.group(2)}, but the root block sets it to {have or 'nothing'}")
-
-        variants = {}
-        for r in theme_rules:
-            v = variant_of(r.selector)
-            if v and r.selector == f'{root_sel}[data-variant="{v}"]' and cssparse.unconditional(r.context):
-                variants.setdefault(v, dict(tokens)).update(token_decls(r.body))
 
         check_app_bar(theme, tokens, inherited)
         for v, vtokens in variants.items():

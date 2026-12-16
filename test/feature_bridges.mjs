@@ -2166,11 +2166,13 @@ console.log('foldable CSS guard checks passed (dual-fold, tri-fold, and hinge cl
           if (clean === '.notification.is-unread') return clsSet.has('notification') && clsSet.has('is-unread');
           if (clean === '.notification') return clsSet.has('notification');
           if (clean === '[role="option"]') return attrs.get('role') === 'option';
+          if (clean === '[popovertarget="tray-quick"]') return attrs.get('popovertarget') === 'tray-quick';
           if (clean === '[name]') return Boolean(el.name || attrs.has('name'));
           if (clean.startsWith('[data-')) {
             const attrName = clean.slice(1, -1).split('=')[0];
             return attrs.has(attrName) || Boolean(el.dataset[attrName.slice(5).replace(/-([a-z])/g, (_, c) => c.toUpperCase())]);
           }
+          if (clean === '.modal[tabindex]') return clsSet.has('modal') && attrs.has('tabindex');
           if (clean.startsWith('.')) return clean.slice(1).split('.').every((c) => clsSet.has(c));
           return el.tagName.toLowerCase() === clean.toLowerCase();
         },
@@ -2236,7 +2238,7 @@ console.log('foldable CSS guard checks passed (dual-fold, tri-fold, and hinge cl
       if (el === tiDom.document.documentElement) {
         return { getPropertyValue: (n) => themeTokens[n] || '' };
       }
-      return { color: el.style.color === 'var(--accent-2)' ? 'rgb(26, 69, 165)' : '' };
+      return { getPropertyValue: () => '', color: el.style.color === 'var(--accent-2)' ? 'rgb(26, 69, 165)' : 'rgb(17, 24, 39)' };
     },
     MutationObserver: class {
       constructor(cb) { this.cb = cb; tiMo = this; }
@@ -2268,6 +2270,10 @@ console.log('foldable CSS guard checks passed (dual-fold, tri-fold, and hinge cl
   assert.equal(tiSwatches.textContent.includes('#1a45a5'), true);
   assert.equal(tiSnippet.value.includes('dist/aqua.css'), true);
   assert.equal(tiDom.document.querySelectorAll('[data-ti-probe]').length, 0);
+  const unsetRes = ti.resolveToken('--unset-token', { style: {} });
+  assert.equal(unsetRes.raw, '—');
+  assert.equal(unsetRes.parsed, null);
+  assert.equal(unsetRes.hex, '—');
 
   // Copy feedback + live region announcement + drawer open focus movement
   tiSwatches.querySelector('button[data-ti-token-value]').click();
@@ -2351,23 +2357,26 @@ console.log('foldable CSS guard checks passed (dual-fold, tri-fold, and hinge cl
     const openR = exDom.makeEl('input', `open-${id}`); openR.className = 'window-open'; openR.checked = open;
     const minR = exDom.makeEl('input', `min-${id}`); minR.className = 'window-minimize'; minR.checked = false;
     const closeR = exDom.makeEl('input', `closed-${id}`); closeR.className = 'window-close'; closeR.checked = !open;
+    const modal = exDom.makeEl('div'); modal.className = 'modal'; modal.setAttribute('tabindex', '-1');
     const hdr = exDom.makeEl('div'); hdr.className = 'modal-header';
     const use = exDom.makeEl('use'); use.setAttribute('href', `assets/icons/icons.svg#icon-${icon}`);
     const tSpan = exDom.makeEl('span', `title-${id}`); tSpan.className = 'window-title'; tSpan.textContent = title;
     hdr.append(use, tSpan);
-    win.append(appR, openR, minR, closeR, hdr);
+    modal.appendChild(hdr);
+    win.append(appR, openR, minR, closeR, modal);
     deskScreen.appendChild(win);
-    return { win, appR, openR, minR, closeR };
+    return { win, modal, appR, openR, minR, closeR };
   }
   const wComp = addDeskWindow('computer', 'My Computer', { open: true, active: true, icon: 'device-desktop' });
   const wCalc = addDeskWindow('calc', 'Calculator', { open: true, active: false, icon: 'table' });
   const wTerm = addDeskWindow('terminal', 'Terminal', { open: false, active: false, icon: 'terminal' });
   const termIn = exDom.makeEl('input', 'term-in'); termIn.className = 'terminal-input';
-  wTerm.win.appendChild(termIn);
+  wTerm.modal.appendChild(termIn);
 
   const switcher = exDom.makeEl('div', 'desk-switcher'); switcher.className = 'window-switcher';
   const switcherList = exDom.makeEl('div', 'desk-switcher-list');
   const switcherEmpty = exDom.makeEl('p'); switcherEmpty.setAttribute('data-switcher-empty', ''); switcherEmpty.hidden = true;
+  const switcherBtn = exDom.makeEl('button', 'desk-switcher-btn'); switcherBtn.setAttribute('popovertarget', 'desk-switcher');
   switcher.append(switcherList, switcherEmpty);
 
   const cmdDlg = exDom.makeEl('dialog', 'desk-command'); cmdDlg.className = 'command';
@@ -2386,9 +2395,11 @@ console.log('foldable CSS guard checks passed (dual-fold, tri-fold, and hinge cl
   const emptyN = exDom.makeEl('p'); emptyN.setAttribute('data-notif-empty', ''); emptyN.hidden = true;
   notifs.append(clearN, n1, n2, emptyN);
 
+  const trayQuickBtn = exDom.makeEl('button', 'tray-quick-btn'); trayQuickBtn.setAttribute('popovertarget', 'tray-quick');
   const quickBox = exDom.makeEl('div', 'tray-quick');
   const quickDisp = exDom.makeEl('button'); quickDisp.setAttribute('data-open-target', 'open-display');
-  quickBox.appendChild(quickDisp);
+  const trayCmdOpen = exDom.makeEl('button', 'tray-cmd-open'); trayCmdOpen.setAttribute('popovertarget', 'desk-command');
+  quickBox.append(quickDisp, trayCmdOpen);
 
   const pickerEl = exDom.makeEl('select', 'theme-picker');
   const optAqua = exDom.makeEl('option'); optAqua.value = 'aqua'; optAqua.textContent = 'Mac OS X Aqua';
@@ -2397,7 +2408,7 @@ console.log('foldable CSS guard checks passed (dual-fold, tri-fold, and hinge cl
   pickerEl.addEventListener('change', () => { pickerChanged = true; });
 
   const focusedWins = [];
-  exDom.document.body.append(switcher, cmdDlg, cmdBtn, scDlg, notifs, notifCount, quickBox, pickerEl);
+  exDom.document.body.append(switcher, switcherBtn, cmdDlg, cmdBtn, scDlg, notifs, notifCount, trayQuickBtn, quickBox, pickerEl);
   const exCtx = {
     document: exDom.document,
     window: {
@@ -2490,5 +2501,287 @@ console.log('foldable CSS guard checks passed (dual-fold, tri-fold, and hinge cl
 
   // Suppress unused reference lint check
   assert.equal(Boolean(wComp && wTerm), true);
+
+  // Rapid double-Alt+Q async toggle non-clobber
+  const origShowPopover = switcher.showPopover;
+  switcher.showPopover = () => { switcher._popoverOpen = true; };
+  exDom.document.dispatchEvent({ type: 'keydown', altKey: true, ctrlKey: false, metaKey: false, key: 'q', preventDefault() {} });
+  exDom.document.dispatchEvent({ type: 'keydown', altKey: true, ctrlKey: false, metaKey: false, key: 'q', preventDefault() {} });
+  assert.equal(switcherList.children[1].classList.contains('is-active'), true);
+  switcher.dispatchEvent({ type: 'toggle', newState: 'open', target: switcher, bubbles: false });
+  assert.equal(switcherList.children[1].classList.contains('is-active'), true);
+  switcher.showPopover = origShowPopover;
+  switcher.hidePopover();
+
+  // popovertarget="desk-switcher" beforetoggle + Escape focus restore
+  exDom.document.activeElement = switcherBtn;
+  switcher.dispatchEvent({ type: 'beforetoggle', newState: 'open', target: switcher, bubbles: false });
+  switcher.showPopover();
+  switcher.dispatchEvent({ type: 'keydown', key: 'Escape', preventDefault() {}, bubbles: false });
+  assert.equal(switcher._popoverOpen, false);
+  assert.equal(exDom.document.activeElement, switcherBtn);
+
+  // Alt+Q Terminal activation focuses #term-in even when .modal[tabindex="-1"] wraps it
+  wTerm.openR.checked = true; wTerm.closeR.checked = false;
+  exDom.document.dispatchEvent({ type: 'keydown', altKey: true, ctrlKey: false, metaKey: false, key: 'q', preventDefault() {} });
+  const termSwitchItem = [...switcherList.children].find((b) => b.textContent.includes('Terminal'));
+  assert.ok(termSwitchItem);
+  termSwitchItem.focus();
+  switcher.dispatchEvent({ type: 'keydown', key: 'Enter', preventDefault() {}, bubbles: false });
+  assert.equal(exDom.document.activeElement, termIn);
+
+  // #tray-cmd-open closes quickBox & restores focus to trayQuickBtn on Escape inside #desk-cmd-input
+  quickBox._popoverOpen = true;
+  exDom.document.activeElement = trayCmdOpen;
+  trayCmdOpen.click();
+  assert.equal(cmdDlg.open, true);
+  assert.equal(quickBox._popoverOpen, false);
+  cmdIn.dispatchEvent({ type: 'keydown', key: 'Escape', preventDefault() {}, bubbles: true });
+  assert.equal(cmdDlg.open, false);
+  assert.equal(exDom.document.activeElement, trayQuickBtn);
+
   console.log('Batch 5 regressions passed (token-inspector WCAG + Desktop Alt+Q/Ctrl+K/?/tray)');
+}
+
+// Critic 1 two-sided regressions: throwing setPointerCapture + window pointerup,
+// re-entrant bipolar detent, and early os:sync tint + child Aa setStoredPref.
+{
+  const makeClassList = (initial = []) => {
+    const s = new Set(initial);
+    return {
+      add: (...a) => a.forEach((c) => s.add(c)),
+      remove: (...a) => a.forEach((c) => s.delete(c)),
+      contains: (c) => s.has(c),
+      toggle: (c, f) => (f === undefined ? (s.has(c) ? (s.delete(c), false) : (s.add(c), true)) : (f ? s.add(c) : s.delete(c), Boolean(f))),
+    };
+  };
+  // 1. window.js throwing setPointerCapture + window pointerup across resize, split-handle & titlebar drag
+  const wDocLs = new Map(), wWinLs = new Map();
+  const stage = { matches: (s) => s === '.desktop-screen', closest: (s) => (s === '.desktop-screen' ? stage : null), getBoundingClientRect: () => ({ left: 0, top: 0, width: 1000, height: 800 }), querySelectorAll: () => [] };
+  const modalWin = {
+    tagName: 'DIV', dataset: {}, offsetWidth: 400, offsetHeight: 300,
+    style: { props: {}, setProperty(k, v) { this.props[k] = v; }, left: '100px', top: '100px' },
+    classList: makeClassList(['modal']),
+    attributes: { 'data-drag': '', 'data-resize': '' },
+    getAttribute(k) { return this.attributes[k] ?? null; },
+    setAttribute(k, v) { this.attributes[k] = String(v); },
+    hasAttribute(k) { return k in this.attributes; },
+    matches: (s) => s.split(',').some((p) => ['.modal[data-resize]', '[data-drag]', '[data-drag][data-resize]'].includes(p.trim())),
+    closest: (s) => (s.includes('[data-drag]') || s.includes('.modal') ? modalWin : s === '.desktop-screen' ? stage : null),
+    getBoundingClientRect: () => ({ left: parseFloat(modalWin.style.left) || 100, top: parseFloat(modalWin.style.top) || 100, width: parseFloat(modalWin.style.width) || 400, height: parseFloat(modalWin.style.height) || 300 }),
+    querySelector: () => null, querySelectorAll: () => [],
+  };
+  const nwHandle = {
+    classList: makeClassList(['window-resize']),
+    getAttribute: (k) => (k === 'data-resize' ? 'nw' : null),
+    matches: (s) => s.includes('.window-resize'),
+    closest: (s) => (s.includes('window-resize') ? nwHandle : modalWin.closest(s)),
+    setPointerCapture: () => { throw new Error('capture refused'); },
+    addEventListener() {}, removeEventListener() {},
+  };
+  const modHdr = {
+    classList: makeClassList(['modal-header']),
+    matches: (s) => s.includes('.modal-header'),
+    closest: (s) => (s.includes('modal-header') ? modHdr : s.includes('[data-drag]') ? modalWin : null),
+    setPointerCapture: () => { throw new Error('capture refused'); },
+    addEventListener() {}, removeEventListener() {},
+  };
+  const splitBox = { classList: makeClassList(['split']), style: { props: {}, setProperty(k, v) { this.props[k] = v; } }, getBoundingClientRect: () => ({ left: 0, top: 0, width: 500, height: 200 }), querySelector: () => null };
+  const splitH = {
+    attrs: {}, classList: makeClassList(['split-handle']),
+    matches: (s) => s.includes('.split-handle'),
+    closest: (s) => (s === '.split-handle' ? splitH : s === '.split' ? splitBox : null),
+    setAttribute(k, v) { this.attrs[k] = String(v); },
+    setPointerCapture: () => { throw new Error('capture refused'); },
+    addEventListener() {}, removeEventListener() {},
+  };
+  vm.runInNewContext(fs.readFileSync(new URL('../assets/js/window.js', import.meta.url), 'utf8'), {
+    document: {
+      readyState: 'complete',
+      documentElement: { clientWidth: 1000, clientHeight: 800, dataset: {} },
+      querySelectorAll: () => [],
+      addEventListener: (t, fn) => { if (!wDocLs.has(t)) wDocLs.set(t, []); wDocLs.get(t).push(fn); },
+    },
+    window: {
+      addEventListener: (t, fn) => { if (!wWinLs.has(t)) wWinLs.set(t, []); wWinLs.get(t).push(fn); },
+      removeEventListener: (t, fn) => { wWinLs.set(t, (wWinLs.get(t) || []).filter((f) => f !== fn)); },
+    },
+    Event: class { constructor(t) { this.type = t; } },
+  });
+  for (const fn of wDocLs.get('pointerdown') || []) fn({ isPrimary: true, button: 0, pointerId: 11, clientX: 100, clientY: 100, target: nwHandle });
+  for (const fn of [...(wWinLs.get('pointermove') || [])]) fn({ pointerId: 11, clientX: 80, clientY: 150 });
+  for (const fn of [...(wWinLs.get('pointerup') || [])]) fn({ pointerId: 11 });
+  assert.equal(parseFloat(modalWin.style.height) >= 160, true);
+  assert.equal((wWinLs.get('pointermove') || []).length, 0);
+
+  for (const fn of wDocLs.get('pointerdown') || []) fn({ isPrimary: true, button: 0, pointerId: 12, clientX: 250, clientY: 50, target: splitH });
+  for (const fn of [...(wWinLs.get('pointermove') || [])]) fn({ pointerId: 12, clientX: 300, clientY: 50 });
+  for (const fn of [...(wWinLs.get('pointerup') || [])]) fn({ pointerId: 12 });
+  assert.equal(splitBox.style.props['--split-size'], '60%');
+  assert.equal((wWinLs.get('pointermove') || []).length, 0);
+
+  for (const fn of wDocLs.get('pointerdown') || []) fn({ isPrimary: true, button: 0, pointerId: 13, clientX: 150, clientY: 110, target: modHdr });
+  for (const fn of [...(wWinLs.get('pointermove') || [])]) fn({ pointerId: 13, clientX: 200, clientY: 140 });
+  for (const fn of [...(wWinLs.get('pointerup') || [])]) fn({ pointerId: 13 });
+  assert.equal((wWinLs.get('pointermove') || []).length, 0);
+
+  // 2. controls.js throwing setPointerCapture + window pointerup (knob & waveform) + re-entrant bipolar detent
+  const cDocLs = new Map(), cWinLs = new Map();
+  const knobIn = {
+    type: 'range', min: '0', max: '100', step: '1', value: '20',
+    style: { props: {}, setProperty(k, v) { this.props[k] = v; } },
+    focus() {},
+    dispatchEvent(e) { for (const fn of cDocLs.get(e.type) || []) fn({ target: this }); },
+  };
+  const knobHost = {
+    classList: makeClassList(['knob']),
+    style: { props: {}, setProperty(k, v) { this.props[k] = v; } },
+    matches: (s) => s.includes('.knob'),
+    closest: (s) => (s === '.knob' ? knobHost : null),
+    querySelector: (s) => (s.includes('input') ? knobIn : null),
+    setPointerCapture: () => { throw new Error('capture refused'); },
+    addEventListener() {}, removeEventListener() {},
+  };
+  knobIn.closest = (s) => (s === '.knob' ? knobHost : null);
+  knobIn.matches = (s) => s.includes('.knob input');
+  const wfScrub = {
+    type: 'range', min: '0', max: '100', value: '0',
+    style: { props: {}, setProperty(k, v) { this.props[k] = v; } },
+    focus() {},
+    dispatchEvent(e) { for (const fn of cDocLs.get(e.type) || []) fn({ target: this }); },
+  };
+  const wfEl = {
+    id: 'wfTest',
+    dataset: {}, classList: makeClassList(['waveform', 'is-zoom-select']),
+    style: { props: {}, setProperty(k, v) { this.props[k] = String(v); }, removeProperty(k) { delete this.props[k]; }, getPropertyValue: (k) => wfEl.style.props[k] || '' },
+    getBoundingClientRect: () => ({ left: 0, width: 200 }),
+    matches: (s) => s.includes('.waveform'),
+    closest: (s) => (s === '.waveform.is-zoom-select' || s === '.waveform' ? wfEl : null),
+    querySelector: (s) => (s.includes('input') ? wfScrub : null),
+    querySelectorAll: () => [],
+    dispatchEvent() {},
+    setPointerCapture: () => { throw new Error('capture refused'); },
+    addEventListener() {}, removeEventListener() {},
+  };
+  wfScrub.closest = (s) => (s === '.waveform' ? wfEl : null);
+  let biCount = 0;
+  const biSlider = {
+    type: 'range', min: '-100', max: '100', step: '1', value: '3',
+    style: { setProperty() {} },
+    matches: (s) => s.includes('input.is-bipolar'),
+    closest: () => null,
+    dispatchEvent(e) {
+      biCount++;
+      for (const fn of cDocLs.get(e.type) || []) fn({ target: this });
+    },
+  };
+  vm.runInNewContext(fs.readFileSync(new URL('../assets/js/controls.js', import.meta.url), 'utf8'), {
+    getComputedStyle: () => ({ getPropertyValue: () => '' }),
+    CustomEvent: class { constructor(t, o) { this.type = t; this.detail = o?.detail; } },
+    document: {
+      documentElement: { classList: { add() {}, remove() {} } },
+      querySelectorAll: () => [],
+      addEventListener: (t, fn) => { if (!cDocLs.has(t)) cDocLs.set(t, []); cDocLs.get(t).push(fn); },
+    },
+    window: {
+      addEventListener: (t, fn) => { if (!cWinLs.has(t)) cWinLs.set(t, []); cWinLs.get(t).push(fn); },
+      removeEventListener: (t, fn) => { cWinLs.set(t, (cWinLs.get(t) || []).filter((f) => f !== fn)); },
+    },
+    Event: class { constructor(t) { this.type = t; } },
+  });
+  for (const fn of cDocLs.get('pointerdown') || []) fn({ button: 0, pointerId: 21, clientX: 0, clientY: 100, target: knobHost, preventDefault() {} });
+  for (const fn of [...(cWinLs.get('pointermove') || [])]) fn({ pointerId: 21, clientX: 0, clientY: 70, preventDefault() {} });
+  for (const fn of [...(cWinLs.get('pointerup') || [])]) fn({ pointerId: 21 });
+  assert.equal(Number(knobIn.value) > 20, true);
+  assert.equal((cWinLs.get('pointermove') || []).length, 0);
+
+  for (const fn of cDocLs.get('pointerdown') || []) fn({ button: 0, pointerId: 22, clientX: 50, clientY: 10, target: wfEl, preventDefault() {} });
+  for (const fn of [...(cWinLs.get('pointermove') || [])]) fn({ pointerId: 22, clientX: 100, clientY: 10, preventDefault() {} });
+  for (const fn of [...(cWinLs.get('pointerup') || [])]) fn({ pointerId: 22 });
+  assert.equal(wfEl.style.props['--zoom-from'], '0.25000');
+  assert.equal(wfEl.style.props['--zoom-to'], '0.50000');
+  assert.equal((cWinLs.get('pointermove') || []).length, 0);
+
+  for (const fn of cDocLs.get('input') || []) fn({ target: biSlider });
+  assert.equal(String(biSlider.value), '0');
+  assert.equal(biCount, 1);
+
+  // 3. prefs.js + theme-loader.js: early os:sync tint before deferred themes.json + child Aa setStoredPref
+  let resolveFetch = null;
+  const fetchWait = new Promise((r) => { resolveFetch = r; });
+  const cWinLs2 = new Map(), cDocLs2 = new Map();
+  const cStyles2 = {};
+  const cAttrs2 = new Map();
+  const cToP2 = [];
+  const cHtml2 = {
+    dataset: { theme: 'aqua' },
+    style: { setProperty: (k, v) => { cStyles2[k] = v; }, removeProperty: (k) => { delete cStyles2[k]; } },
+    setAttribute: (k, v) => cAttrs2.set(k, String(v)),
+    getAttribute: (k) => (cAttrs2.has(k) ? cAttrs2.get(k) : null),
+    removeAttribute: (k) => cAttrs2.delete(k),
+    hasAttribute: (k) => cAttrs2.has(k),
+    classList: makeClassList(),
+  };
+  const cLink2 = { getAttribute: (a) => (a === 'href' ? 'dist/aqua.css' : null), set href(v) {}, addEventListener(t, fn) { if (t === 'load') setTimeout(fn, 0); } };
+  const fakeParent = { postMessage: (m) => cToP2.push(m) };
+  const aaBtn = {
+    dataset: { prefName: 'text-size', prefVal: 's' },
+    closest: (s) => (s === '[data-pref-name]' ? aaBtn : null),
+  };
+  let popClick = null;
+  const cPicker = {
+    value: 'aqua', selectedIndex: 0, options: [], textContent: '',
+    closest: (s) => (s === '.demo-topbar' ? {} : null),
+    insertAdjacentElement() {}, addEventListener() {}, appendChild() {},
+  };
+  const childEarlyCtx = {
+    URLSearchParams: class { constructor() {} get(k) { return k === 'embed' ? '1' : null; } },
+    location: { search: '?embed=1', origin: 'https://example.com' },
+    localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+    sessionStorage: { getItem: () => null, setItem() {} },
+    fetch: () => fetchWait,
+    matchMedia: () => ({ matches: false }),
+    getComputedStyle: () => ({ backgroundColor: '#fff', backgroundImage: 'none', getPropertyValue: () => '' }),
+    CustomEvent: class { constructor(t, o) { this.type = t; this.detail = o?.detail; } },
+    Event: class { constructor(t) { this.type = t; } },
+    setTimeout, clearTimeout,
+    document: {
+      readyState: 'complete',
+      documentElement: cHtml2,
+      head: { appendChild() {} },
+      body: { appendChild() {} },
+      createElement: () => ({
+        appendChild() {}, style: {}, setAttribute() {}, querySelector: () => null, querySelectorAll: () => [],
+        addEventListener(t, fn) { if (t === 'click') popClick = fn; },
+      }),
+      getElementById: (id) => (id === 'theme-link' ? cLink2 : id === 'theme-picker' ? cPicker : null),
+      querySelector: () => null,
+      querySelectorAll: () => [],
+      addEventListener: (t, fn) => { if (!cDocLs2.has(t)) cDocLs2.set(t, []); cDocLs2.get(t).push(fn); },
+      dispatchEvent: (ev) => { for (const fn of [...(cDocLs2.get(ev.type) || [])]) fn(ev); },
+    },
+    window: {
+      parent: fakeParent,
+      addEventListener: (t, fn) => { if (!cWinLs2.has(t)) cWinLs2.set(t, []); cWinLs2.get(t).push(fn); },
+      removeEventListener() {},
+    },
+  };
+  vm.runInNewContext(fs.readFileSync(new URL('../assets/js/theme-loader.js', import.meta.url), 'utf8'), childEarlyCtx);
+  vm.runInNewContext(fs.readFileSync(new URL('../assets/js/prefs.js', import.meta.url), 'utf8'), childEarlyCtx);
+  for (const fn of cWinLs2.get('message') || []) {
+    fn({ origin: 'https://example.com', source: fakeParent, data: { type: 'os:sync', theme: 'aqua', prefs: { density: 'compact' }, tint: { token: '--win7-glass', value: '#abcdef' } } });
+  }
+  assert.equal(cStyles2['--win7-glass'], '#abcdef');
+  resolveFetch({ ok: true, json: () => Promise.resolve([{ slug: 'aqua', label: 'Aqua', category: 'os' }]) });
+  await new Promise((r) => setTimeout(r, 20));
+  assert.equal(cStyles2['--win7-glass'], '#abcdef');
+  assert.equal(cAttrs2.get('data-density'), 'compact');
+  assert.equal(typeof popClick, 'function');
+  popClick({ target: aaBtn });
+  await new Promise((r) => setTimeout(r, 15));
+  assert.equal(cAttrs2.get('data-text-size'), 's');
+  assert.equal(cAttrs2.get('data-density'), 'compact');
+  assert.equal(cToP2[cToP2.length - 1]?.prefs?.density, 'compact');
+  assert.equal(cToP2[cToP2.length - 1]?.prefs?.['text-size'], 's');
+  console.log('Critic 1 two-sided regressions passed (capture/window cleanup, detent, early tint, child Aa)');
 }

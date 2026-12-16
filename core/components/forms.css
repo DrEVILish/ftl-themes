@@ -860,6 +860,7 @@ button.color-dot:focus-visible { outline: 2px solid var(--focus); outline-offset
 .strength-meter[data-strength="2"] > span:nth-child(-n + 2) { background: var(--warning); border-color: var(--warning); }
 .strength-meter[data-strength="3"] > span:nth-child(-n + 3) { background: var(--accent); border-color: var(--accent); }
 .strength-meter[data-strength="4"] > span:nth-child(-n + 4) { background: var(--success); border-color: var(--success); }
+.strength-label { font-size: 0.8rem; color: var(--muted); font-weight: 500; }
 
 /* --- .transfer — Dual-list shuttle (Transfer / PickList) --------------------
  * Two .transfer-pane columns separated by .transfer-actions; stacks vertically
@@ -988,6 +989,7 @@ button.color-dot:focus-visible { outline: 2px solid var(--focus); outline-offset
  *     </div>
  *   </div> */
 .prop-panel {
+  container-type: inline-size;
   display: grid;
   gap: var(--prop-gap, 0.75rem);
   padding: var(--prop-padding, 0.75rem);
@@ -1034,6 +1036,10 @@ button.color-dot:focus-visible { outline: 2px solid var(--focus); outline-offset
 }
 .prop-value > :is(.input, .select) { inline-size: 100%; }
 @media (max-width: 420px) {
+  .prop-row { grid-template-columns: minmax(0, 1fr); gap: 0.2rem; }
+  .prop-value { justify-content: flex-start; }
+}
+@container (max-width: 24rem) {
   .prop-row { grid-template-columns: minmax(0, 1fr); gap: 0.2rem; }
   .prop-value { justify-content: flex-start; }
 }
@@ -1152,15 +1158,13 @@ button.color-dot:focus-visible { outline: 2px solid var(--focus); outline-offset
   opacity: 0.72;
   cursor: var(--cursor-default, default);
 }
-@media (pointer: coarse) {
-  .chip-remove::after {
-    content: "";
-    position: absolute;
-    inset: 50% auto auto 50%;
-    inline-size: var(--tap-min);
-    block-size: var(--tap-min);
-    transform: translate(-50%, -50%);
-  }
+.chip-remove::after {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  inline-size: max(100%, var(--tap-min));
+  block-size: max(100%, var(--tap-min));
+  transform: translate(-50%, -50%);
 }
 @media (hover: hover) {
   .chip-remove:hover { opacity: 1; background: color-mix(in srgb, currentColor 14%, transparent); }
@@ -1198,8 +1202,13 @@ button.color-dot:focus-visible { outline: 2px solid var(--focus); outline-offset
   color: inherit;
   font: inherit;
   line-height: 1.45;
-  resize: none;
-  field-sizing: content;
+  resize: vertical;
+}
+@supports (field-sizing: content) {
+  .composer-input {
+    resize: none;
+    field-sizing: content;
+  }
 }
 .composer-input:focus { outline: none; }
 .composer-toolbar {

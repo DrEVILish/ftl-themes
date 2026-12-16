@@ -358,12 +358,19 @@
   }
   .app-rail:not([hidden]):not(:empty) { display: flex; }
   /* Physical left/width matches physical env(viewport-segment-left) in both LTR and RTL. */
+  .app:dir(rtl) {
+    grid-template-columns: env(viewport-segment-width 1 0) env(viewport-segment-width 0 0);
+  }
   .app > .app-status:not(.desktop-bar) {
     position: fixed;
     left: env(viewport-segment-left 1 0);
     inset-block-end: 0;
     width: env(viewport-segment-width 1 0);
     z-index: var(--z-sticky);
+  }
+  .app:dir(rtl) > .app-status:not(.desktop-bar) {
+    left: env(viewport-segment-left 0 0);
+    width: env(viewport-segment-width 0 0);
   }
   .app-main { padding-block-end: var(--app-fold-status-space, calc(3.25rem + env(safe-area-inset-bottom, 0px))); }
   /* Without a visible non-empty rail, let .app-main span both segments instead
@@ -372,32 +379,56 @@
     grid-template-areas: var(--app-fold-book-areas-no-rail, "bar bar" "main main");
     grid-template-columns: env(viewport-segment-width 0 0) env(viewport-segment-width 1 0);
   }
+  .app:dir(rtl):not(:has(> .app-rail:not([hidden]):not(:empty))) {
+    grid-template-columns: env(viewport-segment-width 1 0) env(viewport-segment-width 0 0);
+  }
   .app:not(:has(> .app-rail:not([hidden]):not(:empty))) > .app-rail:empty { display: none; }
-  /* Align two-pane content layouts to the physical segments and hinge gap. */
-  .app-main > .master-detail:not(:has(> .nav-rail)),
-  .master-detail:not(:has(> .nav-rail)):not(.columns *) {
+  /* Align two-pane content layouts to the physical segments and hinge gap only when no .app-rail claims segment 0. */
+  .app:not(:has(> .app-rail:not([hidden]):not(:empty))) .app-main > .master-detail:not(:has(> .nav-rail)),
+  .app:not(:has(> .app-rail:not([hidden]):not(:empty))) .master-detail:not(:has(> .nav-rail)):not(.columns *) {
     grid-template-columns: minmax(0, calc(env(viewport-segment-width 0 0) - var(--app-main-pad-inline, 1rem))) minmax(0, 1fr);
     column-gap: var(--fold-hinge-x);
   }
-  .columns:not(.is-stacked):not([style*="--columns"]):has(> :nth-child(2):last-child):not(.columns *) {
+  .app:dir(rtl):not(:has(> .app-rail:not([hidden]):not(:empty))) .app-main > .master-detail:not(:has(> .nav-rail)),
+  .app:dir(rtl):not(:has(> .app-rail:not([hidden]):not(:empty))) .master-detail:not(:has(> .nav-rail)):not(.columns *) {
+    grid-template-columns: minmax(0, calc(env(viewport-segment-width 1 0) - var(--app-main-pad-inline, 1rem))) minmax(0, 1fr);
+  }
+  .app:not(:has(> .app-rail:not([hidden]):not(:empty))) .columns:not(.is-stacked):not([style*="--columns"]):has(> :nth-child(2):last-child):not(.columns *) {
     grid-template-columns: minmax(0, calc(env(viewport-segment-width 0 0) - var(--app-main-pad-inline, 1rem))) minmax(0, 1fr);
     column-gap: var(--fold-hinge-x);
   }
-  /* Confine overlays to segment (1, 0) so dialogs/palettes never straddle the hinge. */
+  .app:dir(rtl):not(:has(> .app-rail:not([hidden]):not(:empty))) .columns:not(.is-stacked):not([style*="--columns"]):has(> :nth-child(2):last-child):not(.columns *) {
+    grid-template-columns: minmax(0, calc(env(viewport-segment-width 1 0) - var(--app-main-pad-inline, 1rem))) minmax(0, 1fr);
+  }
+  /* Confine overlays to segment (1, 0) in LTR (or segment (0, 0) in RTL) so dialogs/palettes never straddle the hinge. */
   .modal-overlay {
     left: env(viewport-segment-left 1 0);
     right: auto;
     width: env(viewport-segment-width 1 0);
   }
+  .modal-overlay:dir(rtl) {
+    left: env(viewport-segment-left 0 0);
+    right: auto;
+    width: env(viewport-segment-width 0 0);
+  }
   .modal-overlay > .modal { max-inline-size: calc(env(viewport-segment-width 1 0) - 2rem); }
+  .modal-overlay:dir(rtl) > .modal { max-inline-size: calc(env(viewport-segment-width 0 0) - 2rem); }
   :is(dialog.modal:modal, .modal[popover]:popover-open, dialog.lightbox:modal, dialog.sheet:modal, .sheet[popover]:popover-open, dialog.command:modal, .command[popover]:popover-open) {
     left: env(viewport-segment-left 1 0);
     right: calc(100vw - env(viewport-segment-right 1 0));
     max-width: calc(env(viewport-segment-width 1 0) - 1rem);
     max-inline-size: calc(env(viewport-segment-width 1 0) - 1rem);
   }
+  :is(dialog.modal:modal, .modal[popover]:popover-open, dialog.lightbox:modal, dialog.sheet:modal, .sheet[popover]:popover-open, dialog.command:modal, .command[popover]:popover-open):dir(rtl) {
+    left: env(viewport-segment-left 0 0);
+    right: calc(100vw - env(viewport-segment-right 0 0));
+    max-width: calc(env(viewport-segment-width 0 0) - 1rem);
+    max-inline-size: calc(env(viewport-segment-width 0 0) - 1rem);
+  }
   .drawer { max-inline-size: env(viewport-segment-width 1 0); }
   .drawer.is-start { max-inline-size: env(viewport-segment-width 0 0); }
+  .drawer:dir(rtl) { max-inline-size: env(viewport-segment-width 0 0); }
+  .drawer.is-start:dir(rtl) { max-inline-size: env(viewport-segment-width 1 0); }
 }
 
 @media (vertical-viewport-segments: 2) {
@@ -411,9 +442,14 @@
     grid-template-rows: auto minmax(0, 1fr);
     row-gap: 0;
   }
-  /* Opt-in split-screen tabletop layout (e.g. media viewer top, controls bottom). */
+  /* Opt-in split-screen tabletop layout (keep .app-bar auto-sized; split .app-main across the fold). */
   .app.is-tabletop-split {
-    grid-template-rows: env(viewport-segment-height 0 0) env(viewport-segment-height 0 1);
+    grid-template-rows: auto minmax(0, 1fr);
+    row-gap: 0;
+  }
+  .app.is-tabletop-split > .app-main {
+    display: grid;
+    grid-template-rows: minmax(0, calc(env(viewport-segment-height 0 0) - var(--app-bar-height, 3.5rem) - env(safe-area-inset-top, 0px))) minmax(0, 1fr);
     row-gap: var(--app-fold-hinge-y);
   }
   .app-rail { display: none !important; }
@@ -425,7 +461,7 @@
     grid-template-rows: auto minmax(0, 1fr);
   }
   .app.is-tabletop-split:not(:has(> .app-rail:not([hidden]))) {
-    grid-template-rows: env(viewport-segment-height 0 0) env(viewport-segment-height 0 1);
+    grid-template-rows: auto minmax(0, 1fr);
   }
   /* Confine overlays to the lower interactive segment (0, 1) so dialogs never cross the fold. */
   :is(.modal-overlay, dialog.modal:modal, .modal[popover]:popover-open, dialog.lightbox:modal, dialog.command:modal, .command[popover]:popover-open) {
@@ -463,6 +499,14 @@
     grid-template-rows: auto minmax(0, 1fr);
     column-gap: 0;
   }
+  .app:dir(rtl) {
+    grid-template-columns:
+      env(viewport-segment-width 2 0)
+      var(--fold-hinge-x2)
+      env(viewport-segment-width 1 0)
+      var(--fold-hinge-x1)
+      env(viewport-segment-width 0 0);
+  }
   .app-rail:not([hidden]):not(:empty) { display: flex; }
   /* Place .app-status cleanly in segment (1, 0) instead of creating an implicit 6th column. */
   .app > .app-status:not(.desktop-bar) {
@@ -477,13 +521,19 @@
     grid-template-areas: var(--app-fold-trifold-areas-no-rail, "bar bar bar bar bar" "main main main main main");
   }
   .app:not(:has(> .app-rail:not([hidden]):not(:empty))) > .app-rail:empty { display: none; }
-  /* 3-pane master-detail (rail + list + detail) maps cleanly across the 3 segments. */
-  .master-detail:has(> .nav-rail) {
+  /* 3-pane master-detail (rail + list + detail) maps cleanly across the 3 segments when .app-rail is absent. */
+  .app:not(:has(> .app-rail:not([hidden]):not(:empty))) .master-detail:has(> .nav-rail) {
     grid-template-columns:
       minmax(0, calc(env(viewport-segment-width 0 0) - var(--app-main-pad-inline, 1rem)))
       minmax(0, env(viewport-segment-width 1 0))
       minmax(0, 1fr);
     column-gap: max(var(--fold-hinge-x1), var(--fold-hinge-x2));
+  }
+  .app:dir(rtl):not(:has(> .app-rail:not([hidden]):not(:empty))) .master-detail:has(> .nav-rail) {
+    grid-template-columns:
+      minmax(0, calc(env(viewport-segment-width 2 0) - var(--app-main-pad-inline, 1rem)))
+      minmax(0, env(viewport-segment-width 1 0))
+      minmax(0, 1fr);
   }
   /* Confine overlays to the center segment (1, 0), clear of both hinges. */
   .modal-overlay {
@@ -500,6 +550,8 @@
   }
   .drawer { max-inline-size: env(viewport-segment-width 2 0); }
   .drawer.is-start { max-inline-size: env(viewport-segment-width 0 0); }
+  .drawer:dir(rtl) { max-inline-size: env(viewport-segment-width 0 0); }
+  .drawer.is-start:dir(rtl) { max-inline-size: env(viewport-segment-width 2 0); }
 }
 
 /* Tri-fold vertical: 3 vertical segments. Keep header compact and confine
@@ -599,7 +651,7 @@
 /* Foldable Book mode: keep left controls in segment (0,0) and right controls
    in segment (1,0) with --fold-hinge-x clear of interactive controls. */
 @media (horizontal-viewport-segments: 2) {
-  .controller-deck {
+  .controller-deck:not(.app:has(> .app-rail:not([hidden]):not(:empty)) *) {
     grid-template-columns: minmax(0, calc(env(viewport-segment-width 0 0) - var(--app-main-pad-inline, 1rem))) minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
     grid-template-areas:
@@ -614,7 +666,7 @@
 @media (vertical-viewport-segments: 2) {
   .controller-deck {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-rows: minmax(0, calc(env(viewport-segment-height 0 0) - var(--app-bar-height, 3.5rem))) minmax(0, 1fr);
+    grid-template-rows: minmax(0, calc(env(viewport-segment-height 0 0) - var(--app-bar-height, 3.5rem) - env(safe-area-inset-top, 0px))) minmax(0, 1fr);
     grid-template-areas:
       "center center"
       "left right";

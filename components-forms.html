@@ -157,7 +157,7 @@
           <div class="btn-split">
             <button class="btn btn-primary"><svg class="icon"><use href="assets/icons/icons.svg#icon-save"/></svg> Save</button>
             <button class="btn btn-primary btn-split-toggle" popovertarget="split-save" aria-haspopup="menu" aria-label="More save options"><svg class="icon"><use href="assets/icons/icons.svg#icon-chevron-down"/></svg></button>
-            <ul class="context-menu" role="menu" popover id="split-save">
+            <ul class="context-menu" role="menu" popover id="split-save" aria-label="Save options">
               <li role="none"><button role="menuitem" popovertarget="split-save" popovertargetaction="hide">Save as…</button></li>
               <li role="none"><button role="menuitem" popovertarget="split-save" popovertargetaction="hide">Save a copy</button></li>
               <li role="separator"></li>
@@ -167,14 +167,14 @@
           <div class="btn-split">
             <button class="btn">Merge</button>
             <button class="btn btn-split-toggle" popovertarget="split-merge" aria-haspopup="menu" aria-label="Merge options"><svg class="icon"><use href="assets/icons/icons.svg#icon-chevron-down"/></svg></button>
-            <ul class="context-menu" role="menu" popover id="split-merge">
+            <ul class="context-menu" role="menu" popover id="split-merge" aria-label="Merge options">
               <li role="none"><button role="menuitem" popovertarget="split-merge" popovertargetaction="hide">Squash and merge</button></li>
               <li role="none"><button role="menuitem" popovertarget="split-merge" popovertargetaction="hide">Rebase and merge</button></li>
             </ul>
           </div>
           <div class="btn-split">
             <button class="btn btn-sm btn-secondary">Run</button>
-            <button class="btn btn-sm btn-secondary btn-split-toggle" aria-haspopup="menu" aria-expanded="true" aria-label="Run options (shown open)"><svg class="icon"><use href="assets/icons/icons.svg#icon-chevron-down"/></svg></button>
+            <button class="btn btn-sm btn-secondary btn-split-toggle" aria-haspopup="menu" aria-label="Run options (shown open)"><svg class="icon"><use href="assets/icons/icons.svg#icon-chevron-down"/></svg></button>
           </div>
           <div class="btn-split">
             <button class="btn" disabled>Deploy</button>
@@ -607,7 +607,7 @@
           <label><input type="radio" name="rate-c" value="3"><span class="visually-hidden">3 hearts</span></label>
           <label><input type="radio" name="rate-c" value="4" checked><span class="visually-hidden">4 hearts</span></label>
         </fieldset>
-        <fieldset class="rating is-half" aria-label="Half-star rating demo">
+        <fieldset class="rating is-half">
           <legend class="visually-hidden">Half stars</legend>
           <label><input type="radio" name="rate-half" value="0.5"><span class="visually-hidden">0.5 stars</span></label>
           <label><input type="radio" name="rate-half" value="1"><span class="visually-hidden">1 star</span></label>
@@ -708,7 +708,7 @@
           <span class="chip">patch-04.syx <button class="chip-remove" type="button" aria-label="Detach patch-04.syx">&times;</button></span>
           <span class="chip is-accent">routing.json <button class="chip-remove" type="button" aria-label="Detach routing.json">&times;</button></span>
         </div>
-        <textarea class="composer-input" aria-label="Composer message" placeholder="Write a cue note or prompt (auto-grows with field-sizing: content)…"></textarea>
+        <textarea class="composer-input" rows="3" aria-label="Composer message" placeholder="Write a cue note or prompt (auto-grows with field-sizing: content)…"></textarea>
         <div class="composer-toolbar">
           <button class="btn btn-sm btn-ghost" type="button"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-upload"/></svg> Attach</button>
           <button class="btn btn-sm btn-ghost" type="button"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-at-sign"/></svg> Mention</button>
@@ -791,6 +791,17 @@
           <ul class="list" aria-label="Assigned buses">
             <li><label class="list-item"><input type="checkbox" class="checkbox"> Stream — Broadcast</label></li>
           </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="stack stack-sm" id="c-utility-forms">
+      <h3>Inspector &amp; utility inputs (<code>.prop-panel</code>, <code>.copy-field</code>, <code>.input-secret</code>)</h3>
+      <div class="prop-panel">
+        <div class="prop-group">
+          <h4 class="prop-group-title">Credentials</h4>
+          <div class="prop-row"><span class="prop-label">Install</span><div class="prop-value"><div class="input-group copy-field"><input class="input input-sm" readonly value="npm i @ftl/themes" aria-label="Install command"><button class="btn btn-sm" type="button" data-copy>Copy</button></div></div></div>
+          <div class="prop-row"><span class="prop-label">API secret</span><div class="prop-value"><div class="input-group input-secret"><input class="input input-sm" type="password" value="ftl_live_9482a" aria-label="API secret"><button class="btn btn-sm" type="button" aria-pressed="false" data-reveal>Show</button></div></div></div>
         </div>
       </div>
     </section>
@@ -911,12 +922,54 @@ document.addEventListener("click", e => {
         if (inp) inp.checked = false;
         to.appendChild(li);
       });
+      root.querySelectorAll(".transfer-pane").forEach((pane) => {
+        const b = pane.querySelector(".transfer-header .badge");
+        if (b) b.textContent = String(pane.querySelectorAll(".list > li").length);
+      });
     }
+  }
+  const copyBtn = e.target.closest("[data-copy]");
+  if (copyBtn) {
+    const inp = copyBtn.closest(".copy-field")?.querySelector("input");
+    if (inp) navigator.clipboard?.writeText?.(inp.value).catch(() => {});
+    if (!copyBtn.dataset.copyLabel) copyBtn.dataset.copyLabel = copyBtn.textContent;
+    copyBtn.classList.add("is-copied");
+    copyBtn.textContent = "Copied";
+    setTimeout(() => { copyBtn.classList.remove("is-copied"); copyBtn.textContent = copyBtn.dataset.copyLabel || "Copy"; }, 1200);
+  }
+  const revBtn = e.target.closest("[data-reveal]");
+  if (revBtn) {
+    const inp = revBtn.closest(".input-secret")?.querySelector("input");
+    if (!inp) return;
+    const shown = inp.type === "text";
+    inp.type = shown ? "password" : "text";
+    revBtn.setAttribute("aria-pressed", String(!shown));
+    revBtn.textContent = shown ? "Show" : "Hide";
   }
 });
 const cp = document.getElementById("demo-color-picker");
+const cpPlane = cp?.querySelector(".color-plane");
 cp?.querySelector(".color-hue")?.addEventListener("input", e => {
   cp.style.setProperty("--picker-hue", e.target.value);
+});
+cp?.querySelector(".color-alpha")?.addEventListener("input", e => {
+  cp.style.setProperty("--picker-alpha", e.target.value + "%");
+});
+function pickPlane(ev) {
+  if (!cpPlane) return;
+  const r = cpPlane.getBoundingClientRect();
+  if (!r.width || !r.height) return;
+  const x = Math.round(Math.max(0, Math.min(100, ((ev.clientX - r.left) / r.width) * 100)));
+  const y = Math.round(Math.max(0, Math.min(100, ((ev.clientY - r.top) / r.height) * 100)));
+  cp.style.setProperty("--picker-x", x + "%");
+  cp.style.setProperty("--picker-y", y + "%");
+}
+cpPlane?.addEventListener("pointerdown", (ev) => {
+  pickPlane(ev);
+  const move = (mv) => pickPlane(mv);
+  const stop = () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", stop); };
+  window.addEventListener("pointermove", move);
+  window.addEventListener("pointerup", stop);
 });
 </script>
 <script src="assets/js/tint.js"></script>

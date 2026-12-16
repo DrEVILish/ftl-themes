@@ -18,7 +18,41 @@
   function init(root) {
     for (var i = 0; i < inits.length; i++) inits[i](root);
   }
-  window.ftlControls = { init: init, _reg: function (fn) { inits.push(fn); fn(document); }, _all: all };
+  function bindDrag(host, pointerId, onMove, onEnd) {
+    try { host.setPointerCapture?.(pointerId); } catch (_) {}
+    var finished = false, lastEv = null;
+    function move(ev) {
+      if (finished || ev === lastEv) return;
+      if (ev && ev.pointerId != null && pointerId != null && ev.pointerId !== pointerId) return;
+      lastEv = ev;
+      onMove(ev);
+    }
+    function end(ev) {
+      if (finished) return;
+      if (ev && ev.type !== "lostpointercapture" && ev.pointerId != null && pointerId != null && ev.pointerId !== pointerId) return;
+      finished = true;
+      host.removeEventListener("pointermove", move);
+      host.removeEventListener("pointerup", end);
+      host.removeEventListener("pointercancel", end);
+      host.removeEventListener("lostpointercapture", end);
+      if (typeof window !== "undefined" && window.removeEventListener) {
+        window.removeEventListener("pointermove", move);
+        window.removeEventListener("pointerup", end);
+        window.removeEventListener("pointercancel", end);
+      }
+      onEnd(ev);
+    }
+    host.addEventListener("pointermove", move);
+    host.addEventListener("pointerup", end);
+    host.addEventListener("pointercancel", end);
+    host.addEventListener("lostpointercapture", end);
+    if (typeof window !== "undefined" && window.addEventListener) {
+      window.addEventListener("pointermove", move);
+      window.addEventListener("pointerup", end);
+      window.addEventListener("pointercancel", end);
+    }
+  }
+  window.ftlControls = { init: init, _reg: function (fn) { inits.push(fn); fn(document); }, _all: all, _bindDrag: bindDrag };
   document.addEventListener("htmx:after:swap", function (e) { init(e.target); });
   document.addEventListener("htmx:afterSwap", function (e) { init(e.target); });
 })();
@@ -74,9 +108,8 @@
     input.focus({ preventScroll: true });
     var step = input.step === "any" ? 0 : (+input.step || 1);
     var y0 = e.clientY, v0 = +input.value, host = e.target;
-    host.setPointerCapture(e.pointerId);
     document.documentElement.classList.add("is-dragging-value");
-    function move(ev) {
+    window.ftlControls._bindDrag(host, e.pointerId, function (ev) {
       var span = (max - min) * (ev.shiftKey ? 0.1 : 1);
       var v = v0 + (y0 - ev.clientY) / SWEEP * span;
       if (step) v = Math.round((v - min) / step) * step + min;
@@ -85,17 +118,10 @@
         input.value = v;
         input.dispatchEvent(new Event("input", { bubbles: true }));
       }
-    }
-    function up() {
-      host.removeEventListener("pointermove", move);
-      host.removeEventListener("pointerup", up);
-      host.removeEventListener("pointercancel", up);
+    }, function () {
       document.documentElement.classList.remove("is-dragging-value");
       input.dispatchEvent(new Event("change", { bubbles: true }));
-    }
-    host.addEventListener("pointermove", move);
-    host.addEventListener("pointerup", up);
-    host.addEventListener("pointercancel", up);
+    });
   });
 })();
 
@@ -164,7 +190,7 @@
     hoveredWf = wf || null;
     var seek = wf && wf.querySelector(":scope > input[type=range]");
     if (!seek) return;
-    var r = wf.getBoundingClientRect(), f = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+    var r = wf.getBoundingClientRect(), f = Math.min(1, Math.max(0, (e.clientX - r.left) / Math.max(1, r.width)));
     var min = +seek.min || 0, max = seek.max === "" ? 100 : +seek.max, v = win(wf);
     wf.style.setProperty("--hover", f.toFixed(3));
     wf.setAttribute("data-hover-time", time(min + (v[0] + f * (v[1] - v[0])) * (max - min)));
@@ -176,29 +202,21 @@
     if (!a || !b || a.disabled) return;
     e.preventDefault();
     var min = +a.min || 0, max = a.max === "" ? 100 : +a.max;
-    var perPx = (max - min) / region.getBoundingClientRect().width;
+    var perPx = (max - min) / Math.max(1, region.getBoundingClientRect().width);
     var x0 = e.clientX, a0 = +a.value, len = b.value - a.value;
-    region.setPointerCapture(e.pointerId);
     region.classList.add("is-dragging");
-    function move(ev) {
+    window.ftlControls._bindDrag(region, e.pointerId, function (ev) {
       var start = Math.min(max - len, Math.max(min, a0 + (ev.clientX - x0) * perPx));
       a.value = start;
       b.value = +a.value + len;
       sync(region);
       a.dispatchEvent(new Event("input", { bubbles: true }));
       b.dispatchEvent(new Event("input", { bubbles: true }));
-    }
-    function up() {
-      region.removeEventListener("pointermove", move);
-      region.removeEventListener("pointerup", up);
-      region.removeEventListener("pointercancel", up);
+    }, function () {
       region.classList.remove("is-dragging");
       a.dispatchEvent(new Event("change", { bubbles: true }));
       b.dispatchEvent(new Event("change", { bubbles: true }));
-    }
-    region.addEventListener("pointermove", move);
-    region.addEventListener("pointerup", up);
-    region.addEventListener("pointercancel", up);
+    });
   });
 
   /* Zoom (docs/components/media.md "Zoom"): --zoom-from/--zoom-to on the
@@ -289,7 +307,7 @@
     var wf = e.target.closest && e.target.closest(".waveform.is-zoomed");
     if (!wf) return;
     e.preventDefault();
-    var v = win(wf), d = (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) / wf.getBoundingClientRect().width * (v[1] - v[0]);
+    var v = win(wf), d = (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) / Math.max(1, wf.getBoundingClientRect().width) * (v[1] - v[0]);
     view(wf, v[0] + d, v[1] + d);
   }, { passive: false });
   // Box zoom: in .is-zoom-select a drag draws a span (--select-a/-b) and zooms into it.
@@ -297,19 +315,19 @@
     var wf = e.button === 0 && e.target.closest && e.target.closest(".waveform.is-zoom-select");
     if (!wf) return;
     e.preventDefault();
-    var r = wf.getBoundingClientRect(), x = function (ev) { return Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width)); }, a = x(e), b = a;
-    wf.setPointerCapture(e.pointerId);
+    var r = wf.getBoundingClientRect(), x = function (ev) { return Math.min(1, Math.max(0, (ev.clientX - r.left) / Math.max(1, r.width))); }, a = x(e), b = a;
     wf.style.setProperty("--select-a", a); wf.style.setProperty("--select-b", a);
-    function move(ev) { b = x(ev); wf.style.setProperty("--select-a", Math.min(a, b)); wf.style.setProperty("--select-b", Math.max(a, b)); }
-    function up() {
-      wf.removeEventListener("pointermove", move); wf.removeEventListener("pointerup", up); wf.removeEventListener("pointercancel", up);
+    window.ftlControls._bindDrag(wf, e.pointerId, function (ev) {
+      b = x(ev);
+      wf.style.setProperty("--select-a", Math.min(a, b));
+      wf.style.setProperty("--select-b", Math.max(a, b));
+    }, function () {
       wf.classList.remove("is-zoom-select");
       wf.style.removeProperty("--select-a"); wf.style.removeProperty("--select-b");
       document.querySelectorAll(".waveform-zoom[data-for='" + wf.id + "'] [data-zoom=select]").forEach(function (btn) { btn.setAttribute("aria-pressed", "false"); });
       var v = win(wf), lo = Math.min(a, b), hi = Math.max(a, b);
       if (hi - lo > 0.01) view(wf, v[0] + lo * (v[1] - v[0]), v[0] + hi * (v[1] - v[0]));
-    }
-    wf.addEventListener("pointermove", move); wf.addEventListener("pointerup", up); wf.addEventListener("pointercancel", up);
+    });
   });
   window.ftlWaveformView = view;
 })();
@@ -337,14 +355,21 @@
   document.addEventListener("keyup", clearKeyBipolar);
   document.addEventListener("pointerdown", clearKeyBipolar);
   document.addEventListener("blur", clearKeyBipolar, true);
+  var snappingDetent = false;
   document.addEventListener("input", function (e) {
+    if (snappingDetent) return;
     var t = e.target, param = t.closest && t.closest(".param");
     if (t.matches("input.is-bipolar, .knob.is-bipolar input[type=range]") && t !== keyBipolar) {
       var min = +t.min || 0, max = t.max === "" ? 100 : +t.max, span = max - min, mid = (min + max) / 2;
       var st = +t.step || 0, tol = st > 0 && st / span >= 0.01 ? st * 0.45 : span * 0.02;
       if (+t.value !== mid && Math.abs(t.value - mid) < tol) {
         t.value = String(mid);
-        t.dispatchEvent(new Event("input", { bubbles: true }));
+        var host = t.closest && t.closest(".knob") || t;
+        if (host.style && host.style.setProperty) {
+          host.style.setProperty("--value", span > 0 ? ((mid - min) / span).toFixed(4) : "0");
+        }
+        snappingDetent = true;
+        try { t.dispatchEvent(new Event("input", { bubbles: true })); } finally { snappingDetent = false; }
       }
     }
     if (!param) return;

@@ -117,7 +117,7 @@ Three panes: a `.nav-rail` of folders in front of the `.master-detail`.
 | Width | Layout |
 |---|---|
 | Desktop and XL | Folder rail with labels, message list, reading pane. |
-| Tablet (up to 900px) | The rail goes icon-only (navigation.css; labels stay as accessible names), list and reading pane side by side. |
+| Tablet (up to 900px, or up to 1024px on coarse-pointer tablets) | The rail goes icon-only (navigation.css; labels stay as accessible names), list and reading pane side by side. |
 | Phone (box 480px or narrower) | Icon rail and list; opening a message covers both, with Back. |
 
 Folders are links (`aria-current="page"` on the open one). The reading pane

@@ -413,6 +413,26 @@ Plus the toast's `--toast-bg`, `--toast-fg`, `--toast-border`,
 
 ---
 
+## Touch controls `.stick-zone`, `.stick` & `.action-cluster`
+
+```html
+<div class="stick-zone" role="group" aria-label="Movement thumbstick">
+  <div class="stick is-active" style="--stick-x:0.35; --stick-y:-0.25">
+    <span class="stick-ring"></span>
+    <span class="stick-knob"></span>
+  </div>
+</div>
+<div class="action-cluster is-arc" role="group" aria-label="Face actions">
+  <button class="action-btn is-sm is-warning" type="button">Dodge</button>
+  <button class="action-btn is-accent" type="button" aria-pressed="true">Attack</button>
+</div>
+```
+
+- `.stick-zone` / `.stick`: virtual thumbstick driven inline by `--stick-x` / `--stick-y` (`-1..1`), with `.is-floating` (`--stick-origin-x`, `--stick-origin-y`), `.is-axis-x`, `.is-axis-y`, `.has-overdrive` / `.is-overdrive`, and reduced-motion transition guards.
+- `.action-btn` / `.action-cluster`: circular touch buttons (`--tap-min` floor, `.is-sm`, `.is-lg`, `.is-accent`, `.is-success`, `.is-warning`, `.is-danger`) and optional `.is-arc` curved arrangement (`--action-cluster-arc`).
+
+---
+
 ## Per-theme suggestions
 
 | Theme | Tokens |

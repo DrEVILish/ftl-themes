@@ -10,7 +10,7 @@ Shared conventions:
   `.is-editing` on a dashboard. ftl-themes styles every state; it never times or moves
   anything itself.
 - Every look reads a `--live-*`, `--connection-*`, `--feed-*`, `--depth-*`,
-  `--dashboard-*` or `--widget-*` token with a fallback to the base tokens, so all 45
+  `--dashboard-*` or `--widget-*` token with a fallback to the base tokens, so all 87
   themes work with no theme edits. Themes override at root scope.
 - Motion (the flash, the feed slide-in, the connection lamp) runs only under
   `prefers-reduced-motion: no-preference` and stops under `html[data-motion="reduced"]`
@@ -266,3 +266,34 @@ toggles red alert.
 ```
 
 Compact telemetry tile for dashboards and SCADA consoles (`--metric-tile-bg`, `--metric-tile-border`, `--metric-tile-radius`, `--metric-tile-padding`, `--metric-tile-font`, `--metric-tile-fg`, `--metric-tile-bar-fg`).
+
+## Confidence & reconciliation `.match-score` and `.reconcile-row`
+
+```html
+<div class="reconcile-row">
+  <div class="reconcile-source">Source record</div>
+  <span class="match-score" data-tier="high" style="--score:0.94">
+    <span class="match-score-bar" aria-hidden="true"></span><span>94%</span>
+  </span>
+  <div class="reconcile-candidate">Matched candidate</div>
+  <div class="reconcile-actions"><button class="btn btn-sm btn-primary" type="button">Match</button></div>
+</div>
+```
+
+- `.match-score`: `data-tier="high|mid|low"`, inline `--score` (`0..1`), `--match-score-width`.
+- `.reconcile-row`: responsive 4-track comparison grid collapsing below `720px`.
+
+## Job queue & worker pool `.job-list`, `.job`, `.worker-strip`
+
+```html
+<div class="worker-strip"><span class="worker-pip" data-state="busy"></span> ingest-01</div>
+<ul class="job-list">
+  <li class="job" data-state="running">
+    <div class="job-head"><strong>Sync job</strong><span class="badge">Running</span></div>
+    <div class="job-meta"><span>68%</span></div>
+  </li>
+</ul>
+```
+
+- `.job[data-state="running|retrying|done|error|cancelled"]` highlights via `--_job-accent`; tokens `--job-bg`, `--job-border`.
+- `.worker-pip[data-state="busy|idle|error"]` shows worker status beside label text.

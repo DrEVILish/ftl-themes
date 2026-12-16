@@ -207,6 +207,38 @@
     }
   };
 
+  const bindDragSession = (host, pointerId, onMove, onEnd) => {
+    try { host.setPointerCapture?.(pointerId); } catch (_) {}
+    let finished = false;
+    let lastMoveEv = null;
+    const move = (ev) => {
+      if (finished || ev === lastMoveEv) return;
+      if (ev?.pointerId != null && pointerId != null && ev.pointerId !== pointerId) return;
+      lastMoveEv = ev;
+      onMove(ev);
+    };
+    const end = (ev) => {
+      if (finished) return;
+      if (ev?.type !== 'lostpointercapture' && ev?.pointerId != null && pointerId != null && ev.pointerId !== pointerId) return;
+      finished = true;
+      host.removeEventListener('pointermove', move);
+      host.removeEventListener('pointerup', end);
+      host.removeEventListener('pointercancel', end);
+      host.removeEventListener('lostpointercapture', end);
+      offWin('pointermove', move);
+      offWin('pointerup', end);
+      offWin('pointercancel', end);
+      onEnd(ev);
+    };
+    host.addEventListener('pointermove', move);
+    host.addEventListener('pointerup', end);
+    host.addEventListener('pointercancel', end);
+    host.addEventListener('lostpointercapture', end);
+    onWin('pointermove', move);
+    onWin('pointerup', end);
+    onWin('pointercancel', end);
+  };
+
   const ensureHandles = (root = document) => {
     if (!root) return;
     const wins = [];
@@ -268,10 +300,9 @@
         h: r.height || win.offsetHeight || 220
       };
       e.preventDefault?.();
-      handle.setPointerCapture?.(e.pointerId);
       win.classList.remove('is-snapped-left', 'is-snapped-right');
       win.classList.add('is-resizing');
-      const move = (ev) => {
+      bindDragSession(handle, e.pointerId, (ev) => {
         const dx = ev.clientX - start.x;
         const dy = ev.clientY - start.y;
         let l = start.l, t = start.t, w = start.w, h = start.h;
@@ -284,21 +315,14 @@
         }
         if (dir.includes('n')) {
           const bottom = start.t + start.h;
-          t = Math.max(0, Math.min(start.t + dy, bottom - 150));
+          t = Math.max(0, Math.min(start.t + dy, bottom - 160));
           h = bottom - t;
         }
         if (isDesk) applyDesktopRect(win, l, t, w, h);
         else placeModal(win, l, t, w, h);
-      };
-      const up = () => {
+      }, () => {
         win.classList.remove('is-resizing');
-        handle.removeEventListener('pointermove', move);
-        handle.removeEventListener('pointerup', up);
-        handle.removeEventListener('pointercancel', up);
-      };
-      handle.addEventListener('pointermove', move);
-      handle.addEventListener('pointerup', up);
-      handle.addEventListener('pointercancel', up);
+      });
       return;
     }
 
@@ -309,9 +333,8 @@
       if (!split?.getBoundingClientRect) return;
       const vertical = split.classList.contains('is-vertical');
       e.preventDefault?.();
-      splitHandle.setPointerCapture?.(e.pointerId);
       splitHandle.classList.add('is-dragging');
-      const move = (ev) => {
+      bindDragSession(splitHandle, e.pointerId, (ev) => {
         const sr = split.getBoundingClientRect();
         const ratio = vertical
           ? ((ev.clientY - sr.top) / Math.max(1, sr.height))
@@ -319,23 +342,16 @@
         const pct = Math.max(18, Math.min(82, Math.round(ratio * 100)));
         split.style.setProperty('--split-size', pct + '%');
         splitHandle.setAttribute('aria-valuenow', String(pct));
-      };
-      const up = () => {
+      }, () => {
         splitHandle.classList.remove('is-dragging');
-        splitHandle.removeEventListener('pointermove', move);
-        splitHandle.removeEventListener('pointerup', up);
-        splitHandle.removeEventListener('pointercancel', up);
-      };
-      splitHandle.addEventListener('pointermove', move);
-      splitHandle.addEventListener('pointerup', up);
-      splitHandle.addEventListener('pointercancel', up);
+      });
       return;
     }
 
     // 4. Desktop icon: touch/pen 1-tap open vs drag to reposition (mouse keeps click-select + dblclick)
     const iconEl = target?.closest?.('.desktop-icon');
     if (iconEl && !target?.closest?.('.desktop-window')) {
-      const stage = iconEl.closest?.('.desktop-screen');
+      const stage = iconEl.closest?.('.desktop-icons') || iconEl.closest?.('.desktop-screen');
       const pointerType = e.pointerType || 'mouse';
       const inHome = isHomeMode(iconEl);
       const sx = e.clientX, sy = e.clientY;
@@ -353,7 +369,9 @@
         lastMoveEv = ev;
         const dist = Math.hypot(ev.clientX - sx, ev.clientY - sy);
         if (!moved && dist < 10) return;
-        if (!moved && !inHome) iconEl.setPointerCapture?.(e.pointerId);
+        if (!moved && !inHome) {
+          try { iconEl.setPointerCapture?.(e.pointerId); } catch (_) {}
+        }
         moved = true;
         if (inHome) return;
         iconEl.classList.add('is-dragging');
@@ -442,8 +460,7 @@
     let snapSide = '';
     const preview = isDesk ? getSnapPreview(b.stage) : null;
 
-    h.setPointerCapture?.(e.pointerId);
-    const move = (ev) => {
+    bindDragSession(h, e.pointerId, (ev) => {
       win.classList.add('is-dragging');
       win.classList.remove('is-snapped-left', 'is-snapped-right');
       if (isDesk) {
@@ -463,18 +480,11 @@
         pinModal(win);
         placeModal(win, ev.clientX - dx, ev.clientY - dy);
       }
-    };
-    const up = () => {
+    }, () => {
       win.classList.remove('is-dragging');
       if (preview) preview.removeAttribute('data-side');
       if (isDesk && snapSide) snap(win, snapSide);
-      h.removeEventListener('pointermove', move);
-      h.removeEventListener('pointerup', up);
-      h.removeEventListener('pointercancel', up);
-    };
-    h.addEventListener('pointermove', move);
-    h.addEventListener('pointerup', up);
-    h.addEventListener('pointercancel', up);
+    });
   });
 
   // Prevent suppressed open click right after icon drag
@@ -566,12 +576,29 @@
   };
 
   onWin('resize', () => {
-    document.querySelectorAll?.('.desktop-window, [data-drag][data-drag-x]').forEach(clamp);
+    document.querySelectorAll?.('.desktop-window, [data-drag][data-drag-x]').forEach((win) => {
+      if (win.matches?.('.desktop-window') && !maxed(win) && !win.hasAttribute?.('data-minimized') && !win.querySelector?.(':scope > input.window-minimize:checked, :scope > input.window-close:checked') && !isHomeMode(win)) {
+        if (win.classList?.contains?.('is-snapped-left')) { snap(win, 'left'); return; }
+        if (win.classList?.contains?.('is-snapped-right')) { snap(win, 'right'); return; }
+      }
+      clamp(win);
+    });
   });
 
   document.addEventListener('change', (e) => {
     const t = e?.target;
-    if (!t?.checked) return;
+    if (!t) return;
+    const isMax = Boolean(t.matches?.('.desktop-window > input.window-max') || t.classList?.contains?.('window-max'));
+    if (isMax) {
+      const wMax = t.closest?.('.desktop-window') || t.parentElement;
+      if (wMax && wMax.matches?.('.desktop-window')) {
+        wMax.classList?.remove?.('is-snapped-left', 'is-snapped-right');
+        wMax.classList?.toggle?.('is-maximized', Boolean(t.checked));
+        if (!t.checked) clamp(wMax);
+      }
+      return;
+    }
+    if (!t.checked) return;
     const isHide = Boolean(t.matches?.('.desktop-window > input.window-minimize, .desktop-window > input.window-close') || t.classList?.contains?.('window-minimize') || t.classList?.contains?.('window-close'));
     const isOpen = Boolean(t.matches?.('.desktop-window > input.window-open') || t.classList?.contains?.('window-open'));
     const isApp = Boolean(t.matches?.('.desktop-window > input.window-app') || t.classList?.contains?.('window-app'));

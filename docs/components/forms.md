@@ -631,7 +631,7 @@ Compact inspector key/value rows and copy/reveal form groups:
 </div>
 ```
 
-Tokens: `--prop-bg`, `--prop-border`, `--prop-radius`, `--prop-gap`, `--prop-padding`, `--prop-title-fg`, `--prop-label-fg`. Note `.btn-group.is-attached` collapses borders cleanly into a joined segmented row and scrolls horizontally on narrow phones.
+Tokens: `--prop-bg`, `--prop-border`, `--prop-radius`, `--prop-gap`, `--prop-padding`, `--prop-title-fg`, `--prop-label-fg`. `.prop-panel` is a size container (`container-type: inline-size`) so narrow sidebars under `24rem` stack `.prop-row` automatically (alongside the `@media (max-width: 420px)` fallback). Note `.btn-group.is-attached` collapses borders cleanly into a joined segmented row and scrolls horizontally on narrow phones.
 
 ---
 
@@ -662,7 +662,7 @@ Tokens: `--prop-bg`, `--prop-border`, `--prop-radius`, `--prop-gap`, `--prop-pad
 </div>
 ```
 
-- Auto-grows cleanly via `field-sizing: content` between `3.5rem` and `--composer-max-height` (`14rem`). `.composer-attachments:empty` collapses automatically.
+- Auto-grows via `@supports (field-sizing: content)` between `3.5rem` and `--composer-max-height` (`14rem`), falling back to `resize: vertical` (pair with `rows="3"`) where `field-sizing` is unavailable. `.composer-attachments:empty` collapses automatically.
 - Tokens: `--composer-bg`, `--composer-border`, `--composer-radius`, `--composer-padding`, `--composer-max-height`.
 
 ## Two-state toggle `.swap`
@@ -680,7 +680,7 @@ Tokens: `--prop-bg`, `--prop-border`, `--prop-radius`, `--prop-gap`, `--prop-pad
 ## Speed dial `.fab-dial`, strength meter `.strength-meter`, transfer `.transfer`, `.rating.is-half`, `.color-picker`
 
 - **`.fab-dial`**: `<details class="fab-dial"><summary class="btn btn-primary btn-icon fab">…</summary><div class="fab-dial-actions">…</div></details>` stacks actions above the primary FAB; add `.is-horizontal` to expand sideways (`--fab-inset`).
-- **`.strength-meter`**: `<div class="strength-meter" data-strength="1..4" role="meter">` with four `<span>` segments (`--strength-meter-height`, `--strength-meter-track`).
+- **`.strength-meter`**: `<div class="strength-meter" data-strength="1..4" role="meter">` with four `<span>` segments (`--strength-meter-height`, `--strength-meter-track`) and optional muted caption `.strength-label`.
 - **`.transfer`**: dual `.transfer-pane` containers (each holding `.transfer-header` + `.list`) flanking `.transfer-actions`.
 - **`.rating.is-half`**: ten-step `0.5..5.0` half-star rating radio group.
 - **`.color-picker`**: 2D saturation/brightness `.color-plane` (`--picker-hue`, `--picker-x`, `--picker-y`) + `.color-hue` and `.color-alpha` range inputs.

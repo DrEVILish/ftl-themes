@@ -1,4 +1,4 @@
-const CACHE_NAME = "os-shell-cache-v6";
+const CACHE_NAME = "os-shell-cache-v7";
 
 const CORE_ASSETS = [
   "./",
@@ -18,6 +18,8 @@ const CORE_ASSETS = [
   "./assets/js/pwa.js",
   "./assets/js/desktop-apps.js",
   "./assets/js/context-menu.js",
+  "./assets/js/token-inspector.js",
+  "./assets/js/console.js",
   "./dist/themes.json",
   "./dist/core.css",
   "./dist/windows95.css",

@@ -546,10 +546,12 @@ html:is([data-motion="reduced"], [data-motion="none"]) .marquee { overflow-x: au
 }
 .scroll-progress:dir(rtl) { transform-origin: 100% 50%; }
 @keyframes scroll-progress-grow { from { scale: 0 1; } to { scale: 1 1; } }
-@supports (animation-timeline: scroll()) {
-  .scroll-progress {
-    animation: scroll-progress-grow linear both;
-    animation-timeline: scroll(root block);
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    html:not([data-motion="reduced"], [data-motion="none"]) .scroll-progress {
+      animation: scroll-progress-grow linear both;
+      animation-timeline: scroll(root block);
+    }
   }
 }
 .back-to-top {
@@ -590,14 +592,23 @@ html:is([data-motion="reduced"], [data-motion="none"]) .marquee { overflow-x: au
 }
 
 /* --- .popconfirm — Native [popover] inline confirmation bubble ------------ */
+:where(.popconfirm, .toggletip) {
+  background: var(--popover-bg, var(--surface));
+  color: var(--text);
+  border: 1px solid var(--popover-border, var(--border));
+  border-radius: var(--popover-radius, var(--radius));
+  box-shadow: var(--popover-shadow, var(--modal-shadow, 0 12px 32px rgb(0 0 0 / 0.25)));
+}
 .popconfirm.popconfirm {
   inline-size: min(var(--popconfirm-width, 18rem), calc(100vw - 1.5rem - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
+  max-width: none;
   max-inline-size: calc(100vw - 1.5rem - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
   padding: var(--popover-pad, var(--space-s));
   display: grid;
   gap: var(--popconfirm-gap, var(--space-s));
   --_pc-tone: var(--popconfirm-tone, var(--warning));
 }
+.popconfirm.is-warning { --_pc-tone: var(--warning); }
 .popconfirm.is-danger { --_pc-tone: var(--danger); }
 .popconfirm.is-info { --_pc-tone: var(--accent); }
 .popconfirm-body {
@@ -618,6 +629,7 @@ html:is([data-motion="reduced"], [data-motion="none"]) .marquee { overflow-x: au
 .toggletip-trigger { min-inline-size: var(--tap-min); min-block-size: var(--tap-min); }
 .toggletip.toggletip {
   inline-size: min(var(--toggletip-width, 19rem), calc(100vw - 1.5rem - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
+  max-width: none;
   max-inline-size: calc(100vw - 1.5rem - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
   padding: var(--popover-pad, var(--space-s));
   display: grid;

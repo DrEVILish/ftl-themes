@@ -243,10 +243,10 @@
       return { raw: "", parsed: null, hex: "" };
     }
     const html = document.documentElement;
-    const raw = getComputedStyle(html).getPropertyValue(name).trim();
+    const raw = getComputedStyle(html).getPropertyValue(name).trim() || (probeEl ? getComputedStyle(probeEl).getPropertyValue(name).trim() : "");
     let parsed = parseColor(raw);
 
-    if (!parsed && probeEl) {
+    if (raw && !parsed && probeEl) {
       probeEl.style.color = "";
       probeEl.style.color = `var(${name})`;
       const computed = getComputedStyle(probeEl).color;
@@ -262,7 +262,7 @@
 
   function copyValue(text, btn, defaultLabel, announceEl) {
     if (!text) return;
-    navigator.clipboard?.writeText?.(text).catch(() => {});
+    Promise.resolve(navigator.clipboard?.writeText?.(text)).catch(() => {});
     if (announceEl) announceEl.textContent = `Copied ${text}`;
     if (!btn) return;
     if (!btn.dataset.copyOrig) btn.dataset.copyOrig = defaultLabel || btn.textContent;
@@ -404,12 +404,23 @@
       probeEl?.remove?.();
     }
 
+    const activeSwatchToken =
+      document.activeElement &&
+      drawer.contains?.(document.activeElement) &&
+      document.activeElement.dataset?.tiTokenName
+        ? document.activeElement.dataset.tiTokenName
+        : null;
+    const rootBg = resolved["--bg"]?.parsed || null;
+
     const contrastBox = drawer.querySelector("[data-ti-contrast]");
     if (contrastBox) {
       contrastBox.textContent = "";
       CONTRAST_PAIRS.forEach((pair) => {
         const fg = resolved[pair.fg]?.parsed;
-        const bg = resolved[pair.bg]?.parsed;
+        let bg = resolved[pair.bg]?.parsed;
+        if (bg && rootBg && bg.a != null && bg.a < 0.999) {
+          bg = compositeOver(bg, rootBg);
+        }
         const ratio = contrastRatio(fg, bg);
         const grade = contrastGrade(ratio);
         const row = document.createElement("div");
@@ -444,6 +455,7 @@
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "btn btn-sm btn-ghost";
+        btn.dataset.tiTokenName = name;
         btn.dataset.tiTokenValue = info.hex || info.raw;
         btn.dataset.tiTokenDisplay = info.hex || info.raw;
         btn.setAttribute("aria-label", `Copy ${name} (${info.hex || info.raw})`);
@@ -463,6 +475,11 @@
         row.append(lbl, val);
         swatchBox.appendChild(row);
       });
+      if (activeSwatchToken) {
+        const focusedBtn = Array.from(swatchBox.querySelectorAll?.("button[data-ti-token-name]") || [])
+          .find((b) => b.dataset?.tiTokenName === activeSwatchToken);
+        focusedBtn?.focus?.();
+      }
     }
 
     const snippetInput = drawer.querySelector("[data-ti-snippet]");
@@ -493,12 +510,26 @@
       else run();
     };
 
+    let returnFocusEl = null;
     refresh(drawer);
+    drawer.addEventListener("beforetoggle", (e) => {
+      if (e.newState === "open") {
+        let ae = document.activeElement;
+        if (ae && ae.closest?.("#tray-quick")) {
+          ae = document.querySelector?.('[popovertarget="tray-quick"]') || ae;
+        }
+        returnFocusEl = ae || null;
+      }
+    });
     drawer.addEventListener("toggle", (e) => {
       if (e.newState === "open") {
         refresh(drawer);
         const target = drawer.querySelector(".btn-close") || drawer;
         target.focus?.();
+      } else if (e.newState === "closed") {
+        const ret = returnFocusEl;
+        returnFocusEl = null;
+        ret?.focus?.();
       }
     });
     const themeLink = document.getElementById("theme-link");

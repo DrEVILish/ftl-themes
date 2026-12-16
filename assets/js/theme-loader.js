@@ -235,6 +235,30 @@
   loadStoredPrefs(false);
 
   var receivedParentSync = false;
+  var lastSyncedTint = null;
+  var vtSeq = 0;
+
+  function applyTintPayload(tint) {
+    var html = document.documentElement;
+    if (!html || !html.style) return;
+    if (tint) {
+      var tok = typeof tint.token === "string" && /^--[a-z0-9-]+$/i.test(tint.token) ? tint.token : "";
+      var val = typeof tint.value === "string" && /^#[0-9a-f]{6}$/i.test(tint.value) ? tint.value : "";
+      if (syncedTintToken && syncedTintToken !== tok) html.style.removeProperty(syncedTintToken);
+      if (tok && val) {
+        syncedTintToken = tok;
+        html.style.setProperty(tok, val);
+      } else if (tok && (tint.value == null || tint.value === "")) {
+        html.style.removeProperty(tok);
+        syncedTintToken = null;
+      } else {
+        syncedTintToken = null;
+      }
+    } else if (syncedTintToken) {
+      html.style.removeProperty(syncedTintToken);
+      syncedTintToken = null;
+    }
+  }
 
   function notifyParentSync(themeVal, prefsObj) {
     if (!isEmbed || typeof window === "undefined" || !window.parent || window.parent === window) return;
@@ -392,7 +416,8 @@
     }
     // Theme tint (CONTRACT.md "Theme tint"): a user-picked sub-theme
     // replaces any custom colour; a load from storage/URL keeps it.
-    if (window.themeTint) window.themeTint(picker, entries[slug], persist && before !== slug + ":" + (variant || ""));
+    if (window.themeTint && syncSource !== "os-sync") window.themeTint(picker, entries[slug], persist && before !== slug + ":" + (variant || ""));
+    if (syncSource === "os-sync" && lastSyncedTint) applyTintPayload(lastSyncedTint);
     syncAppearanceUI();
     if (syncSource !== "os-sync" && syncSource !== "child-sync") broadcastSync();
     if (persist && syncSource !== "os-sync" && syncSource !== "child-sync") notifyParentSync(value, null);
@@ -530,15 +555,16 @@
   function switchTheme(value) {
     var motion = document.documentElement.dataset.motion;
     var still = !document.startViewTransition || motion === "reduced" || motion === "none" ||
-      (motion !== "full" && matchMedia("(prefers-reduced-motion: reduce)").matches);
+      (motion !== "full" && typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches);
     if (still) return apply(value, true);
     // The outgoing theme's exit (--motion-leave) must be read now: its
     // stylesheet is gone by the time the transition plays.
     var root = document.documentElement;
-    var leave = getComputedStyle(root).getPropertyValue("--motion-leave").trim();
+    var leave = typeof getComputedStyle === "function" ? getComputedStyle(root).getPropertyValue("--motion-leave").trim() : "";
     if (/^[a-z-]+$/.test(leave)) root.dataset.leaving = leave;
+    var myVt = ++vtSeq;
     document.startViewTransition(function () { return apply(value, true); })
-      .finished.finally(function () { delete root.dataset.leaving; });
+      .finished.finally(function () { if (myVt === vtSeq) delete root.dataset.leaving; });
   }
 
   fetch("dist/themes.json").then(function (r) {
@@ -566,6 +592,7 @@
       ? document.documentElement.dataset.theme + (document.documentElement.dataset.variant ? ":" + document.documentElement.dataset.variant : "")
       : initial;
     apply(applyVal, false, receivedParentSync ? "os-sync" : "init");
+    if (receivedParentSync && lastSyncedTint) applyTintPayload(lastSyncedTint);
   }).catch(function () {
     var wanted = params.get("theme");
     apply(valid(wanted) ? wanted : "aqua", false);
@@ -633,6 +660,12 @@
       var d = e && e.data;
       if (!d || typeof d !== "object") return;
       if (d.type === "os:sync") {
+        var inSubframe = typeof window !== "undefined" && window.parent && window.parent !== window;
+        if (inSubframe) {
+          if (!isEmbed || (e.source && e.source !== window.parent)) return;
+        } else if (e.source && typeof window !== "undefined" && e.source !== window) {
+          return;
+        }
         receivedParentSync = true;
         var html = document.documentElement;
         if (d.prefs && html && html.setAttribute) {
@@ -646,27 +679,9 @@
             document.dispatchEvent(new CustomEvent("ftl:prefs-change", { detail: { source: "os-sync", prefs: Object.assign({}, storedPrefs) } }));
           }
         }
-        var applySyncedTint = function () {
-          if (d.tint && html && html.style) {
-            var tok = typeof d.tint.token === "string" && /^--[a-z0-9-]+$/i.test(d.tint.token) ? d.tint.token : "";
-            var val = typeof d.tint.value === "string" && /^#[0-9a-f]{6}$/i.test(d.tint.value) ? d.tint.value : "";
-            if (syncedTintToken && syncedTintToken !== tok) html.style.removeProperty(syncedTintToken);
-            if (tok && val) {
-              syncedTintToken = tok;
-              html.style.setProperty(tok, val);
-            } else if (tok && (d.tint.value == null || d.tint.value === "")) {
-              html.style.removeProperty(tok);
-              syncedTintToken = null;
-            } else {
-              syncedTintToken = null;
-            }
-          } else if (syncedTintToken && html && html.style) {
-            html.style.removeProperty(syncedTintToken);
-            syncedTintToken = null;
-          }
-        };
+        lastSyncedTint = d.tint || null;
         if (d.theme) apply(d.theme, false, "os-sync");
-        applySyncedTint();
+        applyTintPayload(lastSyncedTint);
       } else if (!isEmbed && d.type === "os:child-sync") {
         var pHtml = document.documentElement;
         var prefsChanged = false;
@@ -682,13 +697,14 @@
             try { localStorage.setItem("display-prefs", JSON.stringify(storedPrefs)); } catch (_) {}
             syncAppearanceUI();
             if (typeof CustomEvent === "function" && document.dispatchEvent) {
-              document.dispatchEvent(new CustomEvent("ftl:prefs-change", { detail: { source: "theme-loader" } }));
+              document.dispatchEvent(new CustomEvent("ftl:prefs-change", { detail: { source: "theme-loader", prefs: Object.assign({}, storedPrefs) } }));
             }
           }
         }
         if (d.theme) {
           var curTheme = pHtml && pHtml.dataset ? (pHtml.dataset.theme + (pHtml.dataset.variant ? ":" + pHtml.dataset.variant : "")) : "";
-          if (String(d.theme).replace("~", ":") !== curTheme) {
+          var reqSlug = String(d.theme).split(/[:~]/)[0];
+          if (valid(reqSlug) && String(d.theme).replace("~", ":") !== curTheme) {
             apply(d.theme, true, "child-sync");
             broadcastSync(null, e.source);
           } else if (prefsChanged) {
