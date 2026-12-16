@@ -6,7 +6,7 @@ let harness;
 try { harness = await import('../scripts/_harness.mjs'); }
 catch (error) {
   if (error.code === 'ERR_MODULE_NOT_FOUND') {
-    console.log('SKIP  Chromium feature checks: Playwright is not installed');
+    console.log('SKIP  Browser feature checks: Playwright is not installed');
     process.exit(0);
   }
   throw error;
@@ -14,7 +14,7 @@ catch (error) {
 const { launch, openThemed, serveRoot } = harness;
 
 const themes = ['windows95', 'winxp-luna', 'win7-aero', 'ios-skeuomorphic', 'ios-flat', 'liquid-glass'];
-const browser = await launch('chromium');
+const browser = await launch('firefox');
 if (!browser) process.exit(0);
 const server = await serveRoot();
 try {

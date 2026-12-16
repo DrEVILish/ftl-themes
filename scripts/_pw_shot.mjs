@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Screenshot helper for scripts/screenshot_themes.py — do not run directly
 // unless you know what you're doing. Launches one browser (--engine,
-// default chromium) and walks every theme x example page combination,
+// default firefox) and walks every theme x example page combination,
 // writing <outdir>/<slug>/<page-name>.png at a fixed 1280x900 viewport.
 // Prints one JSON line; {"skipped": "..."} when the engine isn't installed.
 //
@@ -17,7 +17,7 @@ const opt = (name, dflt) => { const i = args.indexOf(name); return i >= 0 ? args
 const base = opt('--base', 'http://localhost:8000');
 const outdir = opt('--outdir');
 const only = opt('--themes', '');
-const engine = opt('--engine', 'chromium');
+const engine = opt('--engine', 'firefox');
 if (!outdir) { console.error('--outdir is required'); process.exit(2); }
 
 const EXAMPLE_PAGES = ['components.html', 'dashboard.html', 'marketing.html', 'ticketsystem.html', 'powerstation.html', 'soundmixer.html', 'livechat.html'];

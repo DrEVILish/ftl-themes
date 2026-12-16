@@ -152,14 +152,14 @@ Budgets (warnings for now, see `scripts/check.py`): 40 KiB per font file,
 ## 6. Run `scripts/theme-ready.sh <slug>`
 
 ```sh
-scripts/theme-ready.sh <slug>                  # Chromium
+scripts/theme-ready.sh <slug>                  # Firefox
 scripts/theme-ready.sh <slug> --engine webkit  # and WebKit, if installed
 ```
 
 It builds, lints the theme, runs the core regressions, the v5 audit (theme
 and variants; dashboard, components and nesting; all five devices), axe
-(failing only on serious or critical issues the theme causes), the size
-budgets and the render cost, and prints PASS/FAIL/WARN per gate. Every gate
+(failing only on serious or critical issues the theme causes), and the size
+budgets, and prints PASS/FAIL/WARN per gate. Every gate
 must PASS; read each WARN. See [`test/README.md`](../test/README.md) for
 each check and for installing Playwright and axe-core.
 

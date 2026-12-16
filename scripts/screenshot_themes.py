@@ -16,7 +16,7 @@ Usage:
     python3 scripts/screenshot_themes.py --threshold 0.5   # tune sensitivity
     python3 scripts/screenshot_themes.py --engine webkit   # another engine (repeatable)
 
-Chromium's baseline is test/visual-baseline/; every other engine has its
+Firefox's baseline is test/visual-baseline/; every other engine has its
 own, test/visual-baseline-<engine>/, since engines rasterise text and
 gradients differently. An engine that isn't installed is skipped.
 
@@ -41,7 +41,7 @@ ROOT = Path(__file__).resolve().parent.parent
 BASELINE_DIR = ROOT / "test" / "visual-baseline"
 DIFF_DIR = ROOT / "test" / "visual-diffs"
 KNOWN_ISSUES = ROOT / "test" / "engine-known-issues.json"
-ENGINES = ["chromium", "firefox", "webkit"]
+ENGINES = ["firefox", "webkit"]
 THEMES_JSON = ROOT / "dist" / "themes.json"
 SHOT_HELPER = ROOT / "scripts" / "_pw_shot.mjs"
 PLAYWRIGHT_SRC = "/opt/node22/lib/node_modules/playwright"
@@ -109,7 +109,7 @@ def ensure_playwright_symlink():
 
 
 def baseline_dir(engine: str) -> Path:
-    return BASELINE_DIR if engine == "chromium" else BASELINE_DIR.with_name(f"visual-baseline-{engine}")
+    return BASELINE_DIR if engine == "firefox" else BASELINE_DIR.with_name(f"visual-baseline-{engine}")
 
 
 def known_issue(engine: str, key: str):
@@ -125,7 +125,7 @@ def known_issue(engine: str, key: str):
     return None
 
 
-def run_screenshots(base_url: str, outdir: Path, themes=None, engine="chromium") -> dict:
+def run_screenshots(base_url: str, outdir: Path, themes=None, engine="firefox") -> dict:
     env = dict(os.environ)
     env.setdefault("PLAYWRIGHT_BROWSERS_PATH", "/opt/pw-browsers")
     env.setdefault("PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD", "1")
@@ -215,7 +215,7 @@ def make_diff_visual(baseline_path: Path, actual_path: Path):
 def run_engine(engine: str, args, base_url: str) -> bool:
     """Baseline or diff one engine. Returns True when something failed."""
     base_dir = baseline_dir(engine)
-    diff_dir = DIFF_DIR if engine == "chromium" else DIFF_DIR / engine
+    diff_dir = DIFF_DIR if engine == "firefox" else DIFF_DIR / engine
     print(f"[{engine}]")
 
     if args.baseline:
@@ -302,7 +302,7 @@ def main():
     parser.add_argument("--baseline", action="store_true", help="write/overwrite the committed baseline instead of diffing against it")
     parser.add_argument("--threshold", type=float, default=DEFAULT_THRESHOLD, help=f"diff-mode fail threshold, percent of pixels changed (default {DEFAULT_THRESHOLD})")
     parser.add_argument("--theme", action="append", help="limit to this theme slug (repeatable); default is every theme in dist/themes.json")
-    parser.add_argument("--engine", action="append", choices=ENGINES, help="browser engine (repeatable; default chromium)")
+    parser.add_argument("--engine", action="append", choices=ENGINES, help="browser engine (repeatable; default firefox)")
     args = parser.parse_args()
 
     if not THEMES_JSON.exists():
@@ -314,7 +314,7 @@ def main():
     httpd = serve_repo(port)
     try:
         wait_for_server(port)
-        failed = [e for e in dict.fromkeys(args.engine or ["chromium"])
+        failed = [e for e in dict.fromkeys(args.engine or ["firefox"])
                   if run_engine(e, args, f"http://127.0.0.1:{port}")]
         sys.exit(1 if failed else 0)
     finally:

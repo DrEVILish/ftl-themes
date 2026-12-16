@@ -14,6 +14,41 @@
   / `+ env(safe-area-inset-bottom, 0px)` (see `CONTRACT.md` "iOS Standalone /
   Add-to-Home-Screen PWA Header Guardrail").
 
+## Browser testing (no Chromium)
+
+- Never use a Chromium-based browser (Chromium, Chrome, Edge, Brave, Opera,
+  Vivaldi, or `chromium_headless_shell`) for testing, screenshots, auditing, or
+  visual verification.
+- Always use a non-Chromium browser engine instead — specifically **Firefox
+  (Gecko)** or **WebKit** (for example Playwright `--engine firefox` and/or
+  `--engine webkit`, `FIREFOX_PATH` / `WEBKIT_PATH`, or system Firefox /
+  WebKit).
+- Do not add or run Chromium-only CDP scripts, or
+  silently fall back to Chromium when Firefox or WebKit is unavailable; report
+  the missing non-Chromium engine explicitly instead.
+
+## Verification and review guardrails
+
+- **Audit siblings and inverse rules.** Whenever fixing a selector, media-query
+  breakpoint, attribute, icon/launcher, or theme override, search the
+  repository for every sibling instance and inverse media query (`min-width` vs
+  `max-width`, light vs dark themes, desktop icon vs dock/taskbar launcher,
+  every channel/strip) so partial fixes and colliding breakpoints do not ship.
+- **Test full event and cross-frame cycles.** Whenever changing `postMessage`,
+  `dispatchEvent`, pointer capture/drag listeners, or state sync, trace the
+  complete round trip (`parent → child → parent`, press → leave element →
+  release) and add regression tests in `test/feature_bridges.mjs` that wire
+  both sides together instead of mocking one side in isolation.
+- **Keep batches focused and critique diffs before pushing.** Prefer smaller
+  subsystem commits over massive cross-repo passes. Whenever an edit touches
+  more than ~5 source files or modifies shared `core/` CSS, `assets/js/`
+  bridges, or OS theme chrome, run a read-only diff critique before committing
+  and pushing.
+- **Finish every requested phase.** Track multi-phase instructions (such as
+  "fix, push, then re-critique") explicitly in the step list so trailing phases
+  survive context compaction, and never mark work done while a requested phase
+  remains unexecuted.
+
 ## Versioning and releases
 
 - Use semantic versions in `MAJOR.MINOR.PATCH` order. Determine the current

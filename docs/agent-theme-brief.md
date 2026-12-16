@@ -119,7 +119,7 @@ scripts/theme-ready.sh <slug>
 ```
 
 Every gate must PASS (build, lint, core regressions, v5 audit, axe for
-issues the theme causes); report each WARN (budgets, render cost). Gate
+issues the theme causes); report each WARN (budgets). Gate
 logs are in `$TMPDIR/theme-ready-<slug>/`. A lint note about stale `dist/`
 or other themes is not yours.
 
@@ -131,14 +131,12 @@ and `&variant=<id>`) and shoot `dashboard.html`, `components.html` and
 installed browser, for example:
 
 ```js
-import { chromium } from '<repo path>/scripts/node_modules/playwright/index.mjs';
-const browser = await chromium.launch({
-  executablePath: '/root/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome', // this machine's path; yours may differ
-});
+import { firefox } from '<repo path>/scripts/node_modules/playwright/index.mjs';
+const browser = await firefox.launch();
 ```
 
-(The repo's own scripts find an installed Chromium by themselves; set
-`CHROMIUM_PATH` to override.) The theme must read as itself at every size,
+(The repo's own scripts launch Firefox by default, or WebKit with `--engine webkit`; set
+`FIREFOX_PATH` or `WEBKIT_PATH` to override.) The theme must read as itself at every size,
 nothing overlapping or clipped, gutter art visible but quiet at 2560.
 Compare 1280 with `test/visual-baseline/<slug>/dashboard.png` by eye when
 updating an existing theme.

@@ -96,4 +96,4 @@ function syncThemeColor() {
   ```bash
   node scripts/v5_audit.mjs --device duo-folded-safari --device duo-folded-landscape --device duo-unfolded --device duo-unfolded-landscape
   ```
-- **iOS Simulator & `xtool` note:** Apple's native iOS Simulator requires macOS. On Linux, [`xtool`](https://github.com/xtool-org/xtool) cross-compiles and deploys SwiftPM iOS apps to a physical USB-connected iPhone (it cannot run Apple's macOS-only iOS Simulator natively on Linux). For web/PWA verification on Linux, use Playwright WebKit/Chromium with `scripts/v5_audit.mjs` plus physical-device Safari Web Inspector testing.
+- **iOS Simulator & `xtool` note:** Apple's native iOS Simulator requires macOS. On Linux, [`xtool`](https://github.com/xtool-org/xtool) cross-compiles and deploys SwiftPM iOS apps to a physical USB-connected iPhone (it cannot run Apple's macOS-only iOS Simulator natively on Linux). For web/PWA verification on Linux, use Playwright WebKit/Firefox with `scripts/v5_audit.mjs` plus physical-device Safari Web Inspector testing.

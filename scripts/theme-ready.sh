@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # "Ready for review" gate for one theme (PLAN.md §24): build, lint, core
-# regressions, the v5 audit, axe and render cost, then a PASS/FAIL/WARN line
+# regressions, the v5 audit, and axe, then a PASS/FAIL/WARN line
 # per gate. Exit 1 if any gate FAILs. Size budgets are optional diagnostics.
 #
-#   scripts/theme-ready.sh <slug> [--engine chromium|firefox|webkit]...
+#   scripts/theme-ready.sh <slug> [--engine firefox|webkit]...
 #
-# The engine flags go to the rendered checks (default chromium; an engine
+# The engine flags go to the rendered checks (default firefox; an engine
 # that isn't installed is skipped). Full logs: $TMPDIR/theme-ready-<slug>/.
 set -uo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -54,11 +54,9 @@ gate lint           lint           FAIL python3 scripts/check.py --theme "$slug"
 gate core-regress   core           FAIL node scripts/core_regressions.mjs "${engines[@]}" "$slug"
 gate v5-audit       v5-audit       FAIL node scripts/v5_audit.mjs "${theme_args[@]}" --page dashboard --page components --page nesting --strict "${engines[@]}"
 gate a11y           a11y           FAIL node scripts/a11y_audit.mjs "${theme_args[@]}" --theme "$ref" --blame "$slug" "${engines[@]}"
-gate render-cost    render         WARN node scripts/render_cost.mjs --theme "$slug" --strict
 
 echo
 echo "Budgets: deferred (run python3 scripts/check.py --budgets for diagnostics)"
-sed -n '/avg ms/,/^$/p' "$logs/render.log"
 
 grep -h '^SKIP' "$logs"/*.log | sort -u
 echo

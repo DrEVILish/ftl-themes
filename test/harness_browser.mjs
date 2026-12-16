@@ -11,7 +11,7 @@ catch (error) {
 }
 const { launch, serveRoot, themeReady, openThemed } = harness;
 
-const browser = await launch('chromium');
+const browser = await launch('firefox');
 if (!browser) process.exit(0);
 const server = await serveRoot();
 after(async () => { await browser.close(); server.close(); });

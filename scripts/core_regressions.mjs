@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 // Rendered regression check for core layout bugs reported by adopting apps
 // (Playlist Lab, 2026-10): [hidden] on display-setting components,
-// .nav-collapse under Chromium's ::details-content, shrink-to-fit .modal,
+// .nav-collapse <details> disclosure (::details-content), shrink-to-fit .modal,
 // .modal-header layout, transparent buttons/muted text in .app-bar, and
 // sticky table headers trapping an open dropdown. Runs every theme.
 //
 // Usage (Playwright in scripts/node_modules or on NODE_PATH):
-//   node scripts/core_regressions.mjs [--engine chromium|firefox|webkit]... [theme ...]
+//   node scripts/core_regressions.mjs [--engine firefox|webkit]... [theme ...]
 // Exits non-zero on any failure. A failure listed for its engine in
 // test/engine-known-issues.json (script "core_regressions", key
 // "<theme>: <message>") is printed as a warning instead.

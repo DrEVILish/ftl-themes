@@ -1,5 +1,5 @@
 // Shared plumbing for the rendered checks (v5_audit, core_regressions,
-// _pw_shot, a11y_audit, render_cost): engine selection and launch, the
+// _pw_shot, a11y_audit): engine selection and launch, the
 // known-issue list, a static server on the repo root, and the
 // "theme applied" wait. Not a CLI.
 import * as pw from 'playwright';
@@ -10,10 +10,10 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-export const ENGINES = ['chromium', 'firefox', 'webkit'];
+export const ENGINES = ['firefox', 'webkit'];
 
 // Pulls every `--engine name` pair out of argv (mutating it) and returns the
-// engines asked for, chromium when none.
+// engines asked for, firefox when none.
 export function takeEngines(argv) {
   const out = [];
   for (let i = argv.indexOf('--engine'); i >= 0; i = argv.indexOf('--engine')) {
@@ -21,37 +21,20 @@ export function takeEngines(argv) {
     if (!ENGINES.includes(name)) { console.error(`unknown engine: ${name} (known: ${ENGINES.join(', ')})`); process.exit(2); }
     if (!out.includes(name)) out.push(name);
   }
-  return out.length ? out : ['chromium'];
-}
-
-// Chromium speaks CDP, which tolerates a browser build that doesn't match the
-// installed Playwright, so any Playwright-downloaded Chromium will do.
-// Firefox and WebKit are patched builds tied to their Playwright version, so
-// they get no such fallback.
-// ponytail: Linux folder layout only; set CHROMIUM_PATH on macOS/Windows.
-function installedChromium() {
-  const dirs = [process.env.PLAYWRIGHT_BROWSERS_PATH, path.join(os.homedir(), '.cache/ms-playwright')].filter(Boolean);
-  const found = [];
-  for (const d of dirs) {
-    if (!fs.existsSync(d)) continue;
-    for (const sub of fs.readdirSync(d).sort().reverse())
-      for (const rel of ['chrome-headless-shell-linux64/chrome-headless-shell', 'chrome-linux64/chrome', 'chrome-linux/chrome'])
-        if (/^chromium(_headless_shell)?-\d+$/.test(sub) && fs.existsSync(path.join(d, sub, rel))) found.push(path.join(d, sub, rel));
-  }
-  return found.find(f => f.includes('headless_shell')) || found[0];
+  return out.length ? out : ['firefox'];
 }
 
 // A browser, or null (with a SKIP line) when the engine isn't installed.
-// <ENGINE>_PATH (CHROMIUM_PATH, FIREFOX_PATH, WEBKIT_PATH) overrides the
-// executable.
+// <ENGINE>_PATH (FIREFOX_PATH, WEBKIT_PATH) overrides the executable.
 export async function launch(name) {
+  if (!ENGINES.includes(name)) {
+    throw new Error(`unsupported engine: ${name} (allowed: ${ENGINES.join(', ')})`);
+  }
   const exe = process.env[`${name.toUpperCase()}_PATH`];
   try {
     return await pw[name].launch({ executablePath: exe || undefined });
   } catch (err) {
     const missing = /Executable doesn't exist|missing dependencies|ENOENT/i.test(err.message);
-    const alt = !exe && name === 'chromium' && missing && installedChromium();
-    if (alt) return pw.chromium.launch({ executablePath: alt });
     if (!missing) throw err;
     console.log(`SKIP  ${name}: not installed for this Playwright (${err.message.split('\n')[0].replace(/^.*?: /, '')}). ` +
       `Install with \`npx playwright install ${name}\` or set ${name.toUpperCase()}_PATH.`);

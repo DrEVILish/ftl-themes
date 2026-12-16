@@ -7,13 +7,9 @@ installing axe-core alone deletes Playwright.
 
 ```sh
 npm i --no-save --no-package-lock --prefix scripts playwright@1.63.0 axe-core
-npx --prefix scripts playwright install chromium   # skip if a Chromium is already in ~/.cache/ms-playwright
+npx --prefix scripts playwright install firefox   # optionally add webkit as well
 ```
 
-Any Playwright-downloaded Chromium works (CDP tolerates a version
-mismatch): if the one this Playwright expects is missing, the scripts use
-the newest `chromium_headless_shell-*` or `chromium-*` in
-`$PLAYWRIGHT_BROWSERS_PATH` or `~/.cache/ms-playwright`. `CHROMIUM_PATH`,
 `FIREFOX_PATH` and `WEBKIT_PATH` override the executable. Shared plumbing
 (engines, known issues, the static server, the theme-ready wait) lives in
 `scripts/_harness.mjs`.
@@ -31,22 +27,21 @@ the newest `chromium_headless_shell-*` or `chromium-*` in
 | `scripts/core_regressions.mjs` | Core layout bugs reported by adopting apps |
 | `scripts/v5_audit.mjs` | Overflow, touch targets, spacing, text-to-edge, XL cap |
 | `scripts/a11y_audit.mjs` | axe-core on every example page |
-| `scripts/render_cost.mjs` | Scrolling frame time on a throttled phone |
 | `scripts/screenshot_themes.py` | Screenshot baselines |
 
 # Ready for review: `scripts/theme-ready.sh`
 
 ```sh
-scripts/theme-ready.sh westworld                    # chromium
+scripts/theme-ready.sh westworld                    # firefox
 scripts/theme-ready.sh westworld --engine webkit    # add engines (repeatable)
 ```
 
 Runs, in order: `build.sh`; `check.py --theme <slug> --no-build`;
 `core_regressions.mjs <slug>`; `v5_audit.mjs` on the theme and its
 variants (dashboard, components, nesting; all 14 target devices; `--strict`);
-`a11y_audit.mjs` on the theme and a reference theme with `--blame <slug>`
+and `a11y_audit.mjs` on the theme and a reference theme with `--blame <slug>`
 (fails only on serious/critical rules the theme causes, not ones every theme
-shares); and `render_cost.mjs`. Render cost is a WARN gate. Budgets are
+shares). Budgets are
 deferred and excluded from the default gate; run `python3 scripts/check.py
 --budgets` when doing a later optimization pass. Logs go to
 `$TMPDIR/theme-ready-<slug>/`
@@ -55,8 +50,8 @@ deferred and excluded from the default gate; run `python3 scripts/check.py
 # Engines and known issues
 
 `v5_audit.mjs`, `core_regressions.mjs`, `a11y_audit.mjs` and
-`screenshot_themes.py` take `--engine chromium|firefox|webkit`
-(repeatable, default chromium). An engine that isn't installed prints a
+`screenshot_themes.py` take `--engine firefox|webkit`
+(repeatable, default firefox). An engine that isn't installed prints a
 `SKIP` line and the run carries on with the others.
 
 `test/engine-known-issues.json` lists engine-specific differences that are
@@ -98,7 +93,7 @@ python3 scripts/screenshot_themes.py --threshold 0.5   # tune diff sensitivity
 python3 scripts/screenshot_themes.py --engine webkit   # another engine (repeatable)
 ```
 
-Chromium's baseline is `test/visual-baseline/`; each other engine has its
+Firefox's baseline is `test/visual-baseline/`; each other engine has its
 own, `test/visual-baseline-<engine>/` (engines rasterise text and gradients
 differently, so they are never compared with each other). The diff needs
 Pillow (`python3 -m pip install pillow`).
@@ -124,7 +119,7 @@ failures — read the diffs first.
   engine installed writes it.
 - `test/visual-diffs/` — gitignored. Scratch output from a failing diff
   run, for local review only (`test/visual-diffs/<engine>/` for engines
-  other than Chromium).
+  other than Firefox).
 
 This is a local dev tool, not a CI gate — consistent with this project's
 convention of running checks locally/manually rather than via GitHub
@@ -190,13 +185,3 @@ default lint and theme-ready gates while optimization is deferred.
 (repeatable) limits the lint to those themes, and failures outside them
 (core, stale dist, other themes) become notes that don't affect the exit
 status.
-
-`scripts/render_cost.mjs` scrolls `dashboard.html` at 393x852 with the CPU
-throttled 4x (CDP `Emulation.setCPUThrottlingRate`, Chromium only) and
-reports frame times per theme, flagging an average over 20ms (flat themes
-measure 16.7ms, one 60Hz frame):
-
-```sh
-node scripts/render_cost.mjs                        # every theme, about 4 minutes
-node scripts/render_cost.mjs --theme liquid-glass --frames 480 --strict
-```
