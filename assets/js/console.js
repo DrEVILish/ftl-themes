@@ -49,35 +49,70 @@
   // --- parametric EQ ---------------------------------------------------------
   function drawPeq(box) {
     var range = +box.dataset.range || 15;
-    var on = box.querySelector('[data-param="on"]');
+    var on = box.querySelector('[data-param="on"]:not([data-band])');
     var bands = {};
     box.querySelectorAll("[data-band][data-param]").forEach(function (i) {
-      var b = bands[i.dataset.band] || (bands[i.dataset.band] = { f: 0.5, g: 0, q: 1, shelf: false });
-      b[i.dataset.param] = i.type === "checkbox" ? i.checked : +i.value;
+      var b = bands[i.dataset.band] || (bands[i.dataset.band] = { f: 0.5, g: 0, q: 1, shelf: false, on: true, type: "" });
+      var p = i.dataset.param;
+      if (p === "on" || p === "shelf" || i.type === "checkbox") b[p] = Boolean(i.checked);
+      else if (p === "type" || i.tagName === "SELECT") b.type = String(i.value || "").trim().toLowerCase().replace(/\s+/g, "-");
+      else b[p] = +i.value;
     });
     var keys = Object.keys(bands).sort(function (a, b) { return (+a) - (+b); });
-    function db(x) {
-      var sum = 0;
-      keys.forEach(function (k, n) {
-        var b = bands[k], oct = (x - b.f) * 3 * Math.LN10 / Math.LN2;
-        if (b.shelf && n === 0) sum += b.g / (1 + Math.exp(oct * 3));
-        else if (b.shelf && n === keys.length - 1) sum += b.g / (1 + Math.exp(-oct * 3));
-        else sum += b.g / (1 + Math.pow(oct * b.q * 1.2, 2));
-      });
-      return on && !on.checked ? 0 : sum;
+    function resolveType(b, n) {
+      if (b.type) return b.type;
+      if (b.shelf) return n === 0 ? "low-shelf" : n === keys.length - 1 ? "high-shelf" : "bell";
+      return "bell";
     }
-    var d = "";
+    function bandDb(b, n, x) {
+      if (!b.on) return 0;
+      var oct = (x - b.f) * 3 * Math.LN10 / Math.LN2;
+      var kind = resolveType(b, n);
+      if (kind === "low-cut") return -12 * Math.log1p(Math.exp(-oct * 2.5)) / 2.5;
+      if (kind === "high-cut") return -12 * Math.log1p(Math.exp(oct * 2.5)) / 2.5;
+      if (kind === "low-shelf") return b.g / (1 + Math.exp(oct * 3));
+      if (kind === "high-shelf") return b.g / (1 + Math.exp(-oct * 3));
+      if (kind === "notch") return -Math.max(6, Math.abs(b.g) || 12) / (1 + Math.pow(oct * Math.max(2, b.q * 2.5), 2));
+      return b.g / (1 + Math.pow(oct * b.q * 1.2, 2));
+    }
+    function db(x) {
+      if (on && !on.checked) return 0;
+      var sum = 0;
+      keys.forEach(function (k, n) { sum += bandDb(bands[k], n, x); });
+      return sum;
+    }
+    var eqOn = !on || on.checked;
+    var hasBandPaths = Boolean(box.querySelector(".eq-graph-curve path.is-band"));
+    var d = hasBandPaths ? "M0,200" : "";
     for (var i = 0; i <= 200; i++) {
       var x = i / 200, y = 200 - Math.max(-1, Math.min(1, db(x) / range)) * 190;
-      d += (i ? " L" : "M") + (x * 1000).toFixed(1) + " " + y.toFixed(1);
+      d += (hasBandPaths || i ? " L" : "M") + (x * 1000).toFixed(1) + " " + y.toFixed(1);
     }
+    if (hasBandPaths) d += " L1000,200 Z";
     var path = box.querySelector(".eq-graph-curve path:not(.is-band)");
     if (path) path.setAttribute("d", d);
-    keys.forEach(function (k) {
+    keys.forEach(function (k, n) {
+      var b = bands[k];
+      var kind = resolveType(b, n);
+      var bPath = box.querySelector('.eq-graph-curve path.is-band[data-band="' + k + '"]');
+      if (bPath) {
+        if (!eqOn || !b.on) {
+          bPath.setAttribute("d", "");
+        } else {
+          var bd = "";
+          for (var j = 0; j <= 100; j++) {
+            var bx = j / 100, by = 200 - Math.max(-1, Math.min(1, bandDb(b, n, bx) / range)) * 190;
+            bd += (j ? " L" : "M") + (bx * 1000).toFixed(1) + " " + by.toFixed(1);
+          }
+          bPath.setAttribute("d", bd);
+        }
+      }
       var node = box.querySelector('.eq-node[data-band="' + k + '"]');
       if (!node) return;
-      node.style.setProperty("--f", bands[k].f.toFixed(4));
-      node.style.setProperty("--g", Math.max(-1, Math.min(1, bands[k].g / range)).toFixed(4));
+      var nodeG = kind === "low-cut" || kind === "high-cut" ? 0 : b.g;
+      node.style.setProperty("--f", b.f.toFixed(4));
+      node.style.setProperty("--g", Math.max(-1, Math.min(1, nodeG / range)).toFixed(4));
+      node.style.opacity = b.on ? "" : "0.35";
     });
   }
 
@@ -195,7 +230,7 @@
   });
 
   document.addEventListener("input", function (e) { update(e.target); });
-  document.addEventListener("change", function (e) { if (e.target.type === "checkbox") update(e.target); });
+  document.addEventListener("change", function (e) { if (e.target.type === "checkbox" || e.target.tagName === "SELECT") update(e.target); });
   document.querySelectorAll("[data-peq]").forEach(drawPeq);
   document.querySelectorAll("[data-dyn]").forEach(drawDyn);
   document.querySelectorAll("output[for]").forEach(show);

@@ -23,6 +23,15 @@
   .calc-display { text-align: right; font-variant-numeric: tabular-nums; font-size: 1.35em; font-weight: 700; }
   .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.35rem; flex: 1; }
   .calc-grid > .calc-zero { grid-column: span 2; }
+  .desktop-window:has([name="exp-view"][value="list"]:checked) #exp-items { grid-template-columns: 1fr; }
+  html[data-theme] .desktop.desktop:has([name="wallpaper"][value="none"]:checked) { --desktop-bg: linear-gradient(135deg, #0b1628 0%, #142847 100%); }
+  html[data-theme] .desktop.desktop:has([name="wallpaper"][value="clouds"]:checked) { --desktop-bg: radial-gradient(ellipse 30% 18% at 22% 24%, rgba(255,255,255,0.75), transparent 72%), radial-gradient(ellipse 34% 20% at 72% 18%, rgba(255,255,255,0.68), transparent 72%), linear-gradient(180deg, #4b94e6 0%, #99cbf7 100%); }
+  html[data-theme] .desktop.desktop:has([name="wallpaper"][value="hills"]:checked) { --desktop-bg: radial-gradient(ellipse 95% 44% at 50% 98%, #2e7d32 0%, #43a047 68%, transparent 70%), radial-gradient(ellipse 68% 36% at 85% 96%, #558b2f 0%, transparent 72%), linear-gradient(180deg, #2575d4 0%, #8bc6fc 58%, #cbe5fc 100%); }
+  html[data-theme] .desktop.desktop:has([name="wallpaper"][value="pinstripe"]:checked) { --desktop-bg: repeating-linear-gradient(180deg, rgba(255,255,255,0.08) 0 2px, transparent 2px 6px), linear-gradient(135deg, #1b365d, #0f203b); }
+  html[data-theme] .desktop.desktop:has([name="wallpaper"][value="tiles"]:checked) { --desktop-bg: repeating-linear-gradient(45deg, rgba(255,255,255,0.07) 0 14px, transparent 14px 28px), repeating-linear-gradient(-45deg, rgba(255,255,255,0.05) 0 14px, transparent 14px 28px), linear-gradient(160deg, #163e45, #0c2228); }
+  html[data-theme] .desktop.desktop:has([name="wallpaper"]:not([value=""]):checked):has(#display-mode option[value="tile"]:checked) { background-size: 160px 160px; background-position: center; background-repeat: repeat; }
+  html[data-theme] .desktop.desktop:has([name="wallpaper"]:not([value=""]):checked):has(#display-mode option[value="center"]:checked) { background-size: 75% 75%; background-position: center; background-repeat: no-repeat; }
+  html[data-theme] .desktop.desktop:has([name="wallpaper"]:not([value=""]):checked):has(#display-mode option[value="stretch"]:checked) { background-size: cover; background-position: center; background-repeat: no-repeat; }
   @container (max-width: 30rem) { .explorer { grid-template-columns: 1fr; } .explorer > .tree { display: none; } }
 </style>
 <script src="assets/js/foldable.js" defer></script>
@@ -228,9 +237,9 @@
           <button class="btn btn-sm btn-icon" type="button" id="exp-refresh" aria-label="Refresh"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-refresh"/></svg></button>
         </div>
         <div class="file-toolbar">
-          <div class="btn-group is-attached" role="group" aria-label="Explorer view">
-            <button class="btn btn-sm is-active" type="button" data-exp-view="grid">Icons</button>
-            <button class="btn btn-sm" type="button" data-exp-view="list">List</button>
+          <div class="segmented" role="radiogroup" aria-label="Explorer view">
+            <label class="segmented-item"><input type="radio" name="exp-view" value="grid" checked>Icons</label>
+            <label class="segmented-item"><input type="radio" name="exp-view" value="list">List</label>
           </div>
           <span class="file-toolbar-count" id="exp-tb-count">8 objects</span>
         </div>
@@ -594,10 +603,10 @@ Pick another theme and the same markup becomes another operating system's shell.
         <li role="none" class="is-columns-only"><a role="menuitem" href="marketing.html"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-globe"/></svg><span><b>Internet</b><small>Web Browser</small></span></a></li>
         <li role="none" class="is-columns-only"><a role="menuitem" href="inbox.html"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-mail"/></svg><span><b>E-mail</b><small>Inbox</small></span></a></li>
         <li role="separator" class="is-columns-only"></li>
-        <li role="none" class="is-columns-only"><label role="menuitem" for="open-notepad"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file-text"/></svg><span>Notepad</span></label></li>
-        <li role="none" class="is-columns-only"><label role="menuitem" for="open-player"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-music"/></svg><span>Media Player</span></label></li>
-        <li role="none" class="is-columns-only"><label role="menuitem" for="open-taskman"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-activity"/></svg><span>Task Manager</span></label></li>
-        <li role="none" class="is-columns-only"><label role="menuitem" for="open-terminal"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-terminal"/></svg><span>Command Prompt</span></label></li>
+        <li role="none" class="is-columns-only"><button role="menuitem" type="button" data-open-target="open-notepad"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file-text"/></svg><span>Notepad</span></button></li>
+        <li role="none" class="is-columns-only"><button role="menuitem" type="button" data-open-target="open-player"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-music"/></svg><span>Media Player</span></button></li>
+        <li role="none" class="is-columns-only"><button role="menuitem" type="button" data-open-target="open-taskman"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-activity"/></svg><span>Task Manager</span></button></li>
+        <li role="none" class="is-columns-only"><button role="menuitem" type="button" data-open-target="open-terminal"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-terminal"/></svg><span>Command Prompt</span></button></li>
         <li role="separator" class="is-columns-only"></li>
         <li role="none" class="has-submenu start-menu-all"><button role="menuitem" aria-haspopup="menu"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-folder"/></svg><span><span class="is-columns-only">All </span>Programs</span></button>
           <ul role="menu">
@@ -611,55 +620,55 @@ Pick another theme and the same markup becomes another operating system's shell.
                   </ul></li>
                 <li role="none" class="has-submenu"><button role="menuitem" aria-haspopup="menu"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-folder"/></svg><span>System Tools</span></button>
                   <ul role="menu">
-                    <li role="none"><button role="menuitem"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-hard-drive"/></svg><span>Disk Defragmenter</span></button></li>
-                    <li role="none"><button role="menuitem"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-search"/></svg><span>ScanDisk</span></button></li>
+                    <li role="none"><button role="menuitem" type="button" data-open-target="open-taskman"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-hard-drive"/></svg><span>Disk Defragmenter</span></button></li>
+                    <li role="none"><button role="menuitem" type="button" data-open-target="open-taskman"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-search"/></svg><span>ScanDisk</span></button></li>
                   </ul></li>
-                <li role="none"><button role="menuitem"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-table"/></svg><span>Calculator</span></button></li>
-                <li role="none"><label role="menuitem" for="open-notepad"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file-text"/></svg><span>Notepad</span></label></li>
-                <li role="none"><button role="menuitem"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-palette"/></svg><span>Paint</span></button></li>
-                <li role="none"><button role="menuitem"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-edit"/></svg><span>WordPad</span></button></li>
+                <li role="none"><button role="menuitem" type="button" data-open-target="open-calc"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-table"/></svg><span>Calculator</span></button></li>
+                <li role="none"><button role="menuitem" type="button" data-open-target="open-notepad"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file-text"/></svg><span>Notepad</span></button></li>
+                <li role="none"><a role="menuitem" href="components-surfaces.html"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-palette"/></svg><span>Paint</span></a></li>
+                <li role="none"><button role="menuitem" type="button" data-open-target="open-notepad"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-edit"/></svg><span>WordPad</span></button></li>
               </ul></li>
             <li role="none" class="has-submenu"><button role="menuitem" aria-haspopup="menu"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-folder"/></svg><span>Games</span></button>
               <ul role="menu">
-                <li role="none"><button role="menuitem"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-device-gamepad"/></svg><span>FreeCell</span></button></li>
-                <li role="none"><button role="menuitem"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-device-gamepad"/></svg><span>Minesweeper</span></button></li>
-                <li role="none"><button role="menuitem"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-device-gamepad"/></svg><span>Solitaire</span></button></li>
+                <li role="none"><a role="menuitem" href="hud.html"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-device-gamepad"/></svg><span>FreeCell</span></a></li>
+                <li role="none"><a role="menuitem" href="hud.html"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-device-gamepad"/></svg><span>Minesweeper</span></a></li>
+                <li role="none"><a role="menuitem" href="hud.html"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-device-gamepad"/></svg><span>Solitaire</span></a></li>
               </ul></li>
             <li role="none" class="has-submenu"><button role="menuitem" aria-haspopup="menu"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-folder"/></svg><span>StartUp</span></button>
               <ul role="menu">
                 <li role="none"><button role="menuitem" aria-disabled="true"><span>(Empty)</span></button></li>
               </ul></li>
             <li role="none"><a role="menuitem" href="marketing.html"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-globe"/></svg><span>Internet Explorer</span></a></li>
-            <li role="none"><button role="menuitem"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-terminal"/></svg><span>MS-DOS Prompt</span></button></li>
+            <li role="none"><button role="menuitem" type="button" data-open-target="open-terminal"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-terminal"/></svg><span>MS-DOS Prompt</span></button></li>
             <li role="none"><a role="menuitem" href="inbox.html"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-mail"/></svg><span>Outlook Express</span></a></li>
-            <li role="none"><label role="menuitem" for="open-computer" data-desk-dir="computer"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-folder"/></svg><span>Windows Explorer</span></label></li>
+            <li role="none"><button role="menuitem" type="button" data-open-target="open-computer" data-desk-dir="computer"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-folder"/></svg><span>Windows Explorer</span></button></li>
           </ul></li>
       </ul>
       <ul class="context-menu start-menu-places" role="menu" aria-label="Places">
-        <li role="none" class="is-columns-only"><label role="menuitem" for="open-computer" data-desk-dir="documents"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-folder"/></svg><span><b>My Documents</b></span></label></li>
+        <li role="none" class="is-columns-only"><button role="menuitem" type="button" data-open-target="open-computer" data-desk-dir="documents"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-folder"/></svg><span><b>My Documents</b></span></button></li>
         <li role="none" class="has-submenu"><button role="menuitem" aria-haspopup="menu"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-files"/></svg><span><span class="is-columns-only">My Recent </span>Documents</span></button>
           <ul role="menu">
-            <li role="none"><label role="menuitem" for="open-notepad"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file-text"/></svg><span>readme.txt</span></label></li>
+            <li role="none"><button role="menuitem" type="button" data-open-target="open-notepad"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file-text"/></svg><span>readme.txt</span></button></li>
             <li role="none"><a role="menuitem" href="planner.html"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file-spreadsheet"/></svg><span>Budget 1996.xls</span></a></li>
             <li role="none"><a role="menuitem" href="components-prose.html"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span>Letter.doc</span></a></li>
           </ul></li>
-        <li role="none" class="is-columns-only"><button role="menuitem"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-image"/></svg><span><b>My Pictures</b></span></button></li>
+        <li role="none" class="is-columns-only"><button role="menuitem" type="button" data-open-target="open-computer" data-desk-dir="pictures"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-image"/></svg><span><b>My Pictures</b></span></button></li>
         <li role="none" class="is-columns-only"><a role="menuitem" href="player.html"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-music"/></svg><span><b>My Music</b></span></a></li>
-        <li role="none" class="is-columns-only"><label role="menuitem" for="open-computer" data-desk-dir="computer"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-device-desktop"/></svg><span><b>My Computer</b></span></label></li>
+        <li role="none" class="is-columns-only"><button role="menuitem" type="button" data-open-target="open-computer" data-desk-dir="computer"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-device-desktop"/></svg><span><b>My Computer</b></span></button></li>
         <li role="separator" class="is-columns-only"></li>
         <li role="none" class="has-submenu"><button role="menuitem" aria-haspopup="menu"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-settings"/></svg><span>Settings</span></button>
           <ul role="menu">
-            <li role="none"><label role="menuitem" for="open-display"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-settings"/></svg><span>Control Panel</span></label></li>
-            <li role="none"><button role="menuitem"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-print"/></svg><span>Printers</span></button></li>
+            <li role="none"><button role="menuitem" type="button" data-open-target="open-display"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-settings"/></svg><span>Control Panel</span></button></li>
+            <li role="none"><button role="menuitem" type="button" data-open-target="open-display"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-print"/></svg><span>Printers</span></button></li>
             <li role="none"><a role="menuitem" href="settings.html"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-layout"/></svg><span>Taskbar…</span></a></li>
           </ul></li>
         <li role="none" class="has-submenu"><button role="menuitem" aria-haspopup="menu"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-search"/></svg><span><span class="is-classic-only">Find</span><span class="is-columns-only">Search</span></span></button>
           <ul role="menu">
-            <li role="none"><button role="menuitem"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-files"/></svg><span>Files or Folders…</span></button></li>
-            <li role="none"><button role="menuitem"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-device-desktop"/></svg><span>Computer…</span></button></li>
+            <li role="none"><button role="menuitem" type="button" data-open-target="open-computer" data-desk-dir="apps"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-files"/></svg><span>Files or Folders…</span></button></li>
+            <li role="none"><button role="menuitem" type="button" data-open-target="open-computer" data-desk-dir="computer"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-device-desktop"/></svg><span>Computer…</span></button></li>
           </ul></li>
         <li role="none"><a role="menuitem" href="components.html"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-help-circle"/></svg><span>Help<span class="is-columns-only"> and Support</span></span></a></li>
-        <li role="none"><button role="menuitem"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-external-link"/></svg><span>Run…</span></button></li>
+        <li role="none"><button role="menuitem" type="button" data-open-target="open-terminal"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-external-link"/></svg><span>Run…</span></button></li>
       </ul>
       <ul class="context-menu start-menu-footer" role="menu" aria-label="Session">
         <li role="none" class="is-columns-only"><a role="menuitem" href="auth.html"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-logout"/></svg><span>Log Off</span></a></li>
@@ -709,11 +718,11 @@ Pick another theme and the same markup becomes another operating system's shell.
   </div>
 
   <ul class="context-menu" popover id="desk-context-menu" role="menu" aria-label="Desktop context menu">
-    <li role="none"><button role="menuitem" type="button" data-desk-act="explorer">Open Explorer</button></li>
-    <li role="none"><button role="menuitem" type="button" data-desk-act="notepad">New Note in Notepad</button></li>
-    <li role="none"><button role="menuitem" type="button" data-desk-act="terminal">Open Terminal</button></li>
+    <li role="none"><button role="menuitem" type="button" data-open-target="open-computer">Open Explorer</button></li>
+    <li role="none"><button role="menuitem" type="button" data-open-target="open-notepad">New Note in Notepad</button></li>
+    <li role="none"><button role="menuitem" type="button" data-open-target="open-terminal">Open Terminal</button></li>
     <li role="none"><div class="context-menu-divider"></div></li>
-    <li role="none"><button role="menuitem" type="button" data-desk-act="display">Display Properties</button></li>
+    <li role="none"><button role="menuitem" type="button" data-open-target="open-display">Display Properties</button></li>
   </ul>
 
   <div class="modal modal-sm" popover id="shutdown" aria-labelledby="shutdown-title">
@@ -815,12 +824,6 @@ Pick another theme and the same markup becomes another operating system's shell.
     }
     var deskIcon = e.target.closest?.("#desktop-icons > .desktop-icon[data-desk-dir], [data-desk-dir]");
     if (deskIcon) renderDir(deskIcon.dataset.deskDir);
-    var vbtn = e.target.closest?.("[data-exp-view]");
-    if (vbtn && expItems) {
-      vbtn.parentElement.querySelectorAll(".btn").forEach(function (b) { b.classList.remove("is-active"); });
-      vbtn.classList.add("is-active");
-      expItems.style.gridTemplateColumns = vbtn.dataset.expView === "list" ? "1fr" : "";
-    }
   });
   document.getElementById("exp-up")?.addEventListener("click", function () { renderDir("computer"); });
   document.getElementById("exp-refresh")?.addEventListener("click", function () { renderDir(currentDir); });
@@ -923,19 +926,22 @@ Pick another theme and the same markup becomes another operating system's shell.
     e.preventDefault();
     if (deskMenu?.showPopover) {
       deskMenu.style.inset = "auto";
-      deskMenu.style.left = Math.min(e.clientX, window.innerWidth - 180) + "px";
-      deskMenu.style.top = Math.min(e.clientY, window.innerHeight - 160) + "px";
+      deskMenu.style.left = Math.min(Math.max(8, e.clientX), Math.max(8, window.innerWidth - 180)) + "px";
+      deskMenu.style.top = Math.min(Math.max(8, e.clientY), Math.max(8, window.innerHeight - 160)) + "px";
       deskMenu.style.position = "fixed";
       deskMenu.showPopover();
+      deskMenu.querySelector('[role="menuitem"]:not([disabled])')?.focus?.();
     }
   });
-  deskMenu?.addEventListener("click", function (e) {
-    var act = e.target.closest("[data-desk-act]")?.dataset.deskAct;
-    if (!act) return;
-    var map = { explorer: "open-computer", notepad: "open-notepad", terminal: "open-terminal", display: "open-display" };
-    var box = document.getElementById(map[act]);
-    if (box) { box.checked = true; window.ftlWindows?.focus(box.closest(".desktop-window")); }
-    deskMenu.hidePopover?.();
+  deskMenu?.addEventListener("keydown", function (e) {
+    var items = Array.from(deskMenu.querySelectorAll('[role^="menuitem"]:not([disabled]):not([aria-disabled="true"])'));
+    if (!items.length) return;
+    var i = items.indexOf(document.activeElement);
+    if (e.key === "ArrowDown") { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+    else if (e.key === "Home") { e.preventDefault(); items[0].focus(); }
+    else if (e.key === "End") { e.preventDefault(); items[items.length - 1].focus(); }
+    else if (e.key === "Escape") { deskMenu.hidePopover?.(); }
   });
 })();
 </script>

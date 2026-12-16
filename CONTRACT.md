@@ -517,7 +517,7 @@ tokens):
 | Tier | Width | `--tier` | Shell default |
 |---|---|---|---|
 | Mobile | ≤ 480px | `mobile` | One column: bar, main, status. Rail hidden. |
-| Tablet | 481–900px | `tablet` | One column, roomier padding. Rail hidden. |
+| Tablet | 481–900px (or ≤ 1024px coarse-pointer) | `tablet` | One column, roomier padding. Rail hidden. |
 | Desktop | 901–1800px | `desktop` | The full shell. |
 | XL | ≥ 1801px | `xl` | The desktop shell capped at `--app-max` (1800px) and centred. |
 
@@ -534,7 +534,8 @@ tokens):
   1.5:1 of `--bg` and still by default; any motion goes inside
   `prefers-reduced-motion: no-preference`.
 - **The bar on touch tiers:** markup it as brand, `<nav class="nav">`,
-  then the app's actions. Up to 900px the brand and actions share the first
+  then the app's actions. Up to 900px (and coarse-pointer tablets up to
+  1024px) the brand and actions share the first
   line (the brand truncates), and the nav takes its own line and scrolls
   sideways. A bar that doesn't fit at any width wraps instead of
   overflowing.
@@ -587,7 +588,6 @@ v5 adds component groups, each in its own `core/components/<group>.css`
 | Navigation | [`docs/components/navigation.md`](docs/components/navigation.md) | `components-navigation.html` | Closable tabs, `ul.menubar`, `ul.tree`, `.tabbar`, `.sheet`, `.nav-rail`, `ol.steps`, `.command` palette, `.split` panes, `.shortcuts` overlay and roving-focus styles |
 | Surfaces | [`docs/components/surfaces.md`](docs/components/surfaces.md) | `components-surfaces.html` | `.card.has-media` image cards, draggable windows (`assets/js/window.js`: touch, keep-on-screen, double-click maximize, Alt+Arrow move), `.btn-brand` sign-in buttons (company rules, not themed) |
 | Display settings | [`docs/components/experience.md`](docs/components/experience.md) | `components-experience.html` | `data-text-size`/`-density`/`-contrast`/`-motion`/`-transparency`/`-underline-links`, forced colours, the `.prefs` panel + `assets/js/prefs.js`, motion tokens and theme-switch view transitions (`--motion-leave` themed exits), accent swatches, `.splash`, themed empty/error/offline/404 states, `404.html` |
-
 | Collaboration | [`docs/components/social.md`](docs/components/social.md) | `components-social.html` | Collaboration and notifications: presence, live cursors, comment threads, mentions, typing indicator, notification centre, activity feed |
 | Game HUD | [`docs/components/hud.md`](docs/components/hud.md) | `hud.html` | `.hud` overlay regions, `.hud-bar` (health/mana/stamina, `--value` + damage `--trail`, low/regen/segmented/centred), `.hud-minimap`, `.hud-quests`, `.hud-slot` hotbar/inventory (`--cooldown`, `data-rarity`), `.hud-float` numbers, `.hud-achievement` toast, `.hud-prompt` + `kbd.hud-pad` |
 | Productivity | [`docs/components/planner.md`](docs/components/planner.md) | `planner.html` | `.kanban` board (WIP limits, drag states), `.calendar.is-planner` month/week/day views, `.gantt` timeline (bars, milestones, today, dependency links), `.schedule-list` |
@@ -603,7 +603,7 @@ v5 adds component groups, each in its own `core/components/<group>.css`
 | Operations | [`docs/components/ops.md`](docs/components/ops.md) | `smart-home.html`, `inventory.html`, `fleet.html` | `[data-status=ok\|warn\|error\|idle\|info]` status colours, shaped `.map-pin[data-shape]` with matching legend, inline-SVG map hooks (`.map-land`, `.map-water`, `.map-road`…), `.map-route` (`.is-planned`/`.is-done`), `.camera-feed` frame with live badge, CSS `.barcode` |
 | Metering and EQ | [`docs/components/metering.md`](docs/components/metering.md) | `metering.html`, `soundmixer.html` | `.vu` analogue VU/PPM needle meter (backlit or theme face, peak LED, `@property` ballistics), `.ledbar`/`.ledbar-pair`/`.ledbar-scale` segmented bargraphs (ghosted unlit segments, reference band, peak hold, overs), `.ledarc` arc loudness meter, `.meter-panel` (Peak/Overs/Mode via radios), VFD look (`.is-vfd`, `.vfd`, theme token `--meter-style: vfd`), `.eq-graph` parametric EQ with `.spectrogram` and `.rta` overlays and `.eq-node` band handles; values `--value`/`--peak` 0–1, zones `--zone-*` |
 | Tape deck and telemetry | [`docs/components/media-devices.md`](docs/components/media-devices.md), [`docs/components/graphs.md`](docs/components/graphs.md) | `media-decks.html` | `.media-deck` reels and states (from classes or checked transport radios), `.seg7` seven-segment digits, `.transport-keys` (`.key-rec/-stop/-play/-pause`, paused Play flashes, steady dashed under reduced motion), `[data-lamp]` lamps + `.deck-hud`, `[data-when]` state text; `.graph-grid`/`.graph-card` telemetry graphs with a uPlot bridge and a `.system-pane` |
-| Prose and templates | [`docs/components/prose.md`](docs/components/prose.md), [`docs/templates.md`](docs/templates.md) | `components-prose.html`; `auth.html`, `settings.html`, `master-detail.html`, `inbox.html`, `onboarding.html`, `pricing.html` | `.prose` for class-less Markdown/CMS HTML (measure, footnotes, task lists, figures), library-neutral `--code-*` syntax palette for Prism/highlight.js/Shiki, line numbers and diff lines, `.code-block` + `.code-copy`, GitHub/Obsidian callouts; template pieces `.master-detail`, `.otp`, `.wizard`, `.pricing` (`data-billing` CSS-only swap), `.card.is-featured`, `.panel.is-danger` |
+| Prose and templates | [`docs/components/prose.md`](docs/components/prose.md), [`docs/templates.md`](docs/templates.md) | `components-prose.html`; `auth.html`, `settings.html`, `master-detail.html`, `inbox.html`, `onboarding.html`, `pricing.html`, `404.html` | `.prose` for class-less Markdown/CMS HTML (measure, footnotes, task lists, figures), library-neutral `--code-*` syntax palette for Prism/highlight.js/Shiki, line numbers and diff lines, `.code-block` + `.code-copy`, GitHub/Obsidian callouts; template pieces `.master-detail`, `.otp`, `.wizard`, `.pricing` (`data-billing` CSS-only swap), `.card.is-featured`, `.panel.is-danger` |
 
 **Shared vocabulary:** `data-series="1".."6"` picks a chart series colour;
 `data-rarity="common|uncommon|rare|epic|legendary"` sets `--rarity` and
@@ -772,7 +772,8 @@ panes with **no JavaScript**:
   content). A container is also the containing block for `position: fixed`
   descendants and a stacking context, so don't put `.cq` on a box holding a
   fixed overlay or a dropdown that must spill out of it. `.columns` becomes
-  one column up to 900px wide (`--columns-narrow` overrides) and inside any
+  one column up to 900px wide (and coarse-pointer tablets up to 1024px;
+  `--columns-narrow` overrides) and inside any
   container narrower than 480px; `.value-row` puts its label on its own line
   in narrow boxes.
 - **Hover** styles only apply on devices that can hover

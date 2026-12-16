@@ -10,6 +10,14 @@
 <title>Surfaces and media — ftl-themes v5 components</title>
 <link id="theme-link" rel="stylesheet" href="dist/blue-future.css">
 <link rel="stylesheet" href="assets/css/demo.css">
+<style>
+  #w-demo:has(#w1-closed:checked) #w1,
+  #w-demo:has(#w2-closed:checked) #w2 { display: none; }
+  #w-demo:not(:has(#w1-closed:checked, #w2-closed:checked)) #reopen { display: none; }
+  #w-demo:has(#w1-closed:focus-visible) label[for="w1-closed"],
+  #w-demo:has(#w2-closed:focus-visible) label[for="w2-closed"],
+  #w-demo:has(#w1max:focus-visible) label[for="w1max"] { outline: 2px solid var(--focus, var(--accent)); outline-offset: 2px; }
+</style>
 <script src="assets/js/foldable.js" defer></script>
 </head>
 <!-- v5 component group "surfaces" (PLAN.md §9 #47, #49, #50). Core markup
@@ -224,35 +232,39 @@
     <!-- ===================================================== Draggable window -->
     <section class="stack" id="c-window">
       <h2>Draggable window <code>.modal[data-drag]</code></h2>
-      <p class="text-muted">Drag the title bar with a mouse, pen or finger. Double-click or double-tap it to maximize. Tab to the title bar and press Alt+Arrow keys to move it (Shift for 1px steps). The window stays inside the viewport.</p>
+      <p class="text-muted">Drag the title bar with a mouse, pen or finger. Double-click or double-tap it to maximize. Tab to the title bar and press Alt+Arrow keys to move it (Shift for 24px steps). The window stays inside the viewport.</p>
 
+      <form id="w-demo">
       <div class="cluster">
+        <input type="checkbox" id="w1-closed" class="visually-hidden">
         <input type="checkbox" class="window-max" id="w1max">
         <div class="modal modal-sm" data-drag role="dialog" aria-labelledby="w1title" id="w1">
           <div class="modal-header" tabindex="0" aria-describedby="drag-hint">
             <span id="w1title">Uploads</span>
             <label for="w1max" class="btn-max"><span class="visually-hidden">Maximize</span></label>
-            <button class="btn-close" aria-label="Close" data-close="w1"></button>
+            <label class="btn-close" for="w1-closed"><span class="visually-hidden">Close</span></label>
           </div>
           <div class="stack stack-sm">
             <div class="field"><label class="label" for="up1">holiday-2026.zip</label><progress class="progress" id="up1" max="100" value="64"></progress></div>
             <div class="field"><label class="label" for="up2">scan-0042.pdf</label><progress class="progress" id="up2" max="100" value="100"></progress></div>
           </div>
         </div>
+        <input type="checkbox" id="w2-closed" class="visually-hidden">
         <div class="modal modal-sm" data-drag role="dialog" aria-labelledby="w2title" id="w2">
           <div class="modal-header" tabindex="0" aria-describedby="drag-hint">
             <span id="w2title">Notes</span>
-            <button class="btn-close" aria-label="Close" data-close="w2"></button>
+            <label class="btn-close" for="w2-closed"><span class="visually-hidden">Close</span></label>
           </div>
           <p>A second window: focusing one raises it above the other (<code>--z-window</code>).</p>
-          <div class="modal-footer"><button class="btn btn-primary btn-sm">Save</button></div>
+          <div class="modal-footer"><button class="btn btn-primary btn-sm" type="button">Save</button></div>
         </div>
       </div>
       <p class="visually-hidden" id="drag-hint">Draggable. Alt plus arrow keys move the window; double-click maximizes.</p>
       <div class="cluster">
-        <button class="btn btn-secondary" popovertarget="w3">Open floating window</button>
-        <button class="btn btn-ghost" id="reopen" hidden>Reopen closed windows</button>
+        <button class="btn btn-secondary" type="button" popovertarget="w3">Open floating window</button>
+        <button class="btn btn-ghost" type="reset" id="reopen">Reopen closed windows</button>
       </div>
+      </form>
       <div class="modal" popover id="w3" data-drag data-resize role="dialog" aria-labelledby="w3title">
         <div class="modal-header" tabindex="0" aria-describedby="drag-hint">
           <span id="w3title">Floating window (draggable &amp; 8-way resizable)</span>
@@ -379,28 +391,20 @@
 
 <script src="assets/js/window.js"></script>
 <script>
-// Demo only: the div-pattern close buttons are app-dismissed (CONTRACT.md
-// "Dismissing a modal"); here they hide the window and offer a reopen.
-const reopen = document.getElementById("reopen");
-document.addEventListener("click", (e) => {
-  const id = e.target.closest("[data-close]")?.dataset.close;
-  if (!id) return;
-  document.getElementById(id).hidden = true;
-  reopen.hidden = false;
-});
-reopen.addEventListener("click", () => {
-  document.querySelectorAll("#w1, #w2").forEach((w) => { w.hidden = false; });
-  reopen.hidden = true;
-});
+// Demo clipboard & reveal toggles (window close/reopen is CSS/reset in #w-demo).
 document.addEventListener("click", (e) => {
   const copyBtn = e.target.closest("[data-copy]");
   if (copyBtn) {
     const inp = copyBtn.closest(".copy-field")?.querySelector("input");
     if (inp) navigator.clipboard?.writeText?.(inp.value).catch(() => {});
+    if (!copyBtn.dataset.copyLabel) copyBtn.dataset.copyLabel = copyBtn.textContent;
     copyBtn.classList.add("is-copied");
-    const prev = copyBtn.textContent;
     copyBtn.textContent = "Copied";
-    setTimeout(() => { copyBtn.classList.remove("is-copied"); copyBtn.textContent = prev || "Copy"; }, 1200);
+    clearTimeout(copyBtn._copyTimer);
+    copyBtn._copyTimer = setTimeout(() => {
+      copyBtn.classList.remove("is-copied");
+      copyBtn.textContent = copyBtn.dataset.copyLabel || "Copy";
+    }, 1200);
   }
   const revBtn = e.target.closest("[data-reveal]");
   if (revBtn) {

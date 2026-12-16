@@ -122,11 +122,11 @@
       </section>
       <section class="master-detail-pane panel stack" aria-labelledby="s2-title">
         <div class="cluster"><button class="btn btn-ghost btn-sm master-detail-back" type="reset" form="settings-nav"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-arrow-left"/></svg>Settings</button><h2 id="s2-title">Account</h2></div>
-        <form class="stack" action="settings.html" method="get">
+        <form class="stack is-validated" action="settings.html" method="get" novalidate>
           <div class="field"><label class="label" for="a-email">Email</label><input class="input" id="a-email" type="email" value="sam@northstage.example" autocomplete="email"></div>
-          <div class="field"><label class="label" for="a-pass">New password</label><input class="input" id="a-pass" type="password" autocomplete="new-password" aria-describedby="a-pass-hint a-pass-err" aria-invalid="true" value="short">
+          <div class="field"><label class="label" for="a-pass">New password</label><input class="input" id="a-pass" type="password" autocomplete="new-password" minlength="12" pattern=".{12,}" aria-describedby="a-pass-hint a-pass-err" value="short">
             <span class="field-hint" id="a-pass-hint">At least 12 characters.</span>
-            <span class="field-error" id="a-pass-err">Too short: 5 of 12 characters.</span></div>
+            <span class="field-error" id="a-pass-err">Must be at least 12 characters.</span></div>
           <div class="field-row">
             <label class="label" for="a-2fa">Two-factor authentication</label>
             <span class="field-hint">A code from your authenticator app at sign-in</span>
@@ -241,26 +241,54 @@
         <div class="cluster"><button class="btn btn-ghost btn-sm master-detail-back" type="reset" form="settings-nav"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-arrow-left"/></svg>Settings</button><h2 id="s5-title">Danger zone</h2></div>
         <div class="panel is-danger stack stack-sm">
           <div class="panel-header">Danger zone</div>
-          <div class="cluster"><div><strong>Leave Northstage Company</strong><div class="text-muted">You lose access to its shows and cue lists.</div></div><button class="btn btn-secondary push" type="button" data-danger-act="leave">Leave company</button></div>
-          <div class="cluster"><div><strong>Export my data</strong><div class="text-muted">Every prompt book and note you created, as a zip.</div></div><button class="btn btn-secondary push" type="button" data-danger-act="export"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-download"/></svg>Export</button></div>
-          <div class="cluster"><div><strong>Delete account</strong><div class="text-muted">Permanent. Your shows stay with their companies.</div></div><button class="btn btn-danger push" type="button" data-danger-act="delete">Delete account</button></div>
+          <div class="cluster"><div><strong>Leave Northstage Company</strong><div class="text-muted">You lose access to its shows and cue lists.</div></div><button class="btn btn-secondary push" type="button" popovertarget="confirm-leave">Leave company</button></div>
+          <div class="cluster"><div><strong>Export my data</strong><div class="text-muted">Every prompt book and note you created, as a zip.</div></div><button class="btn btn-secondary push" type="button" popovertarget="confirm-export"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-download"/></svg>Export</button></div>
+          <div class="cluster"><div><strong>Delete account</strong><div class="text-muted">Permanent. Your shows stay with their companies.</div></div><button class="btn btn-danger push" type="button" popovertarget="confirm-delete">Delete account</button></div>
         </div>
       </section>
     </div>
   </div>
   </main>
 
-  <div class="modal modal-sm" popover id="danger-confirm" role="dialog" aria-modal="true" aria-labelledby="danger-confirm-title">
+  <div class="modal modal-sm" popover id="confirm-leave" role="dialog" aria-modal="true" aria-labelledby="confirm-leave-title">
     <div class="modal-header">
-      <span class="window-title" id="danger-confirm-title">Confirm action</span>
-      <button class="btn-close" type="button" popovertarget="danger-confirm" popovertargetaction="hide" aria-label="Close"></button>
+      <span class="window-title" id="confirm-leave-title">Leave Northstage Company</span>
+      <button class="btn-close" type="button" popovertarget="confirm-leave" popovertargetaction="hide" aria-label="Close"></button>
     </div>
     <div class="window-body stack stack-sm">
-      <p id="danger-confirm-msg">Are you sure you want to continue?</p>
+      <p>You will immediately lose access to Northstage shows and shared cue books.</p>
     </div>
     <div class="modal-footer">
-      <button class="btn btn-secondary btn-sm" type="button" popovertarget="danger-confirm" popovertargetaction="hide">Cancel</button>
-      <button class="btn btn-danger btn-sm" type="button" id="danger-confirm-go">Confirm</button>
+      <button class="btn btn-secondary btn-sm" type="button" popovertarget="confirm-leave" popovertargetaction="hide">Cancel</button>
+      <button class="btn btn-danger btn-sm" type="button" id="confirm-leave-go" popovertarget="confirm-leave" popovertargetaction="hide">Leave company</button>
+    </div>
+  </div>
+
+  <div class="modal modal-sm" popover id="confirm-export" role="dialog" aria-modal="true" aria-labelledby="confirm-export-title">
+    <div class="modal-header">
+      <span class="window-title" id="confirm-export-title">Export your data</span>
+      <button class="btn-close" type="button" popovertarget="confirm-export" popovertargetaction="hide" aria-label="Close"></button>
+    </div>
+    <div class="window-body stack stack-sm">
+      <p>Download a portable JSON snapshot of your profile, preferences, and notes.</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary btn-sm" type="button" popovertarget="confirm-export" popovertargetaction="hide">Cancel</button>
+      <button class="btn btn-primary btn-sm" type="button" id="confirm-export-go" popovertarget="confirm-export" popovertargetaction="hide">Download export</button>
+    </div>
+  </div>
+
+  <div class="modal modal-sm" popover id="confirm-delete" role="dialog" aria-modal="true" aria-labelledby="confirm-delete-title">
+    <div class="modal-header">
+      <span class="window-title" id="confirm-delete-title">Delete account permanently</span>
+      <button class="btn-close" type="button" popovertarget="confirm-delete" popovertargetaction="hide" aria-label="Close"></button>
+    </div>
+    <div class="window-body stack stack-sm">
+      <p>This cannot be undone. Personal settings will be wiped from this browser.</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary btn-sm" type="button" popovertarget="confirm-delete" popovertargetaction="hide">Cancel</button>
+      <button class="btn btn-danger btn-sm" type="button" id="confirm-delete-go" popovertarget="confirm-delete" popovertargetaction="hide">Delete account</button>
     </div>
   </div>
 
@@ -280,89 +308,60 @@
     if (statusFooter) statusFooter.textContent = (msg || "Saved") + " " + hhmm;
   }
 
-  document.querySelectorAll(".master-detail-pane form:not(.prefs)").forEach(function (form, idx) {
+  document.querySelectorAll(".master-detail-pane form:not(.prefs)").forEach(function (form) {
+    form.addEventListener("input", function (e) {
+      if (e.target.hasAttribute?.("aria-invalid") && e.target.checkValidity?.()) e.target.removeAttribute("aria-invalid");
+    });
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       var st = form.querySelector('[role="status"]');
-      if (passIn && form.contains(passIn)) {
-        checkPass();
-        if (passIn.getAttribute("aria-invalid") === "true") {
-          if (st) st.textContent = "Fix validation errors before saving.";
-          passIn.focus();
-          return;
+      if (!form.checkValidity()) {
+        var bad = form.querySelector(":invalid");
+        if (bad) {
+          bad.setAttribute("aria-invalid", "true");
+          bad.focus();
         }
+        if (st) st.textContent = "Fix validation errors before saving.";
+        return;
       }
+      form.querySelectorAll("[aria-invalid]").forEach(function (el) { el.removeAttribute("aria-invalid"); });
       if (st) st.textContent = "Changes saved.";
       stamp("Saved");
     });
   });
 
-  var passIn = document.getElementById("a-pass");
-  var passErr = document.getElementById("a-pass-err");
-  function checkPass() {
-    if (!passIn || !passErr) return;
-    var len = (passIn.value || "").length;
-    var bad = len > 0 && len < 12;
-    passIn.setAttribute("aria-invalid", bad ? "true" : "false");
-    passErr.hidden = !bad;
-    if (bad) passErr.textContent = "Too short: " + len + " of 12 characters.";
-  }
-  passIn?.addEventListener("input", checkPass);
-  checkPass();
-
   var pk = document.getElementById("theme-picker");
   var sel = document.getElementById("settings-theme-select");
   if (pk && sel) {
-    var sync = function () {
+    var syncValue = function () { sel.value = pk.value; };
+    var syncOptions = function () {
       if (!pk.options.length) return;
       sel.innerHTML = pk.innerHTML;
-      sel.value = pk.value;
+      syncValue();
     };
-    document.addEventListener("ftl:themes-loaded", sync);
-    sync();
-    pk.addEventListener("change", function () { sel.value = pk.value; });
+    document.addEventListener("ftl:themes-loaded", syncOptions);
+    document.addEventListener("themechange", syncValue);
+    syncOptions();
+    pk.addEventListener("change", syncValue);
     sel.addEventListener("change", function () { pk.value = sel.value; pk.dispatchEvent(new Event("change")); });
   }
 
-  var modal = document.getElementById("danger-confirm");
-  var titleEl = document.getElementById("danger-confirm-title");
-  var msgEl = document.getElementById("danger-confirm-msg");
-  var goBtn = document.getElementById("danger-confirm-go");
-  var activeAct = "";
-  var COPY = {
-    leave: ["Leave Northstage Company", "You will immediately lose access to Northstage shows and shared cue books.", "Leave company"],
-    export: ["Export your data", "Download a portable JSON snapshot of your profile, preferences, and notes.", "Download export"],
-    delete: ["Delete account permanently", "This cannot be undone. Personal settings will be wiped from this browser.", "Delete account"]
-  };
-  document.addEventListener("click", function (e) {
-    var btn = e.target.closest?.("[data-danger-act]");
-    if (!btn || !modal) return;
-    activeAct = btn.dataset.dangerAct;
-    var c = COPY[activeAct] || COPY.leave;
-    if (titleEl) titleEl.textContent = c[0];
-    if (msgEl) msgEl.textContent = c[1];
-    if (goBtn) goBtn.textContent = c[2];
-    modal.showPopover?.();
-  });
-  goBtn?.addEventListener("click", function () {
-    if (activeAct === "export") {
-      var payload = JSON.stringify({
-        profile: { first: document.getElementById("p-first")?.value, last: document.getElementById("p-last")?.value, role: document.getElementById("p-role")?.value },
-        theme: document.documentElement.dataset.theme,
-        prefs: JSON.parse(localStorage.getItem("display-prefs") || "{}")
-      }, null, 2);
-      var blob = new Blob([payload], { type: "application/json" });
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement("a");
-      a.href = url; a.download = "settings-export.json"; a.click();
-      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-      stamp("Exported JSON");
-    } else if (activeAct === "leave") {
-      stamp("Left Northstage Company");
-    } else if (activeAct === "delete") {
-      stamp("Account deletion queued");
-    }
-    modal?.hidePopover?.();
+  document.getElementById("confirm-leave-go")?.addEventListener("click", function () { stamp("Left Northstage Company"); });
+  document.getElementById("confirm-delete-go")?.addEventListener("click", function () { stamp("Account deletion queued"); });
+  document.getElementById("confirm-export-go")?.addEventListener("click", function () {
+    var prefs = {};
+    try { prefs = JSON.parse(localStorage.getItem("display-prefs") || "{}"); } catch (_) {}
+    var payload = JSON.stringify({
+      profile: { first: document.getElementById("p-first")?.value, last: document.getElementById("p-last")?.value, role: document.getElementById("p-role")?.value },
+      theme: document.documentElement.dataset.theme,
+      prefs: prefs
+    }, null, 2);
+    var blob = new Blob([payload], { type: "application/json" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = "settings-export.json"; a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    stamp("Exported JSON");
   });
 })();
 </script>

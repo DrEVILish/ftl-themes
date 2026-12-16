@@ -847,10 +847,13 @@ console.log('foldable CSS guard checks passed (dual-fold, tri-fold, and hinge cl
   parentMenuBtn.setAttribute('aria-haspopup', 'menu');
   const leafCalcBtn = makeNode('button');
   leafCalcBtn.textContent = 'Calculator';
+  leafCalcBtn.dataset.openTarget = 'open-calc';
   const leafPaintBtn = makeNode('button');
   leafPaintBtn.textContent = 'Paint';
+  leafPaintBtn.dataset.appLaunch = 'components-surfaces.html';
   const leafFreecellBtn = makeNode('button');
   leafFreecellBtn.textContent = 'FreeCell';
+  leafFreecellBtn.dataset.appLaunch = 'hud.html';
 
   let focusedWin = null;
   const dCtx = {
@@ -1901,4 +1904,98 @@ console.log('foldable CSS guard checks passed (dual-fold, tri-fold, and hinge cl
   assert.ok(offRes && offRes.ok === false);
 
   console.log('Round 3 JS regressions passed (cross-frame sync, drag leak, detent, calc, display, sw)');
+
+  // 7. Batch 4 regressions: console.js per-band PEQ (on/type/is-band/global on) & desktop-apps.js #desk-context-menu open/focus/dismiss
+  const eqLs = new Map();
+  const makeBandNode = () => ({ style: { props: {}, setProperty(k, v) { this.props[k] = v; }, opacity: '' } });
+  const makeBandPath = () => ({ attrs: {}, setAttribute(k, v) { this.attrs[k] = v; } });
+  const globalOn = { type: 'checkbox', checked: true, dataset: { param: 'on' } };
+  const b1On = { type: 'checkbox', checked: true, dataset: { band: '1', param: 'on' } };
+  const b1Type = { tagName: 'SELECT', value: 'low-cut', dataset: { band: '1', param: 'type' } };
+  const b1F = { type: 'range', value: '0.2', dataset: { band: '1', param: 'f' } };
+  const b1G = { type: 'range', value: '6', dataset: { band: '1', param: 'g' } };
+  const b2Type = { tagName: 'SELECT', value: 'high-shelf', dataset: { band: '2', param: 'type' } };
+  const b2F = { type: 'range', value: '0.8', dataset: { band: '2', param: 'f' } };
+  const b2G = { type: 'range', value: '12', dataset: { band: '2', param: 'g' } };
+  const b3On = { type: 'checkbox', checked: false, dataset: { band: '3', param: 'on' } };
+  const b3Type = { tagName: 'SELECT', value: 'bell', dataset: { band: '3', param: 'type' } };
+  const b3F = { type: 'range', value: '0.5', dataset: { band: '3', param: 'f' } };
+  const b3G = { type: 'range', value: '12', dataset: { band: '3', param: 'g' } };
+  const bp1 = makeBandPath(), bp2 = makeBandPath(), bp3 = makeBandPath(), compP = makeBandPath();
+  const n1 = makeBandNode(), n2 = makeBandNode(), n3 = makeBandNode();
+  const peqInputs2 = [b1On, b1Type, b1F, b1G, b2Type, b2F, b2G, b3On, b3Type, b3F, b3G];
+  peqInputs2.forEach((el) => { el.closest = (s) => (s === '[data-peq]' ? multiPeq : null); });
+  globalOn.closest = (s) => (s === '[data-peq]' ? multiPeq : null);
+  const multiPeq = {
+    dataset: { range: '18' },
+    querySelector: (s) => {
+      if (s === '[data-param="on"]:not([data-band])') return globalOn;
+      if (s === '.eq-graph-curve path.is-band') return bp1;
+      if (s === '.eq-graph-curve path:not(.is-band)') return compP;
+      if (s === '.eq-graph-curve path.is-band[data-band="1"]') return bp1;
+      if (s === '.eq-graph-curve path.is-band[data-band="2"]') return bp2;
+      if (s === '.eq-graph-curve path.is-band[data-band="3"]') return bp3;
+      if (s === '.eq-node[data-band="1"]') return n1;
+      if (s === '.eq-node[data-band="2"]') return n2;
+      if (s === '.eq-node[data-band="3"]') return n3;
+      return null;
+    },
+    querySelectorAll: (s) => (s === '[data-band][data-param]' ? peqInputs2 : []),
+  };
+  vm.runInNewContext(fs.readFileSync(new URL('../assets/js/console.js', import.meta.url), 'utf8'), {
+    document: {
+      documentElement: { style: { setProperty() {} } },
+      querySelectorAll: (s) => (s === '[data-peq]' ? [multiPeq] : []),
+      addEventListener: (t, fn) => { if (!eqLs.has(t)) eqLs.set(t, []); eqLs.get(t).push(fn); },
+    },
+    Event: class { constructor(t) { this.type = t; } },
+  });
+  assert.equal(n1.style.props['--g'], '0.0000');
+  assert.ok(compP.attrs.d.startsWith('M0,200 ') && compP.attrs.d.endsWith('L1000,200 Z'));
+  const b2Pts = bp2.attrs.d.split(' ');
+  assert.ok(Number(b2Pts[b2Pts.length - 1]) < 120, 'high-shelf band 2 boosts high end even when band 3 exists');
+  assert.equal(bp3.attrs.d, '');
+  assert.equal(n3.style.opacity, '0.35');
+  b3On.checked = true;
+  for (const fn of eqLs.get('change') || []) fn({ target: b3On });
+  assert.ok(bp3.attrs.d.startsWith('M0.0 '));
+  assert.equal(n3.style.opacity, '');
+  globalOn.checked = false;
+  for (const fn of eqLs.get('change') || []) fn({ target: globalOn });
+  assert.equal(bp1.attrs.d, '');
+  assert.ok(compP.attrs.d.includes(' L500.0 200.0 '));
+
+  let menuHid = 0, deskHid = 0, explored = '';
+  const dmBtn = { dataset: { openTarget: 'open-display' }, closest: () => dmBtn };
+  const smDirBtn = { dataset: { openTarget: 'open-computer', deskDir: 'pictures' }, closest: () => smDirBtn };
+  const dmMenuLs = new Map(), smMenuLs = new Map();
+  const dmMenu = { addEventListener: (t, fn) => dmMenuLs.set(t, fn), hidePopover: () => { menuHid++; } };
+  const smMenu = { addEventListener: (t, fn) => smMenuLs.set(t, fn), hidePopover: () => { deskHid++; } };
+  const dispWin = { attrs: { 'data-minimized': '' }, removeAttribute(a) { delete this.attrs[a]; } };
+  const compWin = { attrs: {}, removeAttribute(a) { delete this.attrs[a]; } };
+  const openDispR = { checked: false, addEventListener() {}, dispatchEvent() {}, closest: () => dispWin };
+  const openCompR = { checked: false, dispatchEvent() {}, closest: () => compWin };
+  const focused = [];
+  const dCtx4 = {
+    document: {
+      documentElement: { dataset: { theme: 'windows95' } },
+      querySelector: (s) => (s === '.desktop-screen' || s === '.taskbar-tasks' ? { style: {}, dataset: {}, querySelector: () => null, querySelectorAll: () => [] } : null),
+      querySelectorAll: () => [],
+      getElementById: (id) => ({ 'desk-context-menu': dmMenu, 'start-menu': smMenu, 'open-display': openDispR, 'open-computer': openCompR }[id] || null),
+      addEventListener() {},
+    },
+    window: { addEventListener() {}, osExplorerOpen: (d) => { explored = d; }, ftlWindows: { focus: (w) => focused.push(w), clamp() {} } },
+    Event: class { constructor(t) { this.type = t; } },
+    MutationObserver: class { observe() {} },
+  };
+  vm.runInNewContext(fs.readFileSync(new URL('../assets/js/desktop-apps.js', import.meta.url), 'utf8'), dCtx4);
+  dmMenuLs.get('click')({ target: dmBtn });
+  assert.equal(openDispR.checked, true);
+  assert.equal('data-minimized' in dispWin.attrs, false);
+  assert.equal(menuHid, 1);
+  assert.equal(focused[0], dispWin);
+  smMenuLs.get('click')({ target: smDirBtn });
+  assert.equal(explored, 'pictures');
+  assert.equal(deskHid >= 1, true);
+  console.log('Batch 4 JS regressions passed (console per-band PEQ, desk-context-menu open/raise/dismiss)');
 }

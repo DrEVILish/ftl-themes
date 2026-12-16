@@ -15,8 +15,17 @@
   * { box-sizing: border-box; }
   /* Window-pattern demo: the restore control shows only while its
      window is minimized (same sibling technique apps use for trays). */
-  .qa-restore { display: none; }
-  #qa-wmin:checked ~ .qa-restore { display: inline-flex; }
+  .qa-restore,
+  .qa-reopen { display: none; }
+  .qa-section:has(#qa-wmin:checked) .modal,
+  .qa-section:has(#qa-wclose:checked) .modal { display: none; }
+  .qa-section:has(#qa-wmin:checked) .qa-restore { display: inline-flex; }
+  .qa-section:has(#qa-wclose:checked) .qa-reopen { display: inline-flex; }
+  .qa-section:has(#qa-wmin:focus-visible) .btn-min,
+  .qa-section:has(#qa-wmax:focus-visible) .btn-max,
+  .qa-section:has(#qa-wclose:focus-visible) .btn-close,
+  .qa-section:has(#qa-wmin:focus-visible) .qa-restore,
+  .qa-section:has(#qa-wclose:focus-visible) .qa-reopen { outline: 2px solid var(--focus, var(--accent)); outline-offset: 2px; }
   .qa-shell { display: grid; grid-template-columns: 20rem minmax(0, 1fr); min-height: 100svh; min-height: 100dvh; }
   .qa-side {
     background: var(--surface);
@@ -80,6 +89,8 @@
   .qa-embed .qa-side,
   .qa-embed .qa-mode-tabs { display: none !important; }
   .qa-embed .qa-shell { grid-template-columns: 1fr; }
+  body:not(.qa-embed) .qa-shell:has([name="qa-tabs-1"][value="compare"]:checked) :is(#single-controls, #single-main),
+  body:not(.qa-embed) .qa-shell:not(:has([name="qa-tabs-1"][value="compare"]:checked)) :is(#compare-controls, #compare-grid) { display: none; }
 </style>
 <script src="assets/js/foldable.js" defer></script>
 </head>
@@ -98,8 +109,8 @@
       <a class="btn btn-sm btn-ghost" href="dashboard.html" data-demo-link>Dashboard</a>
     </div>
     <div class="tabs qa-mode-tabs" id="mode-tabs">
-      <label class="tab" data-mode="single"><input type="radio" name="qa-tabs-1" checked>Single theme</label>
-      <label class="tab" data-mode="compare"><input type="radio" name="qa-tabs-1">Compare two</label>
+      <label class="tab" data-mode="single"><input type="radio" name="qa-tabs-1" value="single" checked>Single theme</label>
+      <label class="tab" data-mode="compare"><input type="radio" name="qa-tabs-1" value="compare">Compare two</label>
     </div>
 
     <div id="single-controls">
@@ -135,7 +146,7 @@
          embedded pane (this same page, ?embed=1) so the render itself is
          the comparison — plus each theme's own "Signature details" pulled
          from its README, stacked here for a read-without-scrolling check. -->
-    <div id="compare-controls" style="display:none;">
+    <div id="compare-controls">
       <div class="field">
         <label class="label">Theme A</label>
         <select class="select" id="compare-a"></select>
@@ -423,7 +434,7 @@
         <h2>Navigation</h2>
         <nav class="nav" style="border-radius:var(--radius);">
           <span class="nav-brand">Section</span>
-          <label class="nav-item is-active"><input type="radio" name="qa-nav-3" checked>Overview</label>
+          <label class="nav-item"><input type="radio" name="qa-nav-3" checked>Overview</label>
           <label class="nav-item"><input type="radio" name="qa-nav-3">Settings</label>
           <label class="nav-item"><input type="radio" name="qa-nav-3">History</label>
         </nav>
@@ -658,7 +669,7 @@
           <summary class="nav-toggle" aria-label="Menu"></summary>
           <nav class="nav">
             <span class="nav-brand">Demo</span>
-            <label class="nav-item is-active"><input type="radio" name="qa-nav-4" checked>Home</label>
+            <label class="nav-item"><input type="radio" name="qa-nav-4" checked>Home</label>
             <label class="nav-item"><input type="radio" name="qa-nav-4">Sessions</label>
             <label class="nav-item"><input type="radio" name="qa-nav-4">Settings</label>
           </nav>
@@ -668,19 +679,21 @@
 
       <section class="qa-section">
         <h2>Window pattern — min/max, maximize, minimize, drag</h2>
-        <input type="checkbox" class="window-max" id="qa-wmax" hidden>
-        <input type="checkbox" class="window-min" id="qa-wmin" hidden>
+        <input type="checkbox" class="window-min" id="qa-wclose">
+        <input type="checkbox" class="window-min" id="qa-wmin">
+        <input type="checkbox" class="window-max" id="qa-wmax">
         <div class="modal is-resizable" data-drag role="dialog" aria-labelledby="qa-wtitle" tabindex="-1" style="max-width:26rem;">
           <div class="modal-header">
             <span id="qa-wtitle">Uploads</span>
             <label for="qa-wmin" class="btn-min"><span class="visually-hidden">Minimize</span></label>
             <label for="qa-wmax" class="btn-max"><span class="visually-hidden">Maximize</span></label>
-            <button class="btn-close" aria-label="Close" onclick="this.closest('.modal').style.display='none'"></button>
+            <label for="qa-wclose" class="btn-close"><span class="visually-hidden">Close</span></label>
           </div>
-          <p class="qa-note">Drag by the header (assets/js/window.js is loaded on this page). Min/max labels need no script; resize from the corner; reload to bring back a closed window.</p>
+          <p class="qa-note">Drag by the header (assets/js/window.js is loaded on this page). Min/max/close labels need no script; resize from the corner.</p>
         </div>
         <div class="qa-row">
           <label for="qa-wmin" class="btn btn-secondary qa-restore">Restore Uploads</label>
+          <label for="qa-wclose" class="btn btn-secondary qa-reopen">Reopen Uploads</label>
         </div>
       </section>
     </div>
@@ -693,7 +706,7 @@
     </footer>
   </main>
 
-  <div class="qa-compare-grid" id="compare-grid" style="display:none;">
+  <div class="qa-compare-grid" id="compare-grid">
     <div class="qa-compare-pane">
       <div class="qa-compare-head">
         <strong id="compare-a-label">&nbsp;</strong>
@@ -749,11 +762,48 @@
   var params = new URLSearchParams(location.search);
   var themes = [];
   var currentIndex = 0;
+  var pendingSync = null;
+  var syncedTintToken = null;
   // comparePane=1 (or embed=1 without a Desktop win id): compare-mode iframe.
   // Desktop OS app windows pass ?embed=1&win=... and keep sidebar/mode UI usable.
   var winParam = params.get("win") || "";
   var isComparePane = params.get("comparePane") === "1" || (params.get("embed") === "1" && !winParam);
   if (isComparePane) document.body.classList.add("qa-embed");
+  function applySyncedTint(tint) {
+    var html = document.documentElement;
+    if (!html || !html.style) return;
+    if (tint && typeof tint.token === "string" && /^--[a-z0-9-]+$/i.test(tint.token)) {
+      var tok = tint.token;
+      var val = typeof tint.value === "string" && /^#[0-9a-f]{6}$/i.test(tint.value) ? tint.value : "";
+      if (syncedTintToken && syncedTintToken !== tok) html.style.removeProperty(syncedTintToken);
+      if (val) {
+        syncedTintToken = tok;
+        html.style.setProperty(tok, val);
+      } else {
+        html.style.removeProperty(tok);
+        syncedTintToken = null;
+      }
+    } else if (syncedTintToken) {
+      html.style.removeProperty(syncedTintToken);
+      syncedTintToken = null;
+    }
+  }
+  function applyOsSync(d) {
+    if (!d) return;
+    if (d.prefs && document.documentElement) {
+      ["text-size", "density", "contrast", "motion", "transparency", "pointer", "underline-links", "accent"].forEach(function (k) {
+        var v = d.prefs[k];
+        if (v) document.documentElement.setAttribute("data-" + k, v);
+        else document.documentElement.removeAttribute("data-" + k);
+      });
+    }
+    if (d.theme && themes.length) {
+      picker.value = String(d.theme).replace("~", ":");
+      if (picker.selectedIndex < 0) picker.value = String(d.theme).split(/[:~]/)[0];
+      applyTheme(d.theme, false);
+    }
+    if ("tint" in d) applySyncedTint(d.tint);
+  }
   if (winParam && window.parent && window.parent !== window) {
     document.addEventListener("pointerdown", function () {
       try {
@@ -767,14 +817,8 @@
       else if (e && e.origin && e.origin !== "null") return;
       var d = e && e.data;
       if (!d || d.type !== "os:sync") return;
-      if (d.prefs && document.documentElement) {
-        ["text-size", "density", "contrast", "motion", "transparency", "pointer", "underline-links", "accent"].forEach(function (k) {
-          var v = d.prefs[k];
-          if (v) document.documentElement.setAttribute("data-" + k, v);
-          else document.documentElement.removeAttribute("data-" + k);
-        });
-      }
-      if (d.theme && themes.length) applyTheme(d.theme, false);
+      pendingSync = d;
+      applyOsSync(d);
     });
   }
 
@@ -947,12 +991,13 @@
       themes = list;
       populateCategorySelect(picker, list);
       var wanted = params.get("theme") && params.get("variant") ? params.get("theme") + ":" + params.get("variant") : params.get("theme");
-      var initial = wanted || read("qa-theme") || list[0].slug;
+      var initial = (pendingSync && pendingSync.theme) || wanted || read("qa-theme") || list[0].slug;
       if (!list.some(function (t) { return t.slug === String(initial).split(/[:~]/)[0]; })) initial = list[0].slug;
       picker.value = String(initial).replace("~", ":");
       // An unknown variant shows its base theme rather than a blank picker.
       if (picker.selectedIndex < 0) picker.value = String(initial).split(/[:~]/)[0];
       applyTheme(initial);
+      if (pendingSync && "tint" in pendingSync) applySyncedTint(pendingSync.tint);
       if (!isComparePane) initCompareMode(list, initial);
     })
     .catch(function () {
@@ -996,9 +1041,6 @@
   function initCompareMode(list, defaultSlug) {
     var modeTabs = document.getElementById("mode-tabs");
     var singleControls = document.getElementById("single-controls");
-    var compareControls = document.getElementById("compare-controls");
-    var singleMain = document.getElementById("single-main");
-    var compareGrid = document.getElementById("compare-grid");
     var selectA = document.getElementById("compare-a");
     var selectB = document.getElementById("compare-b");
     var labelA = document.getElementById("compare-a-label");
@@ -1022,7 +1064,7 @@
     var defaultB = list[(idxA + 1) % list.length].slug;
 
     function paneUpdate(value, select, label, shellEl, sigEl, iframe) {
-      var parts = String(value).split(":");
+      var parts = String(value).split(/[:~]/);
       var slug = parts[0], variant = parts[1] || "";
       var t = list.find(function (x) { return x.slug === slug; });
       var v = t && variant && (t.variants || []).find(function (x) { return x.id === variant; });
@@ -1043,40 +1085,35 @@
     function updateB() { store("qa-compare-b", selectB.value); paneUpdate(selectB.value, selectB, labelB, shellB, sigB, iframeB); }
 
     function validCompareValue(val) {
-      var s = String(val || "").split(":")[0];
+      var s = String(val || "").split(/[:~]/)[0];
       return Boolean(s) && list.some(function (t) { return t.slug === s; });
     }
-    var valA = params.get("a") || read("qa-compare-a") || defaultSlug;
-    var valB = params.get("b") || read("qa-compare-b") || defaultB;
+    var valA = String(params.get("a") || read("qa-compare-a") || defaultSlug).replace("~", ":");
+    var valB = String(params.get("b") || read("qa-compare-b") || defaultB).replace("~", ":");
     selectA.value = validCompareValue(valA) ? valA : defaultSlug;
-    if (selectA.selectedIndex < 0) selectA.value = String(valA).split(":")[0];
+    if (selectA.selectedIndex < 0) selectA.value = valA.split(/[:~]/)[0];
     if (!validCompareValue(selectA.value) || selectA.selectedIndex < 0) selectA.value = defaultSlug;
     selectB.value = validCompareValue(valB) ? valB : defaultB;
-    if (selectB.selectedIndex < 0) selectB.value = String(valB).split(":")[0];
+    if (selectB.selectedIndex < 0) selectB.value = valB.split(/[:~]/)[0];
     if (!validCompareValue(selectB.value) || selectB.selectedIndex < 0) selectB.value = defaultB;
     var compareLoaded = false;
     selectA.addEventListener("change", updateA);
     selectB.addEventListener("change", updateB);
 
     function setMode(mode) {
-      var compare = mode === "compare";
-      store("qa-mode", mode);
-      if (compare && !compareLoaded) {
+      var nextMode = mode === "compare" ? "compare" : "single";
+      var radio = modeTabs.querySelector('[name="qa-tabs-1"][value="' + nextMode + '"]');
+      if (radio) radio.checked = true;
+      store("qa-mode", nextMode);
+      if (nextMode === "compare" && !compareLoaded) {
         compareLoaded = true;
         updateA();
         updateB();
       }
-      modeTabs.querySelectorAll(".tab").forEach(function (btn) {
-        btn.classList.toggle("is-active", btn.dataset.mode === mode);
-      });
-      singleControls.style.display = compare ? "none" : "";
-      compareControls.style.display = compare ? "" : "none";
-      singleMain.style.display = compare ? "none" : "";
-      compareGrid.style.display = compare ? "grid" : "none";
     }
 
-    modeTabs.querySelectorAll(".tab").forEach(function (btn) {
-      btn.addEventListener("click", function () { setMode(btn.dataset.mode); });
+    modeTabs.addEventListener("change", function (e) {
+      if (e.target && e.target.name === "qa-tabs-1") setMode(e.target.value);
     });
 
     var initialMode = params.get("compare") === "1" ? "compare" : (read("qa-mode") || "single");

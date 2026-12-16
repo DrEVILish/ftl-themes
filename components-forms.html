@@ -158,18 +158,18 @@
             <button class="btn btn-primary"><svg class="icon"><use href="assets/icons/icons.svg#icon-save"/></svg> Save</button>
             <button class="btn btn-primary btn-split-toggle" popovertarget="split-save" aria-haspopup="menu" aria-label="More save options"><svg class="icon"><use href="assets/icons/icons.svg#icon-chevron-down"/></svg></button>
             <ul class="context-menu" role="menu" popover id="split-save">
-              <li role="none"><button role="menuitem">Save as…</button></li>
-              <li role="none"><button role="menuitem">Save a copy</button></li>
+              <li role="none"><button role="menuitem" popovertarget="split-save" popovertargetaction="hide">Save as…</button></li>
+              <li role="none"><button role="menuitem" popovertarget="split-save" popovertargetaction="hide">Save a copy</button></li>
               <li role="separator"></li>
-              <li role="none"><button role="menuitem">Save and close</button></li>
+              <li role="none"><button role="menuitem" popovertarget="split-save" popovertargetaction="hide">Save and close</button></li>
             </ul>
           </div>
           <div class="btn-split">
             <button class="btn">Merge</button>
             <button class="btn btn-split-toggle" popovertarget="split-merge" aria-haspopup="menu" aria-label="Merge options"><svg class="icon"><use href="assets/icons/icons.svg#icon-chevron-down"/></svg></button>
             <ul class="context-menu" role="menu" popover id="split-merge">
-              <li role="none"><button role="menuitem">Squash and merge</button></li>
-              <li role="none"><button role="menuitem">Rebase and merge</button></li>
+              <li role="none"><button role="menuitem" popovertarget="split-merge" popovertargetaction="hide">Squash and merge</button></li>
+              <li role="none"><button role="menuitem" popovertarget="split-merge" popovertargetaction="hide">Rebase and merge</button></li>
             </ul>
           </div>
           <div class="btn-split">
@@ -548,7 +548,7 @@
           <button class="btn btn-icon" type="button" aria-label="More guests" data-step="1"><svg class="icon"><use href="assets/icons/icons.svg#icon-plus"/></svg></button>
         </div>
         <div class="input-group stepper" role="group" aria-label="Copies (at minimum)">
-          <button class="btn btn-icon" type="button" aria-label="Fewer copies" disabled><svg class="icon"><use href="assets/icons/icons.svg#icon-minus"/></svg></button>
+          <button class="btn btn-icon" type="button" aria-label="Fewer copies" data-step="-1" disabled><svg class="icon"><use href="assets/icons/icons.svg#icon-minus"/></svg></button>
           <input class="input" type="number" value="1" min="1" aria-label="Copies">
           <button class="btn btn-icon" type="button" aria-label="More copies" data-step="1"><svg class="icon"><use href="assets/icons/icons.svg#icon-plus"/></svg></button>
         </div>
@@ -690,12 +690,17 @@ document.addEventListener("click", e => {
   }
   const step = e.target.closest(".stepper [data-step]");
   if (step) {
-    const f = step.parentElement.querySelector("input");
+    const grp = step.closest(".stepper");
+    const f = grp?.querySelector("input");
     if (f) {
       let next = (+f.value || 0) + +step.dataset.step;
       if (f.min !== "" && !Number.isNaN(Number(f.min))) next = Math.max(Number(f.min), next);
       if (f.max !== "" && !Number.isNaN(Number(f.max))) next = Math.min(Number(f.max), next);
       f.value = String(next);
+      const dec = grp.querySelector('[data-step="-1"]');
+      const inc = grp.querySelector('[data-step="1"]');
+      if (dec && f.min !== "" && !Number.isNaN(Number(f.min))) dec.disabled = next <= Number(f.min);
+      if (inc && f.max !== "" && !Number.isNaN(Number(f.max))) inc.disabled = next >= Number(f.max);
       f.dispatchEvent(new Event("input", { bubbles: true }));
       f.dispatchEvent(new Event("change", { bubbles: true }));
     }
@@ -710,6 +715,15 @@ document.querySelectorAll(".slider.is-range").forEach(r => r.addEventListener("i
 }));
 const cb = document.getElementById("cb-live"), lb = document.getElementById("cb-live-list");
 let cbIdx = -1;
+const openCbList = () => {
+  if (!lb.matches(":popover-open")) lb.showPopover();
+  cb.setAttribute("aria-expanded", "true");
+};
+const closeCbList = () => {
+  if (lb.matches(":popover-open")) lb.hidePopover();
+  cb.setAttribute("aria-expanded", "false");
+  highlightOpt(-1);
+};
 const visibleOpts = () => Array.from(lb.querySelectorAll("[role=option]")).filter(o => !o.hidden);
 const highlightOpt = (idx) => {
   const vis = visibleOpts();
@@ -723,18 +737,38 @@ const filter = () => {
   lb.querySelectorAll("[role=option]").forEach(o => { o.hidden = !o.textContent.toLowerCase().includes(q); n += !o.hidden; });
   lb.querySelector(".listbox-empty").hidden = n > 0;
   highlightOpt(-1);
+  if (document.activeElement === cb) openCbList();
 };
-cb.addEventListener("focus", () => { filter(); lb.showPopover(); cb.setAttribute("aria-expanded", "true"); });
+cb.addEventListener("focus", () => { filter(); openCbList(); });
 cb.addEventListener("input", filter);
 cb.addEventListener("keydown", e => {
   const vis = visibleOpts();
-  if (e.key === "ArrowDown") { e.preventDefault(); if (vis.length) highlightOpt((cbIdx + 1) % vis.length); }
-  else if (e.key === "ArrowUp") { e.preventDefault(); if (vis.length) highlightOpt((cbIdx - 1 + vis.length) % vis.length); }
-  else if (e.key === "Enter" && cbIdx >= 0 && vis[cbIdx]) { e.preventDefault(); cb.value = vis[cbIdx].textContent; lb.hidePopover(); cb.setAttribute("aria-expanded", "false"); }
-  else if (e.key === "Escape") { lb.hidePopover(); cb.setAttribute("aria-expanded", "false"); highlightOpt(-1); }
+  if (e.key === "ArrowDown") {
+    e.preventDefault();
+    openCbList();
+    if (vis.length) highlightOpt((cbIdx + 1) % vis.length);
+  } else if (e.key === "ArrowUp") {
+    e.preventDefault();
+    openCbList();
+    if (vis.length) highlightOpt(cbIdx <= 0 ? vis.length - 1 : cbIdx - 1);
+  } else if (e.key === "Enter" && cbIdx >= 0 && vis[cbIdx]) {
+    e.preventDefault();
+    cb.value = vis[cbIdx].textContent;
+    closeCbList();
+  } else if (e.key === "Escape") {
+    closeCbList();
+  }
 });
-cb.addEventListener("blur", () => { lb.hidePopover(); cb.setAttribute("aria-expanded", "false"); highlightOpt(-1); });
-lb.addEventListener("mousedown", e => { const o = e.target.closest("[role=option]"); if (o) { cb.value = o.textContent; e.preventDefault(); cb.blur(); } });
+cb.addEventListener("blur", closeCbList);
+lb.addEventListener("mousedown", e => {
+  const o = e.target.closest("[role=option]");
+  if (o) {
+    cb.value = o.textContent;
+    e.preventDefault();
+    closeCbList();
+    cb.blur();
+  }
+});
 </script>
 <script src="assets/js/tint.js"></script>
 <script src="assets/js/theme-loader.js"></script>

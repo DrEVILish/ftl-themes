@@ -21,6 +21,16 @@
   .demo-annunciator { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 0.5rem; margin: 0; padding: 0.9rem; list-style: none; }
   .demo-annunciator > li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0.15rem 0.5rem; padding: 0.5rem 0.6rem; border: 1px solid var(--border); border-radius: var(--radius); font-size: 0.85em; }
   .demo-annunciator > li > strong { grid-column: 2; font-size: 0.8em; letter-spacing: 0.06em; text-transform: uppercase; }
+  [data-pwr-badge] { display: none; }
+  body:not(:has(#pwr-mode-scram:checked)):has(#pwr-mode-sync:checked) #pwr-transport { --transport-edge: var(--transport-play, var(--success)); }
+  body:has(#pwr-mode-scram:checked) #pwr-transport { --transport-edge: var(--danger); }
+  body:not(:has(#pwr-mode-scram:checked)):has(#pwr-mode-sync:checked) [data-pwr-badge="sync"],
+  body:not(:has(#pwr-mode-scram:checked)):has(#pwr-mode-hold:checked) [data-pwr-badge="hold"],
+  body:has(#pwr-mode-scram:checked) [data-pwr-badge="scram"] { display: inline-flex; }
+  body:has(#pwr-mode-sync:focus-visible) #pwr-sync,
+  body:has(#pwr-mode-hold:focus-visible) #pwr-hold { outline: 2px solid var(--focus, var(--accent)); outline-offset: 2px; }
+  body:not(:has(#pwr-mode-scram:checked)):has(#pwr-mode-sync:checked) #pwr-sync,
+  body:not(:has(#pwr-mode-scram:checked)):has(#pwr-mode-hold:checked) #pwr-hold { box-shadow: inset 0 0 0 2px currentColor; }
 </style>
 <script src="assets/js/foldable.js" defer></script>
 </head>
@@ -275,13 +285,13 @@
       <section class="panel">
         <header class="panel-header"><strong>Start-up checklist</strong></header>
         <div style="padding: 0.5rem 0.9rem 0.9rem;">
-          <details class="accordion-item" open><summary class="accordion-trigger">Pre-start</summary><div class="accordion-panel">
+          <details class="accordion-item" name="pwr-start" open><summary class="accordion-trigger">Pre-start</summary><div class="accordion-panel">
             <label class="check"><input class="checkbox" type="checkbox" checked> Coolant loops filled</label>
             <label class="check"><input class="checkbox" type="checkbox" checked> Protection system armed</label>
             <label class="check"><input class="checkbox" type="checkbox"> Grid operator notified</label>
           </div></details>
-          <details class="accordion-item"><summary class="accordion-trigger">Criticality</summary><div class="accordion-panel">Withdraw bank D in 2-step increments and hold at each step.</div></details>
-          <details class="accordion-item"><summary class="accordion-trigger">Sync to grid</summary><div class="accordion-panel">Match frequency to 50.00 Hz &plusmn; 0.05 before closing the breaker.</div></details>
+          <details class="accordion-item" name="pwr-start"><summary class="accordion-trigger">Criticality</summary><div class="accordion-panel">Withdraw bank D in 2-step increments and hold at each step.</div></details>
+          <details class="accordion-item" name="pwr-start"><summary class="accordion-trigger">Sync to grid</summary><div class="accordion-panel">Match frequency to 50.00 Hz &plusmn; 0.05 before closing the breaker.</div></details>
         </div>
       </section>
 
@@ -298,12 +308,15 @@
 
     <div class="columns mt-l" style="--columns: minmax(0, 1.3fr) minmax(0, 1fr);">
       <section class="panel">
-        <header class="panel-header"><strong>Primary Control &amp; Bus Dispatch</strong><span class="badge badge-success" id="pwr-state-badge">SYNCHRONISED</span></header>
+        <header class="panel-header"><strong>Primary Control &amp; Bus Dispatch</strong><span class="badge badge-success" id="pwr-state-badge" data-pwr-badge="sync">SYNCHRONISED</span><span class="badge badge-warning" data-pwr-badge="hold">GOVERNOR HOLD</span><span class="badge badge-danger" data-pwr-badge="scram">SCRAM INITIATED</span></header>
         <div class="stack stack-s" style="padding:0.9rem;">
+          <input class="visually-hidden" type="radio" name="pwr-mode" id="pwr-mode-sync" checked>
+          <input class="visually-hidden" type="radio" name="pwr-mode" id="pwr-mode-hold">
+          <input class="visually-hidden" type="checkbox" id="pwr-mode-scram" tabindex="-1" aria-hidden="true">
           <div class="transport" id="pwr-transport">
-            <button class="btn btn-go" type="button" id="pwr-sync">Sync</button>
+            <label class="btn btn-go" for="pwr-mode-sync" id="pwr-sync">Sync</label>
             <label class="toggle-btn"><input type="checkbox" checked id="pwr-auto"><span class="toggle-btn-off">Auto</span><span class="toggle-btn-on">Auto on</span></label>
-            <button class="btn btn-secondary" type="button" id="pwr-hold">Hold</button>
+            <label class="btn btn-secondary" for="pwr-mode-hold" id="pwr-hold">Hold</label>
             <button class="btn btn-danger btn-sm push" type="button" popovertarget="demo-modal">Confirm SCRAM&hellip;</button>
           </div>
           <div class="columns" style="--columns: repeat(2, minmax(0, 1fr));">
@@ -350,9 +363,9 @@
         <div class="table-wrap"><table class="table">
           <thead><tr><th>Window</th><th>Target Export</th><th>Status</th></tr></thead>
           <tbody>
-            <tr><td class="mono">18:00 – 20:00</td><td class="mono">415 MW</td><td><span class="status status-ok">Active</span></td></tr>
-            <tr><td class="mono">20:00 – 22:00</td><td class="mono">450 MW</td><td><span class="status status-warn">Scheduled</span></td></tr>
-            <tr><td class="mono">22:00 – 06:00</td><td class="mono">360 MW</td><td><span class="status status-idle">Planned</span></td></tr>
+            <tr><td class="mono">14:00 – 16:00</td><td class="mono">415 MW</td><td><span class="status status-ok">Active</span></td></tr>
+            <tr><td class="mono">16:00 – 18:00</td><td class="mono">450 MW</td><td><span class="status status-warn">Scheduled</span></td></tr>
+            <tr><td class="mono">18:00 – 06:00</td><td class="mono">360 MW</td><td><span class="status status-idle">Planned</span></td></tr>
           </tbody>
         </table></div>
       </section>
@@ -362,10 +375,10 @@
       <section class="panel">
         <header class="panel-header"><strong>Operator Log</strong><span class="badge">Shift B</span></header>
         <div class="log">
-          <div class="log-line"><span class="log-time mono">14:02:11</span><span>Turbine overspeed trip test verified pass</span></div>
-          <div class="log-line" data-level="warn"><span class="log-time mono">15:18:40</span><span>Aux pump 3 bearing vibration 2.9 mm/s &mdash; Switched to standby pump 4</span></div>
-          <div class="log-line"><span class="log-time mono">16:05:00</span><span>400 kV feeder B1 synced at 50.01 Hz</span></div>
-          <div class="log-line"><span class="log-time mono">17:30:12</span><span>Daily containment pressure differential check nominal</span></div>
+          <div class="log-line"><span class="log-time mono">13:40:12</span><span>Daily containment pressure differential check nominal</span></div>
+          <div class="log-line" data-level="warn"><span class="log-time mono">13:58:04</span><span>Aux pump 3 bearing vibration 2.9 mm/s &mdash; Switched to standby pump 4</span></div>
+          <div class="log-line"><span class="log-time mono">14:15:00</span><span>400 kV feeder B1 synced at 50.01 Hz</span></div>
+          <div class="log-line"><span class="log-time mono">14:20:11</span><span>Turbine overspeed trip test verified pass</span></div>
         </div>
       </section>
     </div>
@@ -379,39 +392,46 @@
 
 <div class="modal" popover id="demo-modal" aria-label="Demo dialog">
             <div class="modal-header">Confirm SCRAM</div>
-            <p class="field-hint" style="margin:0;">All control rods will insert. This cannot be undone from this screen.</p>
-            <div class="field mt-xs">
-              <label class="label" for="ps-scram-confirm">Confirmation</label>
-              <input class="input" id="ps-scram-confirm" type="text" placeholder="Type SCRAM" autocomplete="off">
-              <span class="field-error" id="ps-scram-err" hidden>Type SCRAM to confirm.</span>
-            </div>
-            <div class="modal-footer"><button class="btn btn-secondary btn-sm" popovertarget="demo-modal" popovertargetaction="hide">Cancel</button><button class="btn btn-danger btn-sm" id="ps-scram-go" type="button">SCRAM</button></div>
+            <form class="is-validated" novalidate id="ps-scram-form">
+              <p class="field-hint" style="margin:0;">All control rods will insert. This cannot be undone from this screen.</p>
+              <div class="field mt-xs">
+                <label class="label" for="ps-scram-confirm">Confirmation</label>
+                <input class="input" id="ps-scram-confirm" type="text" required pattern="\s*[Ss][Cc][Rr][Aa][Mm]\s*" placeholder="Type SCRAM" autocomplete="off">
+                <span class="field-error" id="ps-scram-err">Type SCRAM to confirm.</span>
+              </div>
+              <div class="modal-footer"><button class="btn btn-secondary btn-sm" type="button" popovertarget="demo-modal" popovertargetaction="hide">Cancel</button><button class="btn btn-danger btn-sm" id="ps-scram-go" type="submit">SCRAM</button></div>
+            </form>
           </div>
 <script src="assets/js/tint.js"></script>
 <script src="assets/js/theme-loader.js"></script>
 <script>
 (function () {
-  var b = document.getElementById("pwr-state-badge"), tr = document.getElementById("pwr-transport");
-  document.getElementById("pwr-sync")?.addEventListener("click", function () {
-    tr?.classList.add("is-play"); if (b) { b.textContent = "SYNCHRONISED"; b.className = "badge badge-success"; }
+  var spIds = ["sp1", "sp2", "sp3"];
+  spIds.forEach(function (id) {
+    var inp = document.getElementById(id), ro = inp?.closest(".value-row")?.querySelector(".readout");
+    if (inp && ro && ro.firstChild) {
+      inp.addEventListener("input", function () { ro.firstChild.textContent = inp.value; });
+    }
   });
-  document.getElementById("pwr-hold")?.addEventListener("click", function () {
-    tr?.classList.remove("is-play"); if (b) { b.textContent = "GOVERNOR HOLD"; b.className = "badge badge-warning"; }
+  var scramForm = document.getElementById("ps-scram-form"), scramIn = document.getElementById("ps-scram-confirm"), scramBox = document.getElementById("pwr-mode-scram");
+  document.querySelectorAll('input[name="pwr-mode"]').forEach(function (r) {
+    r.addEventListener("change", function () { if (scramBox) scramBox.checked = false; });
   });
-  var scramIn = document.getElementById("ps-scram-confirm"), scramErr = document.getElementById("ps-scram-err");
-  document.getElementById("ps-scram-go")?.addEventListener("click", function () {
-    if ((scramIn?.value || "").trim().toUpperCase() !== "SCRAM") {
-      if (scramErr) scramErr.hidden = false;
+  scramIn?.addEventListener("input", function () {
+    scramIn.classList.toggle("is-invalid", !scramForm?.checkValidity() && scramIn.value.length > 0);
+  });
+  scramForm?.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (!scramForm.checkValidity()) {
+      scramIn?.classList.add("is-invalid");
       scramIn?.focus();
       return;
     }
-    if (scramErr) scramErr.hidden = true;
-    scramIn.value = "";
-    tr?.classList.remove("is-play");
-    if (b) { b.textContent = "SCRAM INITIATED"; b.className = "badge badge-danger"; }
+    scramIn?.classList.remove("is-invalid");
+    scramForm.reset();
+    if (scramBox) scramBox.checked = true;
     document.getElementById("demo-modal")?.hidePopover?.();
   });
-  scramIn?.addEventListener("input", function () { if (scramErr) scramErr.hidden = true; });
 })();
 </script>
 </body>

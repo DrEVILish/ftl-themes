@@ -16,6 +16,11 @@
   .audio-card > h2 { font-size:1.1rem; margin:0 0 .75rem; }
   .audio-row { display:flex; align-items:center; flex-wrap:wrap; gap:.75rem; }
   .audio-scale { display:flex; justify-content:space-between; color:var(--muted); font: .75rem var(--font-mono,monospace); }
+  section:has(#wf-ghost:checked) #wf-trim .waveform-bars > * {
+    --_l: var(--level, 0.5);
+    --_ghost: var(--waveform-ghost, color-mix(in srgb, var(--waveform-bg, var(--surface-2)) 72%, transparent));
+    background: linear-gradient(var(--_ghost) 0 calc((1 - var(--gain, 1)) * 50%), transparent 0 calc((1 + var(--gain, 1)) * 50%), var(--_ghost) 0);
+  }
 </style>
 <script src="assets/js/foldable.js" defer></script>
 </head>
@@ -116,7 +121,7 @@
       <p class="field-hint">Your app writes the SVG path each frame; core styles the line, fill, centre axis and the electric glow.</p>
     </section>
     <section class="panel audio-card stack"><h2>Knob, fader and parameter</h2>
-      <div class="audio-row"><label class="knob knob-lg" style="--value:.64"><input type="range" min="20" max="20000" value="12000" aria-label="Filter cutoff"><span class="knob-dial"></span><span class="knob-label">Cutoff</span></label><span class="readout readout-sm">12<span class="readout-unit">kHz</span></span></div>
+      <div class="audio-row"><label class="knob knob-lg" style="--value:.6"><input type="range" min="20" max="20000" value="12000" aria-label="Filter cutoff"><span class="knob-dial"></span><span class="knob-label">Cutoff</span></label><span class="readout readout-sm">12<span class="readout-unit">kHz</span></span></div>
       <div class="param"><label class="param-label" for="p-delay">Delay</label><span class="param-value"><input class="input" type="number" min="0" max="500" step="1" value="120" aria-label="Delay, milliseconds"><span>ms</span></span><button class="btn btn-ghost btn-sm param-reset" type="button" aria-label="Reset delay"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-refresh"/></svg></button><input class="slider" id="p-delay" type="range" min="0" max="500" step="1" value="120" list="p-delay-marks"><datalist id="p-delay-marks"><option value="0" label="0"></option><option value="125" label="125"></option><option value="250" label="250"></option><option value="375" label="375"></option><option value="500" label="500"></option></datalist></div>
       <div class="param"><label class="param-label" for="p-gain">Input trim</label><span class="param-value"><input class="input" type="number" min="-24" max="24" step="0.5" value="0" aria-label="Input trim, decibels"><span>dB</span></span><button class="btn btn-ghost btn-sm param-reset" type="button" aria-label="Reset input trim"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-refresh"/></svg></button><input class="slider" id="p-gain" type="range" min="-24" max="24" step="0.5" value="0"></div>
       <p class="field-hint">Slider and number stay in step; the reset button or a double-click (also on knobs and faders) restores the default. Shift-drag a knob for fine control.</p>
@@ -248,7 +253,6 @@
     var d = e.detail, f = function (s) { return Math.floor(s / 60) + ":" + String(Math.round(s % 60)).padStart(2, "0"); };
     document.getElementById("wf-trim-view").textContent = d.toFraction - d.fromFraction >= 0.999 ? "Whole clip" : "Showing " + f(d.from) + " to " + f(d.to);
   });
-  document.getElementById("wf-ghost").addEventListener("change", function (e) { wf.classList.toggle("has-ghost", e.target.checked); });
 })();
 </script>
 <script src="assets/js/controls.js"></script>

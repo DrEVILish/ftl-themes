@@ -14,6 +14,31 @@
   /* Page-specific only; shared demo scaffolding is in assets/css/demo.css. */
   .demo-detail-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
   .demo-csat { display: flex; align-items: center; gap: 0.9rem; }
+  .panel:has([name="tkt-status"][value="pending"]:checked) #tkt-queue > li:not([data-status="pending"]),
+  .panel:has([name="tkt-status"][value="urgent"]:checked) #tkt-queue > li:not([data-status="urgent"]),
+  .panel:has([name="tkt-status"][value="answered"]:checked) #tkt-queue > li:not([data-status="answered"]) { display: none; }
+  #tkt-detail-title > [data-tkt],
+  .tkt-meta > [data-tkt],
+  .tkt-status > [data-tkt],
+  .tkt-plan > [data-tkt],
+  .tkt-threads > .thread[data-tkt],
+  .tkt-customer > [data-tkt] { display: none; }
+  .columns:has([name="inbox-ticket"][value^="#4821"]:checked) :is(#tkt-detail-title > [data-tkt="1"], .tkt-meta > [data-tkt="1"], .tkt-status > [data-tkt="1"], .tkt-plan > [data-tkt="1"], .tkt-customer > [data-tkt="1"]),
+  .columns:has([name="inbox-ticket"][value^="#4819"]:checked) :is(#tkt-detail-title > [data-tkt="2"], .tkt-meta > [data-tkt="2"], .tkt-status > [data-tkt="2"], .tkt-plan > [data-tkt="2"], .tkt-customer > [data-tkt="2"]),
+  .columns:has([name="inbox-ticket"][value^="#4810"]:checked) :is(#tkt-detail-title > [data-tkt="3"], .tkt-meta > [data-tkt="3"], .tkt-status > [data-tkt="3"], .tkt-plan > [data-tkt="3"], .tkt-customer > [data-tkt="3"]),
+  .columns:has([name="inbox-ticket"][value^="#4802"]:checked) :is(#tkt-detail-title > [data-tkt="4"], .tkt-meta > [data-tkt="4"], .tkt-status > [data-tkt="4"], .tkt-plan > [data-tkt="4"], .tkt-customer > [data-tkt="4"]) { display: block; }
+  .columns:has([name="inbox-ticket"][value^="#4821"]:checked) #tkt-detail-title > [data-tkt="1"],
+  .columns:has([name="inbox-ticket"][value^="#4819"]:checked) #tkt-detail-title > [data-tkt="2"],
+  .columns:has([name="inbox-ticket"][value^="#4810"]:checked) #tkt-detail-title > [data-tkt="3"],
+  .columns:has([name="inbox-ticket"][value^="#4802"]:checked) #tkt-detail-title > [data-tkt="4"] { display: inline; }
+  .columns:has([name="inbox-ticket"][value^="#4821"]:checked) .tkt-threads > .thread[data-tkt="1"],
+  .columns:has([name="inbox-ticket"][value^="#4819"]:checked) .tkt-threads > .thread[data-tkt="2"],
+  .columns:has([name="inbox-ticket"][value^="#4810"]:checked) .tkt-threads > .thread[data-tkt="3"],
+  .columns:has([name="inbox-ticket"][value^="#4802"]:checked) .tkt-threads > .thread[data-tkt="4"] { display: flex; }
+  .columns:has([name="inbox-ticket"][value^="#4821"]:checked) .tkt-status > [data-tkt="1"],
+  .columns:has([name="inbox-ticket"][value^="#4819"]:checked) .tkt-status > [data-tkt="2"],
+  .columns:has([name="inbox-ticket"][value^="#4810"]:checked) .tkt-status > [data-tkt="3"],
+  .columns:has([name="inbox-ticket"][value^="#4802"]:checked) .tkt-status > [data-tkt="4"] { display: inline-flex; }
 </style>
 <script src="assets/js/foldable.js" defer></script>
 </head>
@@ -102,11 +127,11 @@
           <span class="input-addon"><svg class="icon"><use href="assets/icons/icons.svg#icon-search"/></svg></span>
           <input class="input" id="tkt-search" type="search" placeholder="Search tickets&hellip;" aria-label="Search tickets">
         </div>
-        <div class="segmented" style="margin-bottom: 0.75rem;" id="tkt-status-seg">
-          <button class="segmented-item is-active" type="button" data-tkt-status="all">All</button>
-          <button class="segmented-item" type="button" data-tkt-status="pending">Pending</button>
-          <button class="segmented-item" type="button" data-tkt-status="urgent">Urgent</button>
-          <button class="segmented-item" type="button" data-tkt-status="answered">Answered</button>
+        <div class="segmented" style="margin-bottom: 0.75rem;" id="tkt-status-seg" role="radiogroup" aria-label="Filter tickets by status">
+          <label class="segmented-item"><input type="radio" name="tkt-status" value="all" checked>All</label>
+          <label class="segmented-item"><input type="radio" name="tkt-status" value="pending">Pending</label>
+          <label class="segmented-item"><input type="radio" name="tkt-status" value="urgent">Urgent</label>
+          <label class="segmented-item"><input type="radio" name="tkt-status" value="answered">Answered</label>
         </div>
         <ul class="list" id="tkt-queue">
           <li data-status="pending"><label class="list-item"><input type="radio" name="inbox-ticket" value="#4821 · Can't export invoices as CSV" checked><span class="list-item-title">Can't export invoices as CSV</span><span class="list-item-meta"><span>#4821 &middot; Ava Thompson</span><span class="status status-warn">Pending</span></span></label></li>
@@ -122,11 +147,11 @@
       <section class="panel">
         <header class="panel-header demo-detail-head">
           <div>
-            <strong id="tkt-detail-title">#4821 &middot; Can't export invoices as CSV</strong>
-            <div class="field-hint">Opened by Ava Thompson &middot; 2 hours ago</div>
+            <strong id="tkt-detail-title"><span data-tkt="1">#4821 &middot; Can't export invoices as CSV</span><span data-tkt="2">#4819 &middot; Billing charged twice this month</span><span data-tkt="3">#4810 &middot; Feature request: dark mode</span><span data-tkt="4">#4802 &middot; Login loop on mobile app</span></strong>
+            <div class="field-hint tkt-meta"><span data-tkt="1">Opened by Ava Thompson &middot; 2 hours ago</span><span data-tkt="2">Opened by Marcus Lee &middot; 45 min ago</span><span data-tkt="3">Opened by Priya Nair &middot; Yesterday</span><span data-tkt="4">Opened by Sam O'Reilly &middot; 2 days ago</span></div>
           </div>
           <span class="btn-toolbar"><button class="presence" popovertarget="viewers">
-              <span aria-hidden="true" class="avatar avatar-sm" data-color="1" data-status="online">SM</span><span aria-hidden="true" class="avatar avatar-sm" data-color="3" data-status="online">PN</span><span aria-hidden="true" class="avatar avatar-sm" data-color="5" data-status="away">LK</span><span class="visually-hidden">3 agents viewing: Sam Morgan, Priya Nair, Leo Kim</span></button><span class="badge badge-warning">Pending</span><span class="btn-group"><button class="btn btn-sm" data-tooltip="Previous ticket">&lsaquo;</button><button class="btn btn-sm" data-tooltip="Next ticket">&rsaquo;</button></span></span>
+              <span aria-hidden="true" class="avatar avatar-sm" data-color="1" data-status="online">SM</span><span aria-hidden="true" class="avatar avatar-sm" data-color="3" data-status="online">PN</span><span aria-hidden="true" class="avatar avatar-sm" data-color="5" data-status="away">LK</span><span class="visually-hidden">3 agents viewing: Sam Morgan, Priya Nair, Leo Kim</span></button><span class="tkt-status"><span class="badge badge-warning" data-tkt="1">Pending</span><span class="badge badge-danger" data-tkt="2">Urgent</span><span class="badge" data-tkt="3">Low</span><span class="badge badge-success" data-tkt="4">Answered</span></span><span class="btn-group"><button class="btn btn-sm" type="button" id="tkt-prev" data-tooltip="Previous ticket" aria-label="Previous ticket">&lsaquo;</button><button class="btn btn-sm" type="button" id="tkt-next" data-tooltip="Next ticket" aria-label="Next ticket">&rsaquo;</button></span></span>
         </header>
 
         <div class="tabset">
@@ -138,34 +163,71 @@
         <div class="tab-panel">
 
         <div style="padding: 0.9rem;">
-          <div class="alert alert-info">Customer is on the Company plan, renews in 12 days.</div>
-
-          <div class="thread mt-m">
-            <div class="message">
-              <span class="avatar" data-color="2" data-status="offline">AT<span class="visually-hidden">, offline</span></span>
-              <div class="message-bubble"><div class="message-meta"><strong>Ava Thompson</strong> <time>09:02</time></div><p>When I click Export on the invoices page nothing happens. It worked last month.</p>
-                <div class="attachment"><svg class="icon"><use href="assets/icons/icons.svg#icon-download"/></svg><span class="attachment-name">invoices-export.png</span><span class="attachment-size">142 KB</span></div>
-              </div>
-            </div>
-            <div class="message is-own">
-              <span class="avatar" data-color="1" data-status="online">SM<span class="visually-hidden">, online</span></span>
-              <div class="message-bubble"><div class="message-meta"><strong>Sam Morgan</strong> <span class="badge">Agent</span> <time>09:14</time></div><p>Thanks Ava &mdash; looking into it now.</p></div>
-            </div>
-            <div class="message">
-              <span class="avatar" data-color="3" data-status="online">PN<span class="visually-hidden">, online</span></span>
-              <div class="message-bubble"><div class="message-meta"><strong>Priya Nair</strong> <span class="badge">Internal note</span> <time>09:31</time></div><p><a class="mention is-self" href="ticketsystem.html">@Sam Morgan</a> reproduced on Safari 18 &mdash; the export call 403s for accounts with more than 5,000 invoices. Looping in <a class="mention" href="livechat.html">@Leo Kim</a> from billing and <span class="mention">@payments-team</span>.</p></div>
-            </div>
-            <div class="alert alert-warning">SLA due in 2 hours &mdash; first reply sent, resolution pending.</div>
-            <div class="typing">Ava is typing&hellip;</div>
+          <div class="tkt-plan">
+            <div class="alert alert-info" data-tkt="1">Customer is on the Company plan, renews in 12 days.</div>
+            <div class="alert alert-danger" data-tkt="2">Duplicate Stripe charge detected on invoice #8814 ($240.00).</div>
+            <div class="alert alert-info" data-tkt="3">Logged as product enhancement REQ-204 &middot; 18 customer votes.</div>
+            <div class="alert alert-success" data-tkt="4">Customer confirmed SSO token refresh resolved the loop.</div>
           </div>
 
+          <div class="tkt-threads">
+            <div class="thread mt-m" data-tkt="1">
+              <div class="message">
+                <span class="avatar" data-color="2" data-status="offline">AT<span class="visually-hidden">, offline</span></span>
+                <div class="message-bubble"><div class="message-meta"><strong>Ava Thompson</strong> <time>09:02</time></div><p>When I click Export on the invoices page nothing happens. It worked last month.</p>
+                  <div class="attachment"><svg class="icon"><use href="assets/icons/icons.svg#icon-download"/></svg><span class="attachment-name">invoices-export.png</span><span class="attachment-size">142 KB</span></div>
+                </div>
+              </div>
+              <div class="message is-own">
+                <span class="avatar" data-color="1" data-status="online">SM<span class="visually-hidden">, online</span></span>
+                <div class="message-bubble"><div class="message-meta"><strong>Sam Morgan</strong> <span class="badge">Agent</span> <time>09:14</time></div><p>Thanks Ava &mdash; looking into it now.</p></div>
+              </div>
+              <div class="message">
+                <span class="avatar" data-color="3" data-status="online">PN<span class="visually-hidden">, online</span></span>
+                <div class="message-bubble"><div class="message-meta"><strong>Priya Nair</strong> <span class="badge">Internal note</span> <time>09:31</time></div><p><a class="mention is-self" href="ticketsystem.html">@Sam Morgan</a> reproduced on Safari 18 &mdash; the export call 403s for accounts with more than 5,000 invoices. Looping in <a class="mention" href="livechat.html">@Leo Kim</a> from billing and <span class="mention">@payments-team</span>.</p></div>
+              </div>
+              <div class="alert alert-warning">SLA due in 2 hours &mdash; first reply sent, resolution pending.</div>
+              <div class="typing">Ava is typing&hellip;</div>
+            </div>
+            <div class="thread mt-m" data-tkt="2">
+              <div class="message">
+                <span class="avatar" data-color="4" data-status="online">ML<span class="visually-hidden">, online</span></span>
+                <div class="message-bubble"><div class="message-meta"><strong>Marcus Lee</strong> <time>10:12</time></div><p>Our corporate card shows two identical $240 charges from Northwind minutes apart.</p></div>
+              </div>
+              <div class="message is-own">
+                <span class="avatar" data-color="5" data-status="online">LK<span class="visually-hidden">, online</span></span>
+                <div class="message-bubble"><div class="message-meta"><strong>Leo Kim</strong> <span class="badge">Billing</span> <time>10:21</time></div><p>Confirmed duplicate idempotency key on retry; initiating immediate refund to card ending 4412.</p></div>
+              </div>
+              <div class="typing">Marcus is typing&hellip;</div>
+            </div>
+            <div class="thread mt-m" data-tkt="3">
+              <div class="message">
+                <span class="avatar" data-color="3" data-status="online">PN<span class="visually-hidden">, online</span></span>
+                <div class="message-bubble"><div class="message-meta"><strong>Priya Nair</strong> <time>Yesterday</time></div><p>Could the embeddable audit console follow prefers-color-scheme automatically?</p></div>
+              </div>
+              <div class="message is-own">
+                <span class="avatar" data-color="1" data-status="online">SM<span class="visually-hidden">, online</span></span>
+                <div class="message-bubble"><div class="message-meta"><strong>Sam Morgan</strong> <span class="badge">Agent</span> <time>08:40</time></div><p>Added to our Q4 theme roadmap &mdash; sharing a preview link once staged.</p></div>
+              </div>
+            </div>
+            <div class="thread mt-m" data-tkt="4">
+              <div class="message">
+                <span class="avatar" data-color="6" data-status="offline">SO<span class="visually-hidden">, offline</span></span>
+                <div class="message-bubble"><div class="message-meta"><strong>Sam O'Reilly</strong> <time>2d ago</time></div><p>iOS app keeps bouncing back to the SSO prompt after FaceID check.</p></div>
+              </div>
+              <div class="message is-own">
+                <span class="avatar" data-color="1" data-status="online">SM<span class="visually-hidden">, online</span></span>
+                <div class="message-bubble"><div class="message-meta"><strong>Sam Morgan</strong> <span class="badge">Agent</span> <time>Yesterday</time></div><p>Cleared stale refresh cookie policy in v4.12.2 &mdash; please update and re-sign in.</p></div>
+              </div>
+            </div>
+          </div>
 
           <div class="field-group mt-m">
             <div class="field-group-title">Reply</div>
             <div class="field">
               <label class="label" for="demo-reply">Message</label>
-              <textarea class="textarea is-invalid" id="demo-reply" rows="4" aria-describedby="demo-reply-err">Hi Ava, thanks for flagging this — could you tell us which browser you're using when the export button doesn't respond?</textarea>
-              <span class="field-error" id="demo-reply-err">Replies over 2,000 characters are truncated in email.</span>
+              <textarea class="textarea" id="demo-reply" rows="4" aria-describedby="demo-reply-err">Hi Ava, thanks for flagging this — could you tell us which browser you're using when the export button doesn't respond?</textarea>
+              <span class="field-error" id="demo-reply-err" hidden>Replies over 2,000 characters are truncated in email.</span>
             </div>
             <div class="row" style="gap:0.75rem;flex-wrap:wrap;">
               <div class="field w-14"><label class="label" for="demo-assignee">Assignee</label><div class="combobox"><input class="input" id="demo-assignee" list="agents" value="Sam Morgan" autocomplete="off"></div>
@@ -235,19 +297,63 @@
       </section>
 
       <aside class="stack">
-        <section class="panel">
+        <section class="panel tkt-customer">
           <header class="panel-header"><strong>Customer</strong></header>
-          <div style="padding: 0.9rem; text-align: center;">
-            <span class="avatar avatar-lg">AT</span>
-            <p style="margin: 0.5rem 0 0; font-weight: 600;">Ava Thompson</p>
-            <p class="field-hint">ava@northwind.example</p>
-            <span class="badge badge-accent">Company plan</span>
+          <div data-tkt="1">
+            <div style="padding: 0.9rem; text-align: center;">
+              <span class="avatar avatar-lg" data-color="2">AT</span>
+              <p style="margin: 0.5rem 0 0; font-weight: 600;">Ava Thompson</p>
+              <p class="field-hint">ava@northwind.example</p>
+              <span class="badge badge-accent">Company plan</span>
+            </div>
+            <div class="divider"></div>
+            <div style="padding: 0 0.9rem 0.9rem;">
+              <p class="field-hint">Customer since Mar 2023</p>
+              <p class="field-hint">Renews in 12 days</p>
+              <p class="field-hint">3 open tickets, 14 resolved</p>
+            </div>
           </div>
-          <div class="divider"></div>
-          <div style="padding: 0 0.9rem 0.9rem;">
-            <p class="field-hint">Customer since Mar 2023</p>
-            <p class="field-hint">Renews in 12 days</p>
-            <p class="field-hint">3 open tickets, 14 resolved</p>
+          <div data-tkt="2">
+            <div style="padding: 0.9rem; text-align: center;">
+              <span class="avatar avatar-lg" data-color="4">ML</span>
+              <p style="margin: 0.5rem 0 0; font-weight: 600;">Marcus Lee</p>
+              <p class="field-hint">marcus@northstage.example</p>
+              <span class="badge badge-accent">Enterprise plan</span>
+            </div>
+            <div class="divider"></div>
+            <div style="padding: 0 0.9rem 0.9rem;">
+              <p class="field-hint">Customer since Nov 2021</p>
+              <p class="field-hint">Billing contact &middot; Net 30</p>
+              <p class="field-hint">1 urgent ticket, 9 resolved</p>
+            </div>
+          </div>
+          <div data-tkt="3">
+            <div style="padding: 0.9rem; text-align: center;">
+              <span class="avatar avatar-lg" data-color="3">PN</span>
+              <p style="margin: 0.5rem 0 0; font-weight: 600;">Priya Nair</p>
+              <p class="field-hint">priya@veridian.example</p>
+              <span class="badge">Pro plan</span>
+            </div>
+            <div class="divider"></div>
+            <div style="padding: 0 0.9rem 0.9rem;">
+              <p class="field-hint">Customer since Jul 2024</p>
+              <p class="field-hint">Renews in 48 days</p>
+              <p class="field-hint">2 open tickets, 6 resolved</p>
+            </div>
+          </div>
+          <div data-tkt="4">
+            <div style="padding: 0.9rem; text-align: center;">
+              <span class="avatar avatar-lg" data-color="6">SO</span>
+              <p style="margin: 0.5rem 0 0; font-weight: 600;">Sam O'Reilly</p>
+              <p class="field-hint">sam.o@harbor.example</p>
+              <span class="badge badge-accent">Company plan</span>
+            </div>
+            <div class="divider"></div>
+            <div style="padding: 0 0.9rem 0.9rem;">
+              <p class="field-hint">Customer since Jan 2022</p>
+              <p class="field-hint">SAML SSO enabled</p>
+              <p class="field-hint">0 open tickets, 22 resolved</p>
+            </div>
           </div>
         </section>
         <section class="panel">
@@ -335,44 +441,57 @@
 <script src="assets/js/theme-loader.js"></script>
 <script>
 (function () {
-  var q = "", st = "all";
-  function filterQueue() {
+  var search = document.getElementById("tkt-search");
+  search?.addEventListener("input", function () {
+    var q = search.value.trim().toLowerCase();
     document.querySelectorAll("#tkt-queue > li").forEach(function (li) {
-      var txt = li.textContent.toLowerCase();
-      var okQ = !q || txt.indexOf(q) !== -1;
-      var okS = st === "all" || li.dataset.status === st;
-      li.hidden = !(okQ && okS);
+      li.hidden = Boolean(q) && li.textContent.toLowerCase().indexOf(q) === -1;
     });
+  });
+  function stepTicket(delta) {
+    var radios = Array.from(document.querySelectorAll('input[name="inbox-ticket"]'));
+    var vis = radios.filter(function (r) { var li = r.closest("li"); return li && !li.hidden && getComputedStyle(li).display !== "none"; });
+    var list = vis.length ? vis : radios;
+    if (!list.length) return;
+    var i = list.findIndex(function (r) { return r.checked; });
+    list[(i + delta + list.length) % list.length].checked = true;
   }
-  document.getElementById("tkt-search")?.addEventListener("input", function (e) { q = e.target.value.trim().toLowerCase(); filterQueue(); });
-  document.getElementById("tkt-status-seg")?.addEventListener("click", function (e) {
-    var b = e.target.closest("[data-tkt-status]"); if (!b) return;
-    st = b.dataset.tktStatus;
-    document.querySelectorAll("#tkt-status-seg .segmented-item").forEach(function (x) { x.classList.remove("is-active"); });
-    b.classList.add("is-active");
-    filterQueue();
-  });
-  document.querySelectorAll('input[name="inbox-ticket"]').forEach(function (r) {
-    r.addEventListener("change", function () {
-      var t = document.getElementById("tkt-detail-title"); if (t && r.value) t.textContent = r.value;
-    });
-  });
-  document.getElementById("tkt-send-conv")?.addEventListener("click", function () {
-    var ta = document.getElementById("demo-reply"), thr = document.querySelector(".thread");
-    if (!ta || !thr || !ta.value.trim()) return;
-    var msg = document.createElement("div"); msg.className = "message is-own";
+  document.getElementById("tkt-prev")?.addEventListener("click", function () { stepTicket(-1); });
+  document.getElementById("tkt-next")?.addEventListener("click", function () { stepTicket(1); });
+
+  var reply = document.getElementById("demo-reply");
+  var replyErr = document.getElementById("demo-reply-err");
+  function syncReplyValidity() {
+    if (!reply) return;
+    var over = reply.value.length > 2000;
+    reply.classList.toggle("is-invalid", over);
+    if (replyErr) replyErr.hidden = !over;
+  }
+  reply?.addEventListener("input", syncReplyValidity);
+
+  function appendReply(text) {
+    var thr = Array.from(document.querySelectorAll(".tkt-threads > .thread")).find(function (el) {
+      return getComputedStyle(el).display !== "none";
+    }) || document.querySelector(".tkt-threads > .thread, .thread");
+    if (!thr || !text) return;
+    var msg = document.createElement("div");
+    msg.className = "message is-own";
     msg.innerHTML = '<span class="avatar" data-color="1">SM</span><div class="message-bubble"><div class="message-meta"><strong>Sam Morgan</strong> <time>Just now</time></div><p></p></div>';
-    msg.querySelector("p").textContent = ta.value.trim();
-    thr.appendChild(msg);
-    ta.value = "";
+    msg.querySelector("p").textContent = text;
+    var typing = thr.querySelector(".typing");
+    if (typing) thr.insertBefore(msg, typing);
+    else thr.appendChild(msg);
+  }
+  document.getElementById("tkt-send-conv")?.addEventListener("click", function () {
+    if (!reply || !reply.value.trim()) return;
+    appendReply(reply.value.trim());
+    reply.value = "";
+    syncReplyValidity();
   });
   document.getElementById("tkt-reply-btn")?.addEventListener("click", function () {
-    var inp = document.getElementById("tkt-reply-in"), thr = document.querySelector(".thread");
-    if (!inp || !thr || !inp.value.trim()) return;
-    var msg = document.createElement("div"); msg.className = "message is-own";
-    msg.innerHTML = '<span class="avatar" data-color="1">SM</span><div class="message-bubble"><div class="message-meta"><strong>Sam Morgan</strong> <time>Just now</time></div><p></p></div>';
-    msg.querySelector("p").textContent = inp.value.trim();
-    thr.appendChild(msg);
+    var inp = document.getElementById("tkt-reply-in");
+    if (!inp || !inp.value.trim()) return;
+    appendReply(inp.value.trim());
     inp.value = "";
   });
 })();

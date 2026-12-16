@@ -158,8 +158,9 @@
   }
 
   function hideStartMenu() {
-    const sm = document.getElementById("start-menu");
-    try { sm?.hidePopover?.(); } catch (_) {}
+    ["start-menu", "desk-context-menu"].forEach((id) => {
+      try { document.getElementById(id)?.hidePopover?.(); } catch (_) {}
+    });
   }
 
   function openBuiltIn(visId, afterOpen) {
@@ -174,6 +175,7 @@
       window.ftlWindows?.clamp?.(win);
     }
     hideStartMenu();
+    if (visId === "open-terminal") document.getElementById("term-in")?.focus?.();
     if (typeof afterOpen === "function") afterOpen(win);
     return true;
   }
@@ -401,6 +403,7 @@
       syncTaskManager();
     } else if (t.matches?.(".window-open")) {
       win.removeAttribute("data-minimized");
+      if (t.id === "open-terminal") document.getElementById("term-in")?.focus?.();
       syncTaskManager();
     } else if (t.matches?.(".window-close")) {
       syncTaskManager();
@@ -493,40 +496,21 @@
       });
     }
 
-    const startMenu = document.getElementById("start-menu");
-    startMenu?.addEventListener("click", (e) => {
+    const handleMenuClick = (e) => {
       const btn = e.target?.closest?.("button, label");
       if (!btn) return;
       if (btn.dataset?.appLaunch) {
         open(btn.dataset.appLaunch);
         return;
       }
-      if (btn.dataset?.openTarget) {
-        openBuiltIn(btn.dataset.openTarget);
-        return;
+      const target = btn.dataset?.openTarget || (btn.tagName === "LABEL" && btn.getAttribute?.("for")?.startsWith("open-") ? btn.getAttribute("for") : "");
+      if (target) {
+        const dir = btn.dataset?.deskDir;
+        openBuiltIn(target, dir ? () => window.osExplorerOpen?.(dir) : undefined);
       }
-      const actionMap = {
-        calculator: () => openBuiltIn("open-calc"),
-        paint: () => open("components-surfaces.html"),
-        wordpad: () => openBuiltIn("open-notepad"),
-        "ms-dos prompt": () => openBuiltIn("open-terminal", () => document.getElementById("term-in")?.focus?.()),
-        "disk defragmenter": () => openBuiltIn("open-taskman"),
-        scandisk: () => openBuiltIn("open-taskman"),
-        freecell: () => open("hud.html"),
-        minesweeper: () => open("hud.html"),
-        solitaire: () => open("hud.html"),
-        "my pictures": () => openBuiltIn("open-computer", () => window.osExplorerOpen?.("pictures")),
-        printers: () => openBuiltIn("open-display"),
-        "files or folders…": () => openBuiltIn("open-computer", () => window.osExplorerOpen?.("apps")),
-        "computer…": () => openBuiltIn("open-computer"),
-        "run…": () => openBuiltIn("open-terminal", () => document.getElementById("term-in")?.focus?.()),
-      };
-      const labelTxt = (btn.textContent || "").trim().toLowerCase();
-      if (btn.tagName === "BUTTON" && !btn.hasAttribute("aria-haspopup") && !btn.parentElement?.querySelector?.(":scope > ul") && !btn.hasAttribute("popovertarget")) {
-        const fn = actionMap[labelTxt];
-        if (fn) fn();
-      }
-    });
+    };
+    document.getElementById("start-menu")?.addEventListener("click", handleMenuClick);
+    document.getElementById("desk-context-menu")?.addEventListener("click", handleMenuClick);
   }
 
   // --- Live Task Manager Sync ---------------------------------------------
@@ -591,41 +575,6 @@
 
   // --- Display Properties (Wallpaper, Theme Select, Screen Saver, PWA) ----
   const WP_KEY = "desktop-wallpaper";
-  const WALLPAPERS = {
-    "": "",
-    "none": "linear-gradient(135deg, #0b1628 0%, #142847 100%)",
-    "clouds": "radial-gradient(ellipse 30% 18% at 22% 24%, rgba(255,255,255,0.75), transparent 72%), radial-gradient(ellipse 34% 20% at 72% 18%, rgba(255,255,255,0.68), transparent 72%), linear-gradient(180deg, #4b94e6 0%, #99cbf7 100%)",
-    "hills": "radial-gradient(ellipse 95% 44% at 50% 98%, #2e7d32 0%, #43a047 68%, transparent 70%), radial-gradient(ellipse 68% 36% at 85% 96%, #558b2f 0%, transparent 72%), linear-gradient(180deg, #2575d4 0%, #8bc6fc 58%, #cbe5fc 100%)",
-    "pinstripe": "repeating-linear-gradient(180deg, rgba(255,255,255,0.08) 0 2px, transparent 2px 6px), linear-gradient(135deg, #1b365d, #0f203b)",
-    "tiles": "repeating-linear-gradient(45deg, rgba(255,255,255,0.07) 0 14px, transparent 14px 28px), repeating-linear-gradient(-45deg, rgba(255,255,255,0.05) 0 14px, transparent 14px 28px), linear-gradient(160deg, #163e45, #0c2228)",
-  };
-
-  function applyWallpaper(val, fit, persist) {
-    const css = WALLPAPERS[val] ?? "";
-    const mon = document.querySelector?.(".desktop-monitor-screen");
-    if (css) {
-      if (stage.style) {
-        stage.style.backgroundImage = css;
-        stage.style.backgroundSize = fit === "tile" ? "160px 160px" : fit === "center" ? "75% 75%" : "cover";
-        stage.style.backgroundPosition = "center";
-        stage.style.backgroundRepeat = fit === "tile" ? "repeat" : "no-repeat";
-      }
-      if (stage.dataset) stage.dataset.wallpaper = val;
-      if (mon?.style) { mon.style.background = css; }
-    } else {
-      if (stage.style) {
-        stage.style.backgroundImage = "";
-        stage.style.backgroundSize = "";
-        stage.style.backgroundPosition = "";
-        stage.style.backgroundRepeat = "";
-      }
-      if (stage.dataset) delete stage.dataset.wallpaper;
-      if (mon?.style) { mon.style.background = ""; }
-    }
-    if (persist) {
-      try { localStorage.setItem(WP_KEY, JSON.stringify({ wp: val, fit: fit || "stretch" })); } catch (_) {}
-    }
-  }
 
   function initDisplayProps() {
     let saved = { wp: "", fit: "stretch" };
@@ -635,10 +584,12 @@
 
     const syncControls = (val, fit) => {
       wpRadios().forEach((r) => { r.checked = (r.value || "") === (val || ""); });
-      if (fitSel && fit) fitSel.value = fit;
+      if (fitSel && fit) {
+        fitSel.value = fit;
+        Array.from(fitSel.options || []).forEach((opt) => { opt.selected = opt.value === fit; });
+      }
     };
     syncControls(saved.wp, saved.fit);
-    applyWallpaper(saved.wp, saved.fit, false);
 
     let snap = { ...saved, theme: document.documentElement?.dataset?.theme || "" };
     const takeSnap = () => {
@@ -652,16 +603,6 @@
       };
     };
 
-    document.querySelectorAll('input[name="wallpaper"]').forEach((r) => {
-      r.addEventListener("change", () => {
-        if (r.checked) applyWallpaper(r.value || "", fitSel?.value || "stretch", false);
-      });
-    });
-    fitSel?.addEventListener("change", () => {
-      const checked = document.querySelector('input[name="wallpaper"]:checked');
-      applyWallpaper(checked?.value || "", fitSel.value, false);
-    });
-
     const okBtn = document.getElementById("display-ok");
     const applyBtn = document.getElementById("display-apply");
     const cancelBtn = document.getElementById("display-cancel");
@@ -669,14 +610,14 @@
       const checked = document.querySelector('input[name="wallpaper"]:checked');
       const val = checked?.value || "";
       const fit = fitSel?.value || "stretch";
-      applyWallpaper(val, fit, true);
+      try { localStorage.setItem(WP_KEY, JSON.stringify({ wp: val, fit })); } catch (_) {}
       takeSnap();
     };
     applyBtn?.addEventListener("click", commitDisplay);
     okBtn?.addEventListener("click", commitDisplay);
     cancelBtn?.addEventListener("click", () => {
       syncControls(snap.wp, snap.fit);
-      applyWallpaper(snap.wp, snap.fit, true);
+      try { localStorage.setItem(WP_KEY, JSON.stringify({ wp: snap.wp, fit: snap.fit || "stretch" })); } catch (_) {}
       const pk = document.getElementById("theme-picker");
       if (pk && snap.theme && pk.value !== snap.theme) {
         pk.value = snap.theme;

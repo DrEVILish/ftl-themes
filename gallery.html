@@ -385,7 +385,7 @@
         <label><input type="radio" name="desk-icon"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-star"/></svg><span>Welcome</span></label><label class="desktop-icon-open" for="open-welcome"></label><label class="desktop-icon-launch" for="app-welcome"></label>
       </div>
       <div class="desktop-icon is-trash">
-        <label><input type="radio" name="desk-icon"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-trash"/></svg><span>Recycle Bin</span></label>
+        <label><input type="radio" name="desk-icon"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-trash"/></svg><span>Recycle Bin</span></label><label class="desktop-icon-open" for="open-computer"></label><label class="desktop-icon-launch" for="app-computer"></label>
       </div>
     </div>
     <div class="desktop-pages" aria-hidden="true"><span class="is-active"></span><span></span></div>
@@ -1016,32 +1016,15 @@ GAPS THIS DESKTOP FOUND
 <script>
 (function () {
   var WP_KEY = "gallery-wallpaper";
-  var WALLS = {
-    theme: "",
-    hills: "radial-gradient(ellipse 95% 44% at 50% 98%, #2e7d32 0%, #43a047 68%, transparent 70%), linear-gradient(180deg, #2575d4 0%, #8bc6fc 58%, #cbe5fc 100%)",
-    azure: "linear-gradient(155deg, #003e9c 0%, #0d6efd 60%, #58b4ff 100%)",
-    dusk: "linear-gradient(180deg, #1b1738 0%, #6d3b68 55%, #e58e65 100%)",
-    none: "linear-gradient(135deg, #142238, #0c1524)"
-  };
-  var screenEl = document.querySelector(".desktop-screen");
-  var monEl = document.querySelector(".desktop-monitor-screen");
   var snap = { wp: "theme", theme: "" };
-  function applyWp(val, persist) {
-    var css = WALLS[val] || "";
-    if (screenEl) {
-      screenEl.style.backgroundImage = css;
-      screenEl.style.backgroundSize = css ? "cover" : "";
-    }
-    if (monEl) monEl.style.background = css;
-    if (persist) { try { localStorage.setItem(WP_KEY, val || "theme"); } catch (e) {} }
-  }
   var initialWp = "theme";
   try { initialWp = localStorage.getItem(WP_KEY) || "theme"; } catch (e) {}
   document.querySelectorAll('input[name="wallpaper"]').forEach(function (r) {
     r.checked = r.value === initialWp;
-    r.addEventListener("change", function () { if (r.checked) applyWp(r.value, true); });
+    r.addEventListener("change", function () {
+      if (r.checked) { try { localStorage.setItem(WP_KEY, r.value || "theme"); } catch (e) {} }
+    });
   });
-  applyWp(initialWp, false);
   function captureSnap() {
     var curWp = "theme";
     try { curWp = localStorage.getItem(WP_KEY) || "theme"; } catch (e) {}
@@ -1052,7 +1035,7 @@ GAPS THIS DESKTOP FOUND
   document.getElementById("gallery-display-ok")?.addEventListener("click", captureSnap);
   document.getElementById("gallery-display-cancel")?.addEventListener("click", function () {
     document.querySelectorAll('input[name="wallpaper"]').forEach(function (r) { r.checked = r.value === snap.wp; });
-    applyWp(snap.wp, true);
+    try { localStorage.setItem(WP_KEY, snap.wp || "theme"); } catch (e) {}
     var pk = document.getElementById("theme-picker");
     if (pk && snap.theme && pk.value !== snap.theme) { pk.value = snap.theme; pk.dispatchEvent(new Event("change")); }
   });

@@ -207,10 +207,10 @@
   </section>
 
   <section class="band">
-    <div class="container">
+    <div class="container pricing">
       <div class="band-head"><h2>Simple pricing</h2><p>Cancel any time. No credit card for the trial.</p></div>
       <div class="cluster mb-l" style="justify-content:center;">
-        <span class="segmented" id="mkt-billing-seg"><button class="segmented-item is-active" type="button" data-plan="monthly">Monthly</button><button class="segmented-item" type="button" data-plan="annual">Annual</button></span>
+        <span class="segmented" id="mkt-billing-seg"><label class="segmented-item"><input type="radio" name="mkt-billing" value="monthly" checked>Monthly</label><label class="segmented-item"><input type="radio" name="mkt-billing" value="annual">Annual</label></span>
         <span class="badge badge-success">Save 20%</span>
       </div>
       <p style="text-align:center;"><a class="btn btn-ghost btn-sm" href="pricing.html">Compare every plan in detail</a></p>
@@ -225,7 +225,7 @@
         <div class="card">
           <span class="badge badge-accent">Most popular</span>
           <h3>Company</h3>
-          <div class="price" id="mkt-company-price">$49<span class="price-period">/mo</span></div>
+          <div class="price" id="mkt-company-price"><span data-billing="monthly">$49<span class="price-period">/mo</span></span><span data-billing="annual">$39<span class="price-period">/mo</span></span></div>
           <p class="field-hint">Up to 10 operators</p>
           <ul class="feature-list"><li>Unlimited shows</li><li>Offline-first sync</li><li>Priority support</li></ul>
           <button class="btn btn-primary" type="button" popovertarget="demo-modal">Start free trial</button>
@@ -334,9 +334,9 @@
     <div class="container">
       <div class="band-head"><h2>Questions</h2></div>
       <div class="container" style="--container-max: 44rem;">
-        <details class="accordion-item" open><summary class="accordion-trigger">Does it work offline?</summary><div class="accordion-panel">Yes. The show runs from a local copy and syncs when the network returns.</div></details>
-        <details class="accordion-item"><summary class="accordion-trigger">Can two operators edit at once?</summary><div class="accordion-panel">Edits merge live; conflicting edits to one cue are flagged for the stage manager.</div></details>
-        <details class="accordion-item"><summary class="accordion-trigger">What happens after the trial?</summary><div class="accordion-panel">You drop to the free Solo plan. Nothing is deleted.</div></details>
+        <details class="accordion-item" name="mkt-faq" open><summary class="accordion-trigger">Does it work offline?</summary><div class="accordion-panel">Yes. The show runs from a local copy and syncs when the network returns.</div></details>
+        <details class="accordion-item" name="mkt-faq"><summary class="accordion-trigger">Can two operators edit at once?</summary><div class="accordion-panel">Edits merge live; conflicting edits to one cue are flagged for the stage manager.</div></details>
+        <details class="accordion-item" name="mkt-faq"><summary class="accordion-trigger">What happens after the trial?</summary><div class="accordion-panel">You drop to the free Solo plan. Nothing is deleted.</div></details>
       </div>
     </div>
   </section>
@@ -396,13 +396,6 @@
 <script src="assets/js/theme-loader.js"></script>
 <script>
 (function () {
-  var price = document.getElementById("mkt-company-price");
-  document.getElementById("mkt-billing-seg")?.addEventListener("click", function (e) {
-    var b = e.target.closest("[data-plan]"); if (!b) return;
-    document.querySelectorAll("#mkt-billing-seg .segmented-item").forEach(function (x) { x.classList.remove("is-active"); });
-    b.classList.add("is-active");
-    if (price) price.innerHTML = b.dataset.plan === "annual" ? '$39<span class="price-period">/mo</span>' : '$49<span class="price-period">/mo</span>';
-  });
   document.addEventListener("click", function (e) {
     var cb = e.target.closest("[data-copy]");
     if (!cb) return;

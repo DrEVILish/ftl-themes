@@ -443,11 +443,12 @@
 
   <!-- Real top-layer surfaces for the interactive cases. -->
   <dialog class="sheet" id="share-sheet" aria-labelledby="share-title">
-    <div class="sheet-header"><h2 id="share-title">Share playlist</h2><button class="btn-close" aria-label="Close" commandfor="share-sheet" command="close"></button></div>
+    <form id="share-sheet-close" method="dialog"></form>
+    <div class="sheet-header"><h2 id="share-title">Share playlist</h2><button class="btn-close" aria-label="Close" form="share-sheet-close" type="submit"></button></div>
     <div class="list">
-      <button class="list-item" commandfor="share-sheet" command="close"><svg class="icon"><use href="assets/icons/icons.svg#icon-copy"/></svg>Copy link</button>
-      <button class="list-item" commandfor="share-sheet" command="close"><svg class="icon"><use href="assets/icons/icons.svg#icon-mail"/></svg>Send by email</button>
-      <button class="list-item" commandfor="share-sheet" command="close"><svg class="icon"><use href="assets/icons/icons.svg#icon-download"/></svg>Download</button>
+      <button class="list-item" form="share-sheet-close" type="submit"><svg class="icon"><use href="assets/icons/icons.svg#icon-copy"/></svg>Copy link</button>
+      <button class="list-item" form="share-sheet-close" type="submit"><svg class="icon"><use href="assets/icons/icons.svg#icon-mail"/></svg>Send by email</button>
+      <button class="list-item" form="share-sheet-close" type="submit"><svg class="icon"><use href="assets/icons/icons.svg#icon-download"/></svg>Download</button>
     </div>
   </dialog>
   <div class="sheet" popover id="actions-sheet" aria-label="Track actions">
@@ -474,7 +475,8 @@
   </dialog>
 
   <dialog class="modal modal-lg shortcuts" id="shortcuts" aria-labelledby="shortcuts-title">
-    <div class="modal-header"><h2 id="shortcuts-title">Keyboard shortcuts</h2><button class="btn-close" aria-label="Close" commandfor="shortcuts" command="close"></button></div>
+    <form id="shortcuts-close" method="dialog"></form>
+    <div class="modal-header"><h2 id="shortcuts-title">Keyboard shortcuts</h2><button class="btn-close" aria-label="Close" form="shortcuts-close" type="submit"></button></div>
     <div class="shortcuts-groups">
       <section><h3>General</h3><dl>
         <dt>Command palette</dt><dd><kbd><kbd>Ctrl</kbd>+<kbd>K</kbd></kbd></dd>
@@ -501,7 +503,8 @@
 
 <script>
   // Demo behaviour only (apps write their own): roving focus with the arrow
-  // keys, the split handle's keyboard resize, and "?" for the shortcuts.
+  // keys and "?" for the shortcuts dialog (.split-handle resize is handled
+  // by assets/js/window.js).
   document.querySelectorAll('[data-roving]').forEach(function (box) {
     box.addEventListener('keydown', function (e) {
       var items = Array.prototype.slice.call(box.querySelectorAll('[tabindex]'));
@@ -513,18 +516,11 @@
       next.focus();
     });
   });
-  document.querySelectorAll('.split-handle').forEach(function (h) {
-    h.addEventListener('keydown', function (e) {
-      var step = { ArrowRight: 5, ArrowDown: 5, ArrowLeft: -5, ArrowUp: -5 }[e.key];
-      if (!step) return;
-      e.preventDefault();
-      var v = Math.min(90, Math.max(10, +h.getAttribute('aria-valuenow') + step));
-      h.setAttribute('aria-valuenow', v);
-      h.parentElement.style.setProperty('--split-size', v + '%');
-    });
-  });
   document.addEventListener('keydown', function (e) {
-    if (e.key === '?' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) document.getElementById('shortcuts').showModal();
+    var tag = document.activeElement?.tagName || '';
+    if (e.key !== '?' || /INPUT|TEXTAREA|SELECT/.test(tag) || document.activeElement?.isContentEditable) return;
+    var dlg = document.getElementById('shortcuts');
+    if (dlg && !dlg.open) dlg.showModal();
   });
   if (typeof HTMLButtonElement === 'undefined' || !('commandForElement' in HTMLButtonElement.prototype)) {
     document.addEventListener('click', function (e) {
@@ -533,8 +529,8 @@
       var dlg = document.getElementById(btn.getAttribute('commandfor'));
       if (!dlg) return;
       var cmd = (btn.getAttribute('command') || '').toLowerCase();
-      if (cmd === 'show-modal') dlg.showModal && dlg.showModal();
-      else if (cmd === 'close') dlg.close && dlg.close();
+      if (cmd === 'show-modal' && !dlg.open && dlg.showModal) dlg.showModal();
+      else if (cmd === 'close' && dlg.open && dlg.close) dlg.close();
     });
   }
 </script>

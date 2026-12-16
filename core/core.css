@@ -841,7 +841,8 @@ dialog.modal:modal:not(:where(.is-maximized, .window-max:checked + .modal)) {
    the same checkbox, flipped visible via a sibling rule — see the
    CONTRACT recipe). Class and checkbox stay paired like maximize. */
 .modal.is-minimized,
-.window-min:checked + .modal { display: none; }
+.window-min:checked + .modal,
+.window-min:checked + .window-max + .modal { display: none; }
 /* Checkbox-hack state inputs: out of flow and invisible either way, so
    the markup needs no extra hiding (the `hidden` attribute works too). */
 .window-max,
@@ -950,7 +951,9 @@ dialog.modal:modal:not(:where(.is-maximized, .window-max:checked + .modal)) {
 }
 .btn-close:focus-visible,
 .btn-min:focus-visible,
-.btn-max:focus-visible {
+.btn-max:focus-visible,
+:is(.window-min:focus-visible + .modal, .window-min:focus-visible + .window-max + .modal) .btn-min,
+.window-max:focus-visible + .modal .btn-max {
   outline: 2px solid var(--focus, var(--accent));
   outline-offset: 2px;
 }
@@ -4506,8 +4509,8 @@ progress.progress:indeterminate::-moz-progress-bar { background: transparent; }
   clip-path: inset(50%);
   opacity: 0;
 }
-:is(.list-item, .nav-item, .tab, .pagination-item, .dropdown-item):has(> input:is([type="radio"], [type="checkbox"])) { position: relative; }
-:is(.list-item, .nav-item, .tab, .pagination-item, .dropdown-item):has(> input:focus-visible) {
+:is(.list-item, .nav-item, .tab, .pagination-item, .segmented-item, .dropdown-item, .badge-button):has(> input:is([type="radio"], [type="checkbox"])) { position: relative; }
+:is(.list-item, .nav-item, .tab, .pagination-item, .segmented-item, .dropdown-item, .badge-button):has(> input:focus-visible) {
   outline: 2px solid var(--focus);
   outline-offset: -2px;
 }

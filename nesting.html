@@ -10,6 +10,9 @@
 <title>Nesting and layering — ftl-themes QA harness</title>
 <link id="theme-link" rel="stylesheet" href="dist/blue-future.css">
 <link rel="stylesheet" href="assets/css/demo.css">
+<style>
+  body:not(:has(#show-fixed-toast:checked)) #toast-fixed { display: none; }
+</style>
 <script src="assets/js/foldable.js" defer></script>
 </head>
 <!-- QA harness for PLAN.md §6: every container in every other container,
@@ -1072,17 +1075,15 @@
     <div class="modal-header">Export report <button class="btn-close" aria-label="Close" popovertarget="toast-modal" popovertargetaction="hide"></button></div>
     <p>Fire a toast while this modal is open.</p>
     <div class="modal-footer">
-      <button class="btn btn-secondary btn-sm" id="fire-fixed-toast" onclick="document.getElementById('toast-fixed').hidden = false">v4 fixed toast</button>
-      <button class="btn btn-primary btn-sm" id="fire-top-toast" onclick="var t = document.getElementById('toast-top'); t.hidden = false; t.showPopover()">Top-layer toast</button>
+      <input type="checkbox" id="show-fixed-toast" class="visually-hidden">
+      <label class="btn btn-secondary btn-sm" id="fire-fixed-toast" for="show-fixed-toast">v4 fixed toast</label>
+      <button class="btn btn-primary btn-sm" id="fire-top-toast" popovertarget="toast-top" popovertargetaction="show">Top-layer toast</button>
     </div>
   </div>
-  <div class="toast-region" id="toast-fixed" hidden>
+  <div class="toast-region" id="toast-fixed">
     <div class="toast toast-success">v4 toast-region (z-index 1100). Is it above the modal?</div>
   </div>
-  <!-- hidden until fired: core's .toast-region {display:flex} beats the UA's
-       [popover]:not(:popover-open) {display:none}, so a closed popover region
-       would otherwise show on load (a v5 finding; dismiss it to see). -->
-  <div class="toast-region" popover="manual" id="toast-top" hidden>
+  <div class="toast-region" popover="manual" id="toast-top">
     <div class="toast toast-warning">Top-layer toast-region (popover="manual"). <button class="btn-close" aria-label="Dismiss" popovertarget="toast-top" popovertargetaction="hide"></button></div>
   </div>
 

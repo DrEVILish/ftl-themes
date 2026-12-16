@@ -703,7 +703,8 @@ max-height: none;
 border-radius: 0;
 }
 .modal.is-minimized,
-.window-min:checked + .modal { display: none; }
+.window-min:checked + .modal,
+.window-min:checked + .window-max + .modal { display: none; }
 .window-max,
 .window-min {
 position: absolute;
@@ -791,7 +792,9 @@ color: var(--btn-close-fg-hover, var(--text));
 }
 .btn-close:focus-visible,
 .btn-min:focus-visible,
-.btn-max:focus-visible {
+.btn-max:focus-visible,
+:is(.window-min:focus-visible + .modal, .window-min:focus-visible + .window-max + .modal) .btn-min,
+.window-max:focus-visible + .modal .btn-max {
 outline: 2px solid var(--focus, var(--accent));
 outline-offset: 2px;
 }
@@ -3550,8 +3553,8 @@ overflow: hidden;
 clip-path: inset(50%);
 opacity: 0;
 }
-:is(.list-item, .nav-item, .tab, .pagination-item, .dropdown-item):has(> input:is([type="radio"], [type="checkbox"])) { position: relative; }
-:is(.list-item, .nav-item, .tab, .pagination-item, .dropdown-item):has(> input:focus-visible) {
+:is(.list-item, .nav-item, .tab, .pagination-item, .segmented-item, .dropdown-item, .badge-button):has(> input:is([type="radio"], [type="checkbox"])) { position: relative; }
+:is(.list-item, .nav-item, .tab, .pagination-item, .segmented-item, .dropdown-item, .badge-button):has(> input:focus-visible) {
 outline: 2px solid var(--focus);
 outline-offset: -2px;
 }
@@ -4516,6 +4519,7 @@ position: relative;
 isolation: isolate;
 min-block-size: var(--desktop-min-height, 30rem);
 }
+.desktop > .app-main.desktop-screen { --app-main-bg: transparent; }
 @media (orientation: landscape) and (max-height: 500px) {
 .desktop-screen { min-block-size: var(--desktop-min-height, 16rem); }
 }
@@ -5082,6 +5086,13 @@ padding: 0.45em 0.7em;
 border-radius: var(--context-menu-radius, var(--radius));
 color: var(--context-menu-item-fg, var(--text));
 cursor: var(--cursor-default, default);
+}
+.start-menu li > label:focus-visible,
+.desktop-window .menubar li li > label:focus-visible {
+background: var(--context-menu-item-bg-hover, var(--dropdown-item-bg-hover, var(--accent)));
+color: var(--context-menu-item-fg-hover, var(--dropdown-item-fg-hover, var(--on-accent)));
+outline: 2px solid var(--focus, var(--accent));
+outline-offset: -2px;
 }
 @media (hover: hover) {
 .start-menu li > label:hover,
@@ -13380,6 +13391,7 @@ text-align: center;
 .banner.is-accent a { color: inherit; text-decoration-line: underline; }
 .banner-dismiss { position: absolute; opacity: 0; inline-size: 100%; block-size: 100%; margin: 0; }
 label.btn-close:has(> .banner-dismiss) { position: relative; }
+label.btn-close:has(> .banner-dismiss:focus-visible) { outline: 2px solid var(--focus, var(--accent)); outline-offset: 2px; }
 .banner:has(.banner-dismiss:checked) { display: none; }
 .bento {
 display: grid;
@@ -15471,6 +15483,7 @@ text-transform: uppercase;
 .table.is-daysheet tr.table-now > td { border-color: #000000; color: #000000; }
 }
 .table-toggle {
+position: relative;
 display: inline-flex;
 align-items: center;
 gap: 0.4em;
@@ -15506,6 +15519,10 @@ opacity: 0;
 }
 .table-toggle:has(> input:checked)::before,
 .table-toggle[aria-expanded="true"]::before { rotate: 90deg; }
+.table-toggle:has(> input:focus-visible) {
+outline: 2px solid var(--focus, var(--accent));
+outline-offset: 2px;
+}
 .table-toggle:dir(rtl):has(> input:checked)::before,
 .table-toggle:dir(rtl)[aria-expanded="true"]::before { rotate: -90deg; }
 @media (prefers-reduced-motion: no-preference) {
@@ -17245,7 +17262,7 @@ background-repeat: no-repeat;
 background-position: 0.45rem 50%;
 background-size: 0.55rem 0.7rem;
 }
-html[data-theme="cue-lab"] :is(.list .list-item, .list-item:is(.is-active, :where(:has(> input:is([type="radio"], [type="checkbox"]):checked, > td:first-child input[type="checkbox"]:checked))), .table:has(tr.is-active) tr > :first-child) { padding-inline-start: 1.2rem; }
+html[data-theme="cue-lab"] :is(.list .list-item, .list-item:is(.is-active, :where(:has(> input:is([type="radio"], [type="checkbox"]):checked, > td:first-child input[type="checkbox"]:checked))), .table:has(tr.is-active, tr > td:first-child input[type="checkbox"]:checked) tr > :first-child) { padding-inline-start: 1.2rem; }
 html[data-theme="cue-lab"] .list-item:is(.is-active, :where(:has(> input:is([type="radio"], [type="checkbox"]):checked, > td:first-child input[type="checkbox"]:checked))) {
 --row-selected-bg: rgba(255, 140, 26, 0.22);
 --list-active-marker: inset 2px 0 0 var(--accent), inset 0 0 0 1px var(--accent);
@@ -17278,7 +17295,7 @@ background: var(--text);
 clip-path: polygon(0 0, 100% 50%, 0 100%);
 vertical-align: 0.05em;
 }
-html[data-theme="cue-lab"] .nav-rail:has(> .nav-item:is(.is-active, [aria-current="page"])) > .nav-item { position: relative; padding-inline-start: 1.4rem; }
+html[data-theme="cue-lab"] .nav-rail:has(> .nav-item:is(.is-active, [aria-current="page"]), > .nav-item > input:checked) > .nav-item { position: relative; padding-inline-start: 1.4rem; }
 html[data-theme="cue-lab"] .nav-rail > .nav-item:is(:is(.is-active, :where(:has(> input:is([type="radio"], [type="checkbox"]):checked, > td:first-child input[type="checkbox"]:checked))), [aria-current="page"])::before { position: absolute; inset-inline-start: 0.45rem; margin: 0; }
 html[data-theme="cue-lab"] .table tr:has(> td:first-child input[type="checkbox"]:checked) > td:first-child { box-shadow: var(--row-checked-marker); }
 html[data-theme="cue-lab"] :is(.segmented-item:is(.is-active, :where(:has(> input:is([type="radio"], [type="checkbox"]):checked, > td:first-child input[type="checkbox"]:checked))), .toggle-btn:has(input:checked)) { box-shadow: inset 0 -2px 0 var(--accent); }
