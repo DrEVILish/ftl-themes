@@ -5651,7 +5651,7 @@ progress.progress:indeterminate::-moz-progress-bar { background: transparent; }
   position: relative;
 }
 /* Doubled so it outranks the shell's own .app background. */
-.desktop.desktop { background: var(--desktop-bg, var(--app-bg, transparent)); }
+.desktop.desktop { background: var(--desktop-bg, var(--app-bg, transparent)); background-color: var(--desktop-bg-color, var(--bg)); }
 @media (max-width: 480px) {
   .desktop { --_shell: home; }
 }
@@ -5661,6 +5661,9 @@ progress.progress:indeterminate::-moz-progress-bar { background: transparent; }
   position: relative;
   isolation: isolate;
   min-block-size: var(--desktop-min-height, 30rem);
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .desktop-screen { min-block-size: var(--desktop-min-height, 16rem); }
 }
 .desktop-home,
 .desktop-window > input,
@@ -5783,10 +5786,10 @@ progress.progress:indeterminate::-moz-progress-bar { background: transparent; }
 .desktop-window {
   position: absolute;
   z-index: var(--z-raised);
-  inset-inline-start: min(var(--x, 2rem), 100% - 12rem);
-  inset-block-start: var(--y, 2rem);
-  inline-size: min(var(--w, 30rem), 100% - min(var(--x, 2rem), 100% - 12rem) - 0.5rem);
-  block-size: min(var(--h, 20rem), 100% - var(--y, 2rem) - var(--desktop-inset-top, 0px) - var(--desktop-inset-bottom, 0px) - 0.5rem);
+  inset-inline-start: clamp(0.25rem, var(--x, 2rem), max(0.25rem, calc(100% - min(var(--w, 30rem), 100% - 0.5rem) - 0.25rem)));
+  inset-block-start: clamp(0.25rem, var(--y, 2rem), max(0.25rem, calc(100% - 10.5rem)));
+  inline-size: min(var(--w, 30rem), calc(100% - 0.5rem));
+  block-size: min(var(--h, 20rem), calc(100% - clamp(0.25rem, var(--y, 2rem), max(0.25rem, calc(100% - 10.5rem))) - var(--desktop-inset-top, 0px) - var(--desktop-inset-bottom, 0px) - 0.5rem));
   min-block-size: 10rem;
   /* A theme whose bars float over the screen keeps windows clear of them. */
   margin-block-start: var(--desktop-inset-top, 0px);
@@ -6076,6 +6079,9 @@ details.window-task > summary:focus-visible { outline: 2px solid var(--focus, va
   gap: var(--taskbar-gap, 0.3rem);
   min-block-size: var(--taskbar-height, 2.5rem);
   padding: var(--taskbar-padding, 0.2rem 0.3rem);
+  padding-inline-start: max(var(--taskbar-pad-inline, 0.3rem), env(safe-area-inset-left, 0px));
+  padding-inline-end: max(var(--taskbar-pad-inline, 0.3rem), env(safe-area-inset-right, 0px));
+  padding-block-end: calc(var(--taskbar-pad-bottom, 0.2rem) + env(safe-area-inset-bottom, 0px));
   background: var(--taskbar-bg, var(--app-status-bg, var(--surface)));
   color: var(--taskbar-fg, var(--app-status-fg, var(--text)));
   font-size: var(--taskbar-font-size, 0.85rem);

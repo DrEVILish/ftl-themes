@@ -83,28 +83,34 @@
 
   let deskZ = 20;
   let modalZ = 1500;
+  let syncingFocus = false;
   const focus = (win) => {
-    if (!win) return;
-    const isDesk = Boolean(win.matches?.('.desktop-window'));
-    if (isDesk) deskZ += 1;
-    else modalZ += 1;
-    win.style.zIndex = String(isDesk ? deskZ : modalZ);
-    if (isDesk) {
-      const desk = win.closest?.('.desktop, .desktop-screen') || document;
-      desk.querySelectorAll?.('.desktop-window.is-active').forEach((w) => {
-        if (w !== win) w.classList.remove('is-active');
-      });
-      win.classList.add('is-active');
-      const appRadio = win.querySelector?.(':scope > input.window-app');
-      if (appRadio && !appRadio.checked) {
-        appRadio.checked = true;
-        appRadio.dispatchEvent?.(new Event('change', { bubbles: true }));
+    if (!win || syncingFocus) return;
+    syncingFocus = true;
+    try {
+      const isDesk = Boolean(win.matches?.('.desktop-window'));
+      if (isDesk) deskZ += 1;
+      else modalZ += 1;
+      win.style.zIndex = String(isDesk ? deskZ : modalZ);
+      if (isDesk) {
+        const desk = win.closest?.('.desktop, .desktop-screen') || document;
+        desk.querySelectorAll?.('.desktop-window.is-active').forEach((w) => {
+          if (w !== win) w.classList.remove('is-active');
+        });
+        win.classList.add('is-active');
+        const appRadio = win.querySelector?.(':scope > input.window-app');
+        if (appRadio && !appRadio.checked) {
+          appRadio.checked = true;
+          appRadio.dispatchEvent?.(new Event('change', { bubbles: true }));
+        }
+        const openRadio = win.querySelector?.(':scope > input.window-open');
+        if (openRadio && !openRadio.checked) {
+          openRadio.checked = true;
+          openRadio.dispatchEvent?.(new Event('change', { bubbles: true }));
+        }
       }
-      const openRadio = win.querySelector?.(':scope > input.window-open');
-      if (openRadio && !openRadio.checked) {
-        openRadio.checked = true;
-        openRadio.dispatchEvent?.(new Event('change', { bubbles: true }));
-      }
+    } finally {
+      syncingFocus = false;
     }
   };
 
@@ -492,6 +498,23 @@
 
   onWin('resize', () => {
     document.querySelectorAll?.('.desktop-window, [data-drag][data-drag-x]').forEach(clamp);
+  });
+
+  document.addEventListener('change', (e) => {
+    const t = e?.target;
+    if (!t?.checked) return;
+    const isOpen = Boolean(t.matches?.('.desktop-window > input.window-open') || t.classList?.contains?.('window-open'));
+    const isApp = Boolean(t.matches?.('.desktop-window > input.window-app') || t.classList?.contains?.('window-app'));
+    if (!isOpen && !isApp) return;
+    const win = t.closest?.('.desktop-window') || t.parentElement;
+    if (!win || !win.matches?.('.desktop-window')) return;
+    focus(win);
+    if (isOpen) {
+      clamp(win);
+      document.querySelectorAll?.('.start-menu[popover], .start-menu:popover-open').forEach((menu) => {
+        try { menu.hidePopover?.(); } catch (_) {}
+      });
+    }
   });
 
   const init = (root = document) => {

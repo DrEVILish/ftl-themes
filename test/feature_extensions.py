@@ -207,4 +207,22 @@ assert "(pointer: coarse)" in (ROOT / "assets/css/demo.css").read_text()
 assert "87 switchable themes" in (ROOT / "share-card.html").read_text()
 assert len(by_slug["alienware"]["tokens"]) > 300 and "--app-bar-height" in by_slug["alienware"]["tokens"]
 assert len(by_slug["win7-aero"]["tokens"]) > 350 and "surface-2" not in by_slug["win7-aero"]["tokens"]
+
+# iPhone Duo / touch tablet desktop stage visibility, XP safe-area chrome, and inline gradient sprites
+assert "(min-width: 481px) and (max-width: 1024px) and (pointer: coarse)" in layout
+assert ".app > .app-status:not(.desktop-bar)" in layout
+assert "clamp(0.25rem, var(--x" in desktop_css and "--taskbar-pad-inline" in desktop_css
+assert "@media (max-width: 760px)" in (ROOT / "assets/css/demo.css").read_text()
+assert '<meta name="theme-color" content="#0053ee">' in gallery_html
+assert '<span>Themes (<span data-theme-count>87</span>)</span>' in gallery_html
+xp_src = (ROOT / "themes/winxp-luna/theme.css").read_text()
+assert "calc(-1 * env(safe-area-inset-right, 0px))" in xp_src
+assert "calc(5px + env(safe-area-inset-top, 0px))" in xp_src
+assert "env(safe-area-inset-bottom, 0px)" in xp_src and "--desktop-bg-color:" in xp_src
+xp_sprite = (ROOT / "dist/icons/winxp-luna.svg").read_text()
+assert 'style="display:none"' not in xp_sprite
+assert xp_sprite.index("<linearGradient") < xp_sprite.index("<symbol")
+assert 'fill="url(#xp-gl-s) #' in xp_sprite
+assert 'document.querySelector(".app-bar > .nav-brand")' in loader_js
+assert "theme-icon-sprite" in loader_js
 print("feature extension checks passed (Windows and iOS theme families)")

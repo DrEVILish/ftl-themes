@@ -20,17 +20,68 @@
   // a page that builds .icon markup after the fact (e.g. a demo that
   // populates an icon-pack grid from a fetch) can re-run it once its own
   // markup exists.
-  function applyIcons(slug) {
+  var iconCache = {};
+  var activeIconSlug = "";
+
+  function rewriteIconRefs(targetPrefix) {
     var uses = document.querySelectorAll(".icon use");
     for (var i = 0; i < uses.length; i++) {
       var use = uses[i];
       var href = use.getAttribute("href") || use.getAttribute("xlink:href") || "";
       var hash = href.indexOf("#");
       if (hash < 0) continue;
-      var target = "dist/icons/" + slug + ".svg" + href.slice(hash);
+      var target = targetPrefix + href.slice(hash);
       use.setAttribute("href", target);
       if (use.hasAttribute("xlink:href")) use.setAttribute("xlink:href", target);
     }
+  }
+
+  function removeInlineSprite() {
+    var old = document.getElementById("theme-icon-sprite");
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+  }
+
+  function mountGradientSprite(slug, text) {
+    var current = document.documentElement && document.documentElement.dataset && document.documentElement.dataset.theme;
+    if ((current && current !== slug) || activeIconSlug !== slug) return;
+    if (!text || (text.indexOf("<linearGradient") < 0 && text.indexOf("<radialGradient") < 0)) {
+      removeInlineSprite();
+      rewriteIconRefs("dist/icons/" + slug + ".svg");
+      return;
+    }
+    var parsed = new DOMParser().parseFromString(text, "image/svg+xml");
+    if (!parsed || !parsed.documentElement || parsed.querySelector("parsererror") ||
+        parsed.documentElement.tagName.toLowerCase() !== "svg") return;
+    removeInlineSprite();
+    var node = document.importNode ? document.importNode(parsed.documentElement, true) : parsed.documentElement.cloneNode(true);
+    node.id = "theme-icon-sprite";
+    node.setAttribute("aria-hidden", "true");
+    node.style.cssText = "position:fixed;width:0;height:0;overflow:hidden;pointer-events:none";
+    document.body.appendChild(node);
+    rewriteIconRefs("");
+  }
+
+  function applyIcons(slug) {
+    activeIconSlug = slug;
+    rewriteIconRefs("dist/icons/" + slug + ".svg");
+    if (typeof fetch !== "function" || typeof DOMParser !== "function" || !document.body) return;
+    if (typeof iconCache[slug] === "string") {
+      mountGradientSprite(slug, iconCache[slug]);
+      return;
+    }
+    if (!iconCache[slug]) {
+      iconCache[slug] = fetch("dist/icons/" + slug + ".svg")
+        .then(function (r) { return r && r.ok ? r.text() : ""; })
+        .then(function (txt) {
+          if (txt) iconCache[slug] = txt;
+          else delete iconCache[slug];
+          return txt;
+        })
+        .catch(function () { delete iconCache[slug]; return ""; });
+    }
+    iconCache[slug].then(function (txt) {
+      if (txt) mountGradientSprite(slug, txt);
+    });
   }
   window.applyIconTheme = applyIcons;
 
@@ -114,6 +165,7 @@
       document.head.appendChild(meta);
     }
     var candidates = [
+      document.querySelector(".app-bar > .nav-brand"),
       document.querySelector(".app-bar"),
       document.body,
       document.documentElement

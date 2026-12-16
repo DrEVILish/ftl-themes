@@ -250,6 +250,7 @@ console.log('foldable CSS guard checks passed (dual-fold, tri-fold, and hinge cl
   const menubar = makeEl('ul', ['menubar']);
   menuLi.parentElement = menubar;
 
+  const startMenu = { hidePopoverCalled: false, hidePopover() { this.hidePopoverCalled = true; } };
   const byId = { 'open-win-1': openBox, 'open-win-2': openBox2 };
   const ctx = {
     document: {
@@ -261,6 +262,7 @@ console.log('foldable CSS guard checks passed (dual-fold, tri-fold, and hinge cl
         if (sel.includes('.desktop-window, .modal[data-resize]')) return [deskWin, modalRes];
         if (sel.includes('.desktop-window.is-active')) return [deskWin];
         if (sel.includes('is-open')) return menuLi.classList.contains('is-open') ? [menuLi] : [];
+        if (sel.includes('.start-menu')) return [startMenu];
         return [];
       },
       addEventListener: (t, fn) => { if (!docListeners.has(t)) docListeners.set(t, []); docListeners.get(t).push(fn); },
@@ -340,6 +342,28 @@ console.log('foldable CSS guard checks passed (dual-fold, tri-fold, and hinge cl
   deskWin.getBoundingClientRect = () => ({ left: 0, top: 0, width: 380, height: 600 });
   ctx.window.ftlWindows.clamp(deskWin);
   assert.equal(deskWin._props['--w'], '500px');
+
+  // Opening a desktop window via radio change raises/focuses it, clamps it, and dismisses Start menu
+  ctx.matchMedia = () => ({ matches: false });
+  const deskWin2 = makeEl('section', ['desktop-window']);
+  deskWin2.parentElement = stage;
+  deskWin2.getBoundingClientRect = () => ({ left: -40, top: 10, width: 420, height: 300 });
+  const appRadio2 = { type: 'radio', checked: false, dispatchEvent() {} };
+  const openRadio2 = {
+    type: 'radio',
+    checked: true,
+    classList: makeClassList(['window-open']),
+    matches: (sel) => sel.includes('window-open'),
+    closest: (sel) => (sel.includes('.desktop-window') ? deskWin2 : null),
+  };
+  deskWin2.querySelector = (sel) => (sel.includes('window-app') ? appRadio2 : sel.includes('window-open') ? openRadio2 : null);
+  const prevZ = Number(deskWin.style.zIndex);
+  for (const fn of docListeners.get('change') || []) fn({ target: openRadio2 });
+  assert.ok(Number(deskWin2.style.zIndex) > prevZ);
+  assert.equal(deskWin2.classList.contains('is-active'), true);
+  assert.equal(appRadio2.checked, true);
+  assert.equal(deskWin2._props['--x'], '0px');
+  assert.equal(startMenu.hidePopoverCalled, true);
   console.log('window.js touch icon, drag, 8-way resize, stacking, split & menubar checks passed');
 }
 
