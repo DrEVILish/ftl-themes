@@ -1484,7 +1484,7 @@ existing component.
 </div>
 ```
 
-Vertical variant (the left-hand settings rail): `aria-orientation="vertical"`
+On mobile and coarse-pointer tablet tiers (`<= 900px` or `<= 1024px` with `pointer: coarse`), horizontal `.tabs` scroll sideways in one row instead of wrapping. Vertical variant (the left-hand settings rail): `aria-orientation="vertical"`
 stacks the tabs column, moves the selection marker from the block edge
 (bottom underline) to the inline edge of the rail, lead-aligns the labels,
 and draws an inline-end hairline instead of the bottom rule. Same token set
@@ -1732,13 +1732,17 @@ app CSS; every gap scales with `--density`.
 </main>
 ```
 `-sm`/`-lg` tighten or loosen the gap of a stack or cluster
-(`.stack-sm`, `.cluster-lg`). On a grid, `.grid-sm` / `.grid-lg` change
-the minimum column width (11rem / 22rem; `--grid-min`, default 16rem) and
-`.grid-gap-sm` / `.grid-gap-lg` change the gap (`--grid-gap`). A grid
-stretches its columns to fill the row (auto-fit: right for dashboards);
-`.grid.is-fill` (`--grid-repeat: auto-fill`) keeps empty tracks, so a lone
-card stays one column wide (galleries). Inline-sized components (buttons, badges, segmented
-controls) keep their own width inside a stack.
+(`.stack-sm`, `.cluster-lg`). On a grid, `.grid-xs` / `.grid-sm` / `.grid-lg`
+change the minimum column width (9.5rem / 11rem / 22rem; `--grid-min`,
+default 16rem), `.grid.is-items-stretch` stretches grid items to equal
+height, and `.grid-gap-sm` / `.grid-gap-lg` change the gap (`--grid-gap`).
+A grid stretches its columns to fill the row (auto-fit: right for
+dashboards); `.grid.is-fill` (`--grid-repeat: auto-fill`) keeps empty
+tracks, so a lone card stays one column wide (galleries). For cards inside
+a stretched grid, `.card.is-compact` reduces padding via `--card-pad-compact`
+and `.card-footer` pins trailing actions to the bottom with `margin-block-start: auto`.
+Inline-sized components (buttons, badges, segmented controls) keep their
+own width inside a stack.
 
 **Levels without inline styles.** Use the native elements; the value is in
 attributes:
@@ -1787,7 +1791,10 @@ edge). Works for `.popover`, `.context-menu` and `.dropdown`.
 ```
 
 - **Tables** highlight the hovered row and the row containing keyboard
-  focus (`--row-hover-bg`). Sticky headers are `.table.is-sticky`.
+  focus (`--row-hover-bg`). Sticky headers are `.table.is-sticky`; add
+  `.table.is-fixed` (`table-layout: fixed; inline-size: 100%`) when
+  sizing columns with `<colgroup>` or explicit header widths (pair long
+  cells with `.text-truncate`).
 - **Icon buttons** are `.btn .btn-icon` (any `.btn` variant
   applies). Set `--btn-icon-radius` for a square button and
   `--btn-icon-size` for its size.
@@ -2042,6 +2049,14 @@ against their fills, falling back along the same chains core uses.
 
 **Layout helpers.** `.push` (`margin-inline-start: auto`) end-aligns an
 item in a flex row: a nav's trailing controls, a list row's count.
+`.flex-1` (`flex: 1 1 0; min-inline-size: 0`) fills remaining space in a
+non-wrapping flex row, while `.flex-grow` (`flex: 1 1 var(--grow-min, 12rem); min-inline-size: 0`)
+grows to fill available width before wrapping (both set `width: auto` on
+`.input`, `.select`, and `.input-group`). Inside `.app-bar`,
+`.app-bar-search` provides the flexible inline search slot (allowing a
+leading `.nav-brand` to keep shrinking without crushing the search bar)
+and `.app-bar > .nav.is-subrow` opts into a full-width second-row
+scrolling nav across all viewport widths.
 `.columns` lays out fixed-ratio columns from `--columns` (any
 `grid-template-columns` value, e.g. `style="--columns: 2fr 1fr"`) and
 switches to `--columns-narrow` (default one column) below 960px.

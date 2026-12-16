@@ -103,6 +103,28 @@
   border-bottom-width: var(--app-bar-nav-rule-width, 0);
   border-radius: var(--app-bar-nav-radius, 0);
 }
+/* Inline search slot in the app bar: grows to take remaining bar space and
+   wraps cleanly before crushing the brand or trailing actions. */
+.app-bar-search {
+  flex: 1 1 var(--app-bar-search-min, 12rem);
+  width: auto;
+  min-inline-size: min(100%, 8rem);
+}
+/* Opt-in full-width second-row nav at all viewports (including desktop),
+   reusing the single-row horizontal-scroll pattern from touch tiers. */
+.app-bar > .nav.is-subrow {
+  order: 10;
+  flex: 1 0 100%;
+  flex-wrap: nowrap;
+  min-inline-size: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  --nav-pad: var(--app-bar-subrow-pad, 0.25rem 0);
+  gap: var(--app-bar-subrow-gap, 0.25rem);
+  font-size: var(--app-bar-subrow-font-size, 0.92em);
+}
+.app-bar > .nav.is-subrow > * { flex-shrink: 0; }
+.app-bar > .nav.is-subrow > :focus-visible { outline-offset: -2px; }
 
 /* Decorative only. Themes that use it set --app-rail-display and paint
    it with a gradient/pseudo-elements; the default is no rail at all. */
@@ -199,13 +221,19 @@
   }
   .app-bar > .nav > * { flex-shrink: 0; }
   /* The brand gives way first: it truncates so the app's actions keep
-     their place on the first line. */
+     their place on the first line. When a search bar is present, let the
+     search slot take the flexible width while the brand still truncates if
+     squeezed. Wrapped in :where() so specificity stays (0,2,0) and theme
+     titlebar rules (flex: 1 0 100%) still win. */
   .app-bar > .nav-brand {
-    flex: 1 1 0;  /* zero basis: shrink on the first line rather than wrap */
+    flex: 0 1 auto;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  .app-bar:where(:not(:has(> .app-bar-search, > [role="search"]))) > .nav-brand {
+    flex: 1 1 0;  /* zero basis: shrink on the first line rather than wrap */
   }
   /* A free-standing nav bar (no app shell) scrolls sideways the same way. */
   .nav { overflow-x: auto; scrollbar-width: none; }

@@ -313,6 +313,12 @@ text. The app hides a collapsed branch's rows with `hidden`.
 follow a theme's density and the user's `data-density`. Editors in cells
 follow the same padding.
 
+Add `.table.is-fixed` (`table-layout: fixed; inline-size: 100%`) when
+columns should strictly obey `<colgroup>` or `<th>` widths instead of
+expanding for long unbreakable cell text (pair cells with
+`.text-truncate`). Under `.table.is-stacked` / `.table.is-stacked-md` on
+narrow screens, rows switch back to `display: block` cleanly.
+
 ---
 
 ## Table in a modal

@@ -41,6 +41,9 @@ every other component token. The brand buttons have no tokens, on purpose.
 
 | Markup | Result |
 |---|---|
+| `.card.has-media.is-square` | Sets `--card-media-ratio: 1` for square album/cover art cards. |
+| `.card.is-compact` | Tightens `--surface-pad` / `--card-body-pad` to `--card-pad-compact` (`calc(var(--space-xs) * var(--density))`). Works on both plain `.card` and `.card.has-media`. |
+| `.card-footer` | Flex row pinned to the card bottom (`margin-block-start: auto`). Works inside `.card`, `.card-body`, or as a direct child of `.card.has-media`, especially inside `.grid.is-items-stretch`. |
 | `.card.has-media.is-overlay` | Body on top of the media's bottom edge, on a dark scrim, with white text. The scrim keeps text at ≥ 4.5:1 over any image, including pure white. `--text`, `--muted` and `--on-surface` are re-pointed inside the body, so `.text-muted` and links stay readable. |
 | `.card.has-media.is-horizontal` | Media beside the body (`--card-media-size` of the width, the card's full height) when the **nearest size container** is wider than 480px; stacked when it is 480px or less. Containers are `.modal`, `.drawer` and `.cq`: put `.cq` on the grid cell, column or panel that holds the card. With no container ancestor the card follows the viewport (horizontal above 480px). Ignored with `.is-overlay`. |
 | `aria-busy="true"` on the card | Lazy-load skeleton: the reserved media box runs core's shimmer and hides alt text. The box always shows `--card-media-placeholder` until the image paints over it, so a slow image never collapses the layout. The app removes `aria-busy` on `load`. Pair with `.skeleton-text` lines in the body when the text is loading too. |
@@ -66,6 +69,9 @@ every other component token. The brand buttons have no tokens, on purpose.
 | `--card-media-placeholder` | `var(--skeleton-bg, var(--surface-2))` |
 | `--skeleton-shine` | `rgba(255, 255, 255, 0.08)` (shimmer highlight) |
 | `--card-body-pad` | `var(--surface-pad)` (the card's `--card-pad`) |
+| `--card-pad-compact` | `calc(var(--space-xs) * var(--density))` (`.card.is-compact`) |
+| `--card-footer-gap` | `var(--space-xs)` |
+| `--card-footer-pad-top` | `var(--space-xs)` |
 | `--card-overlay-bg` | `linear-gradient(transparent, rgba(0,0,0,.78) var(--space-l), rgba(0,0,0,.85))` |
 | `--card-overlay-fg` | `#fff` |
 | `--card-overlay-muted` | `rgba(255, 255, 255, 0.82)` |

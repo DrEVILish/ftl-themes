@@ -13,10 +13,18 @@
 .card.has-media {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  align-content: start;
   position: relative; /* anchors a .stretched-link (whole card clickable) */
   padding: 0;
   overflow: hidden; /* the media takes the card's corners */
+}
+.card.has-media:not(.is-overlay) {
+  grid-template-rows: auto 1fr;
+}
+.card.has-media:has(> .card-footer):not(.is-overlay) {
+  grid-template-rows: auto 1fr auto;
+}
+.card.has-media.is-square {
+  --card-media-ratio: 1;
 }
 .card.has-media > :is(img, video, picture, .card-media) {
   display: block;
@@ -34,11 +42,14 @@
   object-fit: cover;
 }
 .card-body {
-  display: grid;
-  align-content: start;
+  display: flex;
+  flex-direction: column;
   gap: var(--space-2xs);
   padding: var(--card-body-pad, var(--surface-pad, var(--space-m)));
   min-inline-size: 0;
+}
+.card.has-media:not(.is-overlay) > .card-footer {
+  padding: 0 var(--card-body-pad, var(--surface-pad, var(--space-m))) var(--card-body-pad, var(--surface-pad, var(--space-m)));
 }
 
 /* Loading: aria-busy="true" on the card (the app clears it on load) runs
@@ -78,15 +89,29 @@ html[data-motion="reduced"] .card.has-media > * { animation: none; }
 @media (min-width: 481px) {
   .card.has-media.is-horizontal:not(.is-overlay) {
     grid-template-columns: minmax(0, var(--card-media-size, 40%)) minmax(0, 1fr);
+    grid-template-rows: auto;
+  }
+  .card.has-media.is-horizontal:has(> .card-footer):not(.is-overlay) {
+    grid-template-rows: 1fr auto;
   }
   .card.has-media.is-horizontal:not(.is-overlay) > :is(img, video, picture, .card-media) {
+    grid-row: 1 / -1;
     block-size: 100%;
     align-self: stretch;
   }
 }
 @container (max-width: 480px) {
-  .card.has-media.is-horizontal:not(.is-overlay) { grid-template-columns: minmax(0, 1fr); }
-  .card.has-media.is-horizontal:not(.is-overlay) > :is(img, video, picture, .card-media) { block-size: auto; }
+  .card.has-media.is-horizontal:not(.is-overlay) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+  .card.has-media.is-horizontal:has(> .card-footer):not(.is-overlay) {
+    grid-template-rows: auto 1fr auto;
+  }
+  .card.has-media.is-horizontal:not(.is-overlay) > :is(img, video, picture, .card-media) {
+    grid-row: auto;
+    block-size: auto;
+  }
 }
 
 /* ---- #49 Draggable window ------------------------------------------------

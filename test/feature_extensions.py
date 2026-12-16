@@ -99,8 +99,23 @@ for needle in (
     ".action-btn",
     ".action-cluster",
     ".battery.is-segmented",
+    ".grid-xs",
+    ".grid.is-items-stretch",
+    ".card.is-compact",
+    ".card-footer",
+    ".card.has-media.is-square",
+    ".table.is-fixed",
+    ".flex-1",
+    ".flex-grow",
 ):
     assert needle in core_dist, f"missing {needle} in dist/core.css"
+fluent_dist = (ROOT / "dist/fluent.css").read_text()
+for needle in (".app-bar-search", ".app-bar > .nav.is-subrow"):
+    assert needle in layout, f"missing {needle} in core/layout.css"
+    assert needle in fluent_dist, f"missing {needle} in dist/fluent.css"
+assert ".app-bar:where(:not(:has(> .app-bar-search, > [role=\"search\"]))) > .nav-brand" in layout
+core_src = (ROOT / "core/core.css").read_text()
+assert "@media (max-width: 900px), (max-width: 1024px) and (pointer: coarse) {\n  .tabs:not([aria-orientation=\"vertical\"])" in core_src
 assert ".app.is-locked" in layout and ".controller-deck" in layout
 assert ".app-bar.is-sticky" in layout
 assert "min-height: 100svh;" in layout and "min-height: 100dvh;" in layout

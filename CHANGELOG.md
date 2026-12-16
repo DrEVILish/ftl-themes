@@ -22,6 +22,11 @@ changes are called out explicitly here.
 - Updated `README.md`, `CONTRACT.md` (all 87 themes in the Theme index), `test/README.md`, and `share-card.html` to reflect the 87-theme catalogue and current behavior.
 
 ### Added
+- **Responsive app-bar search, dense card grids, fixed tables, and flex helpers:**
+  - Guarded `.app-bar > .nav-brand` zero-basis shrinking on touch tiers with `:where(:not(:has(> .app-bar-search, > [role="search"])))`, and added `.app-bar-search` and `.app-bar > .nav.is-subrow` for inline search bars and opt-in full-width second-row navs across all viewports (`core/layout.css`).
+  - Added `.grid-xs` (`--grid-min: 9.5rem`), `.grid.is-items-stretch`, `.card.is-compact` (`--card-pad-compact`), `.card-footer` (with stretched row alignment on `.card.has-media` and `.card-body`), and `.card.has-media.is-square` (`--card-media-ratio: 1`) (`core/core.css`, `core/components/surfaces.css`).
+  - Added `.table.is-fixed` (`table-layout: fixed; inline-size: 100%`) (`core/components/tables.css`).
+  - Widened horizontal `.tabs:not([aria-orientation="vertical"])` sideways scrolling to `@media (max-width: 900px), (max-width: 1024px) and (pointer: coarse)`, and added `.flex-1` (`flex: 1 1 0`) and `.flex-grow` (`flex: 1 1 var(--grow-min, 12rem)`) (`core/core.css`).
 - **iPhone Duo & multi-iPhone responsive shell + subapp guide** ([`docs/iphone-duo-and-ios-guide.md`](docs/iphone-duo-and-ios-guide.md)):
   - Added `.app-bar.is-sticky` (`position: sticky; inset-block-start: 0; z-index: var(--z-sticky)`) for scrolling standard websites and PWAs.
   - Added `min-height: 100svh; min-height: 100dvh;` on `.app` (with `100vh` inside `@media (display-mode: standalone)` to avoid iOS WebKit chin gaps).

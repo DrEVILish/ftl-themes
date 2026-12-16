@@ -1756,7 +1756,7 @@ html.is-dragging-value, html.is-dragging-value * { cursor: var(--cursor-resize-y
 /* Touch tiers: tabs scroll sideways in one row instead of wrapping onto a
    second line (a wrapped tab row reads as two rows of tabs). Inside the
    scroller the focus ring is drawn inset so it isn't clipped. */
-@media (max-width: 900px) {
+@media (max-width: 900px), (max-width: 1024px) and (pointer: coarse) {
   .tabs:not([aria-orientation="vertical"]) {
     flex-wrap: nowrap;
     overflow-x: auto;
@@ -2174,6 +2174,22 @@ meter.meter:-moz-meter-sub-sub-optimum::-moz-meter-bar { background: var(--meter
   box-shadow: var(--card-shadow, var(--panel-shadow, none));
   --surface-pad: var(--card-pad, calc(var(--space-m) * var(--density)));
   padding: var(--surface-pad);
+}
+.card.is-compact {
+  --surface-pad: var(--card-pad-compact, calc(var(--space-xs) * var(--density)));
+  --card-body-pad: var(--surface-pad);
+}
+.card:has(> .card-footer):not(.has-media) {
+  display: flex;
+  flex-direction: column;
+}
+.card-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--card-footer-gap, var(--space-xs));
+  margin-block-start: auto;
+  padding-block-start: var(--card-footer-pad-top, var(--space-xs));
 }
 
 /* .badge-button — a clickable badge (filter chip). */
@@ -3020,6 +3036,7 @@ html[data-motion="reduced"] * {
 .stack-lg { gap: calc(2rem * var(--density)); }
 .cluster-sm { gap: calc(0.3rem * var(--density)); }
 .cluster-lg { gap: calc(1.2rem * var(--density)); }
+.grid-xs { --grid-min: 9.5rem; }
 .grid-sm { --grid-min: 11rem; }
 .grid-lg { --grid-min: 22rem; }
 /* .is-fill keeps empty tracks, so a lone card stays one column wide (galleries);
@@ -3029,7 +3046,7 @@ html[data-motion="reduced"] * {
 .grid-gap-lg { gap: calc(2rem * var(--density)); }
 /* Children of a stack/cluster/grid own no margins of their own, except
    structural headers/footers/dividers whose own margins must survive. */
-:where(.stack, .cluster, .grid) > :not(.panel-header, .modal-header, .modal-footer, .divider) { margin-block: 0; }
+:where(.stack, .cluster, .grid) > :not(.panel-header, .modal-header, .modal-footer, .card-footer, .divider) { margin-block: 0; }
 /* Inline-sized components keep their own width in a stack instead of
    stretching across it. */
 .stack > :is(.segmented, .btn, .badge, .anchor, .readout,
@@ -3241,7 +3258,7 @@ pre code { padding: 0; background: none; border-radius: 0; }
 .row.is-items-start, .stack.is-items-start, .flex.is-items-start { align-items: flex-start; }
 .row.is-items-center, .stack.is-items-center, .flex.is-items-center { align-items: center; }
 .row.is-items-end, .stack.is-items-end, .flex.is-items-end { align-items: flex-end; }
-.row.is-items-stretch, .stack.is-items-stretch, .flex.is-items-stretch { align-items: stretch; }
+.row.is-items-stretch, .stack.is-items-stretch, .flex.is-items-stretch, .grid.is-items-stretch { align-items: stretch; }
 
 .row.is-justify-between, .stack.is-justify-between, .flex.is-justify-between { justify-content: space-between; }
 .row.is-justify-center, .stack.is-justify-center, .flex.is-justify-center { justify-content: center; }
@@ -3721,12 +3738,17 @@ html[data-motion="reduced"] .typing::before { animation: none; }
 /* --- Layout helpers ------------------------------------------------------
  * .push — eat the free space before this item (end-align it in a flex row:
  *   a nav's trailing controls, a list item's count).
+ * .flex-1 — fill remaining flex space cleanly (flex: 1 1 0; min-inline-size: 0).
+ * .flex-grow — grow to fill space down to --grow-min (12rem) before wrapping.
  * .columns — fixed-ratio columns: style="--columns: 2fr 1fr" (any
  *   grid-template-columns value). Up to 900px (the touch tiers) they become
  *   --columns-narrow (default one column); inside a container (.modal,
  *   .drawer, .cq) narrower than 480px they become one column too.
  * .is-auto on .select/.input — size to content instead of filling the row. */
 .push { margin-inline-start: auto; }
+.flex-1 { flex: 1 1 0; min-inline-size: 0; }
+.flex-grow { flex: 1 1 var(--grow-min, 12rem); min-inline-size: 0; }
+:is(.input, .select, .input-group):is(.flex-1, .flex-grow) { width: auto; }
 .columns {
   display: grid;
   grid-template-columns: var(--columns, 1fr 1fr);
