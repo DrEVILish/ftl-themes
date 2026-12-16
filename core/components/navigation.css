@@ -153,11 +153,12 @@
   box-shadow: var(--context-menu-shadow, var(--panel-shadow, 0 2px 12px rgba(0, 0, 0, 0.3)));
 }
 .menubar > li:is(.is-end, .is-flip) > ul { inset-inline-start: auto; inset-inline-end: 0; }
+.menubar > li.is-flip-start > ul { inset-inline-start: 0; inset-inline-end: auto; }
 /* Nested-menu items reach the tap minimum (core sizes .context-menu-item,
    not yet the ul form's buttons). */
 :is(.menubar, .context-menu) li > :is(button, a) { min-block-size: var(--tap-min); touch-action: manipulation; }
 /* Deeper levels fly out to the side on desktop, like the context menu. */
-@media (min-width: 901px) and (hover: hover) {
+@media (min-width: 1025px) and (hover: hover), (min-width: 901px) and (hover: hover) and (pointer: fine) {
   .menubar ul .has-submenu > ul {
     position: absolute;
     top: calc(-0.35rem - 1px);
@@ -176,6 +177,10 @@
     inset-inline-start: auto;
     inset-inline-end: calc(100% + 0.35rem);
   }
+  .menubar ul .has-submenu.is-flip-start > ul {
+    inset-inline-start: calc(100% + 0.35rem);
+    inset-inline-end: auto;
+  }
   .menubar ul .has-submenu > ul::before {
     content: "";
     position: absolute;
@@ -184,6 +189,7 @@
     inline-size: 0.5rem;
   }
   .menubar ul .has-submenu.is-flip > ul::before { inset-inline-start: auto; inset-inline-end: -0.5rem; }
+  .menubar ul .has-submenu.is-flip-start > ul::before { inset-inline-start: -0.5rem; inset-inline-end: auto; }
 }
 
 /* Menu item states shared by .menubar and the ul .context-menu: disabled,
@@ -458,7 +464,7 @@ dialog.sheet:modal,
   white-space: nowrap;
 }
 .nav-rail.is-collapsed > .nav-item > .badge { position: absolute; top: 0; inset-inline-end: 0; margin: 0; font-size: 0.6rem; }
-@media (max-width: 900px) {
+@media (max-width: 900px), (max-width: 1024px) and (pointer: coarse) {
   .nav-rail:not(.is-expanded) {
     inline-size: var(--nav-rail-collapsed-width, calc(max(var(--tap-min), 2.75rem) + 2 * var(--space-xs) + 1px));
     padding-inline: var(--space-xs);

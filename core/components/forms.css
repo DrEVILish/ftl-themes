@@ -31,7 +31,7 @@
  * The icon scales with the button's own font size (so .btn-sm shrinks it
  * too), never grows the line box, and sits optically flush with the
  * padding edge it is next to. Icon after the label: put the <svg> last. */
-:is(.btn, .toggle-btn) > .icon {
+:is(.btn:not(.btn-icon), .toggle-btn) > .icon {
   --icon-size: var(--btn-glyph-size, 1.15em);
   margin-block: -0.15em;
 }
@@ -54,10 +54,12 @@
 }
 .btn-split > .btn-split-toggle {
   --btn-padding: 0 var(--btn-split-toggle-pad, 0.55em);
+  --btn-padding-sm: 0 var(--btn-split-toggle-pad, 0.45em);
   margin-inline-start: calc(-1 * var(--btn-border-width, 1px));
   border-start-start-radius: 0;
   border-end-start-radius: 0;
-  border-inline-start-color: var(--btn-split-divider, color-mix(in srgb, currentColor 35%, transparent));
+  border-inline-start-width: var(--btn-seam-width, var(--btn-border-width, 1px));
+  border-inline-start-color: var(--btn-split-divider, var(--btn-seam-color, color-mix(in srgb, currentColor 35%, transparent)));
   min-inline-size: var(--tap-min);
 }
 .btn-split > .btn:is(:hover, :focus-visible) { z-index: var(--z-raised); }
@@ -102,10 +104,13 @@
 /* --- .toggle-group — joined .toggle-btn labels -----------------------------
  * Checkboxes inside = multi-select (bold + italic); radios sharing a name =
  * single-select (align left/centre/right). State is the inputs' own. */
-.toggle-group { display: inline-flex; max-inline-size: 100%; overflow-x: auto; scrollbar-width: none; }
+.toggle-group { display: inline-flex; flex-wrap: wrap; row-gap: 0.25rem; max-inline-size: 100%; }
 .toggle-group > .toggle-btn { min-inline-size: var(--tap-min); flex-shrink: 0; }
+.toggle-group > .toggle-btn:has(> .icon:only-child, > input + .icon:last-child) {
+  --toggle-btn-padding: var(--control-pad-y, calc(0.5em * var(--density))) 0.55em;
+}
 .toggle-group > .toggle-btn:not(:first-child) {
-  margin-inline-start: calc(-1 * var(--toggle-btn-border-width, 1px));
+  margin-inline-start: calc(-1 * var(--toggle-btn-border-width, var(--btn-border-width, 1px)));
   border-start-start-radius: 0;
   border-end-start-radius: 0;
 }
@@ -123,7 +128,7 @@
 .toggle-group:is(.is-block, .is-stacked) > .toggle-btn { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 0.15em; text-align: start; }
 .toggle-group.is-stacked { flex-direction: column; }
 .toggle-group.is-stacked > .toggle-btn { margin: 0; border-radius: var(--toggle-btn-radius, var(--btn-radius, var(--radius))); }
-.toggle-group.is-stacked > .toggle-btn:not(:first-child) { margin-block-start: calc(-1 * var(--toggle-btn-border-width, 1px)); border-start-start-radius: 0; border-start-end-radius: 0; }
+.toggle-group.is-stacked > .toggle-btn:not(:first-child) { margin-block-start: calc(-1 * var(--toggle-btn-border-width, var(--btn-border-width, 1px))); border-start-start-radius: 0; border-start-end-radius: 0; }
 .toggle-group.is-stacked > .toggle-btn:not(:last-child) { border-end-start-radius: 0; border-end-end-radius: 0; }
 .toggle-btn-title { font-weight: 600; }
 .toggle-btn-hint { font-size: 0.85em; font-weight: 400; }
@@ -169,12 +174,12 @@
 /* On an icon button the badge hangs off the glyph's corner, so it stays put
    when a touch tier grows the hit area around the glyph. */
 .btn-icon.has-badge::after {
-  inset-block-start: calc(50% - var(--btn-icon-size, 2.2em) / 2 + var(--has-badge-y, -0.3rem));
-  inset-inline-end: calc(50% - var(--btn-icon-size, 2.2em) / 2 + var(--has-badge-x, -0.3rem));
+  inset-block-start: calc(50% - var(--btn-icon-size, var(--_btn-icon-box, 2.2em)) / 2 + var(--has-badge-y, -0.3rem));
+  inset-inline-end: calc(50% - var(--btn-icon-size, var(--_btn-icon-box, 2.2em)) / 2 + var(--has-badge-x, -0.3rem));
 }
 .btn-icon.has-badge:is(:not([data-count]), [data-count=""])::after {
-  inset-block-start: calc(50% - var(--btn-icon-size, 2.2em) / 2 + var(--has-badge-y, -0.1rem));
-  inset-inline-end: calc(50% - var(--btn-icon-size, 2.2em) / 2 + var(--has-badge-x, -0.1rem));
+  inset-block-start: calc(50% - var(--btn-icon-size, var(--_btn-icon-box, 2.2em)) / 2 + var(--has-badge-y, -0.1rem));
+  inset-inline-end: calc(50% - var(--btn-icon-size, var(--_btn-icon-box, 2.2em)) / 2 + var(--has-badge-x, -0.1rem));
 }
 :is(.tab, .nav-item, .segmented-item, .list-item, .dropdown-item, .context-menu li > *).has-badge::after {
   position: static;
@@ -812,7 +817,7 @@ button.color-dot:focus-visible { outline: 2px solid var(--focus); outline-offset
  * .is-horizontal fans out along the inline axis. */
 .fab-dial {
   position: fixed;
-  inset-inline-end: max(var(--fab-inset, var(--space-l)), env(safe-area-inset-right, 0px));
+  inset-inline-end: max(var(--fab-inset, var(--space-l)), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
   inset-block-end: calc(var(--fab-inset, var(--space-l)) + env(safe-area-inset-bottom, 0px));
   z-index: var(--z-sticky);
   display: inline-flex;

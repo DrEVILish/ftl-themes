@@ -272,4 +272,35 @@ comp_idx = json.loads((ROOT / "docs/components/index.json").read_text())
 comp_by_id = {g["id"]: g for g in comp_idx["groups"]}
 for grp in ("hud", "ops", "planner", "media", "media-devices", "metering", "graphs", "vehicles"):
     assert comp_by_id[grp]["example"] != "components.html", f"{grp} still fell back to components.html"
+
+# Batch 3 regressions: button rhythm/variant isolation/surface headers, console touch, foldable & nav CSS
+core_css = (ROOT / "core/core.css").read_text()
+assert "--control-line-height:" in core_css and ":root .btn.is-active" in core_css
+assert "--control-pad-y: calc(" not in core_css and "--control-pad-y-sm: calc(" not in core_css
+assert "--btn-variant-bg-hover" in core_css and "--btn-variant-border-hover" in core_css
+assert "--btn-bg-hover: var(--btn-primary-bg-hover, var(--btn-bg));" in core_css
+assert "--btn-active-bg-hover" in core_css
+assert "--modal-header-btn-fg" in core_css and "--panel-header-btn-fg" in core_css and "--table-head-btn-fg" in core_css
+assert ".app-bar .btn-clear" in core_css and ".app-bar .btn-icon.is-clear" in core_css
+assert ".modal-header :is(.btn-icon.btn-sm, a[data-external]):not([data-tooltip], .has-badge)" in core_css
+assert ".btn-icon.btn-sm" in core_css and "--_btn-icon-box" in core_css
+assert "@starting-style" in core_css and "scroll-shadow-top" not in core_css
+assert ".modal[popover]:not(:popover-open)" in core_css and "dialog.modal:not(:modal)" in core_css and ".drawer[popover]:popover-open" in core_css
+assert "background-attachment" not in core_css and "no-repeat local" in core_css
+assert "var(--scroll-shadow-surface, var(--panel-bg" not in core_css
+assert 'html[dir="rtl"]:root:not([data-motion="reduced"], [data-motion="none"]) .drawer.is-start[popover]:popover-open' in core_css
+assert 'html[data-pointer="touch"] :is(.context-menu, .menubar) .has-submenu > ul' in core_css
+assert "--app-main-pad-inline:" in layout and "--app-main-pad," not in layout
+assert "dialog.lightbox:modal .lightbox-stage" in layout
+nav_css = (ROOT / "core/components/navigation.css").read_text()
+assert ".menubar ul .has-submenu.is-flip-start > ul" in nav_css
+assert "(max-width: 1024px) and (pointer: coarse)" in (ROOT / "themes/lcars/chrome.css").read_text()
+alienware_css = (ROOT / "themes/alienware/theme.css").read_text()
+assert "--btn-bg-hover: inherit;" in alienware_css and "--btn-border-hover: inherit;" in alienware_css
+assert '.columns:not(.is-stacked):not([style*="--columns"]):has(> :nth-child(2):last-child):not(.columns *)' in layout
+console_css = (ROOT / "core/components/console.css").read_text()
+assert "grid-area: 1 / 1 / 2 / 2" in console_css and "grid-area: 1 / 3 / 2 / 4" in console_css
+assert ".menubar > li.is-flip-start > ul" in nav_css
+tables_css = (ROOT / "core/components/tables.css").read_text()
+assert ".table-toggle:has(> input:checked)::before" in tables_css
 print("feature extension checks passed (Windows and iOS theme families)")

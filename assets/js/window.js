@@ -547,11 +547,14 @@
         li.classList.remove('is-flip', 'is-flip-start');
         let ur = ul.getBoundingClientRect();
         const vw = viewportSize().w;
-        if (ur.right > vw - 6) {
+        const rtl = document.documentElement?.dir === 'rtl' || (typeof getComputedStyle === 'function' && getComputedStyle(document.documentElement)?.direction === 'rtl');
+        const overStart = rtl ? ur.left < 6 : ur.right > vw - 6;
+        if (overStart) {
           li.classList.add('is-flip');
           ur = ul.getBoundingClientRect();
         }
-        if (ur.left < 6) {
+        const overFlip = rtl ? ur.right > vw - 6 : ur.left < 6;
+        if (overFlip) {
           li.classList.remove('is-flip');
           li.classList.add('is-flip-start');
         }

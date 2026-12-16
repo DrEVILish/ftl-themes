@@ -46,6 +46,8 @@ def parse_color(value):
     """(r, g, b, a) floats or None, for the syntaxes theme sources use:
     #rgb, #rgba, #rrggbb, #rrggbbaa, rgb()/rgba() in comma or space form."""
     value = value.strip()
+    if value.lower() == "transparent":
+        return (0.0, 0.0, 0.0, 0.0)
     m = HEX_RE.match(value)
     if m:
         h = m.group(1)

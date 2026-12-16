@@ -605,11 +605,12 @@
         li.classList.remove("is-flip", "is-flip-start");
         var ur = ul.getBoundingClientRect();
         var vw = (document.documentElement && document.documentElement.clientWidth) || 1024;
-        if (ur.right > vw - 6) {
+        var rtl = (document.documentElement && document.documentElement.dir === "rtl") || (typeof getComputedStyle === "function" && getComputedStyle(document.documentElement) && getComputedStyle(document.documentElement).direction === "rtl");
+        if (rtl ? ur.left < 6 : ur.right > vw - 6) {
           li.classList.add("is-flip");
           ur = ul.getBoundingClientRect();
         }
-        if (ur.left < 6) {
+        if (rtl ? ur.right > vw - 6 : ur.left < 6) {
           li.classList.remove("is-flip");
           li.classList.add("is-flip-start");
         }

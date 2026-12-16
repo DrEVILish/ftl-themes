@@ -123,7 +123,7 @@ html[data-theme="liquid-glass"] {
   --btn-fg: var(--text);
   --btn-border: transparent;
   --btn-border-hover: transparent;
-  --btn-border-width: 0;
+  --btn-border-width: 0px;
   --btn-radius: 999px;
   --btn-weight: 500;
   --btn-padding: calc(0.55em * var(--density)) calc(1.25em * var(--density));
@@ -484,14 +484,14 @@ html[data-theme="liquid-glass"] .btn:active:not(:disabled) { transform: scale(1.
    glass — a lit top edge, the same rim, a coloured bloom underneath. */
 html[data-theme="liquid-glass"] .btn-primary {
   --btn-bg: linear-gradient(180deg, color-mix(in srgb, var(--accent) 82%, #ffffff), var(--accent) 60%);
-  --btn-bg-hover: linear-gradient(180deg, color-mix(in srgb, var(--accent) 72%, #ffffff), color-mix(in srgb, var(--accent) 92%, #ffffff) 60%);
+  --btn-bg-hover: linear-gradient(180deg, var(--accent), color-mix(in srgb, var(--accent) 82%, #000000) 60%);
   --btn-shadow: var(--lg-rim), 0 6px 18px color-mix(in srgb, var(--accent) 35%, transparent);
   --btn-shadow-hover: var(--lg-rim), 0 8px 24px color-mix(in srgb, var(--accent) 45%, transparent);
   --btn-weight: 600;
 }
 html[data-theme="liquid-glass"] .btn-danger {
-  --btn-bg: linear-gradient(180deg, color-mix(in srgb, var(--danger) 82%, #ffffff), var(--danger) 60%);
-  --btn-bg-hover: var(--btn-bg);
+  --btn-bg: linear-gradient(180deg, var(--danger), color-mix(in srgb, var(--danger) 88%, #000000) 60%);
+  --btn-bg-hover: linear-gradient(180deg, var(--danger), color-mix(in srgb, var(--danger) 76%, #000000) 60%);
   --btn-shadow: var(--lg-rim), 0 6px 18px color-mix(in srgb, var(--danger) 35%, transparent);
   --btn-shadow-hover: var(--btn-shadow);
 }
@@ -548,20 +548,27 @@ html[data-theme="liquid-glass"] .log-line { border-radius: 2px 6px 6px 2px; }
 
 /* Grouped toolbar buttons share one capsule of glass (Safari's back/
    forward pair, Preview's zoom cluster). */
-html[data-theme="liquid-glass"] .btn-group {
+/* Borderless attached groups and split toggles get a subtle 1px divider
+   while keeping core's 0px button border at rest. */
+html[data-theme="liquid-glass"] {
+  --btn-group-gap: 0.4rem;
+  --btn-seam-width: 1px;
+  --btn-seam-color: color-mix(in srgb, currentColor 18%, transparent);
+}
+html[data-theme="liquid-glass"] .btn-group.is-attached {
   border-radius: 999px;
   box-shadow: var(--lg-rim), var(--lg-lift);
   background: var(--lg-clear);
   -webkit-backdrop-filter: var(--lg-blur);
   backdrop-filter: var(--lg-blur);
 }
-html[data-theme="liquid-glass"] .btn-group > .btn {
+html[data-theme="liquid-glass"] .btn-group.is-attached > .btn {
   --btn-shadow: none;
   --btn-shadow-hover: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
-html[data-theme="liquid-glass"] .btn-group > .btn:not(.btn-primary, .btn-danger, .btn-success) {
+html[data-theme="liquid-glass"] .btn-group.is-attached > .btn:not(.btn-primary, .btn-danger, .btn-success) {
   --btn-bg: transparent;
   --btn-bg-hover: var(--lg-lens);
 }
@@ -569,7 +576,7 @@ html[data-theme="liquid-glass"] .btn-group > .btn:not(.btn-primary, .btn-danger,
 /* Inputs are filled capsules (the search field); multi-line text keeps a
    rounded rectangle concentric with its sheet. */
 html[data-theme="liquid-glass"] :is(.textarea, textarea.input) { border-radius: 18px; }
-html[data-theme="liquid-glass"] .input-group > :is(.input-addon, .btn) { border-radius: 999px; }
+html[data-theme="liquid-glass"] .input-group > :is(.input-addon, .btn) { border-radius: var(--input-radius, 999px); }
 html[data-theme="liquid-glass"] .input-group > :not(:last-child) { border-start-end-radius: 0; border-end-end-radius: 0; }
 html[data-theme="liquid-glass"] .input-group > :not(:first-child) { border-start-start-radius: 0; border-end-start-radius: 0; }
 
@@ -723,14 +730,14 @@ html[data-theme="liquid-glass"] .list:not(.list-cards) > :is(.list-item.is-activ
 /* Inside a grouped capsule the chosen item is the lifted white lens with
    a blue label (Preview's zoom group, Calendar's Day/Week), not a solid
    blue pill. A lone .btn-primary stays tinted glass. */
-html[data-theme="liquid-glass"] .btn-group > .btn-primary {
+html[data-theme="liquid-glass"] .btn-group > :is(.btn-primary, .btn.is-active) {
   --btn-bg: var(--segmented-item-bg-active);
   --btn-bg-hover: var(--segmented-item-bg-active);
   --btn-fg: var(--accent-text);
   --btn-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.04), 0 3px 8px rgba(0, 0, 0, 0.12);
   --btn-shadow-hover: var(--btn-shadow);
 }
-html[data-theme="liquid-glass"][data-variant="dark"] .btn-group > .btn-primary { --btn-fg: var(--segmented-item-fg-active); }
+html[data-theme="liquid-glass"][data-variant="dark"] .btn-group > :is(.btn-primary, .btn.is-active) { --btn-fg: var(--segmented-item-fg-active); }
 
 /* A toolbar is one floating sheet of glass, concentric with the sheets
    around it — never a ruled strip. */
@@ -1073,7 +1080,7 @@ html[data-theme="liquid-glass"] :is(.app-bar, .app-status, .toolbar, .tabs, .tra
     backdrop-filter: none;
   }
 }
-@media (min-width: 481px) and (max-width: 900px) {
+@media (min-width: 481px) and (max-width: 900px), (min-width: 481px) and (max-width: 1024px) and (pointer: coarse) {
   html[data-theme="liquid-glass"] .app-main { padding: 1.25rem 1.25rem calc(5.25rem + env(safe-area-inset-bottom, 0px)); }
 }
 /* Touch tiers: the floating tab bar never outgrows its capsule; long tray
@@ -1261,9 +1268,9 @@ html[data-theme="liquid-glass"] .message.is-own .message-meta > .badge { --badge
 /* --- Desktop shell (v5 §23) ----------------------------------------------- *
  * The bar and the tab bar float over the window pane, so the desktop's
  * icons and windows keep clear of both. */
-html[data-theme="liquid-glass"] {
-  --desktop-inset-top: 4.4rem;
-  --desktop-inset-bottom: 4.6rem;
+html[data-theme="liquid-glass"]:has(.desktop-screen) {
+  --desktop-inset-top: 0px;
+  --desktop-inset-bottom: 0px;
 }
 html[data-theme="liquid-glass"] .desktop-window > .modal { --modal-bg: rgba(255, 255, 255, 0.94); }
 html[data-theme="liquid-glass"][data-variant="dark"] .desktop-window > .modal { --modal-bg: rgba(36, 36, 40, 0.94); }
@@ -1304,7 +1311,7 @@ html[data-theme="liquid-glass"] .desktop-window .window-title {
    takes the rest of the bar, which uses up the free space a trailing
    margin-left:auto would otherwise push with. */
 html[data-theme="liquid-glass"] .modal-header:has(.btn-min, .btn-max) > :has(> :is(.btn-close, .btn-min, .btn-max)) { order: -1; }
-html[data-theme="liquid-glass"] .modal-header:has(.btn-min, .btn-max) > :not(:has(.btn-close, .btn-min, .btn-max), .icon, .btn-close, .btn-min, .btn-max) {
+html[data-theme="liquid-glass"] .modal-header:has(.btn-min, .btn-max) > :not(:has(.btn-close, .btn-min, .btn-max), .icon, .btn-close, .btn-min, .btn-max, a[data-external], .btn-icon) {
   flex: 1;
   min-inline-size: 0;
   text-align: center;
@@ -1391,7 +1398,8 @@ html[data-theme="liquid-glass"] .desktop > .app-bar {
   top: 0;
   margin: 0;
   border-radius: 0;
-  padding-inline-start: calc(var(--tap-min) + 1rem + env(safe-area-inset-left, 0px));
+  padding-block: calc(var(--app-bar-pad-block, 0px) + env(safe-area-inset-top, 0px)) var(--app-bar-pad-block, 0px);
+  padding-inline: calc(var(--tap-min) + 1rem + env(safe-area-inset-left, 0px)) calc(var(--desktop-tray-room, 11.5rem) + env(safe-area-inset-right, 0px));
 }
 html[data-theme="liquid-glass"] .desktop > .app-bar::before { display: none; }
 html[data-theme="liquid-glass"] .desktop > .desktop-bar {
@@ -1405,7 +1413,7 @@ html[data-theme="liquid-glass"] .desktop > .desktop-bar {
 }
 @media (max-width: 480px) {
   html[data-theme="liquid-glass"] .desktop > .app-bar {
-    padding-inline-start: max(0.75rem, env(safe-area-inset-left, 0px));
+    padding-inline: max(0.75rem, env(safe-area-inset-left, 0px)) max(0.75rem, env(safe-area-inset-right, 0px));
   }
 }
 
