@@ -1054,7 +1054,7 @@ html[data-theme="liquid-glass"] :is(.app-bar, .app-status, .toolbar, .tabs, .tra
     box-shadow: var(--lg-rim), var(--lg-lift);
   }
   /* A breadcrumb trail as the capsule keeps its text off the rounded ends. */
-  html[data-theme="liquid-glass"] .app-bar > nav:not(.nav) { padding: 0.45rem 0.9rem; }
+  html[data-theme="liquid-glass"] .app-bar > nav:not(.nav, :has(> .menubar)) { padding: 0.45rem 0.9rem; }
   /* The nav capsule hangs past the fog: it blurs what scrolls under it. */
   html[data-theme="liquid-glass"] .app-bar > nav {
     -webkit-backdrop-filter: blur(10px);
@@ -1348,11 +1348,12 @@ html[data-theme="liquid-glass"] .pattern-nav a[aria-current="page"] { background
 /* macOS dock shell and frosted Finder sidebar for .window-tasks. */
 html[data-theme="liquid-glass"] {
   --desktop-shell: dock;
+  --os-family: mac;
   --window-pad: 0px;
   --desktop-bg: var(--lg-wallpaper);
   --desktop-bg-color: transparent;
   --desktop-menubar-height: max(1.75rem, var(--tap-min));
-  --desktop-tray-room: 11.5rem;
+  --desktop-tray-room: 19rem;
   --desktop-icon-fg: #ffffff;
   --desktop-icon-text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
   --desktop-icon-tile: linear-gradient(180deg, rgba(255, 255, 255, 0.82), rgba(226, 238, 252, 0.72));
@@ -1399,9 +1400,27 @@ html[data-theme="liquid-glass"] .desktop > .app-bar {
   margin: 0;
   border-radius: 0;
   padding-block: calc(var(--app-bar-pad-block, 0px) + env(safe-area-inset-top, 0px)) var(--app-bar-pad-block, 0px);
-  padding-inline: calc(var(--tap-min) + 1rem + env(safe-area-inset-left, 0px)) calc(var(--desktop-tray-room, 11.5rem) + env(safe-area-inset-right, 0px));
+  padding-inline: calc(var(--tap-min) + 0.75rem + env(safe-area-inset-left, 0px)) calc(var(--desktop-tray-room, 19rem) + env(safe-area-inset-right, 0px));
+}
+@media (max-width: 820px) {
+  html[data-theme="liquid-glass"] .desktop > .app-bar {
+    padding-inline: calc(var(--tap-min) + 0.45rem + env(safe-area-inset-left, 0px)) calc(var(--desktop-tray-room-compact, 14rem) + env(safe-area-inset-right, 0px));
+  }
+}
+@media (max-width: 640px) {
+  html[data-theme="liquid-glass"] .desktop > .app-bar {
+    padding-inline: calc(var(--tap-min) + 0.45rem + env(safe-area-inset-left, 0px)) calc(var(--desktop-tray-room-narrow, 10rem) + env(safe-area-inset-right, 0px));
+  }
 }
 html[data-theme="liquid-glass"] .desktop > .app-bar::before { display: none; }
+html[data-theme="liquid-glass"] .desktop > .app-bar > nav {
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+  padding: 0;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
 html[data-theme="liquid-glass"] .desktop > .desktop-bar {
   position: static;
   margin: 0;

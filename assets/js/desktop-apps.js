@@ -4,6 +4,7 @@
 (() => {
   const APPS = [
     // Apps
+    { id: "desktop", href: "desktop.html", title: "Workspace Desktop", category: "Apps", icon: "device-desktop", w: 920, h: 600, desc: "Interactive multi-OS workspace shell" },
     { id: "gallery", href: "gallery.html", title: "Theme Gallery", category: "Apps", icon: "layout", w: 920, h: 600, desc: "Browse all 87 themes and variants" },
     { id: "dashboard", href: "dashboard.html", title: "Analytics Dashboard", category: "Apps", icon: "activity", w: 900, h: 580, desc: "Live metrics, charts, and scenarios" },
     { id: "ticketsystem", href: "ticketsystem.html", title: "Support Desk", category: "Apps", icon: "mailbox", w: 900, h: 580, desc: "Helpdesk queue and ticket inspector" },
@@ -428,7 +429,9 @@
     const rawHref = a.getAttribute("href") || "";
     if (/^(https?:|mailto:|tel:|javascript:|#)/i.test(rawHref)) return;
     const base = canonicalHref(rawHref);
-    if (!base || !/\.html$/i.test(base) || /^(desktop|index|share-card)\.html$/i.test(base)) return;
+    const curPage = canonicalHref(window.location?.pathname || "");
+    if (!base || !/\.html$/i.test(base) || /^(index|share-card)\.html$/i.test(base)) return;
+    if (curPage && base.toLowerCase() === curPage.toLowerCase()) return;
     if (findApp(rawHref)) {
       e.preventDefault();
       open(rawHref);
@@ -595,6 +598,11 @@
   const WP_KEY = "desktop-wallpaper";
 
   function initDisplayProps() {
+    const isDesktopPropsPage = Boolean(
+      document.getElementById("display-ok") ||
+      document.getElementById("display-mode") ||
+      (document.getElementById("display-cancel") && !document.getElementById("gallery-display-cancel"))
+    );
     let saved = { wp: "", fit: "stretch" };
     try { saved = JSON.parse(localStorage.getItem(WP_KEY)) || saved; } catch (_) {}
     const fitSel = document.getElementById("display-mode");
@@ -607,7 +615,7 @@
         Array.from(fitSel.options || []).forEach((opt) => { opt.selected = opt.value === fit; });
       }
     };
-    syncControls(saved.wp, saved.fit);
+    if (isDesktopPropsPage) syncControls(saved.wp, saved.fit);
 
     let snap = { ...saved, theme: document.documentElement?.dataset?.theme || "" };
     const takeSnap = () => {
@@ -631,20 +639,22 @@
       try { localStorage.setItem(WP_KEY, JSON.stringify({ wp: val, fit })); } catch (_) {}
       takeSnap();
     };
-    applyBtn?.addEventListener("click", commitDisplay);
-    okBtn?.addEventListener("click", commitDisplay);
-    cancelBtn?.addEventListener("click", () => {
-      syncControls(snap.wp, snap.fit);
-      try { localStorage.setItem(WP_KEY, JSON.stringify({ wp: snap.wp, fit: snap.fit || "stretch" })); } catch (_) {}
-      const pk = document.getElementById("theme-picker");
-      if (pk && snap.theme && pk.value !== snap.theme) {
-        pk.value = snap.theme;
-        pk.dispatchEvent(new Event("change"));
-      }
-    });
-    document.getElementById("open-display")?.addEventListener("change", (e) => {
-      if (e.target.checked) takeSnap();
-    });
+    if (isDesktopPropsPage) {
+      applyBtn?.addEventListener("click", commitDisplay);
+      okBtn?.addEventListener("click", commitDisplay);
+      cancelBtn?.addEventListener("click", () => {
+        syncControls(snap.wp, snap.fit);
+        try { localStorage.setItem(WP_KEY, JSON.stringify({ wp: snap.wp, fit: snap.fit || "stretch" })); } catch (_) {}
+        const pk = document.getElementById("theme-picker");
+        if (pk && snap.theme && pk.value !== snap.theme) {
+          pk.value = snap.theme;
+          pk.dispatchEvent(new Event("change"));
+        }
+      });
+      document.getElementById("open-display")?.addEventListener("change", (e) => {
+        if (e.target.checked) takeSnap();
+      });
+    }
 
     // Mirror #display-theme-picker with #theme-picker once options load
     const pk = document.getElementById("theme-picker");
@@ -1260,18 +1270,228 @@
     });
   }
 
+  // --- In-OS Sub-Themes & OS Environment Links ----------------------------
+  const OS_SHOWCASE = [
+    { slug: "winxp-luna", short: "Windows XP" },
+    { slug: "win7-aero", short: "Windows 7" },
+    { slug: "windows95", short: "Windows 95" },
+    { slug: "fluent", short: "Fluent (Win 11)" },
+    { slug: "aqua", short: "macOS Aqua" },
+    { slug: "liquid-glass", short: "Liquid Glass" },
+    { slug: "imac-g3", short: "iMac G3 (OS 9)" },
+    { slug: "ios-flat", short: "iOS" },
+    { slug: "ios-skeuomorphic", short: "iOS 6 Classic" },
+    { slug: "adwaita", short: "GNOME Adwaita" },
+    { slug: "msdos", short: "MS-DOS" },
+    { slug: "alienware", short: "AlienGUIse" },
+  ];
+
+  function applyThemeSelection(slug, variant) {
+    if (!slug) return false;
+    const val = variant ? `${slug}:${variant}` : slug;
+    const pk = document.getElementById("theme-picker");
+    if (pk && Array.from(pk.options || []).some((o) => o.value === val)) {
+      pk.value = val;
+      pk.dispatchEvent(new Event("change", { bubbles: true }));
+      return true;
+    }
+    if (typeof window.__osSwitchTheme === "function") {
+      window.__osSwitchTheme(val);
+      return true;
+    }
+    return false;
+  }
+
+  let cachedThemeList = null;
+  function loadThemesMeta() {
+    if (Array.isArray(window.__ftlThemes) && window.__ftlThemes.length) {
+      cachedThemeList = window.__ftlThemes;
+      return Promise.resolve(cachedThemeList);
+    }
+    if (cachedThemeList) return Promise.resolve(cachedThemeList);
+    if (typeof fetch !== "function") return Promise.resolve([]);
+    return fetch("dist/themes.json")
+      .then((r) => (r.ok ? r.json() : []))
+      .then((list) => {
+        if (Array.isArray(list) && list.length) cachedThemeList = list;
+        return cachedThemeList || [];
+      })
+      .catch(() => []);
+  }
+
+  function makeMenuRadio(label, slug, variant, activeSlug, activeVariant, extraAttr) {
+    const li = document.createElement("li");
+    li.setAttribute("role", "none");
+    if (extraAttr) li.dataset[extraAttr] = "1";
+    const btn = document.createElement("button");
+    btn.setAttribute("role", "menuitemradio");
+    btn.type = "button";
+    const isChecked = slug === activeSlug && (variant || "") === (activeVariant || "");
+    btn.setAttribute("aria-checked", isChecked ? "true" : "false");
+    btn.dataset.osTheme = slug;
+    btn.dataset.osVariant = variant || "";
+    btn.appendChild(makeSvgIcon(isChecked ? "check" : "palette"));
+    const span = document.createElement("span");
+    span.textContent = label;
+    btn.appendChild(span);
+    li.appendChild(btn);
+    return li;
+  }
+
+  function makeOsChip(label, slug, variantId, active) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "btn btn-sm";
+    btn.setAttribute("aria-pressed", active ? "true" : "false");
+    btn.dataset.themeChip = variantId ? `${slug}:${variantId}` : slug;
+    btn.dataset.osTheme = slug;
+    btn.dataset.osVariant = variantId || "";
+    btn.textContent = label;
+    return btn;
+  }
+
+  function initOsThemeLinks() {
+    const varBox = document.getElementById("display-variants");
+    const varWrap = document.getElementById("display-variants-wrap");
+    const osBox = document.getElementById("display-os-links");
+    const bindChipClick = (container) => {
+      if (!container || container.dataset.osBound) return;
+      container.dataset.osBound = "1";
+      container.addEventListener("click", (e) => {
+        const btn = e.target?.closest?.("button[data-os-theme]");
+        if (btn) applyThemeSelection(btn.dataset.osTheme, btn.dataset.osVariant || "");
+      });
+    };
+    bindChipClick(varBox);
+    bindChipClick(osBox);
+
+    const renderAll = (list) => {
+      if (!Array.isArray(list) || !list.length || typeof document.createElement !== "function") return;
+      const bySlug = new Map(list.map((t) => [t.slug, t]));
+      const ds = document.documentElement?.dataset || {};
+      const activeSlug = ds.theme || "winxp-luna";
+      const activeVariant = ds.variant || "";
+      const activeEntry = bySlug.get(activeSlug);
+
+      // 1. Display Properties -> Sub-theme variants for active theme
+      if (varBox) {
+        varBox.textContent = "";
+        const variants = activeEntry?.variants || [];
+        if (varWrap) varWrap.hidden = variants.length === 0;
+        if (variants.length) {
+          [{ id: "", label: "Default" }, ...variants].forEach((v) => {
+            varBox.appendChild(makeOsChip(v.label, activeSlug, v.id, (v.id || "") === activeVariant));
+          });
+        }
+      }
+
+      // 2. Display Properties -> OS Environments (build once, then flip aria-pressed)
+      if (osBox) {
+        if (!osBox.dataset.osBuilt) {
+          osBox.dataset.osBuilt = "1";
+          OS_SHOWCASE.forEach((os) => {
+            if (bySlug.has(os.slug)) osBox.appendChild(makeOsChip(os.short, os.slug, "", activeSlug === os.slug));
+          });
+        } else {
+          osBox.querySelectorAll?.("button[data-os-theme]").forEach((btn) => {
+            btn.setAttribute("aria-pressed", btn.dataset.osTheme === activeSlug ? "true" : "false");
+          });
+        }
+      }
+
+      // 3. Start Menu / Apple Menu -> "OS & Sub-themes" submenu
+      const places = document.querySelector("#start-menu .start-menu-places");
+      if (places) {
+        let holder = places.querySelector("li[data-os-switcher]");
+        if (!holder) {
+          holder = document.createElement("li");
+          holder.setAttribute("role", "none");
+          holder.className = "has-submenu";
+          holder.dataset.osSwitcher = "1";
+          const trig = document.createElement("button");
+          trig.setAttribute("role", "menuitem");
+          trig.setAttribute("aria-haspopup", "menu");
+          trig.type = "button";
+          trig.appendChild(makeSvgIcon("palette"));
+          const labelSpan = document.createElement("span");
+          labelSpan.textContent = "OS & Sub-themes";
+          trig.appendChild(labelSpan);
+          const sub = document.createElement("ul");
+          sub.setAttribute("role", "menu");
+          sub.setAttribute("aria-label", "Switch OS and sub-themes");
+          OS_SHOWCASE.forEach((os) => {
+            const entry = bySlug.get(os.slug);
+            if (!entry) return;
+            if (!entry.variants || !entry.variants.length) {
+              sub.appendChild(makeMenuRadio(os.short, os.slug, "", activeSlug, activeVariant));
+              return;
+            }
+            const osLi = document.createElement("li");
+            osLi.setAttribute("role", "none");
+            osLi.className = "has-submenu";
+            const osBtn = document.createElement("button");
+            osBtn.setAttribute("role", "menuitem");
+            osBtn.setAttribute("aria-haspopup", "menu");
+            osBtn.type = "button";
+            osBtn.appendChild(makeSvgIcon("palette"));
+            const osTxt = document.createElement("span");
+            osTxt.textContent = `${os.short} (${entry.variants.length + 1})`;
+            osBtn.appendChild(osTxt);
+            const varMenu = document.createElement("ul");
+            varMenu.setAttribute("role", "menu");
+            varMenu.setAttribute("aria-label", `${os.short} sub-themes`);
+            varMenu.appendChild(makeMenuRadio(`${os.short} (Default)`, os.slug, "", activeSlug, activeVariant));
+            entry.variants.forEach((v) => {
+              varMenu.appendChild(makeMenuRadio(v.label, os.slug, v.id, activeSlug, activeVariant));
+            });
+            osLi.append(osBtn, varMenu);
+            sub.appendChild(osLi);
+          });
+          holder.append(trig, sub);
+          holder.addEventListener("click", (e) => {
+            const btn = e.target?.closest?.("button[data-os-theme]");
+            if (btn) {
+              applyThemeSelection(btn.dataset.osTheme, btn.dataset.osVariant || "");
+              hideStartMenu();
+            }
+          });
+          const cpItem = places.querySelector(':scope > li:has([data-open-target="open-display"], label[for="open-display"])') ||
+            places.querySelector('[data-open-target="open-display"], label[for="open-display"]')?.closest("li");
+          if (cpItem && cpItem.parentElement === places) places.insertBefore(holder, cpItem);
+          else places.prepend(holder);
+        }
+
+        const subMenu = holder.querySelector(":scope > ul");
+        if (subMenu) {
+          subMenu.querySelectorAll?.("button[data-os-theme]").forEach((btn) => {
+            const on = btn.dataset.osTheme === activeSlug && (btn.dataset.osVariant || "") === activeVariant;
+            btn.setAttribute("aria-checked", on ? "true" : "false");
+          });
+        }
+      }
+      window.applyIconTheme?.(activeSlug);
+    };
+
+    loadThemesMeta().then(renderAll);
+    document.addEventListener("ftl:themes-loaded", () => loadThemesMeta().then(renderAll));
+    document.addEventListener("themechange", () => loadThemesMeta().then(renderAll));
+  }
+
   initStartMenu();
   initDisplayProps();
   initCalculator();
   initNotepadMenu();
   initQuickOverlays();
+  initOsThemeLinks();
   syncTaskManager();
 
   window.osDesktopApps = {
     APPS,
+    OS_SHOWCASE,
     open,
     openBuiltIn,
     focusWindow,
+    applyTheme: applyThemeSelection,
     syncTaskManager,
     syncWindowSwitcher,
     openSwitcher,

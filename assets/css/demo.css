@@ -12,10 +12,13 @@
    the theme picker and app controls. On touch tiers (including iPhone Duo
    folded/unfolded and iPhone landscape) move the menubar onto its own tidy
    row so brand + picker + actions never collide or overflow. */
-.demo-topbar { gap: 0.5rem 0.75rem; }
+/* Desktop OS shells (gallery.html / desktop.html) own their top bar layout via
+   core/components/desktop.css; keep demo-topbar scaffolding scoped away from
+   body.desktop so unlayered rules never override the OS shell. */
+body:not(.desktop) > .demo-topbar { gap: 0.5rem 0.75rem; }
 .demo-topbar .nav-brand { white-space: nowrap; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
 .demo-topbar .btn { flex-shrink: 0; }
-.demo-topbar .push { display: flex; align-items: center; gap: 0.4rem; flex-wrap: nowrap; min-inline-size: 0; }
+body:not(.desktop) > .demo-topbar .push { display: flex; align-items: center; gap: 0.4rem; flex-wrap: nowrap; min-inline-size: 0; }
 .tint-picker {
   inline-size: 2.2rem;
   block-size: 2rem;
@@ -38,8 +41,8 @@
 .demo-topbar #theme-picker { max-inline-size: min(11rem, 42vw); min-inline-size: 0; text-overflow: ellipsis; }
 
 @media (max-width: 900px), (max-width: 1024px) and (pointer: coarse) {
-  .demo-topbar { flex-wrap: wrap; row-gap: 0.35rem; }
-  .demo-topbar > .push {
+  body:not(.desktop) > .demo-topbar { flex-wrap: wrap; row-gap: 0.35rem; }
+  body:not(.desktop) > .demo-topbar > .push {
     min-inline-size: 0;
     flex-shrink: 1;
     flex-wrap: wrap;
@@ -48,24 +51,24 @@
 }
 
 @media (max-width: 760px) {
-  .demo-topbar > .demo-nav {
+  body:not(.desktop) > .demo-topbar > .demo-nav {
     order: 2;
     flex: 1 0 100%;
     max-inline-size: 100%;
   }
-  .demo-topbar > .demo-nav > .menubar {
+  body:not(.desktop) > .demo-topbar > .demo-nav > .menubar {
     flex-wrap: wrap;
     overflow: visible;
     gap: 0.15rem 0.25rem;
   }
-  .demo-topbar > .demo-nav > .menubar > li { flex-shrink: 0; }
+  body:not(.desktop) > .demo-topbar > .demo-nav > .menubar > li { flex-shrink: 0; }
 }
 
 /* Short-landscape phones (iPhone SE..17 Pro Max, iPhone Duo folded landscape):
    keep the top bar compact on a single row when horizontal width allows. */
 @media (orientation: landscape) and (max-height: 500px) and (min-width: 640px) {
-  .demo-topbar { gap: 0.25rem 0.5rem; }
-  .demo-topbar > .demo-nav {
+  body:not(.desktop) > .demo-topbar { gap: 0.25rem 0.5rem; }
+  body:not(.desktop) > .demo-topbar > .demo-nav {
     order: 0;
     flex: 0 1 auto;
   }
@@ -73,7 +76,7 @@
 }
 
 @media (max-width: 390px) {
-  .demo-topbar { gap: 0.35rem 0.45rem; }
+  body:not(.desktop) > .demo-topbar { gap: 0.35rem 0.45rem; }
   .demo-topbar #theme-picker { max-inline-size: min(8.5rem, 36vw); }
 }
 

@@ -21,10 +21,11 @@ try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   for (const theme of themes) {
     assert(await openThemed(page, `${server.base}/dashboard.html?theme=${theme}`, theme), `${theme} failed to load`);
-    await page.check('[name="scenario"][value="offline"]', { force: true });
+    await page.mouse.move(1270, 890);
+    await page.locator('label.toggle-btn:has([name="scenario"][value="offline"])').click();
     assert.equal(await page.locator('.connection:visible').getAttribute('data-state'), 'offline', theme);
     assert.equal(await page.locator('.demo-metric').evaluateAll(cs => cs.filter(c => getComputedStyle(c).outlineStyle === 'dashed').length), 4, theme);
-    await page.check('[name="scenario"][value="alert"]', { force: true });
+    await page.locator('label.toggle-btn:has([name="scenario"][value="alert"])').click();
     const look = await page.locator('.demo-metric').evaluateAll(cs => cs.map(c => getComputedStyle(c).boxShadow + getComputedStyle(c).borderTopColor));
     assert(look[3] !== look[2] && look[2] === look[1], `${theme}: only the error-rate card is in alert`);
     assert.equal(await page.locator('[data-scenario]:visible').count(), 2, theme);

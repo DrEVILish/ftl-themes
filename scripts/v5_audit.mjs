@@ -29,11 +29,14 @@ const DEVICES = {
   'iphone-se': { width: 375, height: 667, tier: 'mobile' },
   'iphone-15-pro': { width: 393, height: 852, tier: 'mobile' },
   'iphone-17-pro': { width: 402, height: 874, tier: 'mobile' },
+  'iphone-18': { width: 402, height: 874, tier: 'mobile' },
+  'iphone-18-landscape': { width: 874, height: 402, tier: 'tablet' },
   'iphone-17-pro-max': { width: 440, height: 956, tier: 'mobile' },
   'iphone-17-pro-max-landscape': { width: 956, height: 440, tier: 'tablet' },
   'duo-folded-safari': { width: 382, height: 580, tier: 'mobile' },
   'duo-folded': { width: 466, height: 678, tier: 'mobile' },
   'duo-folded-landscape': { width: 594, height: 368, tier: 'tablet' },
+  'duo-folded-landscape-wide': { width: 678, height: 466, tier: 'tablet' },
   'duo-split-view': { width: 385, height: 571, tier: 'mobile' },
   'duo-unfolded-portrait': { width: 669, height: 867, tier: 'tablet' },
   'duo-unfolded': { width: 890, height: 626, tier: 'tablet' },
@@ -248,6 +251,11 @@ for (const engine of engines) {
         let checks = [];
         try {
           await openThemed(pw, url, slug);
+          if (pg === 'gallery') {
+            await pw.waitForFunction(() => Boolean(document.querySelector('[data-boot-screen]')?.hidden), { timeout: 5000 }).catch(() => {});
+            const logonUser = pw.locator('.logon-user').first();
+            if (await logonUser.isVisible().catch(() => false)) await logonUser.click();
+          }
           await pw.addStyleTag({ content: FREEZE_CSS });
           Object.assign(row, await pw.evaluate(measure, { tier: d.tier }));
           checks = [['overflow', row.overflow.px > 0 || row.overflow.elements > 0], ['targets', row.targets.small > 0],

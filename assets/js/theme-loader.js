@@ -572,6 +572,7 @@
     return r.json();
   }).then(function (list) {
     if (!list.length) throw new Error("themes.json is empty");
+    if (typeof window !== "undefined") window.__ftlThemes = list;
     known = list.map(function (t) { entries[t.slug] = t; return t.slug; });
     // <html data-theme-default>: start in the page's own theme (the gallery
     // desktop boots as XP), not the visitor's last pick; ?theme= still wins.

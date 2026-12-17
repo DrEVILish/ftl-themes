@@ -741,7 +741,7 @@ console.log('foldable CSS guard checks passed (dual-fold, tri-fold, and hinge cl
     MutationObserver: class { observe() {} },
   };
   vm.runInNewContext(fs.readFileSync(new URL('../assets/js/desktop-apps.js', import.meta.url), 'utf8'), stageCtx);
-  assert.equal(stageCtx.window.osDesktopApps.APPS.length, 48);
+  assert.equal(stageCtx.window.osDesktopApps.APPS.length, 49);
 
   const cmDocListeners = new Map();
   let menuShown = false;
@@ -2953,4 +2953,103 @@ console.log('foldable CSS guard checks passed (dual-fold, tri-fold, and hinge cl
   assert.equal(rOffCss.tag, 'stale-css');
 
   console.log('Window resize responsiveness & winMoved clamp + sw.js network-first regressions passed');
+
+  // Sub-theme chips with dist/themes.json { id, label } schema, applyTheme, and gallery embedded launch
+  const osDocLs = new Map();
+  const pkChanges = [];
+  const osPkMock = {
+    value: 'winxp-luna',
+    options: [{ value: 'winxp-luna' }, { value: 'winxp-luna:olive' }, { value: 'aqua' }, { value: 'aqua:graphite' }],
+    addEventListener() {},
+    dispatchEvent(e) { pkChanges.push({ type: e.type, value: this.value }); },
+  };
+  const osHtml = { dataset: { theme: 'winxp-luna', variant: '' } };
+  const makeMockNode = (tag = 'div') => {
+    const el = {
+      tagName: tag.toUpperCase(),
+      className: '', classList: makeClassList(), style: { cssText: '' }, dataset: {}, attrs: {}, children: [], _ls: {},
+      setAttribute(k, v) { this.attrs[k] = String(v); },
+      getAttribute(k) { return this.attrs[k] ?? null; },
+      removeAttribute(k) { delete this.attrs[k]; },
+      remove() {},
+      addEventListener(t, fn) { if (!this._ls[t]) this._ls[t] = []; this._ls[t].push(fn); },
+      append(...args) { this.children.push(...args); },
+      appendChild(c) { this.children.push(c); return c; },
+      querySelector: () => null,
+      querySelectorAll: () => [],
+      closest(s) { return s.includes('button[data-os-theme]') && this.tagName === 'BUTTON' && this.dataset.osTheme ? this : null; },
+    };
+    return el;
+  };
+  const varBoxEl = makeMockNode('div');
+  const varWrapEl = { hidden: true };
+  const osBoxEl = makeMockNode('div');
+  const spawnedChildren = [];
+  const osStage = Object.assign(makeMockNode('main'), {
+    getBoundingClientRect: () => ({ width: 1200, height: 760 }),
+    appendChild: (node) => spawnedChildren.push(node),
+  });
+  const osTaskList = makeMockNode('ul');
+  const osCtx = {
+    localStorage: { getItem: () => null, setItem() {} },
+    document: {
+      documentElement: osHtml,
+      getElementById: (id) => ({
+        'theme-picker': osPkMock,
+        'display-variants': varBoxEl,
+        'display-variants-wrap': varWrapEl,
+        'display-os-links': osBoxEl,
+      }[id] || null),
+      querySelector: (s) => (s === '.desktop-screen' ? osStage : s === '.taskbar-tasks' ? osTaskList : null),
+      querySelectorAll: () => [],
+      addEventListener: (t, fn) => { if (!osDocLs.has(t)) osDocLs.set(t, []); osDocLs.get(t).push(fn); },
+      createElement: (tag) => makeMockNode(tag),
+      createElementNS: () => makeMockNode('svg'),
+    },
+    window: {
+      __ftlThemes: [
+        { slug: 'winxp-luna', label: 'Windows XP', variants: [{ id: 'olive', label: 'Olive' }] },
+        { slug: 'aqua', label: 'macOS Aqua', variants: [{ id: 'graphite', label: 'Graphite' }] },
+      ],
+      addEventListener() {},
+      location: { pathname: '/gallery.html', origin: 'https://example.com' },
+      ftlWindows: { init() {}, focus() {}, clamp() {} },
+    },
+    Event: class { constructor(t) { this.type = t; } },
+    MutationObserver: class { observe() {} },
+  };
+  vm.runInNewContext(fs.readFileSync(new URL('../assets/js/desktop-apps.js', import.meta.url), 'utf8'), osCtx);
+  await Promise.resolve();
+
+  // Verify { id, label } variant chips rendered cleanly with aria-pressed and delegated click
+  assert.equal(varWrapEl.hidden, false);
+  const oliveBtn = varBoxEl.children.find((b) => b.dataset.themeChip === 'winxp-luna:olive');
+  assert.ok(oliveBtn && oliveBtn.textContent === 'Olive');
+  assert.equal(varBoxEl.children[0].attrs['aria-pressed'], 'true');
+  for (const fn of varBoxEl._ls.click || []) fn({ target: oliveBtn });
+  assert.equal(osPkMock.value, 'winxp-luna:olive');
+  assert.equal(osCtx.window.osDesktopApps.applyTheme('aqua', 'graphite'), true);
+  assert.equal(osPkMock.value, 'aqua:graphite');
+  assert.equal(pkChanges.length, 2);
+
+  // On gallery.html: clicking desktop.html opens embedded window, clicking gallery.html (self) does not
+  let prevDefDesk = false, prevDefSelf = false;
+  const makeLinkEv = (href, setPrev) => ({
+    button: 0, defaultPrevented: false, metaKey: false, ctrlKey: false, shiftKey: false, altKey: false,
+    preventDefault() { setPrev(); this.defaultPrevented = true; },
+    target: {
+      closest: (s) => (s.includes('.desktop a[href]') ? {
+        getAttribute: (a) => (a === 'href' ? href : null),
+        hasAttribute: () => false,
+      } : null),
+    },
+  });
+  for (const fn of osDocLs.get('click') || []) {
+    fn(makeLinkEv('desktop.html', () => { prevDefDesk = true; }));
+    fn(makeLinkEv('gallery.html', () => { prevDefSelf = true; }));
+  }
+  assert.equal(prevDefDesk, true);
+  assert.equal(prevDefSelf, false);
+  assert.equal(spawnedChildren[0]?.dataset?.appHref, 'desktop.html');
+  console.log('In-OS { id, label } sub-theme chips & gallery embedded launch unit checks passed');
 }

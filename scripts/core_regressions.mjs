@@ -12,16 +12,14 @@
 // "<theme>: <message>") is printed as a warning instead.
 import fs from 'fs';
 import path from 'path';
-import os from 'os';
-import { pathToFileURL } from 'url';
-import { ROOT as root, takeEngines, launch, knownIssues } from './_harness.mjs';
+import { ROOT as root, takeEngines, launch, knownIssues, serveRoot } from './_harness.mjs';
 
 const args = process.argv.slice(2), engines = takeEngines(args);
 const themes = args.length ? args
   : JSON.parse(fs.readFileSync(path.join(root, 'dist/themes.json'))).map(t => t.slug);
 
-const page = (slug) => `<!doctype html><html data-theme="${slug}"><head>
-<link rel="stylesheet" href="${pathToFileURL(path.join(root, 'dist', slug + '.css'))}"></head><body>
+const page = (base, slug) => `<!doctype html><html data-theme="${slug}"><head>
+<link rel="stylesheet" href="${base}/dist/${slug}.css"></head><body>
 <div class="app"><header class="app-bar"><span class="nav-brand">App</span><a class="nav-item" id="barnav" href="#">Home</a>
   <button class="btn btn-secondary" id="barbtn">Log out</button>
   <span class="text-muted" id="barmuted">jo@example.com</span></header>
@@ -40,26 +38,28 @@ const page = (slug) => `<!doctype html><html data-theme="${slug}"><head>
 
 let failures = 0, warnings = 0;
 const ran = [];
-const fixtureDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ftl-core-regressions-'));
-const file = path.join(fixtureDir, 'fixture.html');
-process.on('exit', () => fs.rmSync(fixtureDir, { recursive: true, force: true }));
-for (const engine of engines) {
-  const browser = await launch(engine);
-  if (!browser) continue;
-  ran.push(engine);
-  const known = knownIssues(engine, 'core_regressions');
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
-  const p = await ctx.newPage();
-  const fail = (t, msg) => {
-    const k = known(`${t}: ${msg}`);
-    if (k) { warnings++; console.log(`warn  [${engine}] ${t}: ${msg} (known issue: ${k.reason || k.match})`); }
-    else { failures++; console.log(`FAIL  [${engine}] ${t}: ${msg}`); }
-  };
+const { base, close } = await serveRoot();
+try {
+  for (const engine of engines) {
+    const browser = await launch(engine);
+    if (!browser) continue;
+    ran.push(engine);
+    const known = knownIssues(engine, 'core_regressions');
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    const p = await ctx.newPage();
+    await p.route(`${base}/__core-regression.html*`, (route) => {
+      const slug = new URL(route.request().url()).searchParams.get('theme') || themes[0];
+      return route.fulfill({ contentType: 'text/html', body: page(base, slug) });
+    });
+    const fail = (t, msg) => {
+      const k = known(`${t}: ${msg}`);
+      if (k) { warnings++; console.log(`warn  [${engine}] ${t}: ${msg} (known issue: ${k.reason || k.match})`); }
+      else { failures++; console.log(`FAIL  [${engine}] ${t}: ${msg}`); }
+    };
 
-  for (const t of themes) {
-    fs.writeFileSync(file, page(t));
-    await p.setViewportSize({ width: 1280, height: 900 });
-    await p.goto(pathToFileURL(file).href);
+    for (const t of themes) {
+      await p.setViewportSize({ width: 1280, height: 900 });
+      await p.goto(`${base}/__core-regression.html?theme=${encodeURIComponent(t)}`);
     const r = await p.evaluate(() => {
       const $ = (id) => document.getElementById(id), cs = (id) => getComputedStyle($(id));
       const m = $('m').getBoundingClientRect(), mh = $('mh').getBoundingClientRect(), mc = $('mc').getBoundingClientRect();
@@ -112,6 +112,9 @@ for (const engine of engines) {
     if (small.closed || small.dir !== 'column') fail(t, `.nav-collapse at 390px: closed nav visible=${small.closed}, open direction ${small.dir}`);
   }
   await browser.close();
+}
+} finally {
+  close();
 }
 console.log(`${themes.length} themes x ${ran.join(', ') || 'no engine'}: ${failures} failure(s), ${warnings} known-issue warning(s)`);
 process.exit(failures ? 1 : 0);

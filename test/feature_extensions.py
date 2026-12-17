@@ -467,4 +467,22 @@ assert "desktop-monitor-screen" in gal_bg_tab
 desk_bg_tab = desktop_html.split("Component QA</a>")[1].split('role="radiogroup" aria-label="Wallpaper"')[0]
 assert "desktop-monitor-screen" in desk_bg_tab
 
+# Immersive multi-OS desktop shells, sub-theme links, CSS-first OS labels, and embedded gallery apps
+assert "@container style(--_shell: taskbar)" in desk_css and "body.app.desktop > header.app-bar.demo-topbar { display: none; }" in desk_css
+assert "--desktop-tray-room-compact" in desk_css
+assert "@container style(--os-family: mac)" in desk_css and "@container style(--os-family: ios)" in desk_css and "@container style(--os-family: linux)" in desk_css
+for slug, fam in (("aqua", "mac"), ("liquid-glass", "mac"), ("imac-g3", "mac"), ("ios-flat", "ios"), ("ios-skeuomorphic", "ios"), ("adwaita", "linux")):
+    assert f"--os-family: {fam};" in (ROOT / "themes" / slug / "theme.css").read_text(), f"missing --os-family: {fam} in {slug}"
+adwaita_src = (ROOT / "themes/adwaita/theme.css").read_text()
+assert "--desktop-icon-glyph: #ffffff;" in adwaita_src and "--desktop-menubar-height:" in adwaita_src
+imac_src = (ROOT / "themes/imac-g3/theme.css").read_text()
+assert "--desktop-shell: dock;" in imac_src and "--app-bar-fg: #ffffff;" in imac_src
+for needle in ('src="assets/js/desktop-apps.js"', 'id="display-variants"', 'id="display-os-links"', "theme-card-variants", 'style="--scroll-max: 9.75rem"', '<span class="os-lbl">'):
+    assert needle in gal_html, f"missing {needle} in gallery.html"
+assert "v.slug" not in gal_html and "v.slug" not in (ROOT / "assets/js/desktop-apps.js").read_text()
+assert "syncOsLabels" not in (ROOT / "assets/js/desktop-apps.js").read_text()
+for needle in ('id="display-variants"', 'id="display-os-links"', 'data-os-role="computer"', '<span class="os-lbl">'):
+    assert needle in desktop_html, f"missing {needle} in desktop.html"
+assert "desktop_os_browser.mjs" and (ROOT / "test/desktop_os_browser.mjs").is_file()
+
 print("feature extension checks passed (Windows and iOS theme families)")
