@@ -2,6 +2,7 @@
 """Small stdlib checks for the generated indexes and local theme packs."""
 import json
 import pathlib
+import re
 import subprocess
 import tempfile
 
@@ -412,4 +413,44 @@ assert "is-bordered" in idx_groups["instruments"]
 assert {"is-corner", "is-start", "is-warning"}.issubset(set(idx_groups["surfaces"]))
 trailing_dash = [c for cls_list in idx_groups.values() for c in cls_list if c.endswith("-")]
 assert not trailing_dash, f"Comment fragments leaked into index.json: {trailing_dash}"
+
+# Start menu grid integrity, compact touch caption buttons, tray anchor & OS regressions
+for css_path in sorted(list((ROOT / "core").rglob("*.css")) + list((ROOT / "themes").rglob("*.css"))):
+    css_txt = css_path.read_text(encoding="utf-8")
+    for m in re.finditer(r"grid-template-areas\s*:\s*([^;{}]+);", css_txt):
+        rows = re.findall(r'"([^"]+)"', m.group(1))
+        if not rows:
+            continue
+        grid = [r.split() for r in rows]
+        assert len({len(r) for r in grid}) == 1, f"{css_path}: unequal column counts in {rows}"
+        cells = {}
+        for r_i, row in enumerate(grid):
+            for c_i, name in enumerate(row):
+                if name != ".":
+                    cells.setdefault(name, []).append((r_i, c_i))
+        for name, coords in cells.items():
+            rs = [p[0] for p in coords]
+            cs = [p[1] for p in coords]
+            expected = (max(rs) - min(rs) + 1) * (max(cs) - min(cs) + 1)
+            assert len(coords) == expected, f"{css_path}: non-rectangular grid area {name!r} in {rows}"
+
+assert 'grid-template-areas: "header header" "programs places" "footer footer";' in desk_css
+assert '"search footer"' not in desk_css
+assert "anchor-name: --desktop-bar;" in desk_css
+assert ".start-menu-footer > li > :is(a, button, label)" in desk_css
+assert "overflow-y: auto;" in desk_css
+assert ".desktop-bar > .taskbar-tray > :is(button, .btn)" in desk_css
+assert ".modal-header :is(.btn-min, .btn-max, .btn-close):not([data-tooltip], .has-badge)" in core_css
+assert "min-block-size: min(var(--tap-min), 24px);" in core_css
+balloon_css = gal_html.split("#balloon {")[1].split("}")[0]
+assert "anchor(--desktop-bar top" in balloon_css and "env(safe-area-inset-bottom, 0px)" in balloon_css
+win7_src = (ROOT / "themes/win7-aero/theme.css").read_text()
+lcars_src = (ROOT / "themes/lcars/theme.css").read_text()
+prom_src = (ROOT / "themes/prometheus/theme.css").read_text()
+assert ".start-menu-footer > li > :is(a, button, label)" in xp_src
+assert ".start-menu-footer > li > :is(a, button, label)" in win7_src
+assert "position: relative;" in xp_src and "position: static;" not in xp_src
+assert "position: relative;" in lcars_src and "position: static;" not in lcars_src
+assert "position: relative;" in prom_src and "position: static;" not in prom_src
+
 print("feature extension checks passed (Windows and iOS theme families)")

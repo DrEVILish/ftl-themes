@@ -4010,6 +4010,26 @@ html[data-pointer="touch"] { --tap-min: 44px; }
   height: max(100%, var(--tap-min));
   transform: translate(-50%, -50%);
 }
+/* Window caption buttons stay compact to their theme chrome on touch tiers
+   so adjacent min/max/close controls keep tight gaps and joined strips;
+   an invisible ::after extends the vertical hit area to --tap-min (and the
+   horizontal area when close stands alone) without overlapping siblings. */
+.modal-header :is(.btn-min, .btn-max, .btn-close):not([data-tooltip], .has-badge) {
+  position: relative;
+  min-block-size: min(var(--tap-min), 24px);
+  min-inline-size: min(var(--tap-min), 24px);
+}
+.modal-header :is(.btn-min, .btn-max, .btn-close):not([data-tooltip], .has-badge)::after {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  inline-size: 100%;
+  block-size: max(100%, var(--tap-min));
+  transform: translate(-50%, -50%);
+}
+.modal-header:not(:has(.btn-min, .btn-max)) > .btn-close:not([data-tooltip], .has-badge)::after {
+  inline-size: max(100%, var(--tap-min));
+}
 /* Links and buttons in a toast are actions, not running text. */
 :where(.toast) :is(a, button):not(.btn, .btn-icon, .btn-close) {
   display: inline-flex;

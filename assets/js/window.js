@@ -154,7 +154,7 @@
     return r;
   };
 
-  const applyDesktopRect = (win, x, y, w, h) => {
+  const applyDesktopRect = (win, x, y, w, h, userMoved = false) => {
     const b = stageBounds(win);
     const cw = Math.min(Math.max(220, w), b.width);
     const ch = Math.min(Math.max(150, h), b.height);
@@ -164,6 +164,7 @@
     win.style.setProperty('--y', Math.round(cy) + 'px');
     win.style.setProperty('--w', Math.round(cw) + 'px');
     win.style.setProperty('--h', Math.round(ch) + 'px');
+    if (userMoved && win.dataset) win.dataset.winMoved = '1';
   };
 
   const snap = (win, side) => {
@@ -176,10 +177,10 @@
     win.style.setProperty('--snap-w', half + 'px');
     if (side === 'left') {
       win.classList.add('is-snapped-left');
-      applyDesktopRect(win, 0, 0, half, b.height);
+      applyDesktopRect(win, 0, 0, half, b.height, true);
     } else if (side === 'right') {
       win.classList.add('is-snapped-right');
-      applyDesktopRect(win, b.width - half, 0, half, b.height);
+      applyDesktopRect(win, b.width - half, 0, half, b.height, true);
     }
   };
 
@@ -318,7 +319,7 @@
           t = Math.max(0, Math.min(start.t + dy, bottom - 160));
           h = bottom - t;
         }
-        if (isDesk) applyDesktopRect(win, l, t, w, h);
+        if (isDesk) applyDesktopRect(win, l, t, w, h, true);
         else placeModal(win, l, t, w, h);
       }, () => {
         win.classList.remove('is-resizing');
@@ -466,7 +467,7 @@
       if (isDesk) {
         const nx = (ev.clientX - dx) - b.left;
         const ny = (ev.clientY - dy) - b.top;
-        applyDesktopRect(win, nx, ny, origW, origH);
+        applyDesktopRect(win, nx, ny, origW, origH, true);
         const relX = ev.clientX - b.left;
         const hingeMid = b.width / 2;
         if (relX < 18 || (b.book && relX > hingeMid - 28 && relX < hingeMid)) snapSide = 'left';
@@ -517,10 +518,10 @@
     const n = e.shiftKey ? 24 : 16;
     const dx = STEP[e.key][0] * n, dy = STEP[e.key][1] * n;
     if (e.shiftKey && e.ctrlKey) {
-      if (isDesk) applyDesktopRect(win, r.left - b.left, r.top - b.top, r.width + dx, r.height + dy);
+      if (isDesk) applyDesktopRect(win, r.left - b.left, r.top - b.top, r.width + dx, r.height + dy, true);
       else placeModal(win, r.left, r.top, r.width + dx, r.height + dy);
     } else {
-      if (isDesk) applyDesktopRect(win, (r.left - b.left) + dx, (r.top - b.top) + dy, r.width, r.height);
+      if (isDesk) applyDesktopRect(win, (r.left - b.left) + dx, (r.top - b.top) + dy, r.width, r.height, true);
       else placeModal(win, r.left + dx, r.top + dy);
     }
   });
@@ -577,9 +578,13 @@
 
   onWin('resize', () => {
     document.querySelectorAll?.('.desktop-window, [data-drag][data-drag-x]').forEach((win) => {
-      if (win.matches?.('.desktop-window') && !maxed(win) && !win.hasAttribute?.('data-minimized') && !win.querySelector?.(':scope > input.window-minimize:checked, :scope > input.window-close:checked') && !isHomeMode(win)) {
-        if (win.classList?.contains?.('is-snapped-left')) { snap(win, 'left'); return; }
-        if (win.classList?.contains?.('is-snapped-right')) { snap(win, 'right'); return; }
+      if (win.matches?.('.desktop-window')) {
+        if (!maxed(win) && !win.hasAttribute?.('data-minimized') && !win.querySelector?.(':scope > input.window-minimize:checked, :scope > input.window-close:checked') && !isHomeMode(win)) {
+          if (win.classList?.contains?.('is-snapped-left')) { snap(win, 'left'); return; }
+          if (win.classList?.contains?.('is-snapped-right')) { snap(win, 'right'); return; }
+        }
+        if (win.dataset?.winMoved === '1') clamp(win);
+        return;
       }
       clamp(win);
     });
@@ -594,7 +599,7 @@
       if (wMax && wMax.matches?.('.desktop-window')) {
         wMax.classList?.remove?.('is-snapped-left', 'is-snapped-right');
         wMax.classList?.toggle?.('is-maximized', Boolean(t.checked));
-        if (!t.checked) clamp(wMax);
+        if (!t.checked && wMax.dataset?.winMoved === '1') clamp(wMax);
       }
       return;
     }

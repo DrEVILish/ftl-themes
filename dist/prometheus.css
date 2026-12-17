@@ -3151,6 +3151,22 @@ width: max(100%, var(--tap-min));
 height: max(100%, var(--tap-min));
 transform: translate(-50%, -50%);
 }
+.modal-header :is(.btn-min, .btn-max, .btn-close):not([data-tooltip], .has-badge) {
+position: relative;
+min-block-size: min(var(--tap-min), 24px);
+min-inline-size: min(var(--tap-min), 24px);
+}
+.modal-header :is(.btn-min, .btn-max, .btn-close):not([data-tooltip], .has-badge)::after {
+content: "";
+position: absolute;
+inset: 50% auto auto 50%;
+inline-size: 100%;
+block-size: max(100%, var(--tap-min));
+transform: translate(-50%, -50%);
+}
+.modal-header:not(:has(.btn-min, .btn-max)) > .btn-close:not([data-tooltip], .has-badge)::after {
+inline-size: max(100%, var(--tap-min));
+}
 :where(.toast) :is(a, button):not(.btn, .btn-icon, .btn-close) {
 display: inline-flex;
 align-items: center;
@@ -4523,7 +4539,13 @@ position: relative;
 isolation: isolate;
 min-block-size: var(--desktop-min-height, 30rem);
 }
-.desktop > .app-main.desktop-screen { --app-main-bg: transparent; }
+.desktop > .app-main.desktop-screen {
+--app-main-bg: transparent;
+--app-main-padding: 0;
+--app-main-padding-mobile: 0;
+--app-main-padding-tablet: 0;
+padding: 0;
+}
 @media (orientation: landscape) and (max-height: 500px) {
 .desktop-screen { min-block-size: var(--desktop-min-height, 16rem); }
 }
@@ -4930,6 +4952,7 @@ border: 1px solid var(--border);
 .desktop .desktop-bar {
 position: relative;
 z-index: var(--z-sticky);
+anchor-name: --desktop-bar;
 gap: var(--taskbar-gap, 0.3rem);
 min-block-size: var(--taskbar-height, 2.5rem);
 padding: var(--taskbar-padding, 0.2rem 0.3rem);
@@ -5009,12 +5032,29 @@ display: none;
 cursor: var(--cursor-default, default);
 }
 .desktop-bar .taskbar-tray { align-self: stretch; }
+.desktop-bar > .taskbar-tray > :is(button, .btn) {
+position: relative;
+min-block-size: 0;
+min-inline-size: min(var(--tap-min), 30px);
+block-size: 100%;
+padding-block: 0;
+padding-inline: 0.25rem;
+flex-shrink: 0;
+}
+.desktop-bar > .taskbar-tray > :is(button, .btn)::after {
+content: "";
+position: absolute;
+inset: 50% auto auto 50%;
+inline-size: 100%;
+block-size: max(100%, var(--tap-min));
+transform: translate(-50%, -50%);
+}
 .taskbar-tray .icon { width: 1.05em; height: 1.05em; }
 .taskbar-tray .is-battery { display: var(--desktop-battery-display, none); }
 .desktop-pages { display: none; }
 .start-menu[popover] {
 position: fixed;
-inset: auto auto calc(var(--taskbar-height, 2.5rem) + 0.1rem) 0.2rem;
+inset: auto auto calc(max(var(--taskbar-height, 2.5rem), var(--tap-min, 24px)) + env(safe-area-inset-bottom, 0px) + 0.1rem) max(0.2rem, env(safe-area-inset-left, 0px));
 margin: 0;
 padding: 0;
 overflow: visible;
@@ -5042,6 +5082,23 @@ position-anchor: --desktop-start;
 position-area: block-start span-inline-end;
 position-try-fallbacks: flip-block;
 }
+}
+@media (max-width: 900px), (max-width: 1024px) and (pointer: coarse), (hover: none) {
+.start-menu[popover] {
+max-block-size: calc(100dvh - max(var(--taskbar-height, 2.5rem), var(--tap-min, 24px)) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 1rem);
+overflow-y: auto;
+overscroll-behavior: contain;
+}
+@supports (position-area: block-start) {
+.start-menu[popover] {
+max-block-size: calc(100% - env(safe-area-inset-top, 0px) - 0.5rem);
+}
+}
+}
+html[data-pointer="touch"] .start-menu[popover] {
+max-block-size: calc(100dvh - max(var(--taskbar-height, 2.5rem), var(--tap-min, 24px)) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 1rem);
+overflow-y: auto;
+overscroll-behavior: contain;
 }
 .start-menu-header {
 grid-area: header;
@@ -5156,7 +5213,7 @@ white-space: nowrap;
 @container style(--start-menu-layout: columns) {
 .start-menu[popover] {
 grid-template-columns: minmax(12rem, auto) minmax(11rem, auto);
-grid-template-areas: "header header" "programs places" "search footer" "footer footer";
+grid-template-areas: "header header" "programs places" "footer footer";
 max-width: min(34rem, calc(100vw - 0.5rem));
 }
 .start-menu[popover]:has(> .start-menu-search) {
@@ -5177,7 +5234,7 @@ gap: 0.4rem;
 background: var(--start-menu-footer-bg, transparent);
 border-radius: var(--start-menu-footer-radius, 0);
 }
-.desktop .start-menu-footer > li > :is(a, button) {
+.desktop .start-menu-footer > li > :is(a, button, label) {
 color: var(--start-menu-footer-fg, inherit);
 width: auto;
 }
@@ -5290,7 +5347,7 @@ position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(
 content: "";
 position: absolute;
 inset: 50% auto auto 50%;
-inline-size: max(100%, var(--tap-min));
+inline-size: 100%;
 block-size: max(100%, var(--tap-min));
 transform: translate(-50%, -50%);
 }
@@ -5541,7 +5598,7 @@ flex-wrap: nowrap;
 gap: 0.4rem;
 }
 .desktop-window .window-resize { display: none; }
-.start-menu[popover] { max-height: calc(100dvh - var(--taskbar-height, 2.5rem) - 1rem); overflow: auto; }
+.start-menu[popover] { max-height: calc(100dvh - max(var(--taskbar-height, 2.5rem), var(--tap-min, 24px)) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 1rem); overflow: auto; }
 .desktop-bar > .taskbar-tray {
 position: absolute;
 inset-block-start: calc(var(--app-padding, 0px) + env(safe-area-inset-top, 0px));
@@ -5566,7 +5623,7 @@ font-weight: 600;
 content: "";
 position: absolute;
 inset: 50% auto auto 50%;
-inline-size: max(100%, var(--tap-min));
+inline-size: 100%;
 block-size: max(100%, var(--tap-min));
 transform: translate(-50%, -50%);
 }
@@ -18253,7 +18310,7 @@ box-shadow: none;
 padding: 0;
 color: var(--on-accent);
 }
-html[data-theme="prometheus"] .modal-header:has(> :not(.btn-min, .btn-max, .btn-close)) > .btn-close { position: static; }
+html[data-theme="prometheus"] .modal-header:has(> :not(.btn-min, .btn-max, .btn-close)) > .btn-close { position: relative; top: auto; right: auto; }
 html[data-theme="prometheus"] .modal-header > :not(.btn-min, .btn-max, .btn-close, .icon):first-of-type {
 background: var(--pm-tab-bg);
 border-radius: 0.5em;

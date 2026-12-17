@@ -2785,3 +2785,119 @@ console.log('foldable CSS guard checks passed (dual-fold, tri-fold, and hinge cl
   assert.equal(cToP2[cToP2.length - 1]?.prefs?.['text-size'], 's');
   console.log('Critic 1 two-sided regressions passed (capture/window cleanup, detent, early tint, child Aa)');
 }
+
+// Desktop window resize & un-maximize leave untouched CSS-positioned windows responsive,
+// while clamping windows marked data-win-moved="1" after pointer drag/resize/snap.
+{
+  const makeClassList = (initial = []) => {
+    const s = new Set(initial);
+    return {
+      add: (...a) => a.forEach((c) => s.add(c)),
+      remove: (...a) => a.forEach((c) => s.delete(c)),
+      contains: (c) => s.has(c),
+      toggle: (c, f) => (f === undefined ? (s.has(c) ? (s.delete(c), false) : (s.add(c), true)) : (f ? s.add(c) : s.delete(c), Boolean(f))),
+    };
+  };
+  const docLs = new Map(), winLs = new Map();
+  const deskStage = {
+    matches: (s) => s === '.desktop-screen',
+    closest: (s) => (s === '.desktop-screen' ? deskStage : null),
+    getBoundingClientRect: () => ({ left: 0, top: 0, width: 1000, height: 700 }),
+    querySelector: () => null,
+    querySelectorAll: () => [],
+    appendChild() {},
+  };
+  const makeDeskWin = (initRect) => {
+    const props = { '--x': 'calc(50% - 21rem)', '--y': '1.5rem', '--w': '42rem', '--h': '31rem' };
+    const win = {
+      tagName: 'SECTION',
+      dataset: {},
+      classList: makeClassList(['desktop-window']),
+      attributes: {},
+      children: [],
+      parentElement: deskStage,
+      style: {
+        setProperty: (k, v) => { props[k] = v; },
+        getPropertyValue: (k) => props[k] || '',
+      },
+      _props: props,
+      getAttribute: (k) => (k in win.attributes ? win.attributes[k] : null),
+      setAttribute: (k, v) => { win.attributes[k] = String(v); },
+      hasAttribute: (k) => k in win.attributes,
+      removeAttribute: (k) => { delete win.attributes[k]; },
+      appendChild: (c) => { c.parentElement = win; win.children.push(c); return c; },
+      matches: (s) => s.split(',').some((p) => p.trim() === '.desktop-window'),
+      closest: (s) => (s === '.desktop-window' ? win : s === '.desktop-screen' ? deskStage : null),
+      getBoundingClientRect: () => initRect(),
+      querySelector: () => null,
+      querySelectorAll: () => [],
+    };
+    const modal = {
+      tagName: 'DIV',
+      classList: makeClassList(['modal']),
+      parentElement: win,
+      matches: (s) => s.split(',').some((p) => p.trim() === '.modal'),
+      closest: (s) => (s === '.modal' ? modal : win.closest(s)),
+      querySelector: () => null,
+    };
+    const hdr = {
+      tagName: 'DIV',
+      classList: makeClassList(['modal-header']),
+      parentElement: modal,
+      matches: (s) => s.split(',').some((p) => p.trim() === '.modal-header'),
+      closest: (s) => (s === '.modal-header' ? hdr : modal.closest(s)),
+      setPointerCapture() {},
+      addEventListener() {},
+      removeEventListener() {},
+    };
+    const maxInput = {
+      tagName: 'INPUT',
+      checked: false,
+      classList: makeClassList(['window-max']),
+      parentElement: win,
+      matches: (s) => s.split(',').some((p) => p.trim() === '.desktop-window > input.window-max' || p.trim() === '.window-max'),
+      closest: (s) => (s === '.desktop-window' ? win : null),
+    };
+    return { win, hdr, maxInput };
+  };
+  let curStageW = 1000;
+  deskStage.getBoundingClientRect = () => ({ left: 0, top: 0, width: curStageW, height: 700 });
+  const untouched = makeDeskWin(() => ({ left: 164, top: 24, width: 672, height: 496 }));
+  const moved = makeDeskWin(() => (moved.win.dataset.winMoved ? { left: 900, top: 50, width: 400, height: 300 } : { left: 100, top: 50, width: 400, height: 300 }));
+  vm.runInNewContext(fs.readFileSync(new URL('../assets/js/window.js', import.meta.url), 'utf8'), {
+    document: {
+      readyState: 'complete',
+      documentElement: { clientWidth: 1000, clientHeight: 700, dataset: {} },
+      createElement: () => ({ classList: makeClassList(), style: { setProperty() {} }, setAttribute() {}, removeAttribute() {}, remove() {} }),
+      querySelectorAll: (sel) => (sel.includes('.desktop-window') ? [untouched.win, moved.win] : []),
+      addEventListener: (t, fn) => { if (!docLs.has(t)) docLs.set(t, []); docLs.get(t).push(fn); },
+    },
+    window: {
+      addEventListener: (t, fn) => { if (!winLs.has(t)) winLs.set(t, []); winLs.get(t).push(fn); },
+      removeEventListener: (t, fn) => { winLs.set(t, (winLs.get(t) || []).filter((f) => f !== fn)); },
+    },
+    Event: class { constructor(t) { this.type = t; } },
+  });
+
+  // Resize while untouched -> untouched stays responsive with CSS calc() expressions
+  curStageW = 800;
+  for (const fn of winLs.get('resize') || []) fn();
+  assert.equal(untouched.win._props['--x'], 'calc(50% - 21rem)');
+  assert.equal(untouched.win._props['--w'], '42rem');
+
+  // Un-maximize untouched window -> still preserves CSS expressions
+  untouched.maxInput.checked = false;
+  for (const fn of docLs.get('change') || []) fn({ target: untouched.maxInput });
+  assert.equal(untouched.win._props['--x'], 'calc(50% - 21rem)');
+
+  // Drag moved window via header -> sets dataset.winMoved = '1', and subsequent resize clamps it into stage
+  curStageW = 1000;
+  for (const fn of docLs.get('pointerdown') || []) fn({ isPrimary: true, button: 0, pointerId: 31, clientX: 150, clientY: 60, target: moved.hdr });
+  for (const fn of [...(winLs.get('pointermove') || [])]) fn({ pointerId: 31, clientX: 220, clientY: 90 });
+  for (const fn of [...(winLs.get('pointerup') || [])]) fn({ pointerId: 31 });
+  assert.equal(moved.win.dataset.winMoved, '1');
+  curStageW = 800;
+  for (const fn of winLs.get('resize') || []) fn();
+  assert.equal(moved.win._props['--x'], '400px');
+  console.log('Window resize responsiveness & winMoved clamp regressions passed');
+}
