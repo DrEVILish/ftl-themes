@@ -207,8 +207,34 @@ try {
         }
       }
 
-      // Verify embedded sub-app launch + parent->child theme sync on desktop.html
+      // Verify embedded sub-app launch + parent->child theme sync + Win7 Start Menu Search on desktop.html
       await openThemed(page, `${base}/desktop.html?theme=win7-aero`, 'win7-aero');
+      await page.click('.taskbar-start');
+      await page.waitForSelector('.start-menu:popover-open', { timeout: 3000 });
+      const win7DeskMenu = await page.evaluate(() => {
+        const sm = document.querySelector('.start-menu').getBoundingClientRect();
+        const hd = document.querySelector('.start-menu-header').getBoundingClientRect();
+        const pg = document.querySelector('.start-menu-programs').getBoundingClientRect();
+        const sr = document.querySelector('.start-menu-search').getBoundingClientRect();
+        const pl = document.querySelector('.start-menu-places').getBoundingClientRect();
+        const ft = document.querySelector('.start-menu-footer');
+        const fr = ft.getBoundingClientRect();
+        return {
+          sm,
+          pgRightVsPlLeft: pl.left - pg.right,
+          srTopVsPgBottom: sr.top - pg.bottom,
+          srLeftDelta: Math.abs(sr.left - pg.left),
+          plTopVsHdBottom: pl.top - hd.bottom,
+          ftTopVsPlBottom: fr.top - pl.bottom,
+          ftRightVsSmRight: sm.right - fr.right,
+          ftOverflow: ft.scrollWidth - ft.clientWidth,
+        };
+      });
+      assert.ok(win7DeskMenu.pgRightVsPlLeft >= -2, `[${engine}] win7 desktop Start Menu columns overlap: ${JSON.stringify(win7DeskMenu)}`);
+      assert.ok(win7DeskMenu.srTopVsPgBottom >= -3 && win7DeskMenu.srLeftDelta <= 3, `[${engine}] win7 Start Menu search misaligned: ${JSON.stringify(win7DeskMenu)}`);
+      assert.ok(win7DeskMenu.plTopVsHdBottom >= -3 && win7DeskMenu.ftTopVsPlBottom >= -3 && win7DeskMenu.ftOverflow <= 3, `[${engine}] win7 Start Menu right column/footer broken: ${JSON.stringify(win7DeskMenu)}`);
+      if (engine === engines[0]) await saveShot(page, 'desk1280-desktop-win7-startmenu');
+      await page.click('.taskbar-start');
       await page.evaluate(() => { window.osDesktopApps.openBuiltIn('open-computer'); });
       await page.click('.explorer button[data-dir="apps"]');
       await page.locator('#exp-items .desktop-icon[data-app-launch="soundmixer.html"]').dblclick();
@@ -231,11 +257,27 @@ try {
       if (engine === engines[0]) await saveShot(page, 'desk1280-desktop-win7-ruby-soundmixer');
       totalChecks += 3;
 
+      // 1b. Verify built-in Web Browser, Terminal, and 5-tab Task Manager on desktop.html
+      await openThemed(page, `${base}/desktop.html?theme=windows95`, 'windows95');
+      await page.evaluate(() => { window.osDesktopApps.openBuiltIn('open-browser'); });
+      await page.waitForSelector('[data-os-browser]');
+      await page.fill('[data-os-browser] [data-browser-address]', 'ftl://home');
+      await page.click('[data-os-browser] [data-browser-go]');
+      await page.waitForSelector('[data-os-browser] [data-browser-builtin] h2:has-text("Start Portal")');
+      await page.evaluate(() => { window.osDesktopApps.openBuiltIn('open-terminal'); });
+      await page.fill('#term-in', 'ver');
+      await page.press('#term-in', 'Enter');
+      assert.ok((await page.locator('#term-out').textContent()).includes('5.1.2600'));
+      await page.evaluate(() => { window.osDesktopApps.openBuiltIn('open-taskman'); });
+      assert.equal(await page.locator('[data-os-taskmgr] .tabs > .tab').count(), 5);
+      assert.equal(await page.locator('[data-os-taskmgr] .tm-status > *').count(), 3);
+      totalChecks += 3;
+
       await ctx.close();
     }
 
-    // 2. gallery.html interactions: Boot/logon, Display sub-themes, Theme Browser variant chips,
-    //    Start Menu OS switcher + OS-native icon adaptation, and embedded sub-app window launch
+    // 2. gallery.html interactions: 1.5s XP boot hold, Start Menu flyouts & right-click,
+    //    Web Browser, Command Prompt, 5-tab XP Task Manager, auto-sizing, OS switcher & embedded app launch
     {
       const vp = VIEWPORTS.find((v) => v.name === 'desktop-1280');
       const ctx = await browser.newContext(contextOptions(engine, {
@@ -245,11 +287,199 @@ try {
       }));
       const page = await ctx.newPage();
 
-      await openThemed(page, `${base}/gallery.html?theme=winxp-luna`, 'winxp-luna');
+      // Verify WinXP boot loading screen holds for ~1.5s and balloon waits until dismissal
+      const bootT0 = Date.now();
+      await page.goto(`${base}/gallery.html?theme=winxp-luna`, { waitUntil: 'domcontentloaded' });
+      await waitThemeReady(page, 'winxp-luna', '');
+      const earlyState = await page.evaluate(() => ({
+        splashHidden: document.querySelector('[data-boot-screen]')?.hidden,
+        balloonOpen: document.getElementById('balloon')?.matches?.(':popover-open') || false,
+      }));
+      await page.waitForFunction(() => Boolean(document.querySelector('[data-boot-screen]')?.hidden), { timeout: 6000 });
+      const bootElapsed = Date.now() - bootT0;
+      assert.ok(bootElapsed >= 1200 && bootElapsed < 5000, `[${engine}] XP boot screen hold expected >=1200ms, got ${bootElapsed}ms`);
+      assert.equal(earlyState.balloonOpen, false, `[${engine}] Tray balloon must wait until after XP boot splash`);
+
       await prepareDesktop(page, 'gallery');
       await page.addStyleTag({ content: FREEZE_CSS });
       const baseMetrics = await measureLayout(page, 'taskbar');
       assertShellMetrics(baseMetrics, `[${engine}] gallery.html winxp-luna desktop-1280`);
+
+      // Verify Start Menu All Programs and nested leaf flyout stack above neighboring grid columns and fit in viewport
+      await page.click('.taskbar-start');
+      await page.hover('.start-menu-all > button');
+      const allMenu = page.locator('.start-menu-all > ul');
+      await allMenu.waitFor({ state: 'visible', timeout: 3000 });
+      const firstSubBtn = page.locator('.start-menu-all > ul > li.has-submenu > button').first();
+      await firstSubBtn.hover();
+      const leafMenu = page.locator('.start-menu-all > ul > li.has-submenu > ul').first();
+      await leafMenu.waitFor({ state: 'visible', timeout: 3000 });
+      const xpFlyoutAudit = await page.evaluate(() => {
+        const menu = document.querySelector('#start-menu');
+        const all = document.querySelector('.start-menu-all > ul');
+        const leaf = document.querySelector('.start-menu-all > ul > li.has-submenu > ul');
+        const places = document.querySelector('.start-menu-places');
+        const ar = all.getBoundingClientRect();
+        const lr = leaf.getBoundingClientRect();
+        const mr = menu.getBoundingClientRect();
+        const allHit = document.elementFromPoint(ar.left + ar.width * 0.5, ar.top + ar.height * 0.5);
+        const allRightHit = document.elementFromPoint(ar.right - 8, ar.top + ar.height * 0.5);
+        const leafHit = document.elementFromPoint(lr.left + lr.width * 0.5, lr.top + lr.height * 0.5);
+        return {
+          vh: window.innerHeight,
+          menuBottom: mr.bottom,
+          allRect: { top: ar.top, bottom: ar.bottom, width: ar.width, height: ar.height },
+          leafRect: { top: lr.top, bottom: lr.bottom, width: lr.width, height: lr.height },
+          allInFront: Boolean(allHit && all.contains(allHit) && allRightHit && all.contains(allRightHit)),
+          leafInFront: Boolean(leafHit && leaf.contains(leafHit)),
+          placesZ: getComputedStyle(places).zIndex,
+          allHitClass: allRightHit?.className || allRightHit?.tagName || null,
+        };
+      });
+      assert.ok(xpFlyoutAudit.allInFront, `[${engine}] winxp-luna All Programs flyout occluded: ${JSON.stringify(xpFlyoutAudit)}`);
+      assert.ok(xpFlyoutAudit.leafInFront, `[${engine}] winxp-luna All Programs leaf flyout occluded: ${JSON.stringify(xpFlyoutAudit)}`);
+      assert.ok(xpFlyoutAudit.allRect.top >= 0 && xpFlyoutAudit.allRect.bottom <= xpFlyoutAudit.menuBottom + 2,
+        `[${engine}] winxp-luna All Programs flyout overflows menu/taskbar: ${JSON.stringify(xpFlyoutAudit)}`);
+      assert.ok(xpFlyoutAudit.leafRect.top >= 0 && xpFlyoutAudit.leafRect.bottom <= xpFlyoutAudit.vh,
+        `[${engine}] winxp-luna All Programs leaf flyout overflows viewport: ${JSON.stringify(xpFlyoutAudit)}`);
+      if (engine === engines[0]) await saveShot(page, 'desk1280-gallery-start-allprograms');
+
+      // Right-click a pinned Start Menu item: #os-ctx-menu opens WITHOUT closing #start-menu
+      await page.locator('#start-menu .start-menu-programs > li > label[for="open-welcome"]').click({ button: 'right' });
+      await page.waitForSelector('#os-ctx-menu:popover-open', { timeout: 3000 });
+      const startCtxState = await page.evaluate(() => ({
+        startOpen: Boolean(document.getElementById('start-menu')?.matches?.(':popover-open')),
+        ctxOpen: Boolean(document.getElementById('os-ctx-menu')?.matches?.(':popover-open')),
+        popoverAttr: document.getElementById('os-ctx-menu')?.getAttribute('popover'),
+        items: Array.from(document.querySelectorAll('#os-ctx-menu [role="menuitem"]')).map((b) => b.textContent.trim()),
+      }));
+      assert.equal(startCtxState.startOpen, true, `[${engine}] Right-clicking Start Menu item must keep Start Menu open`);
+      assert.equal(startCtxState.ctxOpen, true, `[${engine}] Start Menu right-click must open #os-ctx-menu`);
+      assert.equal(startCtxState.popoverAttr, 'manual');
+      assert.ok(startCtxState.items.includes('Properties'), `[${engine}] Missing Properties action: ${JSON.stringify(startCtxState.items)}`);
+      if (engine === engines[0]) await saveShot(page, 'desk1280-gallery-start-rightclick');
+
+      // Escape closes #os-ctx-menu while keeping #start-menu open
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(() => !document.getElementById('os-ctx-menu')?.matches?.(':popover-open'));
+      assert.equal(await page.evaluate(() => Boolean(document.getElementById('start-menu')?.matches?.(':popover-open'))), true,
+        `[${engine}] Escape should close context menu only without dismissing Start Menu`);
+
+      // Create Desktop Shortcut via Start Menu right-click (click keeps nested menus open while moving diagonally)
+      await page.click('.start-menu-all > button');
+      await page.locator('.start-menu-all > ul > li.has-submenu > button:has-text("Apps")').click();
+      await page.locator('.start-menu-all a[href^="dashboard.html"]').click({ button: 'right' });
+      await page.waitForSelector('#os-ctx-menu button:has-text("Create Desktop Shortcut")');
+      await page.click('#os-ctx-menu button:has-text("Create Desktop Shortcut")');
+      assert.equal(await page.locator('.desktop-icons .desktop-icon[data-shortcut-created="1"][data-app-launch="dashboard.html"]').count(), 1);
+      await page.click('.taskbar-start');
+
+      // Verify working Web Browser (Store interaction + Portal + Search + Local Iframe + Back)
+      await page.evaluate(() => { window.osDesktopApps.openBuiltIn('open-ie'); });
+      await page.waitForSelector('.desktop-window:has(#open-ie) [data-os-browser]');
+      await page.locator('[data-os-browser] button:has-text("Add to Bag")').first().click();
+      assert.match((await page.locator('[data-os-browser] [data-store-cart]').textContent()) || '', /Bag \(1\)/);
+      await page.fill('[data-os-browser] [data-browser-address]', 'ftl://home');
+      await page.click('[data-os-browser] [data-browser-go]');
+      await page.waitForSelector('[data-os-browser] h2:has-text("Start Portal")');
+      assert.equal(await page.locator('[data-os-browser] [data-browser-back]').isDisabled(), false);
+      await page.fill('[data-os-browser] [data-browser-address]', 'components-shop.html');
+      await page.click('[data-os-browser] [data-browser-go]');
+      await page.waitForSelector('[data-os-browser] iframe[data-browser-frame]:not([hidden])');
+      await page.waitForFunction(() => document.querySelector('[data-browser-status]')?.textContent === 'Done');
+      if (engine === engines[0]) await saveShot(page, 'desk1280-gallery-browser');
+      await page.click('[data-os-browser] [data-browser-back]');
+      await page.waitForSelector('[data-os-browser] h2:has-text("Start Portal")');
+      await page.evaluate(() => { document.getElementById('closed-ie').click(); });
+
+      // Verify Command Prompt edge-to-edge fill, output click-to-focus, commands, and ArrowUp history
+      await page.evaluate(() => { window.osDesktopApps.openBuiltIn('open-cmd'); });
+      const cmdGap = await page.evaluate(() => {
+        const wb = document.querySelector('#open-cmd')?.closest('.desktop-window')?.querySelector('.window-body');
+        const tr = document.getElementById('desk-terminal');
+        const br = wb.getBoundingClientRect();
+        const rr = tr.getBoundingClientRect();
+        return { topGap: Math.abs(rr.top - br.top), leftGap: Math.abs(rr.left - br.left), winScroll: wb.scrollHeight - wb.clientHeight };
+      });
+      assert.ok(cmdGap.topGap <= 1 && cmdGap.leftGap <= 1, `[${engine}] Command Prompt must fill client area without padding gap: ${JSON.stringify(cmdGap)}`);
+      assert.ok(cmdGap.winScroll <= 1, `[${engine}] Command Prompt outer .window-body must not double-scroll: ${cmdGap.winScroll}`);
+      await page.click('#term-out');
+      assert.equal(await page.evaluate(() => document.activeElement?.id), 'term-in');
+      await page.keyboard.type('ver');
+      await page.keyboard.press('Enter');
+      await page.keyboard.type('dir');
+      await page.keyboard.press('Enter');
+      await page.keyboard.type('color 0a');
+      await page.keyboard.press('Enter');
+      assert.ok((await page.locator('#term-out').textContent()).includes('5.1.2600'));
+      await page.keyboard.press('ArrowUp');
+      assert.equal(await page.inputValue('#term-in'), 'color 0a');
+      await page.fill('#term-in', '');
+      if (engine === engines[0]) await saveShot(page, 'desk1280-gallery-cmd');
+      await page.keyboard.type('color 07');
+      await page.keyboard.press('Enter');
+      await page.evaluate(() => { document.getElementById('closed-cmd').click(); });
+
+      // Verify authentic 5-tab XP Task Manager across all tabs
+      await page.evaluate(() => { window.osDesktopApps.openBuiltIn('open-taskmgr'); });
+      const tmWin = page.locator('.desktop-window[data-os-taskmgr]');
+      assert.equal(await tmWin.locator('.menubar > li').count(), 5);
+      assert.equal(await tmWin.locator('.tabs > .tab').count(), 5);
+      assert.equal(await tmWin.locator('.tm-status > *').count(), 3);
+      if (engine === engines[0]) await saveShot(page, 'desk1280-gallery-taskmgr-apps');
+
+      await tmWin.locator('.tabs > .tab:has-text("Processes")').click();
+      const procBefore = await tmWin.locator('[data-tm-procs] tbody tr').count();
+      await tmWin.locator('[data-tm-all-users]').uncheck();
+      const procUserOnly = await tmWin.locator('[data-tm-procs] tbody tr').count();
+      assert.ok(procBefore >= 10 && procUserOnly < procBefore, `[${engine}] Expected all-users filter to hide system rows (${procBefore} -> ${procUserOnly})`);
+      await tmWin.locator('[data-tm-all-users]').check();
+      if (engine === engines[0]) await saveShot(page, 'desk1280-gallery-taskmgr-procs');
+
+      await tmWin.locator('.tabs > .tab:has-text("Performance")').click();
+      const perfAudit = await tmWin.evaluate(() => ({
+        wellBg: getComputedStyle(document.querySelector('[data-os-taskmgr] .tm-well')).backgroundColor,
+        legends: Array.from(document.querySelectorAll('[data-os-taskmgr] fieldset.field > legend')).map((l) => l.textContent.trim()),
+      }));
+      assert.equal(perfAudit.wellBg, 'rgb(0, 0, 0)');
+      for (const req of ['CPU Usage', 'CPU Usage History', 'PF Usage', 'Page File Usage History', 'Totals', 'Physical Memory (K)', 'Commit Charge (K)', 'Kernel Memory (K)']) {
+        assert.ok(perfAudit.legends.includes(req), `[${engine}] Performance tab missing groupbox ${req}`);
+      }
+      if (engine === engines[0]) await saveShot(page, 'desk1280-gallery-taskmgr-perf');
+
+      await tmWin.locator('.tabs > .tab:has-text("Networking")').click();
+      assert.equal(await tmWin.locator('[data-tm-net] tbody tr').count() >= 1, true);
+      if (engine === engines[0]) await saveShot(page, 'desk1280-gallery-taskmgr-net');
+
+      await tmWin.locator('.tabs > .tab:has-text("Users")').click();
+      assert.ok((await tmWin.locator('[data-tm-users] tbody').textContent()).includes('Visitor'));
+      if (engine === engines[0]) await saveShot(page, 'desk1280-gallery-taskmgr-users');
+      await page.evaluate(() => { document.getElementById('closed-taskmgr').click(); });
+
+      // Verify auto-sizing of a non-scrollable page window (404.html shrinks/fits cleanly without scrolling)
+      await page.evaluate(() => { window.osDesktopApps.open('404.html'); });
+      const errWin = page.locator('.desktop-window[data-app-href="404.html"]');
+      await errWin.locator('iframe.app-window-frame').waitFor({ state: 'visible' });
+      await page.waitForFunction(() => {
+        const w = document.querySelector('.desktop-window[data-app-href="404.html"]');
+        const f = w?.querySelector('iframe.app-window-frame');
+        const doc = f?.contentDocument;
+        return Boolean(doc && doc.readyState === 'complete' && Number(w.dataset.fitPass || 0) >= 1);
+      }, { timeout: 6000 });
+      const errFit = await errWin.evaluate((w) => {
+        const f = w.querySelector('iframe.app-window-frame');
+        return {
+          winH: w.getBoundingClientRect().height,
+          scrollDiff: f.contentDocument.documentElement.scrollHeight - f.clientHeight,
+          winMoved: w.dataset.winMoved || '',
+        };
+      });
+      assert.ok(errFit.scrollDiff <= 4 && errFit.winH < 480, `[${engine}] Non-scrollable 404 window must fit cleanly without empty void: ${JSON.stringify(errFit)}`);
+      assert.equal(errFit.winMoved, '');
+      await page.evaluate(() => {
+        document.querySelector('.desktop-window[data-app-href="404.html"] > input.window-close')?.click();
+      });
+      totalChecks += 8;
 
       // Open Display Properties via desktop icon double click (or radio launch) and switch XP sub-theme
       await page.evaluate(() => { window.osDesktopApps.openBuiltIn('open-display'); });
@@ -278,6 +508,88 @@ try {
       await waitThemeReady(page, 'win7-aero', 'ruby');
       if (engine === engines[0]) await saveShot(page, 'desk1280-gallery-themebrowser-ruby');
 
+      // Deep Win7 Aero checks on default Sky: Start Menu grid, Orb open state, Show Desktop sliver, font, Explorer & inactive Close
+      await page.evaluate(() => {
+        window.osDesktopApps.applyTheme('win7-aero', '');
+        document.getElementById('closed-display')?.click();
+        document.getElementById('closed-themes')?.click();
+      });
+      await waitThemeReady(page, 'win7-aero', '');
+      await page.click('.taskbar-start');
+      await page.waitForSelector('.start-menu:popover-open', { timeout: 3000 });
+      const win7MenuAudit = await page.evaluate(() => {
+        const sm = document.querySelector('.start-menu').getBoundingClientRect();
+        const hd = document.querySelector('.start-menu-header').getBoundingClientRect();
+        const pg = document.querySelector('.start-menu-programs').getBoundingClientRect();
+        const srEl = document.querySelector('.start-menu-search');
+        const sr = srEl ? srEl.getBoundingClientRect() : null;
+        const pl = document.querySelector('.start-menu-places').getBoundingClientRect();
+        const ft = document.querySelector('.start-menu-footer');
+        const fr = ft.getBoundingClientRect();
+        const orbCs = getComputedStyle(document.querySelector('.desktop-bar > .taskbar-start'));
+        const trayCs = getComputedStyle(document.querySelector('.desktop-bar > .taskbar-tray'));
+        return {
+          vh: window.innerHeight,
+          vw: window.innerWidth,
+          sm: { top: sm.top, bottom: sm.bottom, left: sm.left, right: sm.right },
+          pgRightVsPlLeft: pl.left - pg.right,
+          srTopVsPgBottom: sr ? sr.top - pg.bottom : 0,
+          srLeftDelta: sr ? Math.abs(sr.left - pg.left) : 0,
+          plTopVsHdBottom: pl.top - hd.bottom,
+          ftTopVsPlBottom: fr.top - pl.bottom,
+          ftRightVsSmRight: sm.right - fr.right,
+          ftOverflow: ft.scrollWidth - ft.clientWidth,
+          orbBg: orbCs.backgroundImage,
+          trayBg: trayCs.backgroundImage,
+          trayPadRight: parseFloat(trayCs.paddingRight),
+        };
+      });
+      assert.ok(win7MenuAudit.sm.top >= 0 && win7MenuAudit.sm.bottom <= win7MenuAudit.vh && win7MenuAudit.sm.right <= win7MenuAudit.vw,
+        `[${engine}] win7 Start Menu out of viewport: ${JSON.stringify(win7MenuAudit)}`);
+      assert.ok(win7MenuAudit.pgRightVsPlLeft >= -2, `[${engine}] win7 programs overlaps places: ${JSON.stringify(win7MenuAudit)}`);
+      assert.ok(win7MenuAudit.srTopVsPgBottom >= -3 && win7MenuAudit.srLeftDelta <= 3, `[${engine}] win7 search misaligned under programs: ${JSON.stringify(win7MenuAudit)}`);
+      assert.ok(win7MenuAudit.plTopVsHdBottom >= -3 && win7MenuAudit.ftTopVsPlBottom >= -3, `[${engine}] win7 places/footer vertical stack wrong: ${JSON.stringify(win7MenuAudit)}`);
+      assert.ok(win7MenuAudit.ftOverflow <= 3 && win7MenuAudit.ftRightVsSmRight >= -2, `[${engine}] win7 footer overflows right column: ${JSON.stringify(win7MenuAudit)}`);
+      assert.ok(!win7MenuAudit.orbBg.includes('42, 106, 19') && !win7MenuAudit.orbBg.includes('45, 124, 18'),
+        `[${engine}] win7 Start Orb leaked XP green when open: ${win7MenuAudit.orbBg}`);
+      assert.ok(win7MenuAudit.trayBg.includes('linear-gradient') && win7MenuAudit.trayPadRight >= 16,
+        `[${engine}] win7 Show Desktop sliver missing on tray: ${JSON.stringify({ bg: win7MenuAudit.trayBg, pr: win7MenuAudit.trayPadRight })}`);
+      if (engine === engines[0]) await saveShot(page, 'desk1280-gallery-win7-startmenu');
+      await page.click('.taskbar-start');
+
+      // Open Explorer on top of Welcome -> inspect Explorer + inactive Welcome Close button vs active Explorer Close button
+      await page.evaluate(() => {
+        document.getElementById('open-welcome')?.click();
+        window.osDesktopApps.openBuiltIn('open-computer');
+      });
+      await page.locator('.desktop-window:has(#open-computer) > .modal').waitFor({ state: 'visible', timeout: 3000 });
+      const win7ChromeAudit = await page.evaluate(() => {
+        const compClose = document.querySelector('.desktop-window:has(#open-computer) .modal-header .btn-close');
+        const welcClose = document.querySelector('.desktop-window:has(#open-welcome) .modal-header .btn-close');
+        const title = document.querySelector('.desktop-window:has(#open-computer) .window-title');
+        return {
+          compBg: getComputedStyle(compClose).getPropertyValue('--btn-close-bg'),
+          welcBg: getComputedStyle(welcClose).getPropertyValue('--btn-close-bg'),
+          font: getComputedStyle(title).fontFamily,
+          selawikLoaded: document.fonts ? document.fonts.check('12px Selawik') : false,
+        };
+      });
+      assert.ok(win7ChromeAudit.compBg.includes('208, 87, 60') || win7ChromeAudit.compBg.includes('d0573c'),
+        `[${engine}] win7 active Close button should be glossy red: ${win7ChromeAudit.compBg}`);
+      assert.ok(!win7ChromeAudit.welcBg.includes('208, 87, 60') && !win7ChromeAudit.welcBg.includes('d0573c'),
+        `[${engine}] win7 inactive Close button should tone down from active red: ${win7ChromeAudit.welcBg}`);
+      assert.ok(/Selawik|Segoe UI/i.test(win7ChromeAudit.font), `[${engine}] win7 should use Segoe UI/Selawik: ${win7ChromeAudit.font}`);
+      if (engine === engines[0]) await saveShot(page, 'desk1280-gallery-win7-explorer');
+      await page.evaluate(() => { document.getElementById('closed-computer')?.click(); });
+
+      await page.evaluate(() => { window.osDesktopApps.openBuiltIn('open-taskmgr'); });
+      await page.locator('[data-os-taskmgr] > .modal').waitFor({ state: 'visible', timeout: 3000 });
+      await page.locator('[data-os-taskmgr] .tabs > .tab:has-text("Performance")').click();
+      await page.waitForSelector('[data-os-taskmgr] .tm-well', { state: 'visible', timeout: 3000 });
+      if (engine === engines[0]) await saveShot(page, 'desk1280-gallery-win7-taskmgr');
+      await page.evaluate(() => { document.getElementById('closed-taskmgr')?.click(); });
+      totalChecks += 9;
+
       // Switch to Aqua via Start Menu [data-os-switcher] -> check pure-CSS OS-native labels update
       await page.click('.taskbar-start');
       await page.click('[data-os-switcher] > button');
@@ -289,9 +601,44 @@ try {
       }));
       assert.equal(macCssLabel.lblDisplay, 'none', `[${engine}] macOS CSS should hide .os-lbl`);
       assert.equal(macCssLabel.afterContent, '"Finder"', `[${engine}] macOS theme should render Finder via ::after, got ${macCssLabel.afterContent}`);
+      const aquaSettingsLabels = await page.evaluate(() => Array.from(document.querySelectorAll('[data-os-role="settings"]')).map((el) => getComputedStyle(el, '::after').content));
+      assert.ok(aquaSettingsLabels.length >= 4 && aquaSettingsLabels.every((v) => v === '"System Preferences"'),
+        `[${engine}] Aqua must label all settings roles "System Preferences", got ${JSON.stringify(aquaSettingsLabels)}`);
+      await page.evaluate(() => { window.osDesktopApps.openBuiltIn('open-display'); });
+      await page.locator('.desktop-window:has(#open-display) > .modal').waitFor({ state: 'visible', timeout: 3000 });
+      const aquaBtnOrder = await page.evaluate(() => {
+        const footer = document.querySelector('.desktop-window:has(#open-display) .modal-footer');
+        const ok = footer.querySelector('.btn-primary').getBoundingClientRect();
+        const cancel = footer.querySelector('.btn-secondary').getBoundingClientRect();
+        return { okLeft: ok.left, cancelLeft: cancel.left };
+      });
+      assert.ok(aquaBtnOrder.okLeft >= aquaBtnOrder.cancelLeft,
+        `[${engine}] Aqua OK button should sit to the right of Cancel: ${JSON.stringify(aquaBtnOrder)}`);
+      if (engine === engines[0]) await saveShot(page, 'desk1280-gallery-aqua-sysprefs');
+      await page.evaluate(() => { document.getElementById('closed-display')?.click(); });
       const aquaMetrics = await measureLayout(page, 'dock');
       assertShellMetrics(aquaMetrics, `[${engine}] gallery.html aqua desktop-1280`);
       if (engine === engines[0]) await saveShot(page, 'desk1280-gallery-aqua');
+
+      // Verify Start Menu All Programs inverse downward flyout in dock mode
+      await page.click('.taskbar-start');
+      await page.hover('.start-menu-all > button');
+      const aquaAllMenu = page.locator('.start-menu-all > ul');
+      await aquaAllMenu.waitFor({ state: 'visible', timeout: 3000 });
+      const aquaFlyoutAudit = await page.evaluate(() => {
+        const all = document.querySelector('.start-menu-all > ul');
+        const ar = all.getBoundingClientRect();
+        const hit = document.elementFromPoint(ar.left + ar.width * 0.5, ar.top + ar.height * 0.5);
+        return {
+          vh: window.innerHeight,
+          allRect: { top: ar.top, bottom: ar.bottom, width: ar.width, height: ar.height },
+          allInFront: Boolean(hit && all.contains(hit)),
+        };
+      });
+      assert.ok(aquaFlyoutAudit.allInFront, `[${engine}] aqua All Programs flyout occluded: ${JSON.stringify(aquaFlyoutAudit)}`);
+      assert.ok(aquaFlyoutAudit.allRect.top >= 0 && aquaFlyoutAudit.allRect.bottom <= aquaFlyoutAudit.vh,
+        `[${engine}] aqua All Programs flyout overflows viewport: ${JSON.stringify(aquaFlyoutAudit)}`);
+      await page.click('.taskbar-start');
 
       // Verify nested Start Menu variant flyout on an OS with real variants (Liquid Glass -> Dark)
       await page.click('.taskbar-start');
@@ -301,10 +648,37 @@ try {
       await waitThemeReady(page, 'liquid-glass', 'dark');
       const lgMetrics = await measureLayout(page, 'dock');
       assertShellMetrics(lgMetrics, `[${engine}] gallery.html liquid-glass~dark desktop-1280`);
-      const lgLabel = await page.locator('.desktop-icon [data-os-role="computer"]').evaluate((el) => getComputedStyle(el, '::after').content);
-      assert.equal(lgLabel, '"Finder"', `[${engine}] liquid-glass should render Finder via ::after, got ${lgLabel}`);
+      const lgLabels = await page.evaluate(() => ({
+        comp: getComputedStyle(document.querySelector('.desktop-icon [data-os-role="computer"]'), '::after').content,
+        settings: Array.from(document.querySelectorAll('[data-os-role="settings"]')).map((el) => getComputedStyle(el, '::after').content),
+      }));
+      assert.equal(lgLabels.comp, '"Finder"', `[${engine}] liquid-glass should render Finder via ::after, got ${lgLabels.comp}`);
+      assert.ok(lgLabels.settings.every((v) => v === '"System Settings"'),
+        `[${engine}] liquid-glass must label settings "System Settings": ${JSON.stringify(lgLabels.settings)}`);
+      await page.evaluate(() => { window.osDesktopApps.openBuiltIn('open-display'); });
+      await page.locator('.desktop-window:has(#open-display) > .modal').waitFor({ state: 'visible', timeout: 3000 });
+      const lgTabsOk = await page.evaluate(() => {
+        const tabs = document.querySelector('.desktop-window:has(#open-display) .tabset > .tabs');
+        const tr = tabs.getBoundingClientRect();
+        const hr = document.querySelector('.desktop-window:has(#open-display) .modal-header').getBoundingClientRect();
+        return { tabsClip: tabs.scrollWidth - tabs.clientWidth, tabsLeft: tr.left, hrLeft: hr.left, hrRight: hr.right, tabsRight: tr.right };
+      });
+      assert.ok(lgTabsOk.tabsClip <= 4 && lgTabsOk.tabsLeft >= lgTabsOk.hrLeft,
+        `[${engine}] liquid-glass System Settings tabs clipped: ${JSON.stringify(lgTabsOk)}`);
+      if (engine === engines[0]) await saveShot(page, 'desk1280-gallery-lg-syssettings');
+      await page.evaluate(() => { document.getElementById('closed-display')?.click(); });
 
-      // Check Adwaita CSS-driven labels, then return to Aqua before embedded app launch
+      // Check iMac G3 Platinum "Control Panels" label & dialog, plus Adwaita CSS-driven labels
+      await page.evaluate(() => window.osDesktopApps.applyTheme('imac-g3', ''));
+      await waitThemeReady(page, 'imac-g3', '');
+      const imacSettings = await page.evaluate(() => Array.from(document.querySelectorAll('[data-os-role="settings"]')).map((el) => getComputedStyle(el, '::after').content));
+      assert.ok(imacSettings.every((v) => v === '"Control Panels"'),
+        `[${engine}] iMac G3 must label settings "Control Panels": ${JSON.stringify(imacSettings)}`);
+      await page.evaluate(() => { window.osDesktopApps.openBuiltIn('open-display'); });
+      await page.locator('.desktop-window:has(#open-display) > .modal').waitFor({ state: 'visible', timeout: 3000 });
+      if (engine === engines[0]) await saveShot(page, 'desk1280-gallery-imac-cpanels');
+      await page.evaluate(() => { document.getElementById('closed-display')?.click(); });
+
       await page.evaluate(() => window.osDesktopApps.applyTheme('adwaita', ''));
       await waitThemeReady(page, 'adwaita', '');
       const linuxLabels = await page.evaluate(() => ({
@@ -314,6 +688,7 @@ try {
       assert.deepEqual(linuxLabels, { comp: '"Files"', brw: '"Web"' });
       await page.evaluate(() => window.osDesktopApps.applyTheme('aqua', ''));
       await waitThemeReady(page, 'aqua', '');
+      totalChecks += 6;
 
       // Launch dashboard.html from My Computer in gallery.html and assert it stays inside gallery.html window
       await page.evaluate(() => { window.osDesktopApps.openBuiltIn('open-computer'); });
@@ -451,6 +826,16 @@ try {
       await waFrame.locator('#wa-root').waitFor({ state: 'visible', timeout: 8000 });
       const embeddedTheme = await waFrame.locator('html').evaluate((el) => el.dataset.theme);
       assert.equal(embeddedTheme, 'winamp-classic', `[${engine}] embedded winamp must sync winamp-classic theme`);
+      await wPage.waitForFunction(() => {
+        const w = document.querySelector('.desktop-window[data-app-href="winamp.html"]');
+        const f = w?.querySelector('iframe.app-window-frame');
+        return Boolean(
+          f?.contentDocument?.getElementById('wa-root')
+          && w.getBoundingClientRect().bottom <= window.innerHeight
+          && (f.contentDocument.documentElement.scrollWidth - f.clientWidth) <= 2
+        );
+      }, { timeout: 6000 });
+      if (engine === engines[0]) await saveShot(wPage, 'desk1280-winamp-autofit');
       if (engine === engines[0]) await saveShot(wPage, 'desk1280-winamp-embedded');
       totalChecks += 4;
       await waCtx.close();

@@ -3336,3 +3336,587 @@ console.log('foldable CSS guard checks passed (dual-fold, tri-fold, and hinge cl
   assert.equal(wa.getState().trackCount, 4);
   console.log('winamp.js EQ, spline, transport, and playlist unit checks passed');
 }
+
+// Start Menu right-click, 1.5s XP boot hold, non-scrollable os:size round-trip, Browser, Cmd, and Task Manager checks
+await (async () => {
+  const makeClassList = () => {
+    const s = new Set();
+    return {
+      add: (...a) => a.forEach((c) => s.add(c)),
+      remove: (...a) => a.forEach((c) => s.delete(c)),
+      contains: (c) => s.has(c),
+      toggle: (c, f) => (f === undefined ? (s.has(c) ? (s.delete(c), false) : (s.add(c), true)) : (f ? (s.add(c), true) : (s.delete(c), false))),
+    };
+  };
+  // 1. boot.js 1.5s hold under winxp-luna + instant bypass under reduced motion
+  {
+    const docLs = new Map();
+    const timers = [];
+    let nowMs = 1000;
+    const screen = { hidden: false, getAttribute: () => null };
+    const html = { dataset: { theme: 'winxp-luna' } };
+    const dispatched = [];
+    const ctx = {
+      Date: { now: () => nowMs },
+      setTimeout: (fn, ms) => { timers.push({ fn, ms }); return timers.length; },
+      Event: class { constructor(t) { this.type = t; } },
+      window: { matchMedia: () => ({ matches: false }) },
+      document: {
+        documentElement: html,
+        querySelector: (s) => (s.includes('splash') ? screen : { setAttribute() {}, removeAttribute() {} }),
+        addEventListener: (t, fn, opts) => docLs.set(t, { fn, opts }),
+        dispatchEvent: (ev) => { dispatched.push(ev.type); docLs.get(ev.type)?.fn?.(ev); },
+      },
+    };
+    vm.runInNewContext(fs.readFileSync(new URL('../assets/js/boot.js', import.meta.url), 'utf8'), ctx);
+    nowMs = 1050;
+    ctx.window.ftlAppReady();
+    assert.equal(screen.hidden, false, 'XP boot screen must remain visible until 1500ms hold finishes');
+    assert.equal(timers.length, 1);
+    assert.equal(timers[0].ms, 1450);
+    timers[0].fn();
+    assert.equal(screen.hidden, true);
+    assert.equal(html.dataset.appReady, '');
+    assert.ok(dispatched.includes('ftl:boot-dismissed'));
+
+    // Reduced motion dismisses synchronously
+    const rTimers = [];
+    const rScreen = { hidden: false, getAttribute: () => null };
+    const rCtx = {
+      Date: { now: () => 1000 },
+      setTimeout: (fn, ms) => { rTimers.push({ fn, ms }); },
+      Event: class { constructor(t) { this.type = t; } },
+      window: { matchMedia: () => ({ matches: true }) },
+      document: {
+        documentElement: { dataset: { theme: 'winxp-luna' } },
+        querySelector: (s) => (s.includes('splash') ? rScreen : null),
+        addEventListener: (t, fn, opts) => docLs.set(`r:${t}`, { fn, opts }),
+        dispatchEvent: (ev) => docLs.get(`r:${ev.type}`)?.fn?.(ev),
+      },
+    };
+    vm.runInNewContext(fs.readFileSync(new URL('../assets/js/boot.js', import.meta.url), 'utf8'), rCtx);
+    rCtx.window.ftlAppReady();
+    assert.equal(rScreen.hidden, true, 'reduced-motion must dismiss XP splash synchronously');
+    assert.equal(rTimers.length, 0);
+  }
+
+  // 2. context-menu.js: Start Menu right-click opens popover="manual", builds actions & touch long-press works
+  {
+    const docLs = new Map();
+    const attrs = new Map();
+    const makeNode = (tag = 'div', id = '') => {
+      const nodeAttrs = new Map();
+      const children = [];
+      const ls = new Map();
+      let textVal = '';
+      return {
+        tagName: tag.toUpperCase(),
+        id,
+        children,
+        dataset: {},
+        style: { setProperty() {}, removeProperty() {} },
+        classList: makeClassList(),
+        parentElement: null,
+        hidden: false,
+        get textContent() { return textVal; },
+        set textContent(v) { textVal = String(v ?? ''); if (!textVal) children.length = 0; },
+        setAttribute: (k, v) => nodeAttrs.set(k, String(v)),
+        getAttribute: (k) => (nodeAttrs.has(k) ? nodeAttrs.get(k) : null),
+        hasAttribute: (k) => nodeAttrs.has(k),
+        addEventListener: (t, fn) => { if (!ls.has(t)) ls.set(t, []); ls.get(t).push(fn); },
+        click() { for (const fn of ls.get('click') || []) fn({ target: this, preventDefault() {} }); },
+        removeEventListener() {},
+        appendChild(ch) { ch.parentElement = this; children.push(ch); return ch; },
+        append(...chs) { chs.forEach((c) => this.appendChild(c)); },
+        insertBefore(n, ref) { n.parentElement = this; const i = children.indexOf(ref); if (i >= 0) children.splice(i, 0, n); else children.push(n); },
+        contains(n) { return n === this || children.some((c) => c.contains?.(n)); },
+        querySelector: () => null,
+        querySelectorAll: () => [],
+        focus() {},
+        matches: (s) => (s.includes('popover-open') ? attrs.get(`${id}:open`) === '1' : false),
+        showPopover() { attrs.set(`${id}:open`, '1'); },
+        hidePopover() { attrs.set(`${id}:open`, '0'); },
+        getBoundingClientRect: () => ({ left: 10, top: 10, width: 180, height: 140 }),
+        cloneNode() { return makeNode(tag); },
+      };
+    };
+
+    const startMenu = makeNode('div', 'start-menu');
+    startMenu.classList.add('start-menu');
+    const progList = makeNode('ul', '');
+    progList.classList.add('start-menu-programs');
+    const allLi = makeNode('li', '');
+    allLi.classList.add('has-submenu', 'start-menu-all');
+    const subMenu = makeNode('ul', '');
+    const dashLi = makeNode('li', '');
+    const dashAnchor = makeNode('a', '');
+    dashAnchor.setAttribute('role', 'menuitem');
+    dashAnchor.setAttribute('href', 'dashboard.html?theme=winxp-luna');
+    dashAnchor.textContent = 'Analytics dashboard';
+    dashLi.appendChild(dashAnchor);
+    subMenu.appendChild(dashLi);
+    allLi.appendChild(subMenu);
+    progList.appendChild(allLi);
+    startMenu.appendChild(progList);
+
+    const desktopIcons = makeNode('div', 'desktop-icons');
+    desktopIcons.querySelectorAll = () => desktopIcons.children;
+    const ctxMenu = makeNode('ul', 'os-ctx-menu');
+    const ctxTimers = [];
+
+    const matchEl = (el, sel) => {
+      if (!sel) return false;
+      if (sel.includes('#os-ctx-menu') && el === ctxMenu) return true;
+      if (sel.includes('.start-menu [role="menuitem"]') && el === dashAnchor) return true;
+      if (sel.includes('.start-menu') && el === startMenu) return true;
+      if (sel.includes('EXCLUDE') && el === startMenu) return true;
+      return false;
+    };
+    const wireClosest = (el, map) => {
+      el.closest = (s) => {
+        for (const [k, v] of map) {
+          if (s.split(',').some((part) => part.trim() && (k.includes(part.trim()) || part.trim().includes(k)))) return v;
+        }
+        return matchEl(el, s) ? el : null;
+      };
+    };
+    wireClosest(dashAnchor, [
+      ['.start-menu [role="menuitem"]', dashAnchor],
+      ['.start-menu', startMenu],
+      ['li', dashLi],
+    ]);
+    wireClosest(startMenu, [['.start-menu', startMenu]]);
+    wireClosest(ctxMenu, [['#os-ctx-menu', ctxMenu]]);
+
+    let dynMenuCreated = null;
+    const cmOpenedUrls = [];
+    const cmCtx = {
+      innerWidth: 1024,
+      innerHeight: 768,
+      setTimeout: (fn) => { ctxTimers.push(fn); return ctxTimers.length; },
+      clearTimeout() {},
+      Event: class { constructor(t) { this.type = t; } },
+      document: {
+        documentElement: { dataset: { theme: 'winxp-luna' } },
+        activeElement: dashAnchor,
+        body: { appendChild(el) { dynMenuCreated = el; } },
+        createElement: (tag) => makeNode(tag, ''),
+        createElementNS: (_ns, tag) => makeNode(tag, ''),
+        getElementById: (id) => (id === 'os-ctx-menu' ? dynMenuCreated : (id === 'start-menu' ? startMenu : null)),
+        querySelector: (s) => {
+          if (s.includes('.desktop-icons')) return desktopIcons;
+          if (s.includes('.start-menu-programs')) return progList;
+          if (s.includes('#start-menu')) return startMenu;
+          return null;
+        },
+        querySelectorAll: () => [],
+        addEventListener: (t, fn, cap) => { if (!docLs.has(t)) docLs.set(t, []); docLs.get(t).push({ fn, cap }); },
+        removeEventListener() {},
+      },
+      window: { innerWidth: 1024, innerHeight: 768, getSelection: () => ({ toString: () => '' }), open(u) { cmOpenedUrls.push(u); } },
+      navigator: { clipboard: { writeText() {} } },
+    };
+    // Ensure excluded start-menu selector triggers when testing touch exclusion check
+    startMenu.showPopover();
+    const origClosest = dashAnchor.closest;
+    dashAnchor.closest = (s) => {
+      if (s.includes('.start-menu') && s.includes('.context-menu')) return startMenu;
+      return origClosest(s);
+    };
+
+    vm.runInNewContext(fs.readFileSync(new URL('../assets/js/context-menu.js', import.meta.url), 'utf8'), cmCtx);
+    const fireDoc = (type, ev) => { for (const h of docLs.get(type) || []) h.fn(ev); };
+    let prevented = false;
+    fireDoc('contextmenu', { target: dashAnchor, clientX: 90, clientY: 120, preventDefault() { prevented = true; }, stopPropagation() {} });
+    assert.equal(prevented, true);
+    assert.ok(dynMenuCreated, 'right-clicking Start Menu item must build #os-ctx-menu');
+    assert.equal(dynMenuCreated.getAttribute('popover'), 'manual', 'menu opened inside Start Menu must use popover=manual so Start Menu stays open');
+    const labels = dynMenuCreated.children.map((li) => li.children[0]?.textContent).filter(Boolean);
+    assert.ok(labels.some((l) => l.includes('Open "Analytics dashboard"')));
+    assert.ok(labels.includes('Open in Web Browser'));
+    assert.ok(labels.includes('Create Desktop Shortcut'));
+    assert.ok(labels.includes('Properties'));
+
+    // Creating a shortcut normalizes '?theme=...' to canonical dashboard.html and deduplicates
+    const createBtn = dynMenuCreated.children.find((li) => li.children[0]?.textContent === 'Create Desktop Shortcut')?.children[0];
+    createBtn?.click?.();
+    assert.equal(desktopIcons.children.length, 1, 'Create Desktop Shortcut should append one desktop icon');
+    assert.equal(desktopIcons.children[0].dataset.appLaunch, 'dashboard.html', 'shortcut data-app-launch must strip query params');
+    fireDoc('contextmenu', { target: dashAnchor, clientX: 90, clientY: 120, preventDefault() {}, stopPropagation() {} });
+    const labelsAfter = dynMenuCreated.children.map((li) => li.children[0]?.textContent).filter(Boolean);
+    assert.ok(labelsAfter.includes('On Desktop'), 'existing shortcut must be deduplicated as On Desktop');
+
+    // Touch long-press on Start Menu item schedules hold timer
+    fireDoc('pointerdown', { pointerId: 77, pointerType: 'touch', isPrimary: true, clientX: 80, clientY: 120, target: dashAnchor });
+    assert.equal(ctxTimers.length, 1, 'touch long-press must schedule timer for .start-menu [role="menuitem"]');
+    fireDoc('pointerup', { pointerId: 77, pointerType: 'touch', isPrimary: true, clientX: 80, clientY: 120, target: dashAnchor });
+    cmCtx.window.osContextMenu.close();
+    assert.equal(dynMenuCreated.getAttribute('popover'), 'auto', 'closing manual menu restores popover=auto');
+
+    // External https:// Start Menu desktop shortcut sets data-external-href and supports Open / Open in New Tab
+    const extLi = makeNode('li', '');
+    const extAnchor = makeNode('a', '');
+    extAnchor.setAttribute('role', 'menuitem');
+    extAnchor.setAttribute('href', 'https://example.org/help');
+    extAnchor.textContent = 'Help & Support';
+    extLi.appendChild(extAnchor);
+    subMenu.appendChild(extLi);
+    extAnchor.closest = (s) => {
+      if (s.includes('.start-menu') && s.includes('.context-menu')) return startMenu;
+      for (const [k, v] of [['.start-menu [role="menuitem"]', extAnchor], ['.start-menu', startMenu], ['li', extLi]]) {
+        if (s.split(',').some((part) => part.trim() && (k.includes(part.trim()) || part.trim().includes(k)))) return v;
+      }
+      return matchEl(extAnchor, s) ? extAnchor : null;
+    };
+    fireDoc('contextmenu', { target: extAnchor, clientX: 90, clientY: 120, preventDefault() {}, stopPropagation() {} });
+    dynMenuCreated.children.find((li) => li.children[0]?.textContent === 'Create Desktop Shortcut')?.children[0]?.click?.();
+    const extIcon = desktopIcons.children[1];
+    assert.equal(extIcon?.dataset?.externalHref, 'https://example.org/help', 'external shortcut must record data-external-href');
+    extIcon.closest = (s) => (s.includes('.desktop-icon') ? extIcon : null);
+    extIcon.querySelector = (s) => (s === 'span' ? extIcon.children[0]?.children?.[2] || null : null);
+    fireDoc('contextmenu', { target: extIcon, clientX: 120, clientY: 140, preventDefault() {}, stopPropagation() {} });
+    const extNewTabBtn = dynMenuCreated.children.find((li) => li.children[0]?.textContent === 'Open in New Tab')?.children[0];
+    assert.ok(extNewTabBtn, 'external desktop shortcut context menu must include Open in New Tab');
+    extNewTabBtn.click();
+    assert.equal(cmOpenedUrls[0], 'https://example.org/help', 'Open in New Tab should launch external shortcut URL');
+  }
+
+  // 3. Two-sided os:measure / os:size round-trip (theme-loader.js <-> desktop-apps.js)
+  {
+    const winFitCalls = [];
+    const docLs = new Map();
+    const winLs = new Map();
+    const frameContentLs = [];
+    const makeEl = (tag = 'div', id = '') => {
+      const attrs = new Map();
+      const children = [];
+      const ls = new Map();
+      const styleMap = new Map();
+      return {
+        tagName: tag.toUpperCase(),
+        id,
+        children,
+        dataset: {},
+        className: '',
+        classList: makeClassList(),
+        offsetWidth: 460,
+        offsetHeight: 360,
+        clientWidth: 452,
+        clientHeight: 320,
+        scrollWidth: 452,
+        scrollHeight: 320,
+        style: {
+          setProperty: (k, v) => styleMap.set(k, v),
+          getPropertyValue: (k) => styleMap.get(k) || '',
+          removeProperty: (k) => styleMap.delete(k),
+        },
+        contentWindow: null,
+        setAttribute: (k, v) => attrs.set(k, String(v)),
+        getAttribute: (k) => (attrs.has(k) ? attrs.get(k) : null),
+        hasAttribute: (k) => attrs.has(k),
+        removeAttribute: (k) => attrs.delete(k),
+        appendChild(ch) { children.push(ch); return ch; },
+        append(...chs) { chs.forEach((c) => children.push(c)); },
+        addEventListener(t, fn) {
+          if (tag === 'iframe' && t === 'load') frameContentLs.push(fn);
+          if (!ls.has(t)) ls.set(t, []);
+          ls.get(t).push(fn);
+        },
+        remove() {},
+        querySelector: (s) => {
+          if (s.includes('iframe.app-window-frame')) return createdFrame;
+          return null;
+        },
+        querySelectorAll: () => [],
+        getBoundingClientRect: () => ({ left: 10, top: 10, width: 460, height: 360 }),
+        dispatchEvent() {},
+        focus() {},
+      };
+    };
+
+    let createdWin = null;
+    let createdFrame = null;
+    const stage = makeEl('main', 'desk-stage');
+    stage.getBoundingClientRect = () => ({ left: 0, top: 0, width: 1200, height: 740 });
+    const taskbar = makeEl('ul', 'taskbar-tasks');
+    const appsMap = new Map();
+
+    const pCtx = {
+      URLSearchParams: class { constructor() { this._m = new Map(); } set(k, v) { this._m.set(k, v); } delete(k) { this._m.delete(k); } toString() { return 'embed=1&theme=winxp-luna&win=w1'; } },
+      CSS: { escape: (s) => String(s) },
+      document: {
+        documentElement: { dataset: { theme: 'winxp-luna' } },
+        body: makeEl('body'),
+        createElement: (tag) => {
+          const el = makeEl(tag, '');
+          if (tag === 'section') { createdWin = el; appsMap.set('win', el); }
+          if (tag === 'iframe') createdFrame = el;
+          return el;
+        },
+        createElementNS: (_ns, tag) => makeEl(tag, ''),
+        getElementById: () => null,
+        querySelector: (s) => {
+          if (s.includes('.desktop-screen')) return stage;
+          if (s.includes('.taskbar-tasks')) return taskbar;
+          if (s.includes('[data-app-href')) return null;
+          return null;
+        },
+        querySelectorAll: () => [],
+        addEventListener(t, fn) { if (!docLs.has(t)) docLs.set(t, []); docLs.get(t).push(fn); },
+      },
+      window: {
+        location: { origin: 'https://example.com', pathname: '/desktop.html' },
+        ftlWindows: {
+          init() {}, focus() {}, clamp() {},
+          stageBounds: () => ({ left: 0, top: 0, width: 1200, height: 740 }),
+          isHomeMode: () => false,
+          fitToContent: (win, w, h) => { winFitCalls.push({ win, w, h }); return true; },
+        },
+        addEventListener(t, fn) { if (!winLs.has(t)) winLs.set(t, []); winLs.get(t).push(fn); },
+      },
+      fetch: () => Promise.resolve({ ok: false }),
+      Event: class { constructor(t) { this.type = t; } },
+    };
+    stage.querySelector = (s) => {
+      if (s.includes('data-win-key')) return createdWin;
+      return null;
+    };
+    stage.querySelectorAll = () => [];
+    vm.runInNewContext(fs.readFileSync(new URL('../assets/js/desktop-apps.js', import.meta.url), 'utf8'), pCtx);
+
+    const win = pCtx.window.osDesktopApps.open('404.html');
+    assert.ok(win && createdFrame);
+    const key = win.dataset.winKey;
+
+    const cWinLs = new Map();
+    const cHtml = { dataset: { theme: 'winxp-luna' }, style: { setProperty() {}, removeProperty() {} }, getAttribute: () => null, setAttribute() {}, removeAttribute() {}, hasAttribute: () => false, classList: makeClassList(), scrollHeight: 320, scrollWidth: 460 };
+    const cBody = { scrollHeight: 320, scrollWidth: 460, classList: makeClassList(), getBoundingClientRect: () => ({ bottom: 320, height: 320, width: 460 }), appendChild() {} };
+    const cCtx = {
+      URLSearchParams: class { constructor() {} get(k) { return k === 'embed' ? '1' : (k === 'win' ? key : null); } },
+      location: { search: `?embed=1&win=${key}`, origin: 'https://example.com' },
+      localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+      sessionStorage: { getItem: () => null, setItem() {} },
+      fetch: () => Promise.resolve({ ok: false }),
+      matchMedia: () => ({ matches: false }),
+      getComputedStyle: () => ({ display: 'block', overflowY: 'visible', overflowX: 'visible', position: 'static', backgroundColor: '#fff', backgroundImage: 'none', getPropertyValue: () => '' }),
+      Event: class { constructor(t) { this.type = t; } },
+      CustomEvent: class { constructor(t, o) { this.type = t; this.detail = o?.detail; } },
+      setTimeout, clearTimeout,
+      document: {
+        readyState: 'complete',
+        documentElement: cHtml,
+        head: { appendChild() {} },
+        body: cBody,
+        createElement: () => ({ style: {}, appendChild() {} }),
+        getElementById: () => null,
+        querySelector: () => null,
+        querySelectorAll: () => [],
+        addEventListener() {},
+        dispatchEvent() {},
+      },
+      window: {
+        parent: {
+          postMessage: (m, origin) => {
+            for (const fn of winLs.get('message') || []) fn({ origin, source: createdFrame.contentWindow, data: m });
+          },
+        },
+        addEventListener: (t, fn) => { if (!cWinLs.has(t)) cWinLs.set(t, []); cWinLs.get(t).push(fn); },
+        removeEventListener() {},
+      },
+    };
+    createdFrame.contentWindow = {
+      postMessage: (m, origin) => {
+        for (const fn of cWinLs.get('message') || []) fn({ origin, source: cCtx.window.parent, data: m });
+      },
+    };
+
+    vm.runInNewContext(fs.readFileSync(new URL('../assets/js/theme-loader.js', import.meta.url), 'utf8'), cCtx);
+    assert.ok(winFitCalls.length >= 1, 'non-scrollable child os:size must call fitToContent on parent');
+    assert.equal(winFitCalls[winFitCalls.length - 1].h, 360, 'window height fits natural non-scrollable content + chrome');
+    assert.equal(win.dataset.winMoved, undefined, 'auto-sizing must not mark window as user-moved');
+
+    // Manual winMoved stops future auto-sizing
+    const beforeCount = winFitCalls.length;
+    win.dataset.winMoved = '1';
+    for (const fn of frameContentLs) fn();
+    assert.equal(winFitCalls.length, beforeCount, 'user-moved window must ignore os:measure/os:size');
+  }
+
+  // 4. Browser, Terminal, and Task Manager unit checks inside desktop-apps.js
+  {
+    const docLs = new Map();
+    const makeDomEl = (tag = 'div', id = '') => {
+      const attrs = new Map();
+      const children = [];
+      const ls = new Map();
+      const st = new Map();
+      let textVal = '';
+      return {
+        tagName: tag.toUpperCase(),
+        id,
+        children,
+        dataset: {},
+        className: '',
+        classList: makeClassList(),
+        style: { setProperty: (k, v) => st.set(k, v), getPropertyValue: (k) => st.get(k) || '', removeProperty: (k) => st.delete(k) },
+        get textContent() { return textVal; },
+        set textContent(v) { textVal = String(v ?? ''); if (!textVal) children.length = 0; },
+        value: '',
+        checked: true,
+        hidden: false,
+        disabled: false,
+        href: '',
+        options: [],
+        scrollTop: 0,
+        scrollHeight: 100,
+        setAttribute: (k, v) => attrs.set(k, String(v)),
+        getAttribute: (k) => (attrs.has(k) ? attrs.get(k) : null),
+        hasAttribute: (k) => attrs.has(k),
+        removeAttribute: (k) => attrs.delete(k),
+        appendChild(ch) { ch.parentElement = this; children.push(ch); return ch; },
+        append(...chs) { chs.forEach((c) => this.appendChild(c)); },
+        addEventListener(t, fn) { if (!ls.has(t)) ls.set(t, []); ls.get(t).push(fn); },
+        click() { for (const fn of ls.get('click') || []) fn({ target: this, preventDefault() {} }); },
+        dispatchEvent(ev) { for (const fn of ls.get(ev.type) || []) fn(ev); },
+        querySelector: () => null,
+        querySelectorAll: () => [],
+        focus() {},
+        closest: () => null,
+      };
+    };
+
+    const brWin = makeDomEl('section', '');
+    const brTitle = makeDomEl('span', '');
+    brTitle.classList.add('window-title');
+    brTitle.textContent = 'Internet Explorer';
+    const brShell = makeDomEl('div', '');
+    brShell.dataset.osBrowser = 'home';
+    const brAddr = makeDomEl('input', '');
+    const brBack = makeDomEl('button', '');
+    const brFwd = makeDomEl('button', '');
+    const brPage = makeDomEl('div', '');
+    const brFrame = makeDomEl('iframe', '');
+    const brStatus = makeDomEl('span', '');
+    const brZone = makeDomEl('span', '');
+    brShell.closest = (s) => (s === '.desktop-window' ? brWin : null);
+    brShell.querySelector = (s) => ({
+      '[data-browser-address]': brAddr,
+      '[data-browser-back]': brBack,
+      '[data-browser-fwd]': brFwd,
+      '[data-browser-builtin]': brPage,
+      '[data-browser-frame]': brFrame,
+    }[s] || null);
+    brShell.querySelectorAll = () => [];
+    brWin.querySelector = (s) => {
+      if (s === '[data-browser-status]') return brStatus;
+      if (s === '[data-browser-zone]') return brZone;
+      if (s === '.window-title') return brTitle;
+      if (s.includes('[data-os-browser]')) return brShell;
+      return null;
+    };
+
+    const termRoot = makeDomEl('div', 'desk-terminal');
+    const termOut = makeDomEl('div', 'term-out');
+    const termIn = makeDomEl('input', 'term-in');
+    const termPrompt = makeDomEl('span', '');
+    termRoot.querySelector = (s) => (s.includes('data-term-prompt') ? termPrompt : null);
+
+    const tmHost = makeDomEl('section', '');
+    const tmOpenCb = makeDomEl('input', ''); tmOpenCb.checked = true;
+    const tmAppsBody = makeDomEl('tbody', '');
+    const tmProcsBody = makeDomEl('tbody', '');
+    const tmAllUsers = makeDomEl('input', ''); tmAllUsers.checked = true;
+    const tmProcsStat = makeDomEl('span', 'tm-procs');
+    const tmCpuVal = makeDomEl('span', '');
+    tmHost.querySelector = (s) => ({
+      ':scope > input.window-open:checked': tmOpenCb,
+      '[data-tm-apps] tbody': tmAppsBody,
+      '[data-tm-procs] tbody': tmProcsBody,
+      '[data-tm-all-users]': tmAllUsers,
+      '[data-tm-stat="procs"]': tmProcsStat,
+      '[data-tm-cpu-val]': tmCpuVal,
+    }[s] || null);
+    tmHost.querySelectorAll = () => [];
+
+    const stage = makeDomEl('div', 'stage');
+    stage.getBoundingClientRect = () => ({ width: 1024, height: 640 });
+    stage.querySelectorAll = (s) => (s === '.desktop-window' ? [brWin] : []);
+    const taskbarList = makeDomEl('div', 'taskbar');
+    const tmIntervalFns = [];
+    let iconThemeCalls = 0;
+
+    const appCtx = {
+      setInterval: (fn) => { tmIntervalFns.push(fn); return tmIntervalFns.length; },
+      clearInterval() {},
+      setTimeout: (fn) => { if (typeof fn === 'function') return 1; return 1; },
+      clearTimeout() {},
+      requestAnimationFrame: () => 1,
+      matchMedia: () => ({ matches: false, addEventListener() {} }),
+      document: {
+        documentElement: { dataset: { theme: 'winxp-luna' } },
+        body: makeDomEl('body', ''),
+        createElement: (t) => makeDomEl(t, ''),
+        createElementNS: (_n, t) => makeDomEl(t, ''),
+        getElementById: (id) => ({ 'desk-terminal': termRoot, 'term-out': termOut, 'term-in': termIn, 'tm-procs': tmProcsStat }[id] || null),
+        querySelector: (s) => ({
+          '.desktop-screen': stage,
+          '.taskbar-tasks': taskbarList,
+        }[s] || null),
+        querySelectorAll: (s) => {
+          if (s === '[data-os-browser]') return [brShell];
+          if (s === '[data-os-taskmgr]') return [tmHost];
+          if (s === '[data-os-terminal]') return [termRoot];
+          return [];
+        },
+        addEventListener(t, fn) { if (!docLs.has(t)) docLs.set(t, []); docLs.get(t).push(fn); },
+      },
+      window: {
+        location: { origin: 'https://example.com', pathname: '/gallery.html' },
+        applyIconTheme() { iconThemeCalls += 1; },
+        addEventListener() {},
+        getComputedStyle: () => ({ getPropertyValue: () => '' }),
+      },
+      fetch: () => Promise.resolve({ ok: false }),
+      Event: class { constructor(t) { this.type = t; } },
+    };
+    vm.runInNewContext(fs.readFileSync(new URL('../assets/js/desktop-apps.js', import.meta.url), 'utf8'), appCtx);
+
+    assert.equal(appCtx.window.osBrowser.resolveUrl('javascript:alert(1)').page, 'blocked');
+    assert.equal(appCtx.window.osBrowser.resolveUrl('data:text/html,x').page, 'blocked');
+    assert.equal(appCtx.window.osBrowser.resolveUrl('ftl://search?q=100%').query, '100%', 'literal % in search URL must not throw URIError');
+    appCtx.window.osBrowser.navigate('ftl://store');
+    assert.equal(brTitle.textContent, 'ftl Store - Internet Explorer');
+    appCtx.window.osBrowser.navigate('ftl://search?q=mixer');
+    assert.equal(appCtx.window.osBrowser.getState().count, 3);
+    assert.equal(brBack.disabled, false);
+    brBack.click();
+    assert.equal(appCtx.window.osBrowser.getState().index, 1);
+
+    const verOut = appCtx.window.osTerminal.runCommand('ver');
+    assert.ok(verOut[0].includes('5.1.2600'));
+    appCtx.window.osTerminal.runCommand('cd Documents');
+    assert.equal(termPrompt.textContent, 'C:\\Documents\\>');
+    appCtx.window.osTerminal.runCommand('color f0');
+    assert.equal(termRoot.style.getPropertyValue('--terminal-fg'), '#000000');
+    assert.equal(termRoot.style.getPropertyValue('--terminal-prompt-fg'), '#000000');
+    appCtx.window.osTerminal.runCommand('color 07');
+    assert.equal(termRoot.style.getPropertyValue('--terminal-fg'), '');
+    assert.equal(termRoot.style.getPropertyValue('--terminal-prompt-fg'), '');
+
+    iconThemeCalls = 0;
+    assert.ok(tmIntervalFns.length >= 1, 'Task Manager must register telemetry interval');
+    tmIntervalFns[0]();
+    assert.equal(iconThemeCalls, 0, 'Task Manager tick must not trigger whole-document applyIconTheme');
+    const procNames = tmProcsBody.children.map((tr) => tr.children[0]?.textContent);
+    assert.ok(procNames.includes('iexplore.exe'), `navigated browser window must remain iexplore.exe, got ${JSON.stringify(procNames)}`);
+
+    const totalBefore = tmProcsBody.children.length;
+    assert.ok(totalBefore >= 10);
+    tmAllUsers.checked = false;
+    tmAllUsers.dispatchEvent({ type: 'change' });
+    const filteredCount = tmProcsBody.children.length;
+    assert.ok(filteredCount < totalBefore && filteredCount >= 1, 'unchecking all-users must hide SYSTEM processes');
+  }
+
+  console.log('Boot 1.5s hold, Start Menu right-click, non-scrollable fit, Browser, Cmd, and Task Manager unit checks passed');
+})();

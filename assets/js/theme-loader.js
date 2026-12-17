@@ -714,16 +714,119 @@
         } else if (prefsChanged) {
           broadcastSync(null, e.source);
         }
+      } else if (isEmbed && d.type === "os:measure" && typeof window.__osReportEmbedSize === "function") {
+        if (!e.source || e.source === window.parent) window.__osReportEmbedSize("measure");
       }
     });
   }
 
   if (isEmbed && typeof window !== "undefined" && window.parent && window.parent !== window) {
+    var winKey = params.get("win") || "";
     document.addEventListener("pointerdown", function () {
       try {
-        window.parent.postMessage({ type: "os:focus", win: params.get("win") || "" }, originTarget());
+        window.parent.postMessage({ type: "os:focus", win: winKey }, originTarget());
       } catch (_) {}
     }, true);
+
+    var lastSizeSent = null;
+    function detectInnerScroll() {
+      if (!document.body || typeof document.querySelectorAll !== "function") return false;
+      var els = document.querySelectorAll("main, .app-main, section, div, ul, ol, aside");
+      for (var i = 0; i < els.length; i++) {
+        var el = els[i];
+        if (!el || typeof getComputedStyle !== "function") continue;
+        var st = getComputedStyle(el);
+        if (st.display === "none" || st.visibility === "hidden") continue;
+        if ((st.overflowY === "auto" || st.overflowY === "scroll") && el.clientHeight > 60 && el.scrollHeight > el.clientHeight + 24) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function measureAndReportEmbedSize(source) {
+      if (!winKey || !document.body || !document.documentElement) return;
+      if (document.body.classList && document.body.classList.contains("desktop")) return;
+      var ds = document.documentElement.dataset;
+      var rootStyle = typeof getComputedStyle === "function" ? getComputedStyle(document.documentElement) : null;
+      var bodyStyle = typeof getComputedStyle === "function" ? getComputedStyle(document.body) : null;
+      var rootOverflowHidden = Boolean(
+        (rootStyle && rootStyle.overflowY === "hidden") ||
+        (bodyStyle && bodyStyle.overflowY === "hidden")
+      );
+      if (ds) ds.embedMeasure = "1";
+      var bodyRect = document.body.getBoundingClientRect ? document.body.getBoundingClientRect() : { height: 0, width: 0 };
+      var naturalH = Math.ceil(Math.max(
+        document.body.scrollHeight || 0,
+        bodyRect.height || 0
+      )) || Math.ceil(document.documentElement.scrollHeight || 0);
+      var naturalW = Math.ceil(Math.max(
+        document.body.scrollWidth || 0,
+        document.documentElement.scrollWidth || 0
+      ));
+      if (typeof document.querySelectorAll === "function") {
+        document.querySelectorAll("main, .app-main, .wa-stack, .app-status").forEach(function (el) {
+          if (!el || !el.getBoundingClientRect) return;
+          var s = typeof getComputedStyle === "function" ? getComputedStyle(el) : null;
+          if (s && (s.display === "none" || s.position === "fixed")) return;
+          var r = el.getBoundingClientRect();
+          if (r.height > 0) naturalH = Math.max(naturalH, Math.ceil(r.bottom));
+          if (el.scrollWidth > naturalW && (!s || s.overflowX === "visible")) {
+            naturalW = Math.max(naturalW, Math.ceil(el.scrollWidth));
+          }
+        });
+      }
+      if (ds) delete ds.embedMeasure;
+      if (!naturalH || !naturalW || naturalH <= 0 || naturalW <= 0) return;
+      var hasScrollArea = detectInnerScroll();
+      if (lastSizeSent && source !== "measure" && source !== "interaction" &&
+          Math.abs(naturalW - lastSizeSent.width) <= 2 && Math.abs(naturalH - lastSizeSent.height) <= 2) {
+        return;
+      }
+      lastSizeSent = { width: naturalW, height: naturalH };
+      try {
+        window.parent.postMessage({
+          type: "os:size",
+          win: winKey,
+          width: naturalW,
+          height: naturalH,
+          overflowHidden: rootOverflowHidden,
+          hasScrollArea: hasScrollArea,
+          source: source || "auto",
+        }, originTarget());
+      } catch (_) {}
+    }
+
+    if (typeof window.addEventListener === "function") {
+      window.addEventListener("load", function () { measureAndReportEmbedSize("init"); });
+    }
+    if (document.readyState === "loading" && document.addEventListener) {
+      document.addEventListener("DOMContentLoaded", function () { measureAndReportEmbedSize("init"); }, { once: true });
+    } else {
+      measureAndReportEmbedSize("init");
+    }
+    if (document.fonts && document.fonts.ready && typeof document.fonts.ready.then === "function") {
+      document.fonts.ready.then(function () { measureAndReportEmbedSize("fonts"); });
+    }
+    var resizeRaf = 0;
+    function scheduleSizeReport(kind) {
+      if (typeof requestAnimationFrame !== "function") {
+        measureAndReportEmbedSize(kind);
+        return;
+      }
+      if (resizeRaf && typeof cancelAnimationFrame === "function") cancelAnimationFrame(resizeRaf);
+      resizeRaf = requestAnimationFrame(function () {
+        resizeRaf = 0;
+        measureAndReportEmbedSize(kind);
+      });
+    }
+    if (typeof ResizeObserver === "function" && document.body) {
+      try {
+        new ResizeObserver(function () { scheduleSizeReport("resize"); }).observe(document.body);
+      } catch (_) {}
+    }
+    document.addEventListener("change", function () { scheduleSizeReport("interaction"); });
+    window.__osReportEmbedSize = measureAndReportEmbedSize;
   }
 
   // Expose lightweight helpers and load universal PWA / context-menu extensions once

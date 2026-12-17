@@ -101,7 +101,7 @@ html[data-theme="aqua"] {
   --context-menu-shadow: var(--aqua-float-shadow);
   --toast-shadow: var(--aqua-float-shadow);
   --drawer-shadow: var(--aqua-float-shadow);
-  --modal-header-bg: linear-gradient(180deg, #eaeaea, #d2d2d2);
+  --modal-header-bg: linear-gradient(180deg, #f1f1f1 0%, #dcdcdc 48%, #c9c9c9 100%);
   --table-head-bg: linear-gradient(180deg, #f4f4f4, #dddddd);
   /* Finder list-view headers: mixed-case regular Lucida, not web caps. */
   --table-head-transform: none;
@@ -341,8 +341,8 @@ html[data-theme="aqua"] .btn-primary {
    button, not every primary on the page), and the halo is a pre-blurred
    pseudo that fades by opacity, so it composites instead of repainting. */
 @media (prefers-reduced-motion: no-preference) {
-  html[data-theme="aqua"]:not([data-motion="reduced"], [data-motion="none"]) :is(.modal-footer, form) .btn-primary:last-of-type:not(.is-armed, [data-tooltip], .has-badge) { position: relative; }
-  html[data-theme="aqua"]:not([data-motion="reduced"], [data-motion="none"]) :is(.modal-footer, form) .btn-primary:last-of-type:not(.is-armed, [data-tooltip], .has-badge)::after {
+  html[data-theme="aqua"]:not([data-motion="reduced"], [data-motion="none"]) :is(.modal-footer, form) .btn-primary:not(:has(~ .btn-primary)):not(.is-armed, [data-tooltip], .has-badge) { position: relative; }
+  html[data-theme="aqua"]:not([data-motion="reduced"], [data-motion="none"]) :is(.modal-footer, form) .btn-primary:not(:has(~ .btn-primary)):not(.is-armed, [data-tooltip], .has-badge)::after {
     content: "";
     position: absolute;
     inset: -1px;
@@ -903,6 +903,78 @@ html[data-theme="aqua"] .modal-header :is(.btn-close, .btn-min, .btn-max):dir(rt
 html[data-theme="aqua"] .modal-header .btn-min:is(:hover, :focus-visible) { --btn-min-glyph: "\2212"; }
 html[data-theme="aqua"] .modal-header .btn-max:is(:hover, :focus-visible) { --btn-max-glyph: "+"; }
 html[data-theme="aqua"] .desktop-window .modal-header > .icon { display: none; }
+html[data-theme="aqua"] .desktop-window > .modal > .modal-header {
+  border-bottom: 1px solid #8c8c8c;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+}
+/* Snow Leopard labels settings dialogs "System Preferences". */
+@container style(--os-family: mac) {
+  html[data-theme="aqua"] [data-os-role="settings"] { --_os-label: "System Preferences"; }
+}
+/* Inactive Snow Leopard windows desaturate their traffic lights to pearl grey. */
+html[data-theme="aqua"] .desktop:has(.desktop-window:focus-within) .desktop-window:not(:focus-within),
+html[data-theme="aqua"] .desktop:not(:has(.desktop-window:focus-within)):has(.window-app:checked) .desktop-window:not(:has(> .window-app:checked)),
+html[data-theme="aqua"] .desktop:not(:has(.desktop-window:focus-within, .window-app:checked)) .desktop-window:not(:nth-last-child(1 of .desktop-window:has(> .window-open:checked))),
+html[data-theme="aqua"] .desktop:has(.start-menu:popover-open) .desktop-window {
+  --aqua-lights:
+    radial-gradient(ellipse 42% 24% at 50% 22%, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0)),
+    radial-gradient(ellipse 42% 24% at 50% 22%, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0)),
+    radial-gradient(ellipse 42% 24% at 50% 22%, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0)),
+    radial-gradient(circle closest-side, rgba(135, 135, 135, 0) 74%, rgba(135, 135, 135, 0.8)),
+    radial-gradient(circle closest-side, rgba(135, 135, 135, 0) 74%, rgba(135, 135, 135, 0.8)),
+    radial-gradient(circle closest-side, rgba(135, 135, 135, 0) 74%, rgba(135, 135, 135, 0.8)),
+    linear-gradient(#cfcfcf, #e6e6e6),
+    linear-gradient(#cfcfcf, #e6e6e6),
+    linear-gradient(#cfcfcf, #e6e6e6);
+}
+/* System Preferences (.is-dialog): NSTabView straddle box, recessed well,
+   striped listboxes, far-right default action, and Aluminum Cinema Display. */
+html[data-theme="aqua"] .desktop-window.is-dialog > .modal > .window-body { background: #e8e8e8; }
+html[data-theme="aqua"] .desktop-window.is-dialog .tabset { margin-top: 0.15rem; }
+html[data-theme="aqua"] .desktop-window.is-dialog .tabset > .tabs {
+  position: relative;
+  z-index: var(--z-raised, 2);
+  margin-bottom: -11px;
+}
+html[data-theme="aqua"] .desktop-window.is-dialog .tabset > .tab-panel {
+  background: #ececec;
+  border: 1px solid #bdbdbd;
+  border-radius: 6px;
+  padding: 1.15rem 0.85rem 0.75rem;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+html[data-theme="aqua"] .desktop-window.is-dialog fieldset.field {
+  background: rgba(0, 0, 0, 0.03);
+  border: 1px solid #c6c6c6;
+  border-radius: 5px;
+  margin: 0;
+  padding: 0.45rem 0.65rem 0.6rem;
+}
+html[data-theme="aqua"] .desktop-window.is-dialog .list {
+  --list-bg: repeating-linear-gradient(180deg, #ffffff 0 28px, #f3f6fa 28px 56px);
+  --list-border: #b8b8b8;
+  --list-radius: 4px;
+}
+html[data-theme="aqua"] .desktop-window.is-dialog .modal-footer > .btn-primary { order: 2; }
+html[data-theme="aqua"] .desktop .btn:is([data-theme-chip], [data-variant-chip])[aria-pressed="true"] {
+  --btn-bg: var(--aqua-blue-gel);
+  --btn-bg-hover: var(--aqua-blue-gel);
+  --btn-fg: #000000;
+  --btn-border: #2a2190;
+}
+html[data-theme="aqua"] .desktop-window.is-dialog .desktop-monitor {
+  --desktop-monitor-bg: linear-gradient(180deg, #e8eaed, #c4c8ce);
+  border-color: #9ba0a6;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 3px 8px rgba(0, 0, 0, 0.22);
+}
+html[data-theme="aqua"] .desktop-window.is-dialog .desktop-monitor-screen {
+  border-color: #202327;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+html[data-theme="aqua"] .master-detail:not(:has(> .nav-rail)) > .master-detail-list {
+  border-inline-end: 1px solid #b8b8b8;
+  background: #e6ebf0;
+}
 html[data-theme="aqua"] .desktop-window .window-status { justify-content: center; text-align: center; border-color: var(--border); }
 html[data-theme="aqua"] .desktop-window .window-status > * { flex: none; border: 0; }
 html[data-theme="aqua"] .desktop-window > .modal { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); }
@@ -990,4 +1062,11 @@ html[data-theme="aqua"] {
   --meter-low: #3a9a2f;
   --meter-mid: #e6a800;
   --meter-high: #c42b23;
+  --terminal-bg: #ffffff;
+  --terminal-fg: #111111;
+  --terminal-cmd: #0a58ca;
+  --terminal-prompt-fg: #333333;
+  --terminal-prompt-rule: 1px solid rgba(0, 0, 0, 0.12);
+  --terminal-err: #c42b23;
+  --terminal-ok: #1f7a34;
 }

@@ -160,13 +160,146 @@
   }
 
   function hideStartMenu() {
-    ["start-menu", "desk-context-menu", "tray-notifs", "tray-quick", "desk-switcher"].forEach((id) => {
+    ["start-menu", "desk-context-menu", "os-ctx-menu", "tray-notifs", "tray-quick", "desk-switcher"].forEach((id) => {
       try { document.getElementById(id)?.hidePopover?.(); } catch (_) {}
     });
+    window.osContextMenu?.close?.(false);
+  }
+
+  function showItemProperties(info = {}) {
+    if (typeof document.createElement !== "function" || !document.body) return null;
+    let dlg = document.getElementById("os-props-dialog");
+    if (!dlg) {
+      dlg = document.createElement("dialog");
+      dlg.id = "os-props-dialog";
+      dlg.className = "modal";
+      dlg.style.maxInlineSize = "24rem";
+      dlg.style.inlineSize = "min(24rem, calc(100vw - 2rem))";
+      dlg.style.padding = "0";
+      dlg.setAttribute("aria-labelledby", "os-props-title");
+      const hdr = document.createElement("div");
+      hdr.className = "modal-header";
+      const svg = makeSvgIcon("file");
+      svg.id = "os-props-icon";
+      const title = document.createElement("span");
+      title.className = "window-title";
+      title.id = "os-props-title";
+      const closeBtn = document.createElement("button");
+      closeBtn.type = "button";
+      closeBtn.className = "btn-close";
+      closeBtn.setAttribute("aria-label", "Close");
+      closeBtn.addEventListener("click", () => dlg.close?.());
+      hdr.append(svg, title, closeBtn);
+
+      const body = document.createElement("div");
+      body.className = "window-body stack";
+      const dl = document.createElement("dl");
+      dl.className = "tm-kv";
+      dl.id = "os-props-dl";
+      body.appendChild(dl);
+
+      const footer = document.createElement("div");
+      footer.className = "modal-footer";
+      footer.style.display = "flex";
+      footer.style.justifyContent = "flex-end";
+      footer.style.padding = "0 0.75rem 0.75rem";
+      const okBtn = document.createElement("button");
+      okBtn.type = "button";
+      okBtn.className = "btn btn-sm btn-primary";
+      okBtn.textContent = "OK";
+      okBtn.addEventListener("click", () => dlg.close?.());
+      footer.appendChild(okBtn);
+
+      dlg.append(hdr, body, footer);
+      dlg.addEventListener("click", (e) => {
+        if (e.target === dlg) dlg.close?.();
+      });
+      document.body.appendChild(dlg);
+    }
+    const useEl = dlg.querySelector("#os-props-icon use");
+    if (useEl) useEl.setAttribute("href", info.iconHref || "assets/icons/icons.svg#icon-file");
+    const titleEl = dlg.querySelector("#os-props-title");
+    if (titleEl) titleEl.textContent = `${info.label || "Shortcut"} Properties`;
+    const dl = dlg.querySelector("#os-props-dl");
+    if (dl) {
+      dl.textContent = "";
+      const ds = document.documentElement?.dataset || {};
+      const rows = [
+        ["Name", info.label || "Shortcut"],
+        ["Type", info.type || "Program Shortcut"],
+        ["Target", info.target || "Desktop Shell"],
+        ["Theme", `${ds.theme || "default"}${ds.variant ? ` (${ds.variant})` : ""}`],
+      ];
+      rows.forEach(([k, v]) => {
+        const dt = document.createElement("dt");
+        dt.textContent = k;
+        const dd = document.createElement("dd");
+        dd.textContent = v;
+        dl.append(dt, dd);
+      });
+    }
+    window.applyIconTheme?.(document.documentElement?.dataset?.theme || "windows95");
+    try {
+      if (typeof dlg.showModal === "function" && !dlg.open) dlg.showModal();
+      else dlg.setAttribute("open", "");
+    } catch (_) {
+      dlg.setAttribute("open", "");
+    }
+    return dlg;
+  }
+
+  function resolveBuiltInAlias(visId) {
+    if (document.getElementById(visId)) return visId;
+    const aliases = {
+      "open-terminal": "open-cmd",
+      "open-cmd": "open-terminal",
+      "open-taskman": "open-taskmgr",
+      "open-taskmgr": "open-taskman",
+      "open-browser": "open-ie",
+      "open-ie": "open-browser",
+    };
+    const alt = aliases[visId];
+    return alt && document.getElementById(alt) ? alt : visId;
+  }
+
+  function fitBuiltInWindow(win) {
+    if (!win || !window.ftlWindows?.fitToContent || typeof getComputedStyle !== "function") return;
+    if (win.querySelector("iframe.app-window-frame")) return;
+    if (win.dataset?.winMoved === "1") return;
+    if (win.querySelector(".explorer, .notepad, .theme-browser, .terminal, .thread, [data-os-browser]")) return;
+    const body = win.querySelector(":scope > .modal > .window-body");
+    if (!body) return;
+    const bounds = window.ftlWindows.stageBounds?.(win);
+    if (!bounds || !bounds.height) return;
+    const maxW = Math.max(300, Math.floor(bounds.width - 16));
+    const maxH = Math.max(220, Math.floor(bounds.height - 16));
+    let extraH = Math.max(0, Math.ceil((body.scrollHeight || 0) - (body.clientHeight || 0)));
+    let extraW = Math.max(0, Math.ceil((body.scrollWidth || 0) - (body.clientWidth || 0)));
+    body.querySelectorAll?.(".tab-panel").forEach((panel) => {
+      if (getComputedStyle(panel).display === "none") return;
+      extraH = Math.max(extraH, Math.ceil((panel.scrollHeight || 0) - (panel.clientHeight || 0)));
+      extraW = Math.max(extraW, Math.ceil((panel.scrollWidth || 0) - (panel.clientWidth || 0)));
+    });
+    if (extraH <= 2 && extraW <= 2) return;
+    const rect = win.getBoundingClientRect?.() || { width: 0, height: 0 };
+    const curW = Math.ceil(rect.width || win.offsetWidth || 420);
+    const curH = Math.ceil(rect.height || win.offsetHeight || 280);
+    const nextW = extraW > 2 ? Math.min(maxW, curW + extraW + 2) : curW;
+    const nextH = extraH > 2 && (curH + extraH + 2) <= maxH ? curH + extraH + 2 : curH;
+    if (nextW > curW || nextH > curH) {
+      window.ftlWindows.fitToContent(win, nextW, nextH);
+    }
+  }
+
+  function scheduleBuiltInFit(win) {
+    if (!win) return;
+    if (typeof requestAnimationFrame === "function") requestAnimationFrame(() => fitBuiltInWindow(win));
+    else fitBuiltInWindow(win);
   }
 
   function openBuiltIn(visId, afterOpen) {
-    const openRadio = document.getElementById(visId);
+    const resolvedId = resolveBuiltInAlias(visId);
+    const openRadio = document.getElementById(resolvedId);
     if (!openRadio) return false;
     openRadio.checked = true;
     openRadio.dispatchEvent(new Event("change", { bubbles: true }));
@@ -175,9 +308,12 @@
     if (win) {
       window.ftlWindows?.focus?.(win);
       window.ftlWindows?.clamp?.(win);
+      scheduleBuiltInFit(win);
     }
     hideStartMenu();
-    if (visId === "open-terminal") document.getElementById("term-in")?.focus?.();
+    if (resolvedId === "open-terminal" || resolvedId === "open-cmd") {
+      document.getElementById("term-in")?.focus?.();
+    }
     if (typeof afterOpen === "function") afterOpen(win);
     return true;
   }
@@ -314,6 +450,9 @@
     iframe.src = buildAppIframeSrc(hrefOrId, app.href, winId);
     iframe.addEventListener("load", () => {
       window.__osThemeSync?.();
+      try {
+        iframe.contentWindow?.postMessage?.({ type: "os:measure" }, sameOriginTarget());
+      } catch (_) {}
       syncTaskManager();
     });
     body.appendChild(iframe);
@@ -382,7 +521,44 @@
     return win;
   }
 
-  // Receive focus pings from inside child iframes
+  // Receive focus & content-size pings from inside child iframes
+  function sameOriginTarget() {
+    const o = window.location?.origin || "";
+    return o && o !== "null" ? o : "*";
+  }
+
+  function handleEmbedSizeMessage(d) {
+    if (!d?.win || !window.ftlWindows?.fitToContent) return;
+    const win = stage.querySelector(`.desktop-window[data-win-key="${cssEsc(d.win)}"]`);
+    if (!win || win.dataset?.winMoved === "1") return;
+    const iframe = win.querySelector("iframe.app-window-frame");
+    if (!iframe) return;
+    const bounds = window.ftlWindows.stageBounds?.(win);
+    if (!bounds || !bounds.height) return;
+    const rect = win.getBoundingClientRect?.() || { width: 0, height: 0 };
+    const curW = Math.ceil(rect.width || win.offsetWidth || 420);
+    const curH = Math.ceil(rect.height || win.offsetHeight || 280);
+    const chromeW = Math.max(0, (win.offsetWidth || curW) - (iframe.clientWidth || curW));
+    const chromeH = Math.max(28, (win.offsetHeight || curH) - (iframe.clientHeight || Math.max(0, curH - 36)));
+    const maxW = Math.max(300, Math.floor(bounds.width - 16));
+    const maxH = Math.max(220, Math.floor(bounds.height - 16));
+    const neededW = Math.ceil(Number(d.width || 0) + chromeW);
+    const neededH = Math.ceil(Number(d.height || 0) + chromeH);
+    if (!neededH || !Number.isFinite(neededH)) return;
+    const fitsWithoutScroll = (!d.hasScrollArea && neededH <= maxH) || (Boolean(d.overflowHidden) && neededH <= maxH);
+    if (!fitsWithoutScroll) return;
+
+    const passes = Number(win.dataset.fitPass || 0);
+    const isShrink = neededH < curH - 4;
+    if (isShrink && passes >= 2 && d.source === "resize") return;
+
+    const nextH = Math.min(maxH, Math.max(220, neededH));
+    const nextW = neededW > curW + 4 ? Math.min(maxW, neededW) : curW;
+    if (Math.abs(nextH - curH) <= 4 && Math.abs(nextW - curW) <= 4) return;
+    win.dataset.fitPass = String(passes + 1);
+    window.ftlWindows.fitToContent(win, nextW, nextH);
+  }
+
   window.addEventListener("message", (e) => {
     const curOrigin = window.location?.origin || "";
     if (curOrigin && curOrigin !== "null") {
@@ -391,7 +567,12 @@
       return;
     }
     const d = e?.data;
-    if (!d || d.type !== "os:focus" || !d.win) return;
+    if (!d) return;
+    if (d.type === "os:size") {
+      handleEmbedSizeMessage(d);
+      return;
+    }
+    if (d.type !== "os:focus" || !d.win) return;
     const win = stage.querySelector(`.desktop-window[data-win-key="${cssEsc(d.win)}"]`);
     if (win) window.ftlWindows?.focus?.(win);
   });
@@ -415,7 +596,8 @@
       syncTaskManager();
     } else if (t.matches?.(".window-open")) {
       win.removeAttribute("data-minimized");
-      if (t.id === "open-terminal") document.getElementById("term-in")?.focus?.();
+      if (t.id === "open-terminal" || t.id === "open-cmd") document.getElementById("term-in")?.focus?.();
+      scheduleBuiltInFit(win);
       syncTaskManager();
     } else if (t.matches?.(".window-close")) {
       syncTaskManager();
@@ -426,7 +608,7 @@
   document.addEventListener("click", (e) => {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const a = e.target?.closest?.(".desktop a[href]");
-    if (!a || a.hasAttribute("data-external") || a.getAttribute("target") === "_blank") return;
+    if (!a || a.closest?.("[data-os-browser]") || a.hasAttribute?.("data-external") || a.getAttribute?.("target") === "_blank") return;
     const rawHref = a.getAttribute("href") || "";
     if (/^(https?:|mailto:|tel:|javascript:|#)/i.test(rawHref)) return;
     const base = canonicalHref(rawHref);
@@ -454,11 +636,12 @@
         }
         baseItems.forEach((li) => { li.hidden = true; });
         const builtins = [
+          { title: "Web Browser", open: resolveBuiltInAlias("open-browser"), icon: "globe", sub: "Internet" },
           { title: "My Computer", open: "open-computer", icon: "device-desktop", sub: "Explorer" },
           { title: "Control Panel / Display", open: "open-display", icon: "settings", sub: "Personalization" },
           { title: "Notepad", open: "open-notepad", icon: "file-text", sub: "Text editor" },
-          { title: "Terminal / Command Prompt", open: "open-terminal", icon: "terminal", sub: "Shell" },
-          { title: "Task Manager", open: "open-taskman", icon: "activity", sub: "Processes" },
+          { title: "Terminal / Command Prompt", open: resolveBuiltInAlias("open-terminal"), icon: "terminal", sub: "Shell" },
+          { title: "Task Manager", open: resolveBuiltInAlias("open-taskman"), icon: "activity", sub: "Processes" },
           { title: "Calculator", open: "open-calc", icon: "table", sub: "Utility" },
           { title: "CD Player", open: "open-player", icon: "disc", sub: "Audio" },
         ];
@@ -527,72 +710,1221 @@
     document.getElementById("desk-context-menu")?.addEventListener("click", handleMenuClick);
   }
 
-  // --- Live Task Manager Sync ---------------------------------------------
-  function syncTaskManager() {
-    const tbody = document.querySelector("#taskman-table tbody");
-    const statusCount = document.getElementById("tm-procs");
-    if (!tbody || typeof document.createElement !== "function") return;
-    tbody.textContent = "";
-    const rows = [];
-    stage.querySelectorAll(".desktop-window").forEach((win) => {
-      const isClosed = win.querySelector(":scope > input.window-close:checked");
+  // --- Live Task Manager & XP Telemetry Controller ------------------------
+  const tmState = {
+    sortKey: "cpu",
+    sortDir: -1,
+    allUsers: true,
+    selAppTitle: "",
+    selPid: 0,
+    selUser: "",
+    speedMs: 1000,
+    kernelTimes: false,
+    killedPids: new Set(),
+    disconnectedUsers: new Set(),
+    cpuHist: Array.from({ length: 48 }, (_, i) => Math.max(4, Math.min(44, Math.round(12 + Math.sin(i * 0.45) * 6 + ((i % 7) * 1.5))))),
+    kernHist: Array.from({ length: 48 }, (_, i) => Math.max(1, Math.min(18, Math.round(3 + Math.sin(i * 0.45) * 2)))),
+    pfHist: Array.from({ length: 48 }, (_, i) => Math.max(20, Math.min(60, Math.round(28 + (i / 48) * 4 + Math.cos(i * 0.2) * 1.5)))),
+    rxHist: Array.from({ length: 48 }, (_, i) => Math.max(1, Math.min(35, Math.round(3 + (i % 9 === 0 ? 11 : (i % 5) * 1.2))))),
+    txHist: Array.from({ length: 48 }, (_, i) => Math.max(1, Math.min(20, Math.round(1 + (i % 11 === 0 ? 5 : (i % 4) * 0.5))))),
+    tickCount: 0,
+  };
+
+  function currentUserName() {
+    const hdr = document.querySelector?.("#start-menu .start-menu-header > span:last-child");
+    const txt = hdr?.textContent?.trim();
+    return txt || "Visitor";
+  }
+
+  function inferExeName(win, title) {
+    const href = win?.dataset?.appHref || "";
+    if (href) return href.replace(/\.html$/i, "") + ".exe";
+    if (win?.querySelector?.("[data-os-browser], [data-os-role='browser']")) return "iexplore.exe";
+    if (win?.querySelector?.("[data-os-taskmgr], [data-os-role='taskmgr']")) return "taskmgr.exe";
+    if (win?.querySelector?.("[data-os-terminal], [data-os-role='terminal']")) return "cmd.exe";
+    const t = String(title || "").toLowerCase();
+    if (t.includes("explorer") && !t.includes("internet")) return "explorer.exe";
+    if (t.includes("internet") || t.includes("browser") || t.includes("safari") || t.includes("web")) return "iexplore.exe";
+    if (t.includes("task") || t.includes("activity") || t.includes("monitor")) return "taskmgr.exe";
+    if (t.includes("command") || t.includes("terminal") || t.includes("console")) return "cmd.exe";
+    if (t.includes("notepad") || t.includes("readme") || t.includes("textedit")) return "notepad.exe";
+    if (t.includes("media player") || t.includes("cd player") || t.includes("music")) return "wmplayer.exe";
+    if (t.includes("volume") || t.includes("sound")) return "sndvol32.exe";
+    if (t.includes("messenger") || t.includes("chat")) return "msnmsgr.exe";
+    if (t.includes("calc")) return "calc.exe";
+    if (t.includes("display") || t.includes("settings")) return "rundll32.exe";
+    return (t.replace(/[^a-z0-9]+/g, "").slice(0, 12) || "app") + ".exe";
+  }
+
+  function collectTaskModel() {
+    const user = currentUserName();
+    const appRows = [];
+    const seenWinExes = new Set();
+    stage.querySelectorAll?.(".desktop-window")?.forEach((win) => {
+      const isClosed = win.querySelector?.(":scope > input.window-close:checked");
       if (isClosed) return;
-      const isMin = Boolean(win.querySelector(":scope > input.window-minimize:checked"));
-      const title = win.querySelector(".window-title")?.textContent || win.getAttribute("aria-label") || "Window";
-      rows.push({ win, title, isMin });
+      const isMin = Boolean(win.querySelector?.(":scope > input.window-minimize:checked"));
+      const title = win.querySelector?.(".window-title")?.textContent?.trim() || win.getAttribute?.("aria-label") || "Window";
+      const useHref = win.querySelector?.(".modal-header svg use")?.getAttribute?.("href") || "assets/icons/icons.svg#icon-file";
+      appRows.push({ win, title, isMin, useHref });
     });
-    const sysRows = [
-      { proc: "explorer.exe", cpu: "4%", mem: "42 MB", fixed: true },
-      { proc: "theme-compositor", cpu: "12%", mem: "68 MB", fixed: true },
-      { proc: "pwa-worker", cpu: "1%", mem: "14 MB", fixed: true },
+
+    const procRows = [];
+    appRows.forEach((r, idx) => {
+      const exe = inferExeName(r.win, r.title);
+      seenWinExes.add(exe.toLowerCase());
+      const pid = 1400 + idx * 124;
+      const cpu = r.isMin ? 0 : Math.max(1, Math.min(18, 2 + ((idx * 3 + (tmState.tickCount % 5)) % 9)));
+      const memK = r.win.dataset?.appHref ? 28400 + idx * 4120 : 14200 + idx * 3240;
+      procRows.push({ pid, name: exe, user, cpu, memK, win: r.win, critical: false });
+    });
+
+    const baseProcs = [
+      { pid: 0, name: "System Idle Process", user: "SYSTEM", cpu: 82, memK: 16, critical: true },
+      { pid: 4, name: "System", user: "SYSTEM", cpu: 1, memK: 236, critical: true },
+      { pid: 520, name: "smss.exe", user: "SYSTEM", cpu: 0, memK: 392, critical: true },
+      { pid: 584, name: "csrss.exe", user: "SYSTEM", cpu: 1, memK: 4216, critical: true },
+      { pid: 608, name: "winlogon.exe", user: "SYSTEM", cpu: 0, memK: 4680, critical: true },
+      { pid: 652, name: "services.exe", user: "SYSTEM", cpu: 0, memK: 3748, critical: true },
+      { pid: 664, name: "lsass.exe", user: "SYSTEM", cpu: 0, memK: 5912, critical: true },
+      { pid: 836, name: "svchost.exe", user: "SYSTEM", cpu: 0, memK: 4980, critical: false },
+      { pid: 904, name: "svchost.exe", user: "NETWORK SERVICE", cpu: 1, memK: 3912, critical: false },
+      { pid: 1012, name: "svchost.exe", user: "LOCAL SERVICE", cpu: 0, memK: 18420, critical: false },
+      { pid: 1188, name: "spoolsv.exe", user: "SYSTEM", cpu: 0, memK: 4860, critical: false },
+      { pid: 1244, name: "explorer.exe", user, cpu: 2, memK: 22480, critical: false },
+      { pid: 1320, name: "ctfmon.exe", user, cpu: 0, memK: 3420, critical: false },
+      { pid: 1368, name: "alg.exe", user: "LOCAL SERVICE", cpu: 0, memK: 3684, critical: false },
     ];
-    rows.forEach((r, idx) => {
-      const tr = document.createElement("tr");
-      const tdName = document.createElement("td");
-      tdName.textContent = r.title + (r.isMin ? " (Min)" : "");
-      const tdCpu = document.createElement("td");
-      const pct = Math.max(2, Math.min(28, 6 + ((idx * 5) % 19)));
-      tdCpu.innerHTML = `<div class="meter" style="--meter-level:${pct}%"><div class="meter-fill"></div></div>`;
-      const tdMem = document.createElement("td");
-      tdMem.className = "mono";
-      tdMem.textContent = (r.win.dataset.appHref ? 38 + idx * 4 : 18 + idx * 3) + " MB";
-      const tdAct = document.createElement("td");
-      tdAct.className = "cluster";
-      const focusBtn = document.createElement("button");
-      focusBtn.className = "btn btn-sm btn-ghost";
-      focusBtn.type = "button";
-      focusBtn.textContent = "Focus";
-      focusBtn.addEventListener("click", () => focusWindow(r.win));
-      const endBtn = document.createElement("button");
-      endBtn.className = "btn btn-sm btn-ghost";
-      endBtn.type = "button";
-      endBtn.textContent = "End";
-      endBtn.addEventListener("click", () => {
-        const nextRowIdx = Math.max(0, Math.min(idx, rows.length - 2));
-        const closeRadio = r.win.querySelector(":scope > input.window-close");
-        if (closeRadio) {
-          closeRadio.checked = true;
-          closeRadio.dispatchEvent(new Event("change", { bubbles: true }));
+    baseProcs.forEach((p) => {
+      if (tmState.killedPids.has(p.pid)) return;
+      if (seenWinExes.has(p.name.toLowerCase())) return;
+      procRows.push({ ...p, win: null });
+    });
+
+    const activeSum = procRows.filter((p) => p.pid !== 0).reduce((acc, p) => acc + p.cpu, 0);
+    const idleProc = procRows.find((p) => p.pid === 0);
+    if (idleProc) idleProc.cpu = Math.max(4, Math.min(98, 100 - activeSum));
+    const cpuTotal = Math.max(2, Math.min(96, activeSum));
+    const commitK = procRows.reduce((acc, p) => acc + p.memK, 0) + 210000;
+    return { user, appRows, procRows, cpuTotal, commitK };
+  }
+
+  function formatPoly(arr, w, h, maxVal = 100) {
+    const n = arr.length;
+    if (n <= 1) return `0,${h} ${w},${h}`;
+    return arr.map((v, i) => {
+      const x = ((i / (n - 1)) * w).toFixed(1);
+      const y = (h - Math.max(0, Math.min(1, v / maxVal)) * (h - 3) - 1).toFixed(1);
+      return `${x},${y}`;
+    }).join(" ");
+  }
+
+  function updateTaskTelemetry(host, model) {
+    if (!host) return;
+    const cpuPct = model.cpuTotal;
+    const kernPct = Math.max(1, Math.round(cpuPct * 0.28));
+    const pfMb = Math.round(model.commitK / 1024);
+    const pfPct = Math.max(10, Math.min(95, Math.round((pfMb / 2461) * 100)));
+    const commitLimitK = 2520064;
+    const memTotalK = 1048048;
+
+    const cpuGauge = host.querySelector?.("[data-tm-cpu-gauge]");
+    if (cpuGauge) {
+      cpuGauge.style?.setProperty?.("--level", `${cpuPct}%`);
+      cpuGauge.style?.setProperty?.("--kernel", `${kernPct}%`);
+      cpuGauge.setAttribute?.("aria-valuenow", String(cpuPct));
+    }
+    const cpuVal = host.querySelector?.("[data-tm-cpu-val]");
+    if (cpuVal) cpuVal.textContent = `${cpuPct} %`;
+
+    const pfGauge = host.querySelector?.("[data-tm-pf-gauge]");
+    if (pfGauge) {
+      pfGauge.style?.setProperty?.("--level", `${pfPct}%`);
+      pfGauge.setAttribute?.("aria-valuenow", String(pfPct));
+    }
+    const pfVal = host.querySelector?.("[data-tm-pf-val]");
+    if (pfVal) pfVal.textContent = `${pfMb} MB`;
+
+    const cpuLine = host.querySelector?.("[data-tm-cpu-line]");
+    if (cpuLine) cpuLine.setAttribute?.("points", formatPoly(tmState.cpuHist, 240, 60, 100));
+    const kernLine = host.querySelector?.("[data-tm-kernel-line]");
+    if (kernLine) kernLine.setAttribute?.("points", formatPoly(tmState.kernHist, 240, 60, 100));
+    const pfLine = host.querySelector?.("[data-tm-pf-line]");
+    if (pfLine) pfLine.setAttribute?.("points", formatPoly(tmState.pfHist, 240, 60, 100));
+
+    const rxLine = host.querySelector?.("[data-tm-net-rx]");
+    if (rxLine) rxLine.setAttribute?.("points", formatPoly(tmState.rxHist, 280, 90, 100));
+    const txLine = host.querySelector?.("[data-tm-net-tx]");
+    if (txLine) txLine.setAttribute?.("points", formatPoly(tmState.txHist, 280, 90, 100));
+    const netUtil = host.querySelector?.("[data-tm-net-util]");
+    if (netUtil) {
+      const latestNet = tmState.rxHist[tmState.rxHist.length - 1] || 1;
+      netUtil.textContent = `${(latestNet * 0.04).toFixed(2)} %`;
+    }
+
+    const setStat = (sel, val) => {
+      const el = host.querySelector?.(sel);
+      if (el) el.textContent = String(val);
+    };
+    setStat("[data-tm-handles]", 7100 + model.procRows.length * 24 + (tmState.tickCount % 9));
+    setStat("[data-tm-threads]", 350 + model.procRows.length * 4 + model.appRows.length * 2);
+    setStat("[data-tm-total-procs]", model.procRows.length);
+    setStat("[data-tm-mem-total]", memTotalK);
+    setStat("[data-tm-mem-avail]", Math.max(128000, memTotalK - model.commitK + 180000));
+    setStat("[data-tm-mem-cache]", 312880 + (tmState.tickCount % 7) * 64);
+    setStat("[data-tm-commit-total]", model.commitK);
+    setStat("[data-tm-commit-limit]", commitLimitK);
+    setStat("[data-tm-commit-peak]", Math.max(model.commitK + 42000, 441840));
+    setStat("[data-tm-kern-total]", 64288);
+    setStat("[data-tm-kern-paged]", 46120);
+    setStat("[data-tm-kern-nonpaged]", 18168);
+
+    setStat('[data-tm-stat="procs"]', `Processes: ${model.procRows.length}`);
+    setStat('[data-tm-stat="cpu"]', `CPU Usage: ${cpuPct}%`);
+    setStat('[data-tm-stat="commit"]', `Commit Charge: ${pfMb}M / 2461M`);
+  }
+
+  function renderTaskManagerHost(host, model) {
+    if (!host || typeof document.createElement !== "function") return;
+    const appsBody = host.querySelector?.("[data-tm-apps] tbody");
+    if (appsBody) {
+      if (!model.appRows.some((r) => r.title === tmState.selAppTitle)) {
+        tmState.selAppTitle = model.appRows[0]?.title || "";
+      }
+      const appsSig = model.appRows.map((r) => `${r.title}:${r.isMin ? 1 : 0}:${r.useHref}:${r.title === tmState.selAppTitle ? 1 : 0}`).join("|") || "__empty__";
+      if (appsBody._tmSig !== appsSig) {
+        appsBody._tmSig = appsSig;
+        appsBody.textContent = "";
+        if (!model.appRows.length) {
+          const tr = document.createElement("tr");
+          const td = document.createElement("td");
+          td.colSpan = 2;
+          td.textContent = "No running tasks.";
+          tr.appendChild(td);
+          appsBody.appendChild(tr);
+        } else {
+          model.appRows.forEach((r) => {
+            const tr = document.createElement("tr");
+            const isSel = r.title === tmState.selAppTitle;
+            tr.setAttribute("aria-selected", isSel ? "true" : "false");
+            tr.dataset.tmAppRow = r.title;
+            const tdTask = document.createElement("td");
+            const span = document.createElement("span");
+            span.className = "tm-table-task";
+            const svg = document.createElementNS?.("http://www.w3.org/2000/svg", "svg") || document.createElement("svg");
+            svg.setAttribute("class", "icon");
+            svg.setAttribute("aria-hidden", "true");
+            const use = document.createElementNS?.("http://www.w3.org/2000/svg", "use") || document.createElement("use");
+            use.setAttribute("href", r.useHref);
+            svg.appendChild(use);
+            const lbl = document.createElement("span");
+            lbl.textContent = r.title;
+            span.append(svg, lbl);
+            tdTask.appendChild(span);
+            const tdStat = document.createElement("td");
+            tdStat.textContent = r.isMin ? "Minimized" : "Running";
+            tr.append(tdTask, tdStat);
+            tr.addEventListener("click", () => {
+              tmState.selAppTitle = r.title;
+              renderTaskManagerHost(host, collectTaskModel());
+            });
+            tr.addEventListener("dblclick", () => focusWindow(r.win));
+            appsBody.appendChild(tr);
+          });
         }
-        const remainingBtns = tbody.querySelectorAll("button");
-        const nextTarget = remainingBtns[nextRowIdx * 2] || document.getElementById("taskman-table");
-        if (nextTarget === document.getElementById("taskman-table") && nextTarget && !nextTarget.hasAttribute?.("tabindex")) {
-          nextTarget.setAttribute?.("tabindex", "-1");
-        }
-        nextTarget?.focus?.();
+      }
+      const endBtn = host.querySelector?.("[data-tm-end-task]");
+      const swBtn = host.querySelector?.("[data-tm-switch-to]");
+      const hasSel = Boolean(tmState.selAppTitle && model.appRows.length);
+      if (endBtn) endBtn.disabled = !hasSel;
+      if (swBtn) swBtn.disabled = !hasSel;
+    }
+
+    const procsBody = host.querySelector?.("[data-tm-procs] tbody");
+    if (procsBody) {
+      const visible = model.procRows.filter((p) => tmState.allUsers || p.user === model.user);
+      visible.sort((a, b) => {
+        let cmp = 0;
+        if (tmState.sortKey === "name") cmp = a.name.localeCompare(b.name);
+        else if (tmState.sortKey === "user") cmp = a.user.localeCompare(b.user);
+        else if (tmState.sortKey === "mem") cmp = a.memK - b.memK;
+        else cmp = a.cpu - b.cpu || a.memK - b.memK;
+        return cmp * tmState.sortDir;
       });
-      tdAct.append(focusBtn, endBtn);
-      tr.append(tdName, tdCpu, tdMem, tdAct);
-      tbody.appendChild(tr);
-    });
-    sysRows.forEach((s) => {
-      const tr = document.createElement("tr");
-      tr.innerHTML = `<td></td><td><div class="meter" style="--meter-level:${parseInt(s.cpu, 10) * 2}%"><div class="meter-fill"></div></div></td><td class="mono">${s.mem}</td><td><span class="badge">System</span></td>`;
-      tr.firstChild.textContent = s.proc;
-      tbody.appendChild(tr);
-    });
-    if (statusCount) statusCount.textContent = `Windows: ${rows.length} · Processes: ${rows.length + sysRows.length}`;
+      if (!visible.some((p) => p.pid === tmState.selPid)) {
+        tmState.selPid = visible[0]?.pid ?? -1;
+      }
+      procsBody.textContent = "";
+      visible.forEach((p) => {
+        const tr = document.createElement("tr");
+        const selected = p.pid === tmState.selPid;
+        tr.setAttribute("aria-selected", selected ? "true" : "false");
+        tr.dataset.tmPid = String(p.pid);
+        const tdN = document.createElement("td");
+        tdN.textContent = p.name;
+        const tdU = document.createElement("td");
+        tdU.textContent = p.user;
+        const tdC = document.createElement("td");
+        tdC.className = "num";
+        tdC.textContent = String(p.cpu).padStart(2, "0");
+        const tdM = document.createElement("td");
+        tdM.className = "num";
+        tdM.textContent = `${p.memK.toLocaleString("en-US")} K`;
+        tr.append(tdN, tdU, tdC, tdM);
+        tr.addEventListener("click", () => {
+          tmState.selPid = p.pid;
+          renderTaskManagerHost(host, collectTaskModel());
+        });
+        procsBody.appendChild(tr);
+      });
+      const selProc = visible.find((p) => p.pid === tmState.selPid);
+      const endProcBtn = host.querySelector?.("[data-tm-end-proc]");
+      if (endProcBtn) endProcBtn.disabled = !selProc || selProc.critical;
+    }
+
+    const usersBody = host.querySelector?.("[data-tm-users] tbody");
+    if (usersBody) {
+      if (!tmState.selUser) tmState.selUser = model.user;
+      const isDisc = tmState.disconnectedUsers.has(model.user);
+      const userSig = `${model.user}:${isDisc ? 1 : 0}`;
+      if (usersBody._tmSig !== userSig) {
+        usersBody._tmSig = userSig;
+        usersBody.textContent = "";
+        const tr = document.createElement("tr");
+        tr.setAttribute("aria-selected", "true");
+        tr.dataset.tmUser = model.user;
+        [model.user, "0", isDisc ? "Disconnected" : "Active", "localhost", "Console"].forEach((val, idx) => {
+          const td = document.createElement("td");
+          if (idx === 1) td.className = "num";
+          td.textContent = val;
+          tr.appendChild(td);
+        });
+        usersBody.appendChild(tr);
+      }
+    }
+
+    updateTaskTelemetry(host, model);
+  }
+
+  function syncTaskManager() {
+    const hosts = document.querySelectorAll?.("[data-os-taskmgr]");
+    const statusCount = document.getElementById("tm-procs");
+    const legacyBody = document.querySelector("#taskman-table tbody");
+    if ((!hosts || !hosts.length) && (!legacyBody || typeof document.createElement !== "function")) {
+      if (typeof syncWindowSwitcher === "function") syncWindowSwitcher();
+      return;
+    }
+    const model = collectTaskModel();
+    if (hosts && hosts.length) {
+      hosts.forEach((h) => renderTaskManagerHost(h, model));
+    } else if (legacyBody && typeof document.createElement === "function") {
+      legacyBody.textContent = "";
+      model.appRows.forEach((r, idx) => {
+        const tr = document.createElement("tr");
+        const tdName = document.createElement("td");
+        tdName.textContent = r.title + (r.isMin ? " (Min)" : "");
+        const tdCpu = document.createElement("td");
+        const pct = Math.max(2, Math.min(28, 6 + ((idx * 5) % 19)));
+        tdCpu.innerHTML = `<div class="meter" style="--meter-level:${pct}%"><div class="meter-fill"></div></div>`;
+        const tdMem = document.createElement("td");
+        tdMem.className = "mono";
+        tdMem.textContent = (r.win.dataset.appHref ? 38 + idx * 4 : 18 + idx * 3) + " MB";
+        const tdAct = document.createElement("td");
+        tdAct.className = "cluster";
+        const focusBtn = document.createElement("button");
+        focusBtn.className = "btn btn-sm btn-ghost";
+        focusBtn.type = "button";
+        focusBtn.textContent = "Focus";
+        focusBtn.addEventListener("click", () => focusWindow(r.win));
+        const endBtn = document.createElement("button");
+        endBtn.className = "btn btn-sm btn-ghost";
+        endBtn.type = "button";
+        endBtn.textContent = "End";
+        endBtn.addEventListener("click", () => {
+          const closeRadio = r.win.querySelector(":scope > input.window-close");
+          if (closeRadio) {
+            closeRadio.checked = true;
+            closeRadio.dispatchEvent(new Event("change", { bubbles: true }));
+          }
+        });
+        tdAct.append(focusBtn, endBtn);
+        tr.append(tdName, tdCpu, tdMem, tdAct);
+        legacyBody.appendChild(tr);
+      });
+      if (statusCount) statusCount.textContent = `Windows: ${model.appRows.length} · Processes: ${model.procRows.length}`;
+    }
     if (typeof syncWindowSwitcher === "function") syncWindowSwitcher();
+  }
+
+  function initTaskManager() {
+    const hosts = document.querySelectorAll?.("[data-os-taskmgr]");
+    if (!hosts || !hosts.length) return;
+    let tmTimer = null;
+
+    const closeTaskWin = (win) => {
+      if (!win) return;
+      const closeRadio = win.querySelector?.(":scope > input.window-close");
+      if (closeRadio) {
+        closeRadio.checked = true;
+        closeRadio.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      syncTaskManager();
+    };
+
+    const stepTelemetry = (force = false) => {
+      const anyOpen = Array.from(hosts).some((h) => Boolean(h.querySelector?.(":scope > input.window-open:checked") && !h.hasAttribute?.("data-minimized")));
+      if (!force && !anyOpen) return;
+      tmState.tickCount += 1;
+      const model = collectTaskModel();
+      const wave = Math.sin(tmState.tickCount * 0.65) * 4 + (tmState.tickCount % 3 === 0 ? 3 : -1);
+      const nextCpu = Math.max(2, Math.min(95, Math.round(model.cpuTotal + wave)));
+      const nextKern = Math.max(1, Math.min(nextCpu, Math.round(nextCpu * 0.28)));
+      const nextPf = Math.max(18, Math.min(88, Math.round((model.commitK / 1024 / 2461) * 100)));
+      const nextRx = Math.max(1, Math.min(48, Math.round(2 + (tmState.tickCount % 5 === 0 ? 12 : (tmState.tickCount % 3) * 2))));
+      const nextTx = Math.max(1, Math.min(24, Math.round(1 + (tmState.tickCount % 4 === 0 ? 4 : 1))));
+      tmState.cpuHist.push(nextCpu); if (tmState.cpuHist.length > 48) tmState.cpuHist.shift();
+      tmState.kernHist.push(nextKern); if (tmState.kernHist.length > 48) tmState.kernHist.shift();
+      tmState.pfHist.push(nextPf); if (tmState.pfHist.length > 48) tmState.pfHist.shift();
+      tmState.rxHist.push(nextRx); if (tmState.rxHist.length > 48) tmState.rxHist.shift();
+      tmState.txHist.push(nextTx); if (tmState.txHist.length > 48) tmState.txHist.shift();
+      hosts.forEach((h) => renderTaskManagerHost(h, { ...model, cpuTotal: nextCpu }));
+    };
+
+    const restartTicker = () => {
+      if (tmTimer && typeof clearInterval === "function") clearInterval(tmTimer);
+      tmTimer = null;
+      if (tmState.speedMs > 0 && typeof setInterval === "function") {
+        tmTimer = setInterval(() => stepTelemetry(false), tmState.speedMs);
+      }
+    };
+
+    hosts.forEach((host) => {
+      const openPromptTask = (val) => {
+        const clean = String(val || "").trim();
+        if (!clean) return;
+        const low = clean.toLowerCase();
+        if (low === "cmd" || low === "cmd.exe" || low === "terminal") openBuiltIn("open-terminal");
+        else if (low === "notepad" || low === "notepad.exe") openBuiltIn("open-notepad");
+        else if (low === "calc" || low === "calc.exe") openBuiltIn("open-calc");
+        else if (low === "display" || low === "control") openBuiltIn("open-display");
+        else if (low === "explorer" || low === "explorer.exe") openBuiltIn("open-computer");
+        else if (low === "iexplore" || low === "iexplore.exe" || low === "browser") openBuiltIn("open-browser");
+        else if (/\.html([?#].*)?$/i.test(clean) && findApp(clean)) open(clean);
+        else if (window.osBrowser?.openUrl) window.osBrowser.openUrl(clean);
+      };
+
+      host.querySelectorAll?.("[data-tm-sort]")?.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const key = btn.dataset.tmSort;
+          if (tmState.sortKey === key) tmState.sortDir *= -1;
+          else { tmState.sortKey = key; tmState.sortDir = key === "name" || key === "user" ? 1 : -1; }
+          syncTaskManager();
+        });
+      });
+
+      const allUsersCb = host.querySelector?.("[data-tm-all-users]");
+      allUsersCb?.addEventListener("change", () => {
+        tmState.allUsers = Boolean(allUsersCb.checked);
+        syncTaskManager();
+      });
+
+      const runBar = host.querySelector?.("[data-tm-run-bar]");
+      const runIn = host.querySelector?.("[data-tm-run-input]");
+      const showNewTask = () => {
+        if (!runBar) return;
+        runBar.hidden = false;
+        runIn?.focus?.();
+      };
+      host.querySelector?.("[data-tm-new-task]")?.addEventListener("click", showNewTask);
+      host.querySelector?.("[data-tm-run-cancel]")?.addEventListener("click", () => { if (runBar) runBar.hidden = true; });
+      runBar?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        openPromptTask(runIn?.value || "");
+        if (runIn) runIn.value = "";
+        runBar.hidden = true;
+      });
+
+      host.querySelector?.("[data-tm-switch-to]")?.addEventListener("click", () => {
+        const model = collectTaskModel();
+        const row = model.appRows.find((r) => r.title === tmState.selAppTitle);
+        if (row) focusWindow(row.win);
+      });
+
+      host.querySelector?.("[data-tm-end-task]")?.addEventListener("click", () => {
+        const model = collectTaskModel();
+        const row = model.appRows.find((r) => r.title === tmState.selAppTitle);
+        if (row) closeTaskWin(row.win);
+      });
+
+      host.querySelector?.("[data-tm-end-proc]")?.addEventListener("click", () => {
+        const model = collectTaskModel();
+        const proc = model.procRows.find((p) => p.pid === tmState.selPid);
+        if (!proc || proc.critical) return;
+        if (proc.win) closeTaskWin(proc.win);
+        else {
+          tmState.killedPids.add(proc.pid);
+          syncTaskManager();
+        }
+      });
+
+      host.querySelector?.("[data-tm-disconnect]")?.addEventListener("click", () => {
+        const u = tmState.selUser || currentUserName();
+        if (tmState.disconnectedUsers.has(u)) tmState.disconnectedUsers.delete(u);
+        else tmState.disconnectedUsers.add(u);
+        syncTaskManager();
+      });
+      host.querySelector?.("[data-tm-logoff]")?.addEventListener("click", () => {
+        const logged = document.getElementById("logged-on");
+        if (logged) { logged.checked = false; }
+        else { open("auth.html"); }
+      });
+      host.querySelector?.("[data-tm-send-msg]")?.addEventListener("click", () => {
+        showItemProperties({ label: "Console Session", type: "Message Sent", target: `Hello ${currentUserName()} (Session 0)`, iconHref: "assets/icons/icons.svg#icon-message" });
+      });
+
+      host.querySelector(".menubar")?.addEventListener("click", (e) => {
+        const actBtn = e.target?.closest?.("[data-tm-act], [data-tm-speed]");
+        if (!actBtn) return;
+        const speed = actBtn.dataset?.tmSpeed;
+        if (speed) {
+          tmState.speedMs = speed === "high" ? 500 : (speed === "normal" ? 1000 : (speed === "low" ? 2500 : 0));
+          host.querySelectorAll("[data-tm-speed]").forEach((b) => b.setAttribute("aria-checked", b === actBtn ? "true" : "false"));
+          restartTicker();
+          return;
+        }
+        const act = actBtn.dataset.tmAct;
+        if (act === "new-task") showNewTask();
+        else if (act === "refresh") stepTelemetry(true);
+        else if (act === "kernel-times") {
+          tmState.kernelTimes = !tmState.kernelTimes;
+          host.toggleAttribute?.("data-kernel-times", tmState.kernelTimes);
+          if (tmState.kernelTimes) host.setAttribute("data-kernel-times", "1");
+          else host.removeAttribute("data-kernel-times");
+          actBtn.setAttribute("aria-checked", tmState.kernelTimes ? "true" : "false");
+        } else if (act === "always-top") {
+          const on = actBtn.getAttribute("aria-checked") !== "true";
+          actBtn.setAttribute("aria-checked", on ? "true" : "false");
+          host.style.zIndex = on ? "2600" : "";
+        } else if (act === "min-on-use" || act === "hide-min") {
+          const on = actBtn.getAttribute("aria-checked") !== "true";
+          actBtn.setAttribute("aria-checked", on ? "true" : "false");
+        } else if (act === "about") {
+          showItemProperties({ label: "Windows Task Manager", type: "System Utility", target: "v5.1.2600 · Live Telemetry", iconHref: "assets/icons/icons.svg#icon-activity" });
+        }
+      });
+    });
+
+    restartTicker();
+    window.osTaskManager = { sync: syncTaskManager, stepTelemetry };
+  }
+
+  // --- Interactive Desktop Web Browser ------------------------------------
+  function initBrowser() {
+    const shells = document.querySelectorAll?.("[data-os-browser]");
+    if (!shells || !shells.length || typeof document.createElement !== "function") return;
+
+    function resolveBrowserUrl(rawInput) {
+      const raw = String(rawInput || "").trim();
+      const lower = raw.toLowerCase();
+      if (!raw || lower === "about:home" || lower === "ftl://home") {
+        return { kind: "builtin", page: "home", display: "ftl://home", zone: "My Computer", title: "ftl Portal" };
+      }
+      if (lower === "ftl://store" || lower.startsWith("https://store.example")) {
+        return { kind: "builtin", page: "store", display: raw.startsWith("https://") ? raw : "ftl://store", zone: "Internet", title: "ftl Store" };
+      }
+      if (lower === "ftl://about" || lower === "about:about") {
+        return { kind: "builtin", page: "about", display: "ftl://about", zone: "My Computer", title: "About Browser" };
+      }
+      if (lower.startsWith("ftl://search")) {
+        const rawQ = raw.includes("?q=") ? (raw.split("?q=")[1] || "") : "";
+        let qPart = rawQ;
+        try { qPart = decodeURIComponent(rawQ); } catch (_) {}
+        return { kind: "builtin", page: "search", query: qPart, display: `ftl://search?q=${encodeURIComponent(qPart)}`, zone: "Local Intranet", title: `Search: ${qPart || "All"}` };
+      }
+      if (/^(javascript|data|vbscript|file):/i.test(raw)) {
+        return { kind: "builtin", page: "blocked", display: raw, zone: "Restricted Sites", title: "Blocked Address" };
+      }
+      if (/^[a-z0-9._/-]+\.html([?#].*)?$/i.test(raw)) {
+        const cleanBase = canonicalHref(raw);
+        if (!cleanBase || /^(index|share-card)\.html$/i.test(cleanBase)) {
+          return { kind: "builtin", page: "home", display: "ftl://home", zone: "My Computer", title: "ftl Portal" };
+        }
+        return { kind: "local", href: raw, base: cleanBase, display: raw, zone: "Local Intranet", title: findApp(raw)?.title || cleanBase };
+      }
+      if (/^https?:\/\//i.test(raw)) {
+        return { kind: "external", href: raw, display: raw, zone: "Internet", title: raw };
+      }
+      if (/^[a-z0-9-]+(\.[a-z0-9-]+)+([/:?#].*)?$/i.test(raw)) {
+        const prefixed = `https://${raw}`;
+        return { kind: "external", href: prefixed, display: prefixed, zone: "Internet", title: prefixed };
+      }
+      return { kind: "builtin", page: "search", query: raw, display: `ftl://search?q=${encodeURIComponent(raw)}`, zone: "Local Intranet", title: `Search: ${raw}` };
+    }
+
+    const instances = [];
+
+    shells.forEach((shell) => {
+      const win = shell.closest(".desktop-window");
+      const titleEl = win?.querySelector(".window-title .os-lbl") || win?.querySelector(".window-title");
+      const backBtn = shell.querySelector("[data-browser-back]");
+      const fwdBtn = shell.querySelector("[data-browser-fwd]");
+      const stopBtn = shell.querySelector("[data-browser-stop]");
+      const refreshBtn = shell.querySelector("[data-browser-refresh]");
+      const homeBtns = shell.querySelectorAll("[data-browser-home]");
+      const searchBtn = shell.querySelector("[data-browser-search-btn]");
+      const form = shell.querySelector("[data-browser-form]");
+      const addrIn = shell.querySelector("[data-browser-address]");
+      const extLink = shell.querySelector("[data-browser-ext]");
+      const infoBar = shell.querySelector("[data-browser-infobar]");
+      const extInfoBtn = shell.querySelector("[data-browser-ext-btn]");
+      const pageHost = shell.querySelector("[data-browser-builtin]");
+      const frame = shell.querySelector("[data-browser-frame]");
+      const statusEl = win?.querySelector("[data-browser-status]");
+      const zoneEl = win?.querySelector("[data-browser-zone]");
+
+      const state = {
+        history: [],
+        index: -1,
+        cart: 0,
+        storeCat: "all",
+      };
+
+      const PRODUCTS = [
+        { name: "Basic Tee", cat: "tees", price: "$35", meta: "Black combed cotton" },
+        { name: "Organic Tee", cat: "tees", price: "$32", meta: "Sage heavyweight knit", badge: "New" },
+        { name: "Pocket Tee", cat: "tees", price: "$24", meta: "Clay washed finish", badge: "Sale" },
+        { name: "DSP Synth Rack", cat: "audio", price: "$149", meta: "24-band studio rack" },
+        { name: "Master Bus Meter Pack", cat: "audio", price: "$48", meta: "LUFS + phase templates", badge: "New" },
+        { name: "UI Theme Kit v5", cat: "bundles", price: "$0", meta: "87 plain HTML themes", badge: "Free" },
+      ];
+
+      function updateNavButtons() {
+        if (backBtn) backBtn.disabled = state.index <= 0;
+        if (fwdBtn) fwdBtn.disabled = state.index < 0 || state.index >= state.history.length - 1;
+      }
+
+      function renderBuiltinPage(spec) {
+        if (!pageHost) return;
+        pageHost.textContent = "";
+
+        if (spec.page === "home") {
+          const hero = document.createElement("div");
+          hero.className = "banner is-accent";
+          const hp = document.createElement("p");
+          hp.textContent = "ftl-themes Desktop Browser — browse any example page, search the 50-app catalog, or open an external site.";
+          hero.appendChild(hp);
+
+          const sf = document.createElement("form");
+          sf.className = "input-group";
+          const sin = document.createElement("input");
+          sin.className = "input input-sm";
+          sin.placeholder = "Search apps or pages (e.g. mixer, cockpit, winamp, shop)...";
+          sin.setAttribute("aria-label", "Search catalog");
+          const sbtn = document.createElement("button");
+          sbtn.className = "btn btn-sm btn-primary";
+          sbtn.type = "submit";
+          sbtn.textContent = "Search";
+          sf.append(sin, sbtn);
+          sf.addEventListener("submit", (ev) => {
+            ev.preventDefault();
+            navigate(sin.value.trim() ? `ftl://search?q=${encodeURIComponent(sin.value.trim())}` : "ftl://search");
+          });
+
+          const head = document.createElement("div");
+          head.className = "section-heading";
+          const htxt = document.createElement("div");
+          const h2 = document.createElement("h2");
+          h2.textContent = "Start Portal";
+          const p = document.createElement("p");
+          p.textContent = "Every page loads live with your current OS theme.";
+          htxt.append(h2, p);
+          const storeBtn = document.createElement("button");
+          storeBtn.type = "button";
+          storeBtn.className = "btn btn-sm";
+          storeBtn.textContent = "Open ftl Store";
+          storeBtn.addEventListener("click", () => navigate("ftl://store"));
+          head.append(htxt, storeBtn);
+
+          const grid = document.createElement("div");
+          grid.className = "browser-portal-grid";
+          ["marketing.html", "dashboard.html", "components-shop.html", "soundmixer.html", "winamp.html", "cockpit-spaceship.html", "components.html", "pricing.html"].forEach((href) => {
+            const app = findApp(href);
+            if (!app) return;
+            const card = document.createElement("button");
+            card.type = "button";
+            card.className = "card";
+            card.style.textAlign = "start";
+            card.style.padding = "0.65rem";
+            const ch = document.createElement("strong");
+            ch.textContent = app.title;
+            const cd = document.createElement("p");
+            cd.className = "field-hint";
+            cd.textContent = app.desc || app.category;
+            card.append(ch, cd);
+            card.addEventListener("click", () => navigate(app.href));
+            grid.appendChild(card);
+          });
+          pageHost.append(hero, sf, head, grid);
+          return;
+        }
+
+        if (spec.page === "store") {
+          const banner = document.createElement("div");
+          banner.className = "banner is-accent";
+          const bp = document.createElement("p");
+          bp.textContent = "Autumn showcase: 20% off apparel & studio presets · Interactive Cart active.";
+          const cartBadge = document.createElement("span");
+          cartBadge.className = "badge";
+          cartBadge.dataset.storeCart = "1";
+          cartBadge.textContent = `Bag (${state.cart})`;
+          banner.append(bp, cartBadge);
+
+          const head = document.createElement("div");
+          head.className = "section-heading";
+          const hd = document.createElement("div");
+          const h2 = document.createElement("h2");
+          h2.textContent = "ftl Store — Featured Catalog";
+          const hp = document.createElement("p");
+          hp.textContent = "Filter items, add to bag, or open full store templates.";
+          hd.append(h2, hp);
+          const allBtn = document.createElement("button");
+          allBtn.type = "button";
+          allBtn.className = "btn btn-sm";
+          allBtn.textContent = "All Shop Components";
+          allBtn.addEventListener("click", () => navigate("components-shop.html"));
+          head.append(hd, allBtn);
+
+          const cats = document.createElement("div");
+          cats.className = "cluster";
+          [["all", "All"], ["tees", "Apparel"], ["audio", "Audio Tools"], ["bundles", "Theme Kits"]].forEach(([key, lbl]) => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = `btn btn-sm${state.storeCat === key ? " btn-primary" : ""}`;
+            b.textContent = lbl;
+            b.addEventListener("click", () => {
+              state.storeCat = key;
+              renderBuiltinPage(spec);
+            });
+            cats.appendChild(b);
+          });
+
+          const ul = document.createElement("ul");
+          ul.className = "product-grid";
+          ul.style.setProperty("--product-min", "10rem");
+          PRODUCTS.filter((p) => state.storeCat === "all" || p.cat === state.storeCat).forEach((prod) => {
+            const li = document.createElement("li");
+            li.className = "product";
+            li.style.padding = "0.65rem";
+            if (prod.badge) {
+              const bd = document.createElement("span");
+              bd.className = "badge badge-accent";
+              bd.textContent = prod.badge;
+              li.appendChild(bd);
+            }
+            const h3 = document.createElement("h3");
+            h3.textContent = prod.name;
+            const meta = document.createElement("p");
+            meta.className = "product-meta";
+            meta.textContent = prod.meta;
+            const price = document.createElement("p");
+            price.className = "price is-sm";
+            price.textContent = prod.price;
+            const addBtn = document.createElement("button");
+            addBtn.type = "button";
+            addBtn.className = "btn btn-sm";
+            addBtn.textContent = "Add to Bag";
+            addBtn.addEventListener("click", () => {
+              state.cart += 1;
+              cartBadge.textContent = `Bag (${state.cart})`;
+              if (statusEl) statusEl.textContent = `Added ${prod.name} (${state.cart} in bag)`;
+            });
+            li.append(h3, meta, price, addBtn);
+            ul.appendChild(li);
+          });
+          pageHost.append(banner, head, cats, ul);
+          return;
+        }
+
+        if (spec.page === "search") {
+          const q = (spec.query || "").trim().toLowerCase();
+          const h2 = document.createElement("h2");
+          h2.textContent = q ? `Search results for "${spec.query}"` : "App & Page Directory";
+          const matches = APPS.filter((a) => !q || `${a.title} ${a.category} ${a.desc} ${a.href}`.toLowerCase().includes(q));
+          const list = document.createElement("div");
+          list.className = "browser-portal-grid";
+          if (!matches.length) {
+            const p = document.createElement("p");
+            p.className = "field-hint";
+            p.textContent = `No local pages matched "${spec.query}".`;
+            pageHost.append(h2, p);
+            return;
+          }
+          matches.slice(0, 24).forEach((app) => {
+            const card = document.createElement("button");
+            card.type = "button";
+            card.className = "card";
+            card.style.textAlign = "start";
+            card.style.padding = "0.6rem";
+            const t = document.createElement("strong");
+            t.textContent = app.title;
+            const u = document.createElement("p");
+            u.className = "field-hint";
+            u.textContent = `${app.href} — ${app.category}`;
+            card.append(t, u);
+            card.addEventListener("click", () => navigate(app.href));
+            list.appendChild(card);
+          });
+          pageHost.append(h2, list);
+          return;
+        }
+
+        if (spec.page === "about") {
+          const h2 = document.createElement("h2");
+          h2.textContent = "ftl Web Browser";
+          const p = document.createElement("p");
+          p.textContent = `Active theme: ${document.documentElement?.dataset?.theme || "default"} · Built-in local & external frame navigator.`;
+          const backHome = document.createElement("button");
+          backHome.type = "button";
+          backHome.className = "btn btn-sm btn-primary";
+          backHome.textContent = "Go to Start Portal";
+          backHome.addEventListener("click", () => navigate("ftl://home"));
+          pageHost.append(h2, p, backHome);
+          return;
+        }
+
+        const warn = document.createElement("div");
+        warn.className = "banner";
+        const wp = document.createElement("p");
+        wp.textContent = `Blocked unsafe address scheme: ${spec.display}`;
+        warn.appendChild(wp);
+        pageHost.appendChild(warn);
+      }
+
+      function applySpec(spec) {
+        if (addrIn) addrIn.value = spec.display;
+        if (zoneEl) zoneEl.textContent = spec.zone || "Internet";
+        if (titleEl && win) {
+          const role = titleEl.closest?.("[data-os-role]");
+          const winTitle = spec.title && spec.title !== "Internet Explorer" ? `${spec.title} - Internet Explorer` : "Internet Explorer";
+          if (titleEl.classList?.contains?.("os-lbl")) titleEl.textContent = winTitle;
+          if (!role) titleEl.textContent = winTitle;
+        }
+        const extTarget = spec.kind === "external" ? spec.href : (spec.kind === "local" ? `${spec.href.split("?")[0]}?${currentThemeQuery()}` : `marketing.html?${currentThemeQuery()}`);
+        if (extLink) extLink.href = extTarget;
+        if (extInfoBtn) extInfoBtn.href = extTarget;
+
+        if (spec.kind === "builtin") {
+          if (infoBar) infoBar.hidden = true;
+          if (frame) {
+            frame.hidden = true;
+            frame.removeAttribute("src");
+          }
+          if (pageHost) pageHost.hidden = false;
+          renderBuiltinPage(spec);
+          if (statusEl) statusEl.textContent = "Done";
+          updateNavButtons();
+          return;
+        }
+
+        if (pageHost) pageHost.hidden = true;
+        if (infoBar) infoBar.hidden = spec.kind !== "external";
+        if (frame) {
+          if (spec.kind === "external") {
+            frame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-popups");
+            frame.src = spec.href;
+          } else {
+            frame.removeAttribute("sandbox");
+            frame.src = buildAppIframeSrc(spec.href, spec.base, win?.dataset?.winKey || "browser");
+          }
+          frame.hidden = false;
+        }
+        if (statusEl) statusEl.textContent = `Opening ${spec.display}…`;
+        updateNavButtons();
+      }
+
+      function navigate(input, opts = {}) {
+        const spec = resolveBrowserUrl(input);
+        if (opts.push !== false) {
+          state.history = state.history.slice(0, state.index + 1);
+          state.history.push(spec);
+          state.index = state.history.length - 1;
+        }
+        applySpec(spec);
+        return spec;
+      }
+
+      frame?.addEventListener("load", () => {
+        if (statusEl) statusEl.textContent = "Done";
+        window.__osThemeSync?.();
+      });
+
+      form?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        navigate(addrIn?.value || "ftl://home");
+      });
+      backBtn?.addEventListener("click", () => {
+        if (state.index > 0) {
+          state.index -= 1;
+          applySpec(state.history[state.index]);
+        }
+      });
+      fwdBtn?.addEventListener("click", () => {
+        if (state.index < state.history.length - 1) {
+          state.index += 1;
+          applySpec(state.history[state.index]);
+        }
+      });
+      refreshBtn?.addEventListener("click", () => {
+        if (state.index >= 0) applySpec(state.history[state.index]);
+      });
+      stopBtn?.addEventListener("click", () => {
+        if (frame && !frame.hidden) {
+          try { frame.contentWindow?.stop?.(); } catch (_) {}
+        }
+        if (statusEl) statusEl.textContent = "Stopped";
+      });
+      homeBtns.forEach((b) => b.addEventListener("click", () => navigate("ftl://home")));
+      searchBtn?.addEventListener("click", () => navigate("ftl://search"));
+
+      shell.addEventListener("click", (e) => {
+        const navBtn = e.target?.closest?.("[data-browser-go-url]");
+        if (navBtn) {
+          navigate(navBtn.dataset.browserGoUrl);
+          return;
+        }
+        const a = e.target?.closest?.("a[href]:not([data-browser-ext]):not([data-browser-ext-btn])");
+        if (a) {
+          const href = a.getAttribute("href");
+          if (href) {
+            e.preventDefault();
+            navigate(href);
+          }
+        }
+      });
+
+      win?.querySelector(".menubar")?.addEventListener("click", (e) => {
+        const urlBtn = e.target?.closest?.("[data-browser-go-url]");
+        if (urlBtn) {
+          navigate(urlBtn.dataset.browserGoUrl);
+          return;
+        }
+        const openBtn = e.target?.closest?.("[data-open-target]");
+        if (openBtn) {
+          openBuiltIn(openBtn.dataset.openTarget);
+          return;
+        }
+        const act = e.target?.closest?.("[data-browser-act]")?.dataset?.browserAct;
+        if (!act) return;
+        if (act === "home") navigate("ftl://home");
+        else if (act === "open-store") navigate("ftl://store");
+        else if (act === "back") backBtn?.click?.();
+        else if (act === "forward") fwdBtn?.click?.();
+        else if (act === "refresh") refreshBtn?.click?.();
+        else if (act === "stop") stopBtn?.click?.();
+        else if (act === "focus-addr") { addrIn?.focus?.(); addrIn?.select?.(); }
+        else if (act === "copy") { try { navigator.clipboard?.writeText(addrIn?.value || ""); } catch (_) {} }
+        else if (act === "ext" && extLink?.href) window.open?.(extLink.href, "_blank", "noopener");
+        else if (act === "clear-history") {
+          const cur = state.history[state.index] || resolveBrowserUrl("ftl://home");
+          state.history = [cur];
+          state.index = 0;
+          updateNavButtons();
+          if (statusEl) statusEl.textContent = "History cleared";
+        }
+      });
+
+      const initialPage = shell.dataset.osBrowser === "store" ? "ftl://store" : "ftl://home";
+      navigate(initialPage);
+      instances.push({ win, shell, state, navigate });
+    });
+
+    window.osBrowser = {
+      resolveUrl: resolveBrowserUrl,
+      openUrl(url) {
+        const target = instances[0];
+        if (!target) return false;
+        const winId = target.win?.querySelector?.(":scope > input.window-open")?.id || resolveBuiltInAlias("open-browser");
+        openBuiltIn(winId, () => { target.navigate(url); });
+        return true;
+      },
+      navigate(url) {
+        return instances[0]?.navigate(url) || null;
+      },
+      getState() {
+        const cur = instances[0];
+        return cur ? { url: cur.state.history[cur.state.index]?.display || "", count: cur.state.history.length, index: cur.state.index } : null;
+      },
+    };
+  }
+
+  // --- Unified Command Prompt / Terminal Shell ----------------------------
+  function initTerminal() {
+    document.addEventListener("click", (e) => {
+      if (e.target?.closest?.('[data-logon-cmd="1"]')) {
+        const openCmd = () => openBuiltIn("open-cmd");
+        if (typeof setTimeout === "function") setTimeout(openCmd, 0);
+        else openCmd();
+      }
+    });
+
+    const termRoot = document.querySelector("[data-os-terminal]") || document.getElementById("desk-terminal");
+    const termOut = document.getElementById("term-out");
+    const termIn = document.getElementById("term-in");
+    if (!termIn || !termOut) return;
+
+    const termWin = termIn.closest?.(".desktop-window");
+    const prefixEl = termRoot?.querySelector?.("[data-term-prompt]");
+    const DOS_COLORS = {
+      "0": "#000000", "1": "#000080", "2": "#008000", "3": "#008080",
+      "4": "#800000", "5": "#800080", "6": "#808000", "7": "#c0c0c0",
+      "8": "#808080", "9": "#5555ff", "a": "#55ff55", "b": "#55ffff",
+      "c": "#ff5555", "d": "#ff55ff", "e": "#ffff55", "f": "#ffffff",
+    };
+    const VFS_DIRS = {
+      "": ["Documents", "Pictures", "System", "Apps", "quickstart.html", "readme.txt"],
+      Documents: ["readme.txt", "theme-audit.md", "quickstart.html"],
+      Pictures: ["bliss-sky.png", "tahoe-wave.png", "cyber-grid.png"],
+      System: ["core.css", "desktop.css", "taskmgr.exe", "cmd.exe"],
+      Apps: APPS.map((a) => a.href),
+    };
+
+    let cwd = "";
+    const history = [];
+    let histIdx = 0;
+    let draft = "";
+
+    function getPromptPrefix() {
+      const fam = typeof getComputedStyle === "function" && document.body
+        ? getComputedStyle(document.body).getPropertyValue("--os-family").trim()
+        : "";
+      if (fam === "mac") return `visitor@mac ${cwd ? `~/${cwd}` : "~"} %`;
+      if (fam === "linux") return `visitor@ftl:${cwd ? `~/${cwd}` : "~"}$`;
+      if (fam === "ios") return `mobile:${cwd || "~"} $`;
+      if (fam === "scifi") return `SYS:${cwd ? `//${cwd}` : "//"}>`;
+      return `C:\\${cwd ? `${cwd}\\` : ""}>`;
+    }
+
+    function syncPrompt() {
+      if (prefixEl) prefixEl.textContent = getPromptPrefix();
+    }
+    syncPrompt();
+    document.addEventListener("themechange", syncPrompt);
+
+    function appendLine(text, cls = "") {
+      if (typeof document.createElement !== "function") return;
+      const d = document.createElement("div");
+      d.className = "terminal-line" + (cls ? " " + cls : "");
+      d.textContent = text;
+      termOut.appendChild(d);
+    }
+
+    function runCommand(rawInput) {
+      const raw = String(rawInput || "").trim();
+      if (!raw) return [];
+      history.push(raw);
+      histIdx = history.length;
+      draft = "";
+      appendLine(`${getPromptPrefix()} ${raw}`, "is-cmd");
+
+      const parts = raw.split(/\s+/);
+      const op = parts[0].toLowerCase();
+      const argStr = parts.slice(1).join(" ");
+      const out = [];
+      const emit = (t, cls = "") => { out.push(t); appendLine(t, cls); };
+
+      if (op === "cls" || op === "clear") {
+        termOut.textContent = "";
+        return out;
+      }
+      if (op === "help" || op === "/?") {
+        emit("Commands: dir/ls, cd <dir>, pwd, type/cat <file>, ver/uname,");
+        emit("theme [slug], themes [filter], color [0a|1f|07], tasklist/ps,");
+        emit("taskkill <win>, start/open <app|url>, tree, history, date, clear/cls, exit");
+      } else if (op === "ver" || op === "uname") {
+        const ds = document.documentElement?.dataset || {};
+        emit(`Microsoft Windows XP [Version 5.1.2600] · ftl-themes (${ds.theme || "default"}${ds.variant ? `:${ds.variant}` : ""})`);
+      } else if (op === "pwd") {
+        emit(cwd ? `C:\\${cwd}` : "C:\\");
+      } else if (op === "dir" || op === "ls") {
+        const list = VFS_DIRS[cwd] || VFS_DIRS[""];
+        if (!cwd) emit(" Directory of C:\\");
+        else emit(` Directory of C:\\${cwd}`);
+        emit(list.slice(0, 28).join("   "));
+        if (list.length > 28) emit(`... (${list.length - 28} more entries)`, "is-muted");
+      } else if (op === "cd") {
+        const target = parts[1] || "";
+        if (!target || target === "\\" || target === "/" || target === "~") {
+          cwd = "";
+        } else if (target === "..") {
+          cwd = "";
+        } else {
+          const match = Object.keys(VFS_DIRS).find((k) => k.toLowerCase() === target.toLowerCase());
+          if (match !== undefined) cwd = match;
+          else emit(`The system cannot find the path specified: ${target}`, "is-err");
+        }
+        syncPrompt();
+      } else if (op === "type" || op === "cat") {
+        const f = (parts[1] || "").toLowerCase();
+        if (!f) emit("Usage: type <filename>", "is-muted");
+        else if (f === "readme.txt") {
+          const np = document.getElementById("notepad-text")?.value;
+          (np ? np.split("\n") : ["One markup, every desktop."]).forEach((l) => emit(l));
+        } else if (f === "quickstart.html") {
+          emit(`<html data-theme="${document.documentElement?.dataset?.theme || "winxp-luna"}">`);
+          emit('<link rel="stylesheet" href="dist/core.css">');
+          emit('<body class="app"> …plain HTML, any theme… </body>');
+        } else if (f === "theme-audit.md") {
+          emit("87 themes verified · CSS-before-JS · Zero Chromium");
+        } else {
+          emit(`File not found: ${parts[1]}`, "is-err");
+        }
+      } else if (op === "tree") {
+        emit("C:\\.");
+        Object.keys(VFS_DIRS).filter(Boolean).forEach((k) => {
+          emit(`├───${k}`);
+          VFS_DIRS[k].slice(0, 3).forEach((item) => emit(`│       ${item}`, "is-muted"));
+        });
+      } else if (op === "date" || op === "time") {
+        emit(new Date().toLocaleString());
+      } else if (op === "whoami") {
+        emit(currentUserName());
+      } else if (op === "hostname") {
+        emit("FTL-WORKSTATION");
+      } else if (op === "echo") {
+        emit(argStr);
+      } else if (op === "title" && termWin) {
+        const t = termWin.querySelector(".window-title .os-lbl") || termWin.querySelector(".window-title");
+        if (t && argStr) t.textContent = argStr;
+      } else if (op === "history") {
+        history.forEach((h, i) => emit(`${String(i + 1).padStart(3, " ")}  ${h}`));
+      } else if (op === "themes") {
+        const pk = document.getElementById("theme-picker");
+        const q = (parts[1] || "").toLowerCase();
+        if (pk?.options) {
+          const vals = Array.from(pk.options).map((o) => o.value).filter((v) => v && (!q || v.toLowerCase().includes(q)));
+          emit(vals.slice(0, 32).join("  ") || "No matching themes.");
+        }
+      } else if (op === "theme") {
+        if (parts[1]) {
+          const wanted = parts[1];
+          const pk = document.getElementById("theme-picker");
+          const ok = pk && Array.from(pk.options).some((o) => o.value === wanted);
+          if (ok) {
+            pk.value = wanted;
+            pk.dispatchEvent(new Event("change"));
+            emit(`Switched theme to ${wanted}`, "is-ok");
+          } else {
+            emit(`Unknown theme: '${wanted}' (try 'themes')`, "is-err");
+          }
+        } else {
+          const ds = document.documentElement?.dataset || {};
+          emit(`Active theme: ${ds.theme || "default"}${ds.variant ? `:${ds.variant}` : ""}`);
+        }
+      } else if (op === "color" && termRoot) {
+        const code = (parts[1] || "").toLowerCase();
+        if (!code || code === "07" || code === "reset") {
+          termRoot.style.removeProperty("--terminal-bg");
+          termRoot.style.removeProperty("--terminal-fg");
+          termRoot.style.removeProperty("--terminal-cmd");
+          termRoot.style.removeProperty("--terminal-prompt-fg");
+          emit("Terminal colors reset to theme defaults.", "is-ok");
+        } else if (/^[0-9a-f]{2}$/.test(code) && code[0] !== code[1]) {
+          termRoot.style.setProperty("--terminal-bg", DOS_COLORS[code[0]]);
+          termRoot.style.setProperty("--terminal-fg", DOS_COLORS[code[1]]);
+          termRoot.style.setProperty("--terminal-cmd", DOS_COLORS[code[1]]);
+          termRoot.style.setProperty("--terminal-prompt-fg", DOS_COLORS[code[1]]);
+          emit(`Color set to ${code.toUpperCase()}`, "is-ok");
+        } else {
+          emit("Usage: color <2 hex digits, e.g. 0a, 1f, 07>", "is-muted");
+        }
+      } else if (op === "tasklist" || op === "ps") {
+        const model = collectTaskModel();
+        model.procRows.slice(0, 14).forEach((p) => {
+          emit(`${p.name.padEnd(22, " ")} ${String(p.pid).padStart(5, " ")}  CPU:${String(p.cpu).padStart(2, "0")}%  ${p.memK} K`);
+        });
+      } else if (op === "taskkill" || op === "kill") {
+        const q = argStr.toLowerCase();
+        const model = collectTaskModel();
+        const hit = model.appRows.find((r) => r.title.toLowerCase().includes(q));
+        if (hit) {
+          const cl = hit.win.querySelector(":scope > input.window-close");
+          if (cl) { cl.checked = true; cl.dispatchEvent(new Event("change", { bubbles: true })); }
+          emit(`SUCCESS: Sent termination signal to "${hit.title}".`, "is-ok");
+        } else {
+          emit(`ERROR: Process "${argStr}" not found.`, "is-err");
+        }
+      } else if (op === "start" || op === "open") {
+        const target = parts[1] || "";
+        const map = { calc: "open-calc", notepad: "open-notepad", taskmgr: "open-taskmgr", display: "open-display", explorer: "open-computer", browser: "open-browser", ie: "open-browser", iexplore: "open-browser" };
+        if (map[target.toLowerCase()]) {
+          openBuiltIn(map[target.toLowerCase()]);
+          emit(`Started ${target}.`, "is-ok");
+        } else if (/^https?:\/\//i.test(target) || /\.html$/i.test(target)) {
+          if (window.osBrowser?.openUrl) window.osBrowser.openUrl(target);
+          else open(target);
+          emit(`Opened ${target} in browser.`, "is-ok");
+        } else {
+          emit(`Cannot start '${target}'. Try: notepad, taskmgr, display, explorer, browser, pricing.html`, "is-muted");
+        }
+      } else if (op === "ipconfig") {
+        emit("Ethernet adapter Local Area Connection:");
+        emit("   IP Address. . . . . . . . . . . . : 192.168.1.42");
+        emit("   Subnet Mask . . . . . . . . . . . : 255.255.255.0");
+      } else if (op === "ping") {
+        const host = parts[1] || "localhost";
+        emit(`Pinging ${host} with 32 bytes of data:`);
+        emit(`Reply from 127.0.0.1: bytes=32 time<1ms TTL=128`, "is-ok");
+      } else if (op === "exit" && termWin) {
+        const cl = termWin.querySelector(":scope > input.window-close");
+        if (cl) { cl.checked = true; cl.dispatchEvent(new Event("change", { bubbles: true })); }
+      } else {
+        emit(`'${op}' is not recognized as an internal or external command.`, "is-err");
+      }
+      termOut.scrollTop = termOut.scrollHeight;
+      return out;
+    }
+
+    termRoot?.addEventListener("click", (e) => {
+      if (e.target === termIn) return;
+      const sel = window.getSelection?.()?.toString?.()?.trim?.();
+      if (!sel) termIn.focus?.();
+    });
+
+    termIn.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        const cmd = termIn.value;
+        termIn.value = "";
+        runCommand(cmd);
+      } else if (e.key === "ArrowUp") {
+        if (!history.length) return;
+        e.preventDefault();
+        if (histIdx === history.length) draft = termIn.value;
+        histIdx = Math.max(0, histIdx - 1);
+        termIn.value = history[histIdx] || "";
+      } else if (e.key === "ArrowDown") {
+        if (!history.length) return;
+        e.preventDefault();
+        histIdx = Math.min(history.length, histIdx + 1);
+        termIn.value = histIdx === history.length ? draft : (history[histIdx] || "");
+      } else if (e.key === "Tab") {
+        e.preventDefault();
+        const cur = termIn.value.trim().toLowerCase();
+        if (!cur) return;
+        const cmds = ["help", "dir", "cd", "pwd", "type", "ver", "theme", "themes", "color", "tasklist", "taskkill", "start", "tree", "history", "cls", "clear", "exit"];
+        const hit = cmds.find((c) => c.startsWith(cur));
+        if (hit) termIn.value = hit + " ";
+      } else if (e.ctrlKey && e.key.toLowerCase() === "l") {
+        e.preventDefault();
+        termOut.textContent = "";
+      } else if (e.ctrlKey && e.key.toLowerCase() === "c") {
+        e.preventDefault();
+        appendLine(`${getPromptPrefix()} ${termIn.value}^C`, "is-muted");
+        termIn.value = "";
+      }
+    });
+
+    window.osTerminal = { runCommand, getPromptPrefix, getHistory: () => history.slice() };
   }
 
   // --- Display Properties (Wallpaper, Theme Select, Screen Saver, PWA) ----
@@ -898,11 +2230,12 @@
 
   // --- Extensions A & B: Window Switcher, Quick Launcher, Shortcuts & Tray ---
   const BUILTINS = [
+    { type: "builtin", title: "Web Browser", hint: "Internet", open: resolveBuiltInAlias("open-browser"), icon: "globe" },
     { type: "builtin", title: "My Computer", hint: "Explorer", open: "open-computer", icon: "device-desktop" },
     { type: "builtin", title: "Display Properties", hint: "Appearance & Themes", open: "open-display", icon: "settings" },
     { type: "builtin", title: "readme.txt - Notepad", hint: "Text editor", open: "open-notepad", icon: "file-text" },
-    { type: "builtin", title: "Terminal", hint: "Shell", open: "open-terminal", icon: "terminal" },
-    { type: "builtin", title: "Task Manager", hint: "Processes", open: "open-taskman", icon: "activity" },
+    { type: "builtin", title: "Terminal", hint: "Shell", open: resolveBuiltInAlias("open-terminal"), icon: "terminal" },
+    { type: "builtin", title: "Task Manager", hint: "Processes", open: resolveBuiltInAlias("open-taskman"), icon: "activity" },
     { type: "builtin", title: "CD Player", hint: "Audio", open: "open-player", icon: "disc" },
     { type: "builtin", title: "Calculator", hint: "Utility", open: "open-calc", icon: "table" },
   ];
@@ -978,7 +2311,7 @@
       switcherReturnFocus = document.activeElement || null;
       switcherActivated = false;
       switcherJustSynced = true;
-      ["start-menu", "desk-context-menu", "tray-notifs", "tray-quick"].forEach((id) => {
+      ["start-menu", "desk-context-menu", "os-ctx-menu", "tray-notifs", "tray-quick"].forEach((id) => {
         try { document.getElementById(id)?.hidePopover?.(); } catch (_) {}
       });
       syncWindowSwitcher();
@@ -1485,6 +2818,9 @@
   initNotepadMenu();
   initQuickOverlays();
   initOsThemeLinks();
+  initBrowser();
+  initTerminal();
+  initTaskManager();
   syncTaskManager();
 
   window.osDesktopApps = {
@@ -1498,5 +2834,6 @@
     syncWindowSwitcher,
     openSwitcher,
     openCommandPalette,
+    showItemProperties,
   };
 })();

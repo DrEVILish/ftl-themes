@@ -194,6 +194,23 @@
     return typeof matchMedia === 'function' && Boolean(matchMedia('(max-width: 480px)')?.matches);
   };
 
+  const fitToContent = (win, targetW, targetH) => {
+    if (!win || !win.matches?.('.desktop-window')) return false;
+    if (maxed(win) || win.dataset?.winMoved === '1' || isHomeMode(win)) return false;
+    if (win.classList?.contains?.('is-snapped-left') || win.classList?.contains?.('is-snapped-right')) return false;
+    if (win.hasAttribute?.('data-minimized') || win.querySelector?.(':scope > input.window-minimize:checked, :scope > input.window-close:checked')) return false;
+    const b = stageBounds(win);
+    const r = win.getBoundingClientRect?.();
+    const curX = r && b.width ? Math.max(0, r.left - b.left) : (parseFloat(win.style.getPropertyValue('--x')) || 24);
+    const curY = r && b.height ? Math.max(0, r.top - b.top) : (parseFloat(win.style.getPropertyValue('--y')) || 24);
+    const curW = r && r.width ? r.width : (win.offsetWidth || targetW || 420);
+    const curH = r && r.height ? r.height : (win.offsetHeight || targetH || 280);
+    const nextW = targetW != null ? targetW : curW;
+    const nextH = targetH != null ? targetH : curH;
+    applyDesktopRect(win, curX, curY, nextW, nextH, false);
+    return true;
+  };
+
   const clamp = (win) => {
     if (!win || maxed(win)) return;
     if (win.hasAttribute?.('data-minimized')) return;
@@ -674,7 +691,7 @@
     focus(win);
     if (isOpen) {
       clamp(win);
-      document.querySelectorAll?.('.start-menu[popover], .start-menu:popover-open, #desk-context-menu[popover], #desk-context-menu:popover-open').forEach((menu) => {
+      document.querySelectorAll?.('.start-menu[popover], .start-menu:popover-open, #desk-context-menu[popover], #desk-context-menu:popover-open, #os-ctx-menu:popover-open').forEach((menu) => {
         try { menu.hidePopover?.(); } catch (_) {}
       });
     }
@@ -696,7 +713,7 @@
       focus(win);
       if (isOpen) {
         clamp(win);
-        document.querySelectorAll?.('.start-menu[popover], .start-menu:popover-open, #desk-context-menu[popover], #desk-context-menu:popover-open').forEach((menu) => {
+        document.querySelectorAll?.('.start-menu[popover], .start-menu:popover-open, #desk-context-menu[popover], #desk-context-menu:popover-open, #os-ctx-menu:popover-open').forEach((menu) => {
           try { menu.hidePopover?.(); } catch (_) {}
         });
       }
@@ -717,6 +734,6 @@
   document.addEventListener('htmx:after:swap', (e) => init(e?.detail?.target || e?.target || document));
 
   if (typeof window !== 'undefined') {
-    window.ftlWindows = { init, ensureHandles, focus, clamp, maximize: setMax, snap };
+    window.ftlWindows = { init, ensureHandles, focus, clamp, maximize: setMax, snap, fitToContent, stageBounds, isHomeMode };
   }
 })();

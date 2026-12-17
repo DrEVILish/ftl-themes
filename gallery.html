@@ -174,17 +174,6 @@
   .messenger-chat .thread { flex: 1 1 0; min-block-size: 0; overflow: auto; padding: .5rem; }
   .messenger-chat > .input-group { flex: none; }
   .window-body .mixer { flex: 1; min-block-size: 0; overflow: auto; }
-  .browser-bar { display: flex; gap: .25rem; align-items: center; }
-  .browser-bar .input-group { flex: 1; }
-  .browser-page { flex: 1; overflow: auto; padding: .75rem; }
-  .perf-row { display: grid; grid-template-columns: 5.5rem 1fr; gap: .5rem; margin-block-end: .5rem; }
-  .perf-gauge { display: grid; justify-items: center; gap: .25rem; padding: .4rem; }
-  .perf-gauge .meter-v { block-size: 4.5rem; }
-  .perf-graph { display: grid; gap: .25rem; padding: .4rem; }
-  .perf-graph .trace { --trace-height: 4.5rem; }
-  .cmd { flex: 1; margin: 0; overflow: auto; --log-bg: #000; background: #000; color: #c0c0c0; border-radius: 0; font-family: "Lucida Console", Consolas, monospace; }
-  @media (prefers-reduced-motion: no-preference) { .cmd-cursor { animation: cmd-blink 1s steps(1) infinite; } }
-  @keyframes cmd-blink { 50% { opacity: 0; } }
   .notepad { flex: 1; min-block-size: 0; display: flex; }
   .notepad > .textarea { flex: 1; resize: none; border-radius: 0; font-family: var(--font-mono); white-space: pre; }
   .display-preview { display: grid; place-items: center; padding-block: 0.25rem; }
@@ -280,7 +269,7 @@
       <div class="logon-rule" aria-hidden="true"></div>
       <div class="logon-users">
         <label class="logon-user" for="logged-on"><span class="avatar" data-color="1">V</span><span>Visitor<small>87 themes to try</small></span></label>
-        <label class="logon-user" for="logged-on"><span class="avatar" data-color="3">D</span><span>Developer<small>Start with Command Prompt</small></span></label>
+        <label class="logon-user" for="logged-on" data-logon-cmd="1"><span class="avatar" data-color="3">D</span><span>Developer<small>Start with Command Prompt</small></span></label>
       </div>
     </div>
     <footer class="logon-foot">
@@ -718,91 +707,309 @@
         <label class="window-home" for="app-home"><span class="visually-hidden">Home</span></label>
       </div>
     </section>
-    <!-- Window: ftl Store — Internet Explorer -->
-    <section class="desktop-window" aria-label="ftl Store — Internet Explorer" style="--x: 7rem; --y: 3rem; --w: 46rem; --h: 31rem">
-      <input type="radio" class="window-app" name="desk-app" id="app-ie" aria-label="Switch to ftl Store — Internet Explorer">
-      <input type="radio" class="window-open" name="vis-ie" id="open-ie" aria-label="ftl Store — Internet Explorer: open">
-      <input type="radio" class="window-minimize" name="vis-ie" id="min-ie" aria-label="ftl Store — Internet Explorer: minimized">
-      <input type="radio" class="window-close" name="vis-ie" id="closed-ie" checked aria-label="ftl Store — Internet Explorer: closed">
-      <input type="checkbox" class="window-max" id="max-ie" aria-label="Maximize ftl Store — Internet Explorer">
+    <!-- Window: Internet Explorer / Web Browser -->
+    <section class="desktop-window" aria-label="Internet Explorer" style="--x: 7rem; --y: 3rem; --w: 48rem; --h: 32rem">
+      <input type="radio" class="window-app" name="desk-app" id="app-ie" aria-label="Switch to Internet Explorer">
+      <input type="radio" class="window-open" name="vis-ie" id="open-ie" aria-label="Internet Explorer: open">
+      <input type="radio" class="window-minimize" name="vis-ie" id="min-ie" aria-label="Internet Explorer: minimized">
+      <input type="radio" class="window-close" name="vis-ie" id="closed-ie" checked aria-label="Internet Explorer: closed">
+      <input type="checkbox" class="window-max" id="max-ie" aria-label="Maximize Internet Explorer">
       <div class="modal" role="dialog" aria-labelledby="title-ie" tabindex="-1">
         <div class="modal-header">
           <svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-globe"/></svg>
-          <span class="window-title" id="title-ie">ftl Store — Internet Explorer</span>
+          <span class="window-title" id="title-ie" data-os-role="browser"><span class="os-lbl">Internet Explorer</span></span>
           <label class="btn-min" for="min-ie"><span class="visually-hidden">Minimize</span></label>
           <label class="btn-max" for="max-ie"><span class="visually-hidden">Maximize</span></label>
           <label class="btn-close" for="closed-ie"><span class="visually-hidden">Close</span></label>
         </div>
-        <ul class="menubar" role="menubar" aria-label="ftl Store — Internet Explorer menu"><li role="none"><button role="menuitem" type="button">File</button></li><li role="none"><button role="menuitem" type="button">Edit</button></li><li role="none"><button role="menuitem" type="button">View</button></li><li role="none"><button role="menuitem" type="button">Favorites</button></li><li role="none"><button role="menuitem" type="button">Tools</button></li><li role="none"><button role="menuitem" type="button">Help</button></li></ul>
+        <ul class="menubar" role="menubar" aria-label="Web Browser menu">
+          <li role="none" class="has-submenu"><button role="menuitem" type="button" aria-haspopup="menu">File</button>
+            <ul role="menu">
+              <li role="none"><button role="menuitem" type="button" data-browser-act="home">New Start Page</button></li>
+              <li role="none"><button role="menuitem" type="button" data-browser-act="open-store">Open ftl Store</button></li>
+              <li role="none"><button role="menuitem" type="button" data-browser-act="ext">Open in External Tab</button></li>
+              <li role="separator"></li>
+              <li role="none"><label role="menuitem" for="closed-ie">Close</label></li>
+            </ul></li>
+          <li role="none" class="has-submenu"><button role="menuitem" type="button" aria-haspopup="menu">Edit</button>
+            <ul role="menu">
+              <li role="none"><button role="menuitem" type="button" data-browser-act="copy">Copy Address</button></li>
+              <li role="none"><button role="menuitem" type="button" data-browser-act="focus-addr">Focus Address Bar</button></li>
+            </ul></li>
+          <li role="none" class="has-submenu"><button role="menuitem" type="button" aria-haspopup="menu">View</button>
+            <ul role="menu">
+              <li role="none"><button role="menuitem" type="button" data-browser-act="back">Back</button></li>
+              <li role="none"><button role="menuitem" type="button" data-browser-act="forward">Forward</button></li>
+              <li role="none"><button role="menuitem" type="button" data-browser-act="refresh">Refresh</button></li>
+              <li role="none"><button role="menuitem" type="button" data-browser-act="stop">Stop</button></li>
+            </ul></li>
+          <li role="none" class="has-submenu"><button role="menuitem" type="button" aria-haspopup="menu">Favorites</button>
+            <ul role="menu">
+              <li role="none"><button role="menuitem" type="button" data-browser-go-url="ftl://home">Start Portal</button></li>
+              <li role="none"><button role="menuitem" type="button" data-browser-go-url="ftl://store">ftl Store</button></li>
+              <li role="none"><button role="menuitem" type="button" data-browser-go-url="marketing.html">Marketing Site</button></li>
+              <li role="none"><button role="menuitem" type="button" data-browser-go-url="dashboard.html">Analytics Dashboard</button></li>
+              <li role="none"><button role="menuitem" type="button" data-browser-go-url="soundmixer.html">Sound Mixer</button></li>
+              <li role="none"><button role="menuitem" type="button" data-browser-go-url="winamp.html">Winamp Classic</button></li>
+            </ul></li>
+          <li role="none" class="has-submenu"><button role="menuitem" type="button" aria-haspopup="menu">Tools</button>
+            <ul role="menu">
+              <li role="none"><button role="menuitem" type="button" data-browser-act="clear-history">Clear History</button></li>
+              <li role="none"><button role="menuitem" type="button" data-open-target="open-display">Internet / Display Options</button></li>
+            </ul></li>
+          <li role="none" class="has-submenu"><button role="menuitem" type="button" aria-haspopup="menu">Help</button>
+            <ul role="menu">
+              <li role="none"><button role="menuitem" type="button" data-browser-go-url="ftl://about">About Web Browser</button></li>
+            </ul></li>
+        </ul>
         <div class="window-body">
-          <div class="browser-bar">
-            <button class="btn btn-ghost btn-icon btn-sm" type="button" aria-label="Back"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-arrow-left"/></svg></button>
-            <button class="btn btn-ghost btn-icon btn-sm" type="button" aria-label="Forward"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-arrow-right"/></svg></button>
-            <div class="input-group"><span class="input-addon">Address</span><input class="input" value="https://store.example/new" aria-label="Address"><a class="btn btn-sm" href="components-shop.html" data-demo-link>Go</a></div>
-          </div>
-          <div class="window-pane browser-page stack">
-            <div class="banner is-accent" role="region" aria-label="Announcement"><p>Autumn sale: 20% off everything this week.</p><label class="btn-close"><input type="checkbox" class="banner-dismiss" aria-label="Dismiss"></label></div>
-            <div class="section-heading"><div><h2>New arrivals</h2><p>Plain HTML, styled by whichever theme is on.</p></div><a class="btn btn-sm" href="components-shop.html" data-demo-link>All products</a></div>
-            <ul class="product-grid" style="--product-min: 9rem">
-              <li class="product"><img src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%231f2933'/><path d='M30 22l12-6h16l12 6 12 14-10 8-6-6v46H34V38l-6 6-10-8z' fill='%23e5e7eb'/></svg>" alt="Basic tee in Black" width="200" height="200"><h3><a href="components-shop.html" data-demo-link class="stretched-link">Basic tee</a></h3><p class="product-meta">Black</p><p class="price is-sm">$35</p></li>
-              <li class="product"><img src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23e9efe6'/><path d='M30 22l12-6h16l12 6 12 14-10 8-6-6v46H34V38l-6 6-10-8z' fill='%236b8f71'/></svg>" alt="Organic tee in Sage" width="200" height="200"><span class="badge badge-accent">New</span><h3><a href="components-shop.html" data-demo-link class="stretched-link">Organic tee</a></h3><p class="product-meta">Sage</p><p class="price is-sm">$32</p></li>
-              <li class="product"><img src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%232a1f1a'/><path d='M30 22l12-6h16l12 6 12 14-10 8-6-6v46H34V38l-6 6-10-8z' fill='%23c47a5a'/></svg>" alt="Pocket tee in Clay" width="200" height="200"><span class="badge badge-accent">Sale</span><h3><a href="components-shop.html" data-demo-link class="stretched-link">Pocket tee</a></h3><p class="product-meta">Clay</p><p class="price is-sm"><span class="price-sale">$24</span> <span class="price-was">$30</span></p></li>
-              <li class="product"><img src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%231d2b4f'/><path d='M30 22l12-6h16l12 6 12 14-10 8-6-6v46H34V38l-6 6-10-8z' fill='%239fb3d1'/></svg>" alt="Long sleeve in Navy" width="200" height="200"><h3><a href="components-shop.html" data-demo-link class="stretched-link">Long sleeve</a></h3><p class="product-meta">Navy</p><p class="price is-sm">$42</p></li>
-            </ul>
-            <ul class="features is-centered" style="--features-min: 9rem">
-              <li><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-gift"/></svg><h3>Free shipping</h3><p>On orders over $50.</p></li>
-              <li><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-refresh"/></svg><h3>Easy returns</h3><p>60 days, no questions.</p></li>
-              <li><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-shield"/></svg><h3>Secure checkout</h3><p>Card, PayPal or transfer.</p></li>
-            </ul>
+          <div class="browser-shell" data-os-browser="store">
+            <div class="browser-toolbar" role="toolbar" aria-label="Browser navigation">
+              <button class="btn btn-ghost btn-icon btn-sm" type="button" data-browser-back aria-label="Back" title="Back" disabled><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-arrow-left"/></svg></button>
+              <button class="btn btn-ghost btn-icon btn-sm" type="button" data-browser-fwd aria-label="Forward" title="Forward" disabled><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-arrow-right"/></svg></button>
+              <button class="btn btn-ghost btn-icon btn-sm" type="button" data-browser-stop aria-label="Stop" title="Stop"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-x"/></svg></button>
+              <button class="btn btn-ghost btn-icon btn-sm" type="button" data-browser-refresh aria-label="Refresh" title="Refresh"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-refresh"/></svg></button>
+              <button class="btn btn-ghost btn-sm" type="button" data-browser-home title="Start Page">Home</button>
+              <button class="btn btn-ghost btn-sm" type="button" data-browser-search-btn title="Search catalog">Search</button>
+              <a class="btn btn-ghost btn-icon btn-sm push" href="marketing.html" target="_blank" rel="noopener" data-browser-ext aria-label="Open in new browser tab" title="Open in new browser tab"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-external-link"/></svg></a>
+            </div>
+            <div class="browser-address">
+              <form class="browser-address-form" data-browser-form>
+                <div class="input-group">
+                  <span class="input-addon">Address</span>
+                  <input class="input input-sm" type="text" value="ftl://store" data-browser-address aria-label="Address" placeholder="Enter URL (e.g. dashboard.html, https://example.com) or search">
+                </div>
+                <button class="btn btn-sm" type="submit" data-browser-go>Go</button>
+              </form>
+            </div>
+            <div class="browser-bookmarks" role="navigation" aria-label="Favorites bar">
+              <button class="btn btn-ghost btn-sm" type="button" data-browser-go-url="ftl://home">Portal</button>
+              <button class="btn btn-ghost btn-sm" type="button" data-browser-go-url="ftl://store">ftl Store</button>
+              <button class="btn btn-ghost btn-sm" type="button" data-browser-go-url="components-shop.html">Shop Demo</button>
+              <button class="btn btn-ghost btn-sm" type="button" data-browser-go-url="marketing.html">Marketing</button>
+              <button class="btn btn-ghost btn-sm" type="button" data-browser-go-url="dashboard.html">Dashboard</button>
+              <button class="btn btn-ghost btn-sm" type="button" data-browser-go-url="soundmixer.html">Sound Mixer</button>
+              <button class="btn btn-ghost btn-sm" type="button" data-browser-go-url="winamp.html">Winamp</button>
+              <button class="btn btn-ghost btn-sm" type="button" data-browser-go-url="404.html">404</button>
+            </div>
+            <div class="browser-infobar" data-browser-infobar hidden>
+              <span>External site previewed inside sandbox frame (blocked if host denies embedding).</span>
+              <span class="cluster">
+                <a class="btn btn-sm btn-primary" href="marketing.html" target="_blank" rel="noopener" data-browser-ext-btn>Open in New Tab</a>
+                <button class="btn btn-sm" type="button" data-browser-home>Start Page</button>
+              </span>
+            </div>
+            <div class="browser-viewport">
+              <div class="window-pane browser-page stack" data-browser-builtin>
+                <div class="section-heading"><div><h2>ftl Store</h2><p>Loading storefront…</p></div></div>
+              </div>
+              <iframe class="browser-frame app-window-frame" data-browser-frame title="Web Browser viewport" hidden></iframe>
+            </div>
           </div>
         </div>
-        <div class="window-status"><span>Done</span><span>Internet</span></div>
+        <div class="window-status"><span data-browser-status>Done</span><span data-browser-zone>Internet</span></div>
         <label class="window-home" for="app-home"><span class="visually-hidden">Home</span></label>
       </div>
     </section>
-    <!-- Window: Task Manager -->
-    <section class="desktop-window" aria-label="Task Manager" style="--x: calc(50% - 6rem); --y: 5rem; --w: 31rem; --h: 31rem">
-      <input type="radio" class="window-app" name="desk-app" id="app-taskmgr" aria-label="Switch to Task Manager">
-      <input type="radio" class="window-open" name="vis-taskmgr" id="open-taskmgr" aria-label="Task Manager: open">
-      <input type="radio" class="window-minimize" name="vis-taskmgr" id="min-taskmgr" aria-label="Task Manager: minimized">
-      <input type="radio" class="window-close" name="vis-taskmgr" id="closed-taskmgr" checked aria-label="Task Manager: closed">
-      <input type="checkbox" class="window-max" id="max-taskmgr" aria-label="Maximize Task Manager">
+    <!-- Window: Windows Task Manager -->
+    <section class="desktop-window is-taskmgr" data-os-taskmgr aria-label="Windows Task Manager" style="--x: calc(50% - 7rem); --y: 3.5rem; --w: 32rem; --h: 34rem">
+      <input type="radio" class="window-app" name="desk-app" id="app-taskmgr" aria-label="Switch to Windows Task Manager">
+      <input type="radio" class="window-open" name="vis-taskmgr" id="open-taskmgr" aria-label="Windows Task Manager: open">
+      <input type="radio" class="window-minimize" name="vis-taskmgr" id="min-taskmgr" aria-label="Windows Task Manager: minimized">
+      <input type="radio" class="window-close" name="vis-taskmgr" id="closed-taskmgr" checked aria-label="Windows Task Manager: closed">
+      <input type="checkbox" class="window-max" id="max-taskmgr" aria-label="Maximize Windows Task Manager">
       <div class="modal" role="dialog" aria-labelledby="title-taskmgr" tabindex="-1">
         <div class="modal-header">
           <svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-activity"/></svg>
-          <span class="window-title" id="title-taskmgr">Task Manager</span>
+          <span class="window-title" id="title-taskmgr" data-os-role="taskmgr"><span class="os-lbl">Windows Task Manager</span></span>
           <label class="btn-min" for="min-taskmgr"><span class="visually-hidden">Minimize</span></label>
           <label class="btn-max" for="max-taskmgr"><span class="visually-hidden">Maximize</span></label>
           <label class="btn-close" for="closed-taskmgr"><span class="visually-hidden">Close</span></label>
         </div>
-        <ul class="menubar" role="menubar" aria-label="Task Manager menu"><li role="none"><button role="menuitem" type="button">File</button></li><li role="none"><button role="menuitem" type="button">Options</button></li><li role="none"><button role="menuitem" type="button">View</button></li><li role="none"><button role="menuitem" type="button">Help</button></li></ul>
+        <ul class="menubar" role="menubar" aria-label="Task Manager menu">
+          <li role="none" class="has-submenu"><button role="menuitem" type="button" aria-haspopup="menu">File</button>
+            <ul role="menu">
+              <li role="none"><button role="menuitem" type="button" data-tm-act="new-task">New Task (Run…)</button></li>
+              <li role="separator"></li>
+              <li role="none"><label role="menuitem" for="closed-taskmgr">Exit Task Manager</label></li>
+            </ul></li>
+          <li role="none" class="has-submenu"><button role="menuitem" type="button" aria-haspopup="menu">Options</button>
+            <ul role="menu">
+              <li role="none"><button role="menuitemcheckbox" aria-checked="false" data-tm-act="always-top">Always On Top</button></li>
+              <li role="none"><button role="menuitemcheckbox" aria-checked="false" data-tm-act="min-on-use">Minimize On Use</button></li>
+              <li role="none"><button role="menuitemcheckbox" aria-checked="true" data-tm-act="hide-min">Hide When Minimized</button></li>
+            </ul></li>
+          <li role="none" class="has-submenu"><button role="menuitem" type="button" aria-haspopup="menu">View</button>
+            <ul role="menu">
+              <li role="none"><button role="menuitem" type="button" data-tm-act="refresh">Refresh Now</button></li>
+              <li role="separator"></li>
+              <li role="none"><button role="menuitemradio" aria-checked="false" data-tm-speed="high">Update Speed: High</button></li>
+              <li role="none"><button role="menuitemradio" aria-checked="true" data-tm-speed="normal">Update Speed: Normal</button></li>
+              <li role="none"><button role="menuitemradio" aria-checked="false" data-tm-speed="low">Update Speed: Low</button></li>
+              <li role="none"><button role="menuitemradio" aria-checked="false" data-tm-speed="paused">Update Speed: Paused</button></li>
+              <li role="separator"></li>
+              <li role="none"><button role="menuitemcheckbox" aria-checked="false" data-tm-act="kernel-times">Show Kernel Times</button></li>
+            </ul></li>
+          <li role="none" class="has-submenu"><button role="menuitem" type="button" aria-haspopup="menu">Shut Down</button>
+            <ul role="menu">
+              <li role="none"><label role="menuitem" for="logged-on">Log Off Visitor</label></li>
+              <li role="none"><button role="menuitem" type="button" popovertarget="shutdown">Turn Off Computer…</button></li>
+              <li role="none"><a role="menuitem" href="gallery.html">Restart</a></li>
+            </ul></li>
+          <li role="none" class="has-submenu"><button role="menuitem" type="button" aria-haspopup="menu">Help</button>
+            <ul role="menu">
+              <li role="none"><button role="menuitem" type="button" data-tm-act="about">About Task Manager</button></li>
+            </ul></li>
+        </ul>
         <div class="window-body">
           <div class="tabset">
             <div class="tabs">
-              <label class="tab"><input type="radio" name="tm-tab">Applications</label>
-              <label class="tab"><input type="radio" name="tm-tab" checked>Performance</label>
+              <label class="tab"><input type="radio" name="tm-tab" checked>Applications</label>
               <label class="tab"><input type="radio" name="tm-tab">Processes</label>
+              <label class="tab"><input type="radio" name="tm-tab">Performance</label>
+              <label class="tab"><input type="radio" name="tm-tab">Networking</label>
+              <label class="tab"><input type="radio" name="tm-tab">Users</label>
             </div>
             <div class="tab-panel">
-              <table class="table is-striped"><thead><tr><th>Task</th><th>Status</th></tr></thead><tbody>
-                <tr><td>Welcome to ftl-themes</td><td><span class="status status-ok">Running</span></td></tr><tr><td>Theme Browser</td><td><span class="status status-ok">Running</span></td></tr><tr><td>Windows Media Player</td><td><span class="status status-ok">Running</span></td></tr><tr><td>Messenger</td><td><span class="status status-ok">Running</span></td></tr>
-              </tbody></table>
-            </div>
-            <div class="tab-panel perf">
-              <div class="perf-row"><div class="perf-gauge window-pane"><span class="label">CPU</span><div class="meter meter-v is-segmented" style="--meter-level:38%;--meter-peak:52%" role="meter" aria-label="CPU usage" aria-valuenow="38" aria-valuemin="0" aria-valuemax="100"><div class="meter-fill"></div><div class="meter-peak"></div></div><span class="readout readout-sm">38<span class="readout-unit">%</span></span></div>
-                <div class="window-pane perf-graph"><span class="label">CPU usage history</span><svg class="trace" viewBox="0 0 200 40" preserveAspectRatio="none" role="img" aria-label="CPU usage history"><path class="trace-fill" d="M0.0 23.6 L3.4 23.8 L6.8 25.4 L10.2 27.6 L13.6 29.4 L16.9 30.0 L20.3 29.3 L23.7 27.7 L27.1 25.8 L30.5 24.6 L33.9 25.0 L37.3 27.3 L40.7 28.9 L44.1 24.3 L47.5 20.2 L50.8 17.7 L54.2 17.8 L57.6 20.6 L61.0 25.6 L64.4 28.3 L67.8 22.4 L71.2 18.2 L74.6 16.6 L78.0 17.8 L81.4 21.5 L84.7 26.4 L88.1 28.6 L91.5 24.8 L94.9 22.9 L98.3 23.0 L101.7 24.8 L105.1 27.1 L108.5 29.2 L111.9 29.8 L115.3 29.8 L118.6 28.3 L122.0 26.6 L125.4 25.4 L128.8 25.7 L132.2 27.7 L135.6 28.7 L139.0 24.3 L142.4 20.4 L145.8 18.1 L149.2 18.3 L152.5 21.1 L155.9 26.1 L159.3 27.8 L162.7 22.0 L166.1 17.9 L169.5 16.4 L172.9 17.7 L176.3 21.5 L179.7 26.7 L183.1 28.2 L186.4 24.2 L189.8 22.2 L193.2 22.3 L196.6 24.1 L200.0 26.7 L200 40 L0 40 Z"/><path class="trace-line" d="M0.0 23.6 L3.4 23.8 L6.8 25.4 L10.2 27.6 L13.6 29.4 L16.9 30.0 L20.3 29.3 L23.7 27.7 L27.1 25.8 L30.5 24.6 L33.9 25.0 L37.3 27.3 L40.7 28.9 L44.1 24.3 L47.5 20.2 L50.8 17.7 L54.2 17.8 L57.6 20.6 L61.0 25.6 L64.4 28.3 L67.8 22.4 L71.2 18.2 L74.6 16.6 L78.0 17.8 L81.4 21.5 L84.7 26.4 L88.1 28.6 L91.5 24.8 L94.9 22.9 L98.3 23.0 L101.7 24.8 L105.1 27.1 L108.5 29.2 L111.9 29.8 L115.3 29.8 L118.6 28.3 L122.0 26.6 L125.4 25.4 L128.8 25.7 L132.2 27.7 L135.6 28.7 L139.0 24.3 L142.4 20.4 L145.8 18.1 L149.2 18.3 L152.5 21.1 L155.9 26.1 L159.3 27.8 L162.7 22.0 L166.1 17.9 L169.5 16.4 L172.9 17.7 L176.3 21.5 L179.7 26.7 L183.1 28.2 L186.4 24.2 L189.8 22.2 L193.2 22.3 L196.6 24.1 L200.0 26.7"/></svg></div></div>
-              <div class="perf-row"><div class="perf-gauge window-pane"><span class="label">Memory</span><div class="meter meter-v is-segmented" style="--meter-level:61%;--meter-peak:64%" role="meter" aria-label="Memory usage" aria-valuenow="61" aria-valuemin="0" aria-valuemax="100"><div class="meter-fill"></div><div class="meter-peak"></div></div><span class="readout readout-sm">1.2<span class="readout-unit">GB</span></span></div>
-                <div class="window-pane perf-graph"><span class="label">Page file usage history</span><svg class="trace" viewBox="0 0 200 40" preserveAspectRatio="none" role="img" aria-label="Memory usage history" style="--trace-fg: var(--chart-series-2, var(--accent))"><path class="trace-fill" d="M0.0 25.1 L3.4 24.5 L6.8 25.4 L10.2 27.0 L13.6 28.8 L16.9 29.9 L20.3 29.8 L23.7 29.6 L27.1 28.4 L30.5 27.3 L33.9 27.0 L37.3 27.8 L40.7 29.9 L44.1 27.3 L47.5 24.3 L50.8 22.2 L54.2 21.5 L57.6 22.7 L61.0 25.7 L64.4 29.8 L67.8 25.8 L71.2 22.3 L74.6 20.4 L78.0 20.5 L81.4 22.6 L84.7 26.1 L88.1 29.9 L91.5 26.7 L94.9 24.6 L98.3 24.0 L101.7 24.9 L105.1 26.6 L108.5 28.6 L111.9 30.0 L115.3 29.5 L118.6 30.0 L122.0 29.0 L125.4 27.9 L128.8 27.5 L132.2 28.2 L135.6 30.0 L139.0 27.3 L142.4 24.5 L145.8 22.5 L149.2 21.9 L152.5 23.1 L155.9 26.1 L159.3 29.8 L162.7 25.5 L166.1 22.1 L169.5 20.2 L172.9 20.5 L176.3 22.7 L179.7 26.2 L183.1 29.8 L186.4 26.3 L189.8 24.1 L193.2 23.5 L196.6 24.4 L200.0 26.3 L200 40 L0 40 Z"/><path class="trace-line" d="M0.0 25.1 L3.4 24.5 L6.8 25.4 L10.2 27.0 L13.6 28.8 L16.9 29.9 L20.3 29.8 L23.7 29.6 L27.1 28.4 L30.5 27.3 L33.9 27.0 L37.3 27.8 L40.7 29.9 L44.1 27.3 L47.5 24.3 L50.8 22.2 L54.2 21.5 L57.6 22.7 L61.0 25.7 L64.4 29.8 L67.8 25.8 L71.2 22.3 L74.6 20.4 L78.0 20.5 L81.4 22.6 L84.7 26.1 L88.1 29.9 L91.5 26.7 L94.9 24.6 L98.3 24.0 L101.7 24.9 L105.1 26.6 L108.5 28.6 L111.9 30.0 L115.3 29.5 L118.6 30.0 L122.0 29.0 L125.4 27.9 L128.8 27.5 L132.2 28.2 L135.6 30.0 L139.0 27.3 L142.4 24.5 L145.8 22.5 L149.2 21.9 L152.5 23.1 L155.9 26.1 L159.3 29.8 L162.7 25.5 L166.1 22.1 L169.5 20.2 L172.9 20.5 L176.3 22.7 L179.7 26.2 L183.1 29.8 L186.4 26.3 L189.8 24.1 L193.2 23.5 L196.6 24.4 L200.0 26.3"/></svg></div></div>
-              <dl class="props"><dt>Processes</dt><dd>31</dd><dt>Uptime</dt><dd>0:04:12</dd><dt>Connection</dt><dd><span class="connection" data-state="live">Live</span></dd></dl>
+              <div class="tm-table-well">
+                <table class="tm-table" data-tm-apps>
+                  <thead><tr><th><span class="tm-sort-btn">Task</span></th><th style="width:7.5rem"><span class="tm-sort-btn">Status</span></th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+              <form class="tm-run-bar" data-tm-run-bar hidden>
+                <label class="visually-hidden" for="tm-run-in-gal">Open program or page</label>
+                <input class="input input-sm" id="tm-run-in-gal" data-tm-run-input type="text" placeholder="cmd, notepad, display, dashboard.html, https://...">
+                <button class="btn btn-sm btn-primary" type="submit">OK</button>
+                <button class="btn btn-sm" type="button" data-tm-run-cancel>Cancel</button>
+              </form>
+              <div class="tm-actions">
+                <button class="btn btn-sm" type="button" data-tm-end-task disabled>End Task</button>
+                <button class="btn btn-sm" type="button" data-tm-switch-to disabled>Switch To</button>
+                <button class="btn btn-sm" type="button" data-tm-new-task>New Task…</button>
+              </div>
             </div>
             <div class="tab-panel">
-              <table class="table"><thead><tr><th>Image name</th><th>CPU</th><th>Memory</th></tr></thead><tbody>
-                <tr><td>explorer.exe</td><td class="mono">02</td><td class="mono">18,404 K</td></tr><tr><td>wmplayer.exe</td><td class="mono">12</td><td class="mono">24,108 K</td></tr><tr><td>msnmsgr.exe</td><td class="mono">01</td><td class="mono">9,880 K</td></tr><tr><td>iexplore.exe</td><td class="mono">05</td><td class="mono">31,560 K</td></tr><tr><td>System Idle Process</td><td class="mono">80</td><td class="mono">16 K</td></tr>
-              </tbody></table>
+              <div class="tm-table-well">
+                <table class="tm-table" data-tm-procs>
+                  <thead><tr>
+                    <th><button class="tm-sort-btn" type="button" data-tm-sort="name">Image Name</button></th>
+                    <th><button class="tm-sort-btn" type="button" data-tm-sort="user">User Name</button></th>
+                    <th class="num" style="width:3.8rem"><button class="tm-sort-btn" type="button" data-tm-sort="cpu">CPU</button></th>
+                    <th class="num" style="width:5.5rem"><button class="tm-sort-btn" type="button" data-tm-sort="mem">Mem Usage</button></th>
+                  </tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+              <div class="tm-proc-footer">
+                <label class="tm-check"><input type="checkbox" data-tm-all-users checked><span>Show processes from all users</span></label>
+                <button class="btn btn-sm" type="button" data-tm-end-proc disabled>End Process</button>
+              </div>
+            </div>
+            <div class="tab-panel">
+              <div class="tm-perf-grid">
+                <fieldset class="field"><legend>CPU Usage</legend>
+                  <div class="tm-well tm-led-well" data-tm-cpu-gauge style="--level:14%;--kernel:3%" role="meter" aria-label="CPU usage" aria-valuenow="14" aria-valuemin="0" aria-valuemax="100">
+                    <div class="tm-led-bars" aria-hidden="true">
+                      <div class="tm-led-col"><div class="tm-led-fill"></div><div class="tm-led-kernel"></div></div>
+                      <div class="tm-led-col"><div class="tm-led-fill"></div><div class="tm-led-kernel"></div></div>
+                    </div>
+                    <span class="tm-led-readout" data-tm-cpu-val>14 %</span>
+                  </div>
+                </fieldset>
+                <fieldset class="field"><legend>CPU Usage History</legend>
+                  <div class="tm-well tm-scope-grid">
+                    <svg class="tm-trace-svg" viewBox="0 0 240 60" preserveAspectRatio="none" role="img" aria-label="CPU usage history">
+                      <polyline class="tm-trace-line" data-tm-cpu-line points="0,50 240,48"/>
+                      <polyline class="tm-trace-line is-kernel" data-tm-kernel-line points="0,57 240,56"/>
+                    </svg>
+                  </div>
+                </fieldset>
+                <fieldset class="field"><legend>PF Usage</legend>
+                  <div class="tm-well tm-led-well" data-tm-pf-gauge style="--level:28%" role="meter" aria-label="Page file usage" aria-valuenow="28" aria-valuemin="0" aria-valuemax="100">
+                    <div class="tm-led-bars" data-tm-single aria-hidden="true">
+                      <div class="tm-led-col"><div class="tm-led-fill"></div></div>
+                    </div>
+                    <span class="tm-led-readout" data-tm-pf-val>384 MB</span>
+                  </div>
+                </fieldset>
+                <fieldset class="field"><legend>Page File Usage History</legend>
+                  <div class="tm-well tm-scope-grid">
+                    <svg class="tm-trace-svg" viewBox="0 0 240 60" preserveAspectRatio="none" role="img" aria-label="Page file usage history">
+                      <polyline class="tm-trace-line" data-tm-pf-line points="0,44 240,42"/>
+                    </svg>
+                  </div>
+                </fieldset>
+              </div>
+              <div class="tm-stats-grid">
+                <fieldset class="field"><legend>Totals</legend>
+                  <dl class="tm-kv">
+                    <dt>Handles</dt><dd data-tm-handles>7412</dd>
+                    <dt>Threads</dt><dd data-tm-threads>398</dd>
+                    <dt>Processes</dt><dd data-tm-total-procs>28</dd>
+                  </dl>
+                </fieldset>
+                <fieldset class="field"><legend>Physical Memory (K)</legend>
+                  <dl class="tm-kv">
+                    <dt>Total</dt><dd data-tm-mem-total>1048048</dd>
+                    <dt>Available</dt><dd data-tm-mem-avail>654720</dd>
+                    <dt>System Cache</dt><dd data-tm-mem-cache>312880</dd>
+                  </dl>
+                </fieldset>
+                <fieldset class="field"><legend>Commit Charge (K)</legend>
+                  <dl class="tm-kv">
+                    <dt>Total</dt><dd data-tm-commit-total>393216</dd>
+                    <dt>Limit</dt><dd data-tm-commit-limit>2520064</dd>
+                    <dt>Peak</dt><dd data-tm-commit-peak>441840</dd>
+                  </dl>
+                </fieldset>
+                <fieldset class="field"><legend>Kernel Memory (K)</legend>
+                  <dl class="tm-kv">
+                    <dt>Total</dt><dd data-tm-kern-total>64288</dd>
+                    <dt>Paged</dt><dd data-tm-kern-paged>46120</dd>
+                    <dt>Nonpaged</dt><dd data-tm-kern-nonpaged>18168</dd>
+                  </dl>
+                </fieldset>
+              </div>
+            </div>
+            <div class="tab-panel">
+              <fieldset class="field tm-net-frame"><legend>Local Area Connection</legend>
+                <div class="tm-well tm-scope-grid tm-net-well">
+                  <svg class="tm-trace-svg" viewBox="0 0 280 90" preserveAspectRatio="none" role="img" aria-label="Network utilization graph">
+                    <polyline class="tm-trace-line" data-tm-net-rx points="0,86 280,82"/>
+                    <polyline class="tm-trace-line is-send" data-tm-net-tx points="0,88 280,87"/>
+                  </svg>
+                  <div class="tm-net-scale" aria-hidden="true"><span>100%</span><span>0%</span></div>
+                </div>
+              </fieldset>
+              <div class="tm-table-well">
+                <table class="tm-table" data-tm-net>
+                  <thead><tr><th><span class="tm-sort-btn">Adapter Name</span></th><th class="num"><span class="tm-sort-btn">Network Utilization</span></th><th class="num"><span class="tm-sort-btn">Link Speed</span></th><th><span class="tm-sort-btn">State</span></th></tr></thead>
+                  <tbody>
+                    <tr aria-selected="true"><td>Local Area Connection</td><td class="num" data-tm-net-util>0.18 %</td><td class="num">100 Mbps</td><td>Operational</td></tr>
+                    <tr><td>Wireless Network Connection</td><td class="num">0.00 %</td><td class="num">54 Mbps</td><td>Connected</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="tab-panel">
+              <div class="tm-table-well">
+                <table class="tm-table" data-tm-users>
+                  <thead><tr><th><span class="tm-sort-btn">User</span></th><th class="num"><span class="tm-sort-btn">ID</span></th><th><span class="tm-sort-btn">Status</span></th><th><span class="tm-sort-btn">Client Name</span></th><th><span class="tm-sort-btn">Session</span></th></tr></thead>
+                  <tbody>
+                    <tr aria-selected="true" data-tm-user="Visitor"><td>Visitor</td><td class="num">0</td><td>Active</td><td>localhost</td><td>Console</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="tm-actions">
+                <button class="btn btn-sm" type="button" data-tm-disconnect>Disconnect</button>
+                <button class="btn btn-sm" type="button" data-tm-logoff>Logoff</button>
+                <button class="btn btn-sm" type="button" data-tm-send-msg>Send Message…</button>
+              </div>
             </div>
           </div>
         </div>
-        <div class="window-status"><span>Processes: 31</span><span>CPU Usage: 38%</span><span>Commit Charge: 1.2 GB</span></div>
+        <div class="window-status tm-status"><span data-tm-stat="procs">Processes: 28</span><span data-tm-stat="cpu">CPU Usage: 14%</span><span data-tm-stat="commit">Commit Charge: 384M / 2461M</span></div>
         <label class="window-home" for="app-home"><span class="visually-hidden">Home</span></label>
       </div>
     </section>
@@ -849,7 +1056,7 @@
       </div>
     </section>
     <!-- Window: Command Prompt -->
-    <section class="desktop-window" aria-label="Command Prompt" style="--x: 9rem; --y: 12rem; --w: 34rem; --h: 18rem">
+    <section class="desktop-window" aria-label="Command Prompt" style="--x: 9rem; --y: 11rem; --w: 36rem; --h: 21rem">
       <input type="radio" class="window-app" name="desk-app" id="app-cmd" aria-label="Switch to Command Prompt">
       <input type="radio" class="window-open" name="vis-cmd" id="open-cmd" aria-label="Command Prompt: open">
       <input type="radio" class="window-minimize" name="vis-cmd" id="min-cmd" aria-label="Command Prompt: minimized">
@@ -863,21 +1070,15 @@
           <label class="btn-max" for="max-cmd"><span class="visually-hidden">Maximize</span></label>
           <label class="btn-close" for="closed-cmd"><span class="visually-hidden">Close</span></label>
         </div>
-        
         <div class="window-body">
-          <div class="log cmd" role="log" aria-label="Command Prompt">
-            <div class="log-line">Microsoft Windows XP [Version 5.1.2600]</div>
-            <div class="log-line">&nbsp;</div>
-            <div class="log-line">C:\&gt; git submodule add https://github.com/DrEVILish/ftl-themes</div>
-            <div class="log-line">C:\&gt; type quickstart.html</div>
-            <div class="log-line">&lt;html data-theme="winxp-luna"&gt;</div>
-            <div class="log-line">&lt;link rel="stylesheet" href="/static/themes/winxp-luna.css"&gt;</div>
-            <div class="log-line">&lt;body class="app"&gt; …plain HTML, any theme… &lt;/body&gt;</div>
-            <div class="log-line">&nbsp;</div>
-            <div class="log-line">C:\&gt; <span class="cmd-cursor" aria-hidden="true">_</span></div>
+          <div class="terminal" id="desk-terminal" data-os-terminal>
+            <div class="terminal-output" id="term-out" aria-live="polite" tabindex="0">
+              <div class="terminal-line">Microsoft Windows XP [Version 5.1.2600]</div>
+              <div class="terminal-line is-muted">(C) Copyright 1985-2001 Microsoft Corp. · Type "help" for commands.</div>
+            </div>
+            <label class="terminal-prompt"><span class="terminal-prompt-prefix" data-term-prompt>C:\&gt;</span><input class="terminal-input" id="term-in" type="text" placeholder="help, ver, dir, cd, type, color 0a, tasklist, cls" autocomplete="off" spellcheck="false" aria-label="Command Prompt input"></label>
           </div>
         </div>
-        
         <label class="window-home" for="app-home"><span class="visually-hidden">Home</span></label>
       </div>
     </section>
@@ -999,7 +1200,7 @@ GAPS THIS DESKTOP FOUND
         <li role="none" class="is-columns-only"><label role="menuitem" for="open-player"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-music"/></svg><span><b>My Music</b></span></label></li>
         <li role="none" class="is-columns-only"><label role="menuitem" for="open-computer"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-device-desktop"/></svg><span><b>My Computer</b></span></label></li>
         <li role="separator" class="is-columns-only"></li>
-        <li role="none"><label role="menuitem" for="open-display"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-settings"/></svg><span>Control Panel</span></label></li>
+        <li role="none"><label role="menuitem" for="open-display"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-settings"/></svg><span data-os-role="settings"><span class="os-lbl">Control Panel</span></span></label></li>
         <li role="none"><a role="menuitem" href="https://github.com/DrEVILish/ftl-themes#readme"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-help-circle"/></svg><span>Help<span class="is-columns-only"> and Support</span></span></a></li>
         <li role="none"><label role="menuitem" for="open-cmd"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-external-link"/></svg><span>Run…</span></label></li>
       </ul>
@@ -1016,7 +1217,7 @@ GAPS THIS DESKTOP FOUND
         <li><label class="dock-item" for="open-themes"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-palette"/></svg><span class="visually-hidden">Theme Browser</span></label></li>
         <li class="is-trash"><label class="dock-item" for="open-computer"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-trash"/></svg><span class="visually-hidden">Recycle Bin</span></label></li>
       </ul>
-      <ul class="taskbar-tasks" aria-label="Open windows"><li><label class="taskbar-task" for="app-display"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-settings"/></svg><span>Display Properties</span></label><label class="taskbar-restore" for="open-display"><span class="visually-hidden">Restore Display Properties</span></label></li><li><label class="taskbar-task" for="app-themes"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-palette"/></svg><span>Theme Browser</span></label><label class="taskbar-restore" for="open-themes"><span class="visually-hidden">Restore Theme Browser</span></label></li><li><label class="taskbar-task" for="app-player"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-music"/></svg><span>Windows Media Player</span></label><label class="taskbar-restore" for="open-player"><span class="visually-hidden">Restore Windows Media Player</span></label></li><li><label class="taskbar-task" for="app-messenger"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-message"/></svg><span>Messenger</span></label><label class="taskbar-restore" for="open-messenger"><span class="visually-hidden">Restore Messenger</span></label></li><li><label class="taskbar-task" for="app-volume"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-volume"/></svg><span>Volume Control</span></label><label class="taskbar-restore" for="open-volume"><span class="visually-hidden">Restore Volume Control</span></label></li><li><label class="taskbar-task" for="app-ie"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-globe"/></svg><span>ftl Store — Internet Explorer</span></label><label class="taskbar-restore" for="open-ie"><span class="visually-hidden">Restore ftl Store — Internet Explorer</span></label></li><li><label class="taskbar-task" for="app-taskmgr"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-activity"/></svg><span>Task Manager</span></label><label class="taskbar-restore" for="open-taskmgr"><span class="visually-hidden">Restore Task Manager</span></label></li><li><label class="taskbar-task" for="app-computer"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-device-desktop"/></svg><span>My Computer — every example</span></label><label class="taskbar-restore" for="open-computer"><span class="visually-hidden">Restore My Computer — every example</span></label></li><li><label class="taskbar-task" for="app-cmd"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-terminal"/></svg><span>Command Prompt</span></label><label class="taskbar-restore" for="open-cmd"><span class="visually-hidden">Restore Command Prompt</span></label></li><li><label class="taskbar-task" for="app-notepad"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file-text"/></svg><span>readme.txt - Notepad</span></label><label class="taskbar-restore" for="open-notepad"><span class="visually-hidden">Restore readme.txt - Notepad</span></label></li><li><label class="taskbar-task" for="app-welcome"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-star"/></svg><span>Welcome to ftl-themes</span></label><label class="taskbar-restore" for="open-welcome"><span class="visually-hidden">Restore Welcome to ftl-themes</span></label></li></ul>
+      <ul class="taskbar-tasks" aria-label="Open windows"><li><label class="taskbar-task" for="app-display"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-settings"/></svg><span data-os-role="settings"><span class="os-lbl">Display Properties</span></span></label><label class="taskbar-restore" for="open-display"><span class="visually-hidden">Restore Display Properties</span></label></li><li><label class="taskbar-task" for="app-themes"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-palette"/></svg><span>Theme Browser</span></label><label class="taskbar-restore" for="open-themes"><span class="visually-hidden">Restore Theme Browser</span></label></li><li><label class="taskbar-task" for="app-player"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-music"/></svg><span data-os-role="media"><span class="os-lbl">Windows Media Player</span></span></label><label class="taskbar-restore" for="open-player"><span class="visually-hidden">Restore Windows Media Player</span></label></li><li><label class="taskbar-task" for="app-messenger"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-message"/></svg><span data-os-role="messenger"><span class="os-lbl">Messenger</span></span></label><label class="taskbar-restore" for="open-messenger"><span class="visually-hidden">Restore Messenger</span></label></li><li><label class="taskbar-task" for="app-volume"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-volume"/></svg><span data-os-role="volume"><span class="os-lbl">Volume Control</span></span></label><label class="taskbar-restore" for="open-volume"><span class="visually-hidden">Restore Volume Control</span></label></li><li><label class="taskbar-task" for="app-ie"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-globe"/></svg><span data-os-role="browser"><span class="os-lbl">Internet Explorer</span></span></label><label class="taskbar-restore" for="open-ie"><span class="visually-hidden">Restore Internet Explorer</span></label></li><li><label class="taskbar-task" for="app-taskmgr"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-activity"/></svg><span data-os-role="taskmgr"><span class="os-lbl">Task Manager</span></span></label><label class="taskbar-restore" for="open-taskmgr"><span class="visually-hidden">Restore Task Manager</span></label></li><li><label class="taskbar-task" for="app-computer"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-device-desktop"/></svg><span data-os-role="computer"><span class="os-lbl">My Computer — every example</span></span></label><label class="taskbar-restore" for="open-computer"><span class="visually-hidden">Restore My Computer — every example</span></label></li><li><label class="taskbar-task" for="app-cmd"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-terminal"/></svg><span data-os-role="terminal"><span class="os-lbl">Command Prompt</span></span></label><label class="taskbar-restore" for="open-cmd"><span class="visually-hidden">Restore Command Prompt</span></label></li><li><label class="taskbar-task" for="app-notepad"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file-text"/></svg><span data-os-role="notes"><span class="os-lbl">readme.txt - Notepad</span></span></label><label class="taskbar-restore" for="open-notepad"><span class="visually-hidden">Restore readme.txt - Notepad</span></label></li><li><label class="taskbar-task" for="app-welcome"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-star"/></svg><span>Welcome to ftl-themes</span></label><label class="taskbar-restore" for="open-welcome"><span class="visually-hidden">Restore Welcome to ftl-themes</span></label></li></ul>
     </nav>
     <div class="taskbar-tray" data-audit-edge="ignore">
       <button class="btn btn-ghost btn-icon btn-sm" type="button" popovertarget="tray-volume" aria-label="Volume"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-volume"/></svg></button>
@@ -1284,9 +1485,16 @@ fetch("dist/themes.json").then(function (r) { return r.json(); }).then(function 
 }).catch(function () {
   document.getElementById("theme-grid").innerHTML = '<p class="field-hint">Could not load dist/themes.json.</p>';
 }).finally(function () {
-  window.ftlAppReady();
   var balloon = document.getElementById("balloon");
-  if (balloon.showPopover) setTimeout(function () { balloon.showPopover(); }, 1200);
+  function scheduleBalloon() {
+    if (balloon && balloon.showPopover) setTimeout(function () { balloon.showPopover(); }, 1200);
+  }
+  if ("appReady" in document.documentElement.dataset) {
+    scheduleBalloon();
+  } else {
+    document.addEventListener("ftl:boot-dismissed", scheduleBalloon, { once: true });
+  }
+  window.ftlAppReady();
 });
 document.addEventListener("click", function (e) {
   var openBtn = e.target.closest("[data-open-win]");

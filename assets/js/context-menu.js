@@ -6,6 +6,8 @@
   if (window.osContextMenu) return;
 
   let activeMenu = null;
+  let activeManualPopover = false;
+  let cleanupManualHandlers = null;
   let returnFocusEl = null;
 
   function shouldAllowNative(e) {
@@ -42,8 +44,14 @@
     boundToggle.add(menu);
     menu.addEventListener("toggle", (ev) => {
       if (ev.newState === "closed") {
+        cleanupManualHandlers?.();
+        cleanupManualHandlers = null;
         resetPointerStyles(menu);
         if (activeMenu === menu) activeMenu = null;
+        if (activeManualPopover && menu.id === "os-ctx-menu") {
+          menu.setAttribute?.("popover", "auto");
+          activeManualPopover = false;
+        }
         if (closingRestoresFocus && returnFocusEl?.focus) {
           try { returnFocusEl.focus({ preventScroll: true }); } catch (_) {}
         }
@@ -53,12 +61,22 @@
     });
   }
 
-  function clampAndShow(menu, clientX, clientY) {
+  function clampAndShow(menu, clientX, clientY, opts = {}) {
     if (!menu) return;
     if (activeMenu && activeMenu !== menu) {
       closeMenu(false);
+    } else if (cleanupManualHandlers) {
+      cleanupManualHandlers();
+      cleanupManualHandlers = null;
     }
     bindToggleReset(menu);
+    const keepParent = Boolean(opts?.keepParentPopover && menu.id === "os-ctx-menu");
+    if (menu.id === "os-ctx-menu") {
+      menu.setAttribute?.("popover", keepParent ? "manual" : "auto");
+      activeManualPopover = keepParent;
+    } else {
+      activeManualPopover = false;
+    }
     menu.classList?.add?.("is-at-pointer");
     if (menu.style) {
       menu.style.inset = "auto";
@@ -85,19 +103,57 @@
       menu.style.top = ry;
     }
     activeMenu = menu;
+    if (keepParent && typeof document.addEventListener === "function") {
+      const parentPop = opts.parentPopover || document.querySelector?.(".start-menu:popover-open, #start-menu");
+      const onStartToggle = (ev) => {
+        if (ev?.newState === "closed") closeMenu(false);
+      };
+      const onOutsideDown = (ev) => {
+        if (activeMenu !== menu) return;
+        if (ev?.target && (ev.target === menu || menu.contains?.(ev.target))) return;
+        closeMenu(false);
+      };
+      const onManualEscape = (ev) => {
+        if (activeMenu !== menu || !activeManualPopover) return;
+        if (ev.key === "Escape") {
+          ev.preventDefault?.();
+          ev.stopPropagation?.();
+          ev.stopImmediatePropagation?.();
+          closeMenu(true);
+        }
+      };
+      parentPop?.addEventListener?.("toggle", onStartToggle);
+      document.addEventListener("pointerdown", onOutsideDown, true);
+      document.addEventListener("keydown", onManualEscape, true);
+      cleanupManualHandlers = () => {
+        parentPop?.removeEventListener?.("toggle", onStartToggle);
+        document.removeEventListener("pointerdown", onOutsideDown, true);
+        document.removeEventListener("keydown", onManualEscape, true);
+      };
+    }
     const first = menu.querySelector?.('[role^="menuitem"]:not([disabled]):not([aria-disabled="true"])');
     first?.focus?.({ preventScroll: true });
   }
 
   function closeMenu(restoreFocus = false) {
-    if (!activeMenu) return;
+    cleanupManualHandlers?.();
+    cleanupManualHandlers = null;
+    if (!activeMenu) {
+      activeManualPopover = false;
+      return;
+    }
     const m = activeMenu;
+    const wasManual = activeManualPopover;
     const ret = returnFocusEl;
     activeMenu = null;
+    activeManualPopover = false;
     closingRestoresFocus = false;
     returnFocusEl = null;
     try { m.hidePopover?.(); } catch (_) {}
     resetPointerStyles(m);
+    if (wasManual && m.id === "os-ctx-menu") {
+      m.setAttribute?.("popover", "auto");
+    }
     if (restoreFocus && ret?.focus) {
       try { ret.focus({ preventScroll: true }); } catch (_) {}
     }
@@ -117,7 +173,7 @@
     return el;
   }
 
-  function renderDynamicMenu(items, x, y, triggerEl) {
+  function renderDynamicMenu(items, x, y, triggerEl, opts = {}) {
     if (!items || !items.length) return false;
     const menu = ensureMenuEl();
     menu.textContent = "";
@@ -147,8 +203,132 @@
       menu.appendChild(li);
     });
     returnFocusEl = triggerEl || document.activeElement;
-    clampAndShow(menu, x, y);
+    clampAndShow(menu, x, y, opts);
     return true;
+  }
+
+  function openHrefInNewTab(rawHref) {
+    if (!rawHref) return;
+    if (/^https?:\/\//i.test(rawHref)) {
+      window.open?.(rawHref, "_blank", "noopener");
+      return;
+    }
+    const theme = document.documentElement?.dataset?.theme || "windows95";
+    const variant = document.documentElement?.dataset?.variant || "";
+    const hashIdx = rawHref.indexOf("#");
+    const beforeHash = hashIdx >= 0 ? rawHref.slice(0, hashIdx) : rawHref;
+    const hash = hashIdx >= 0 ? rawHref.slice(hashIdx) : "";
+    const qIdx = beforeHash.indexOf("?");
+    const path = qIdx >= 0 ? beforeHash.slice(0, qIdx) : beforeHash;
+    const qs = typeof URLSearchParams === "function"
+      ? new URLSearchParams(qIdx >= 0 ? beforeHash.slice(qIdx + 1) : "")
+      : null;
+    let urlStr;
+    if (qs) {
+      qs.set("theme", theme);
+      if (variant) qs.set("variant", variant);
+      else qs.delete("variant");
+      urlStr = `${path}?${qs.toString()}${hash}`;
+    } else {
+      urlStr = `${path}?theme=${encodeURIComponent(theme)}${variant ? `&variant=${encodeURIComponent(variant)}` : ""}${hash}`;
+    }
+    window.open?.(urlStr, "_blank", "noopener");
+  }
+
+  function closeStartMenus() {
+    try { document.getElementById("start-menu")?.hidePopover?.(); } catch (_) {}
+    document.querySelectorAll?.(".start-menu:popover-open").forEach((m) => {
+      try { m.hidePopover?.(); } catch (_) {}
+    });
+  }
+
+  function getStartItemLabel(el) {
+    const bold = el.querySelector?.("b")?.textContent?.trim();
+    if (bold) return bold;
+    const spanTxt = el.querySelector?.(":scope > span")?.textContent;
+    const raw = (spanTxt != null ? spanTxt : el.textContent) || "Shortcut";
+    return String(raw).replace(/\s+/g, " ").trim() || "Shortcut";
+  }
+
+  function cssEsc(val) {
+    const s = String(val || "");
+    return typeof CSS !== "undefined" && typeof CSS.escape === "function" ? CSS.escape(s) : s.replace(/["\\]/g, "\\$&");
+  }
+
+  function cleanLocalHref(rawHref) {
+    const s = String(rawHref || "");
+    return /^[a-z0-9._/-]+\.html([?#].*)?$/i.test(s) ? s.split(/[?#]/)[0] : s;
+  }
+
+  function hasDesktopShortcut(opts) {
+    const icons = document.querySelector?.(".desktop-screen > .desktop-icons");
+    if (!icons) return false;
+    return Array.from(icons.querySelectorAll?.(".desktop-icon") || []).some((ic) => {
+      if (opts.effectiveHref && (cleanLocalHref(ic.dataset?.appLaunch) === opts.effectiveHref || ic.dataset?.externalHref === opts.effectiveHref)) return true;
+      const aHref = ic.querySelector?.("a[href]")?.getAttribute?.("href");
+      if (opts.effectiveHref && aHref && cleanLocalHref(aHref) === opts.effectiveHref) return true;
+      if (opts.openTarget) {
+        const lblOpen = ic.querySelector?.(".desktop-icon-open");
+        if (lblOpen?.getAttribute?.("for") === opts.openTarget) {
+          if (!opts.deskDir) return true;
+          if ((ic.dataset?.deskDir || ic.dataset?.dir) === opts.deskDir) return true;
+        }
+      }
+      return false;
+    });
+  }
+
+  function createDesktopShortcut(opts) {
+    const icons = document.querySelector?.(".desktop-screen > .desktop-icons");
+    if (!icons || typeof document.createElement !== "function") return;
+    const div = document.createElement("div");
+    div.className = "desktop-icon";
+    div.dataset.shortcutCreated = "1";
+    if (opts.effectiveHref) {
+      if (/^https?:\/\//i.test(opts.effectiveHref)) div.dataset.externalHref = opts.effectiveHref;
+      else div.dataset.appLaunch = opts.effectiveHref;
+    }
+    if (opts.openTarget) div.dataset.openTarget = opts.openTarget;
+    if (opts.deskDir) div.dataset.deskDir = opts.deskDir;
+
+    const mainLabel = document.createElement("label");
+    const radio = document.createElement("input");
+    radio.type = "radio";
+    radio.name = "desk-icon";
+    const svg = document.createElementNS?.("http://www.w3.org/2000/svg", "svg") || document.createElement("svg");
+    svg.setAttribute("class", "icon");
+    svg.setAttribute("aria-hidden", "true");
+    const use = document.createElementNS?.("http://www.w3.org/2000/svg", "use") || document.createElement("use");
+    use.setAttribute("href", opts.iconHref || "assets/icons/icons.svg#icon-file");
+    svg.appendChild(use);
+    const span = document.createElement("span");
+    span.textContent = opts.label;
+    mainLabel.append(radio, svg, span);
+    div.appendChild(mainLabel);
+
+    const makeTrigger = (cls, prefix) => {
+      let trig;
+      if (opts.openTarget) {
+        trig = document.createElement("label");
+        trig.setAttribute("for", opts.openTarget);
+      } else {
+        trig = document.createElement("a");
+        trig.setAttribute("href", opts.effectiveHref || "#");
+        if (/^https?:\/\//i.test(opts.effectiveHref || "")) {
+          trig.setAttribute("target", "_blank");
+          trig.setAttribute("rel", "noopener");
+        }
+      }
+      trig.className = cls;
+      const vh = document.createElement("span");
+      vh.className = "visually-hidden";
+      vh.textContent = `${prefix} ${opts.label}`;
+      trig.appendChild(vh);
+      return trig;
+    };
+    div.append(makeTrigger("desktop-icon-open", "Open"), makeTrigger("desktop-icon-launch", "Launch"));
+    icons.appendChild(div);
+    window.applyIconTheme?.(document.documentElement?.dataset?.theme || "windows95");
   }
 
   async function copyText(txt) {
@@ -173,6 +353,192 @@
   }
 
   function buildDesktopItems(target) {
+    const smItem = target.closest?.('.start-menu [role="menuitem"], .start-menu [role="menuitemradio"]');
+    if (smItem) {
+      if (smItem.getAttribute?.("aria-disabled") === "true" || smItem.disabled) {
+        return [{ label: "(Empty)", disabled: true }];
+      }
+      const lbl = getStartItemLabel(smItem);
+      const openDisplayProps = () => {
+        closeStartMenus();
+        if (window.osDesktopApps?.openBuiltIn) {
+          window.osDesktopApps.openBuiltIn("open-display");
+          return;
+        }
+        const d = document.getElementById("open-display");
+        if (d) { d.checked = true; d.dispatchEvent(new Event("change", { bubbles: true })); }
+      };
+
+      if (smItem.dataset?.osTheme) {
+        const slug = smItem.dataset.osTheme;
+        const variant = smItem.dataset.osVariant || "";
+        const fullSlug = variant ? `${slug}~${variant}` : slug;
+        return [
+          { label: `Apply "${lbl}"`, action: () => { smItem.click?.(); } },
+          { label: "Copy Theme Slug", action: () => copyText(fullSlug) },
+          { divider: true },
+          { label: "Display Properties", action: openDisplayProps },
+        ];
+      }
+
+      const parentLi = smItem.parentElement;
+      const isSubmenuParent = Boolean(
+        parentLi?.classList?.contains?.("has-submenu") && parentLi?.querySelector?.(":scope > ul")
+      );
+      if (isSubmenuParent) {
+        const isOpen = parentLi.classList.contains("is-open");
+        return [
+          {
+            label: isOpen ? "Collapse Folder" : "Open Folder",
+            action: () => {
+              const next = !parentLi.classList.contains("is-open");
+              parentLi.classList.toggle("is-open", next);
+              if (next) parentLi.querySelector?.(':scope > ul [role^="menuitem"]')?.focus?.();
+              else smItem.focus?.();
+            },
+          },
+          { label: "Copy Folder Name", action: () => copyText(lbl) },
+          { divider: true },
+          { label: "Display Properties", action: openDisplayProps },
+        ];
+      }
+
+      const href = smItem.tagName === "A" ? (smItem.getAttribute("href") || "") : "";
+      const launchHref = smItem.dataset?.appLaunch || "";
+      const effectiveHref = cleanLocalHref(launchHref || href);
+      const forId = smItem.getAttribute?.("for") || "";
+      const openTarget = smItem.dataset?.openTarget || (forId.startsWith("open-") ? forId : "");
+      const deskDir = smItem.dataset?.deskDir || "";
+      const popoverTarget = smItem.getAttribute?.("popovertarget") || "";
+      const iconHref = smItem.querySelector?.("svg use")?.getAttribute?.("href") || "assets/icons/icons.svg#icon-file";
+      const isLocalPage = Boolean(effectiveHref && /^[a-z0-9._/-]+\.html([?#].*)?$/i.test(effectiveHref));
+      const isExternal = Boolean(effectiveHref && /^https?:\/\//i.test(effectiveHref));
+      const isSessionOnly = popoverTarget === "shutdown" || forId === "logged-on";
+
+      const items = [
+        {
+          label: `Open "${lbl}"`,
+          action: () => {
+            if (deskDir && window.osExplorerOpen) window.osExplorerOpen(deskDir);
+            if (openTarget && window.osDesktopApps?.openBuiltIn) {
+              window.osDesktopApps.openBuiltIn(openTarget);
+              return;
+            }
+            if (openTarget) {
+              const r = document.getElementById(openTarget);
+              if (r) { r.checked = true; r.dispatchEvent(new Event("change", { bubbles: true })); }
+              closeStartMenus();
+              return;
+            }
+            if (isLocalPage && window.osDesktopApps?.open) {
+              window.osDesktopApps.open(effectiveHref);
+              closeStartMenus();
+              return;
+            }
+            closeStartMenus();
+            if (isExternal) {
+              window.open?.(effectiveHref, "_blank", "noopener");
+              return;
+            }
+            smItem.click?.();
+          },
+        },
+      ];
+
+      if (isLocalPage || isExternal) {
+        items.push({
+          label: "Open in Web Browser",
+          action: () => {
+            closeStartMenus();
+            if (window.osBrowser?.openUrl) window.osBrowser.openUrl(effectiveHref);
+            else if (isLocalPage && window.osDesktopApps?.open) window.osDesktopApps.open(effectiveHref);
+            else window.open?.(effectiveHref, "_blank", "noopener");
+          },
+        });
+        items.push({
+          label: "Open in New Tab",
+          action: () => {
+            closeStartMenus();
+            openHrefInNewTab(effectiveHref);
+          },
+        });
+      }
+
+      const progList = document.querySelector?.("#start-menu .start-menu-programs");
+      const canPin = Boolean(!isSessionOnly && (openTarget || effectiveHref || deskDir));
+      if (progList && parentLi && canPin) {
+        if (parentLi.parentElement === progList && !parentLi.classList.contains("start-menu-all")) {
+          items.push({ divider: true });
+          items.push({
+            label: "Unpin from Start Menu",
+            action: () => {
+              if (parentLi.dataset?.smPinned === "1") parentLi.remove();
+              else parentLi.hidden = true;
+            },
+          });
+        } else {
+          const escHref = effectiveHref ? cssEsc(effectiveHref) : "";
+          const escTarget = openTarget ? cssEsc(openTarget) : "";
+          const escDir = deskDir ? cssEsc(deskDir) : "";
+          const alreadyPinned = Array.from(progList.children || []).some((li) => {
+            if (li.hidden || li.dataset?.smHit === "1") return false;
+            if (escHref && li.querySelector?.(`a[href="${escHref}"], [data-app-launch="${escHref}"]`)) return true;
+            if (escTarget && li.querySelector?.(`[data-open-target="${escTarget}"], label[for="${escTarget}"]`)) {
+              return !escDir || Boolean(li.querySelector?.(`[data-desk-dir="${escDir}"]`));
+            }
+            return false;
+          });
+          items.push({ divider: true });
+          if (alreadyPinned) {
+            items.push({ label: "Pinned to Start Menu", disabled: true });
+          } else {
+            items.push({
+              label: "Pin to Start Menu",
+              action: () => {
+                const cloneLi = document.createElement("li");
+                cloneLi.setAttribute("role", "none");
+                cloneLi.className = "is-columns-only";
+                cloneLi.dataset.smPinned = "1";
+                const cloned = smItem.cloneNode(true);
+                cloneLi.appendChild(cloned);
+                const allProgramsLi = progList.querySelector(":scope > li.start-menu-all");
+                if (allProgramsLi) progList.insertBefore(cloneLi, allProgramsLi);
+                else progList.appendChild(cloneLi);
+              },
+            });
+          }
+        }
+      }
+
+      const desktopIcons = document.querySelector?.(".desktop-screen > .desktop-icons");
+      if (desktopIcons && !isSessionOnly && (openTarget || effectiveHref)) {
+        const existsOnDesktop = hasDesktopShortcut({ effectiveHref, openTarget, deskDir });
+        if (existsOnDesktop) {
+          items.push({ label: "On Desktop", disabled: true });
+        } else {
+          items.push({
+            label: "Create Desktop Shortcut",
+            action: () => createDesktopShortcut({ label: lbl, iconHref, openTarget, effectiveHref, deskDir }),
+          });
+        }
+      }
+
+      items.push({ divider: true });
+      items.push({ label: effectiveHref ? "Copy Link" : "Copy Label", action: () => copyText(effectiveHref || lbl) });
+      items.push({
+        label: "Properties",
+        action: () => {
+          closeStartMenus();
+          const typeLbl = isExternal ? "Internet Shortcut" : (isLocalPage ? "Application Link" : "Program Shortcut");
+          const targetLbl = effectiveHref || (deskDir ? `${openTarget || "explorer"} (${deskDir})` : openTarget || popoverTarget || forId || "Start Menu");
+          if (window.osDesktopApps?.showItemProperties) {
+            window.osDesktopApps.showItemProperties({ label: lbl, type: typeLbl, target: targetLbl, iconHref });
+          }
+        },
+      });
+      return items;
+    }
+
     const winHeader = target.closest?.(".desktop-window > .modal > .modal-header");
     if (winHeader) {
       const win = winHeader.closest(".desktop-window");
@@ -233,9 +599,12 @@
       const launchHref = icon.dataset?.appLaunch;
       const dir = icon.dataset?.dir || icon.dataset?.deskDir;
       const openFor = icon.querySelector(".desktop-icon-open")?.getAttribute("for");
+      const extHref = icon.dataset?.externalHref || (!launchHref && !openFor ? icon.querySelector?.("a.desktop-icon-open")?.getAttribute?.("href") : "");
+      const isExternal = Boolean(extHref && /^https?:\/\//i.test(extHref));
       const items = [
         { label: `Open "${lbl}"`, action: () => {
           if (launchHref && window.osDesktopApps?.open) { window.osDesktopApps.open(launchHref); return; }
+          if (isExternal) { openHrefInNewTab(extHref); return; }
           if (dir && window.osExplorerOpen) window.osExplorerOpen(dir);
           if (openFor) {
             const r = document.getElementById(openFor);
@@ -244,28 +613,9 @@
         }},
       ];
       if (launchHref) {
-        const theme = document.documentElement?.dataset?.theme || "windows95";
-        const variant = document.documentElement?.dataset?.variant || "";
-        items.push({ label: "Open in New Tab", action: () => {
-          const hashIdx = launchHref.indexOf("#");
-          const beforeHash = hashIdx >= 0 ? launchHref.slice(0, hashIdx) : launchHref;
-          const hash = hashIdx >= 0 ? launchHref.slice(hashIdx) : "";
-          const qIdx = beforeHash.indexOf("?");
-          const path = qIdx >= 0 ? beforeHash.slice(0, qIdx) : beforeHash;
-          const qs = typeof URLSearchParams === "function"
-            ? new URLSearchParams(qIdx >= 0 ? beforeHash.slice(qIdx + 1) : "")
-            : null;
-          let urlStr;
-          if (qs) {
-            qs.set("theme", theme);
-            if (variant) qs.set("variant", variant);
-            else qs.delete("variant");
-            urlStr = `${path}?${qs.toString()}${hash}`;
-          } else {
-            urlStr = `${path}?theme=${encodeURIComponent(theme)}${variant ? `&variant=${encodeURIComponent(variant)}` : ""}${hash}`;
-          }
-          window.open(urlStr, "_blank", "noopener");
-        }});
+        items.push({ label: "Open in New Tab", action: () => openHrefInNewTab(launchHref) });
+      } else if (isExternal) {
+        items.push({ label: "Open in New Tab", action: () => openHrefInNewTab(extHref) });
       }
       items.push({ divider: true });
       items.push({ label: "Copy Label", action: () => copyText(lbl) });
@@ -432,7 +782,11 @@
     if (items && items.length) {
       e.preventDefault();
       if (desktopSpecific) e.stopPropagation();
-      renderDynamicMenu(items, x, y, t);
+      const startMenu = t.closest?.(".start-menu");
+      renderDynamicMenu(items, x, y, t, {
+        keepParentPopover: Boolean(startMenu),
+        parentPopover: startMenu,
+      });
     }
   }
 
@@ -441,7 +795,7 @@
   const EXCLUDE_HOLD_SEL =
     '.window-resize, .split-handle, .knob, input[type="range"], .slider, .fader, [data-for], [data-fader-readout], .waveform-region:not(.is-static), .waveform.is-zoom-select, .drag-handle, .context-menu, .start-menu, [popover]:popover-open';
   const HOLD_TARGET_SEL =
-    '.desktop-icon, .desktop-window > .modal > .modal-header, .taskbar-task, .theme-card, .strip, .ps-strip, .pad, .track, .kanban-card, .kanban-column, .list-item, .message, .card, .metric-tile, .product, .table tr, .tab, [role="tab"]';
+    '.desktop-icon, .desktop-window > .modal > .modal-header, .taskbar-task, .start-menu [role="menuitem"], .start-menu [role="menuitemradio"], .theme-card, .strip, .ps-strip, .pad, .track, .kanban-card, .kanban-column, .list-item, .message, .card, .metric-tile, .product, .table tr, .tab, [role="tab"]';
 
   const activeTouchPointers = new Set();
   let holdState = null;
@@ -512,7 +866,9 @@
     }
     if (shouldAllowNative(e)) return;
     const t = e.target;
-    if (t?.closest?.(EXCLUDE_HOLD_SEL)) return;
+    if (t?.closest?.("#os-ctx-menu, #desk-context-menu")) return;
+    const isStartItem = Boolean(t?.closest?.('.start-menu [role="menuitem"], .start-menu [role="menuitemradio"]'));
+    if (!isStartItem && t?.closest?.(EXCLUDE_HOLD_SEL)) return;
     const visual = t?.closest?.(HOLD_TARGET_SEL) || (!t?.closest?.(".desktop-window") && document.getElementById("desk-context-menu") ? t?.closest?.(".desktop-screen") : null);
     if (!visual) return;
     clearPendingHold(false);
