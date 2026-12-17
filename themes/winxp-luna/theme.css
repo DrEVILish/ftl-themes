@@ -257,8 +257,9 @@ html[data-theme="winxp-luna"] .btn-primary {
   --btn-weight: 400;
   --btn-shadow: var(--btn-primary-shadow);
 }
-/* A small default button keeps a 1px ring so the face stays readable. */
-html[data-theme="winxp-luna"]:is(:not([data-variant]), [data-variant]) .btn-sm.btn-primary { --btn-primary-shadow: inset 0 0 0 1px #98b8ea; }
+/* A small default button keeps a 1px ring so the face stays readable,
+   while dialog default buttons (OK) keep XP's fuller blue inner glow. */
+html[data-theme="winxp-luna"]:is(:not([data-variant]), [data-variant]) .btn-sm.btn-primary:not(.modal-footer > .btn-primary) { --btn-primary-shadow: inset 0 0 0 1px #98b8ea; }
 html[data-theme="winxp-luna"] .stat-value { font-family: "Trebuchet MS", "Noto Sans", var(--font); }
 
 /* Group boxes: the caption sits ON the frame line, its background split
@@ -355,13 +356,19 @@ html[data-theme="winxp-luna"] {
   --window-task-special-bg: #d6dff7;
 }
 html[data-theme="winxp-luna"] .modal-header :is(.btn-min, .btn-max) + :is(.btn-max, .btn-close) { margin-inline-start: calc(2px - var(--modal-header-gap, 0.5rem)); }
+html[data-theme="winxp-luna"]:is(:not([data-variant]), [data-variant]) .desktop-window.is-dialog > .modal > .modal-header > .icon { display: none; }
+html[data-theme="winxp-luna"] .desktop-window.is-dialog > .modal > .modal-header > .btn-close { margin-inline-start: auto; }
 
 /* Tabs: selected tab rises 2px, sits over the strip's rule, and carries
    the orange top line; hovering an unselected tab lights the same line. */
 html[data-theme="winxp-luna"] .tabs { border-bottom-color: #919b9c; gap: 0; align-items: flex-end; }
 html[data-theme="winxp-luna"] .tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border: 1px solid #919b9c;
   border-bottom: 0;
+  border-radius: var(--tab-radius, 3px 3px 0 0);
   margin-right: -1px;
   padding: max(4px, 0.35em) 0.8em;
 }
@@ -529,6 +536,7 @@ html[data-theme="winxp-luna"]:is(:not([data-variant]), [data-variant]) {
   --desktop-icon-cell: 7rem;
   /* Selection is XP's #316ac5 everywhere, not the chrome blue. */
   --selection-bg: var(--accent-2);
+  --list-active-marker: none;
   --segmented-item-bg-active: var(--accent-2);
   --dropdown-item-bg-hover: var(--accent-2);
   --listbox-option-bg-active: var(--accent-2);
@@ -593,10 +601,93 @@ html[data-theme="winxp-luna"]:is(:not([data-variant]), [data-variant]) .select:d
 /* Tab pages: the panel under a tab strip is XP's near-white page, boxed
    in the strip's #919b9c, so the selected tab merges into it. */
 html[data-theme="winxp-luna"]:is(:not([data-variant]), [data-variant]) .tabset > .tab-panel {
-  background: #fcfcfe;
+  background: linear-gradient(180deg, #fcfcfe 0%, #f4f3ee 100%);
   border: 1px solid #919b9c;
   border-top: 0;
-  padding: var(--tab-panel-pad, var(--space-m)) var(--space-s) var(--space-s);
+  box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.08);
+  padding: var(--tab-panel-pad, 0.75rem) 0.75rem 0.75rem;
+}
+/* Property sheets (.is-dialog): compact XP rounded tabs, light #d0d0bf groupboxes
+   with blue legends, crisp #7f9db9 listboxes, CRT monitor stand, and compact OK/Cancel/Apply footer. */
+html[data-theme="winxp-luna"]:is(:not([data-variant]), [data-variant]) .desktop-window.is-dialog .tabset > .tabs {
+  overflow: visible;
+  flex-wrap: nowrap;
+  padding-inline-start: 2px;
+  border-bottom: 1px solid #919b9c;
+}
+@media (max-width: 420px) {
+  html[data-theme="winxp-luna"]:is(:not([data-variant]), [data-variant]) .desktop-window.is-dialog .tabset > .tabs {
+    flex-wrap: wrap;
+  }
+}
+html[data-theme="winxp-luna"]:is(:not([data-variant]), [data-variant]) .desktop-window.is-dialog .tabset > .tabs > .tab {
+  position: relative;
+  min-block-size: min(var(--tap-min), 26px);
+  min-inline-size: 0;
+  margin-top: 2px;
+  margin-inline-end: 1px;
+  padding: 3px 9px;
+  border: 1px solid #919b9c;
+  border-bottom: 0;
+  border-radius: 3px 3px 0 0;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.85);
+  line-height: 1.25;
+  font-size: 0.9em;
+}
+html[data-theme="winxp-luna"]:is(:not([data-variant]), [data-variant]) .desktop-window.is-dialog .tabset > .tabs > .tab:not(.has-badge)::after {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto 0;
+  block-size: max(100%, var(--tap-min));
+  transform: translateY(-50%);
+}
+html[data-theme="winxp-luna"]:is(:not([data-variant]), [data-variant]) .desktop-window.is-dialog .tabset > .tabs > .tab.is-active {
+  position: relative;
+  z-index: 2;
+  bottom: -1px;
+  margin-top: 0;
+  margin-inline: -1px 0;
+  padding: 4px 10px 5px;
+  border-color: #919b9c;
+  border-bottom: 0;
+  box-shadow: inset 0 1px #e68b2c, inset 0 3px #ffc83c;
+}
+html[data-theme="winxp-luna"]:is(:not([data-variant]), [data-variant]) .desktop-window.is-dialog .tabset > .tabs > .tab.is-active:first-child {
+  margin-inline-start: 0;
+}
+html[data-theme="winxp-luna"]:is(:not([data-variant]), [data-variant]) fieldset.field {
+  border: 1px solid var(--panel-border, #d0d0bf);
+  border-radius: 4px;
+  margin: 0;
+  padding: 0.45rem 0.65rem 0.6rem;
+}
+html[data-theme="winxp-luna"]:is(:not([data-variant]), [data-variant]) fieldset.field > legend {
+  padding: 0 0.35rem;
+  margin-block-end: 0;
+  margin-inline-start: -0.2rem;
+  color: var(--panel-header-fg, #0046d5);
+  font-weight: 400;
+  font-size: 0.92em;
+}
+html[data-theme="winxp-luna"]:is(:not([data-variant]), [data-variant]) .desktop-window.is-dialog .list {
+  --list-bg: var(--input-bg, #ffffff);
+  --list-border: var(--input-border, #7f9db9);
+  --list-radius: 0;
+  --list-rule: transparent;
+}
+html[data-theme="winxp-luna"]:is(:not([data-variant]), [data-variant]) .desktop-window.is-dialog .list > .list-item {
+  min-block-size: min(var(--tap-min), 28px);
+  padding: 0.2rem 0.5rem;
+  font-size: 0.92em;
+}
+html[data-theme="winxp-luna"]:is(:not([data-variant]), [data-variant]) .desktop-window.is-dialog .desktop-monitor {
+  --desktop-monitor-bg: linear-gradient(180deg, #f3f2eb, #dcd9cc);
+  --desktop-monitor-radius: 6px;
+  border-color: #8f8c7e;
+}
+html[data-theme="winxp-luna"]:is(:not([data-variant]), [data-variant]) .desktop-window.is-dialog .desktop-monitor-screen {
+  border-color: #2c2f36;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
 }
 /* Toasts are XP's notification balloon: cream #ffffe1 in a black hairline,
    rounded, with a soft drop shadow; status toasts keep their colour as a
@@ -660,6 +751,24 @@ html[data-theme="winxp-luna"]:is(:not([data-variant]), [data-variant]) .desktop-
   padding: var(--surface-pad);
 }
 html[data-theme="winxp-luna"]:is(:not([data-variant]), [data-variant]) .desktop-window .modal-footer { margin-top: var(--space-s); }
+html[data-theme="winxp-luna"]:is(:not([data-variant]), [data-variant]) .desktop-window.is-dialog .modal-footer {
+  margin-top: 0.45rem;
+  gap: 0.4rem;
+}
+html[data-theme="winxp-luna"]:is(:not([data-variant]), [data-variant]) .desktop-window.is-dialog .modal-footer > .btn:not(.btn-icon) {
+  position: relative;
+  min-width: 75px;
+  min-block-size: min(var(--tap-min), 26px);
+  padding: 0.2rem 0.8rem;
+  font-size: 0.92em;
+}
+html[data-theme="winxp-luna"]:is(:not([data-variant]), [data-variant]) .desktop-window.is-dialog .modal-footer > .btn:not(.btn-icon, .has-badge)::after {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto 0;
+  block-size: max(100%, var(--tap-min));
+  transform: translateY(-50%);
+}
 html[data-theme="winxp-luna"]:is(:not([data-variant]), [data-variant]) .tabset > .tab-panel > :last-child { margin-bottom: 0; }
 
 /* --- Variants (CONTRACT.md "Palette variants") ------------------------ *

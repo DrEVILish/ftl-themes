@@ -453,4 +453,18 @@ assert "position: relative;" in xp_src and "position: static;" not in xp_src
 assert "position: relative;" in lcars_src and "position: static;" not in lcars_src
 assert "position: relative;" in prom_src and "position: static;" not in prom_src
 
+sw_src = (ROOT / "sw.js").read_text()
+assert "os-shell-cache-v8" in sw_src and "STATIC_MEDIA_RE" in sw_src
+for slug in ("winxp-luna", "windows95", "win7-aero", "alienware"):
+    dist_theme_css = (ROOT / "dist" / f"{slug}.css").read_text()
+    assert ".desktop-window.is-dialog" in dist_theme_css, f"{slug}.css missing .is-dialog rules"
+dist_xp = (ROOT / "dist/winxp-luna.css").read_text()
+assert ".app.desktop" in dist_xp and "hyphens: none;" in dist_xp
+assert "fieldset.field" in dist_xp and ".desktop-window.is-dialog .tabset > .tabs > .tab" in dist_xp
+assert "gallery-display-apply" in gal_html and "gallery-wp-pos" in gal_html
+gal_bg_tab = gal_html.split("Browse themes with previews")[1].split('role="radiogroup" aria-label="Wallpaper"')[0]
+assert "desktop-monitor-screen" in gal_bg_tab
+desk_bg_tab = desktop_html.split("Component QA</a>")[1].split('role="radiogroup" aria-label="Wallpaper"')[0]
+assert "desktop-monitor-screen" in desk_bg_tab
+
 print("feature extension checks passed (Windows and iOS theme families)")

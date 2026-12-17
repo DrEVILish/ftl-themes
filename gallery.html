@@ -16,7 +16,7 @@
   /* Layout glue for this page only; every look is the theme's. Window
      bodies stack their parts so an app fills its window. */
   .desktop-window .window-body { display: flex; flex-direction: column; gap: .4rem; }
-  .desktop-window .window-body > :is(.tabset, .welcome) { flex: 1; min-block-size: 0; overflow: auto; }
+  .desktop-window .window-body > :is(.tabset, .welcome) { flex: 1; min-block-size: 0; }
   /* An Explorer window, measured from a genuine XP capture at 200%: the task
      pane and the content run to the window frame (no margin, no border), and
      each content section has a bold heading over a 1px rule that fades from
@@ -179,7 +179,9 @@
   @keyframes cmd-blink { 50% { opacity: 0; } }
   .notepad { flex: 1; min-block-size: 0; display: flex; }
   .notepad > .textarea { flex: 1; resize: none; border-radius: 0; font-family: var(--font-mono); white-space: pre; }
-  .display-preview { display: grid; place-items: center; }
+  .display-preview { display: grid; place-items: center; padding-block: 0.25rem; }
+  .display-bg-row { display: grid; grid-template-columns: minmax(0, 1fr) 8.5rem; gap: 0.65rem; align-items: start; }
+  @container (max-width: 24rem) { .display-bg-row { grid-template-columns: 1fr; } }
   .splash-preview { position: relative; block-size: 13rem; overflow: hidden; border: 1px solid var(--border); }
   @container (max-width: 30rem) { .explorer, .player-app, .messenger { grid-template-columns: 1fr; } .explorer-tasks, .messenger-contacts { display: none; } }
   /* Wallpapers (Display Properties > Desktop). */
@@ -187,6 +189,10 @@
   .desktop:has([name=wallpaper][value=azure]:checked) { --desktop-bg: radial-gradient(80% 70% at 70% 30%, #6fb7ff, transparent 70%), linear-gradient(160deg, #003b8e, #0a6ad6 55%, #00285f); }
   .desktop:has([name=wallpaper][value=dusk]:checked) { --desktop-bg: radial-gradient(60% 40% at 50% 80%, #ffb36b, transparent 70%), linear-gradient(180deg, #1b1747, #6a2f73 55%, #e0735a); }
   .desktop:has([name=wallpaper][value=none]:checked) { --desktop-bg: var(--bg); }
+  .desktop[data-wp-pos="tile"],
+  .desktop[data-wp-pos="tile"] .desktop-monitor-screen { background-size: 96px 72px; background-repeat: repeat; }
+  .desktop[data-wp-pos="center"],
+  .desktop[data-wp-pos="center"] .desktop-monitor-screen { background-size: 72% 72%; background-position: center; background-repeat: no-repeat; }
   /* Turn off computer: XP's chrome-less dialog, measured from a genuine
      capture: solid bands top and bottom (a light rule under the top one), a
      body brightest in the middle, and big coloured tiles labelled below.
@@ -400,7 +406,7 @@
     <div class="desktop-pages" aria-hidden="true"><span class="is-active"></span><span></span></div>
 
     <!-- Window: Display Properties -->
-    <section class="desktop-window is-dialog" aria-label="Display Properties" style="--x: calc(50% - 15rem); --y: 2rem; --w: 30rem; --h: 33rem">
+    <section class="desktop-window is-dialog" aria-label="Display Properties" style="--x: calc(50% - 14.5rem); --y: 1.5rem; --w: 29rem; --h: min(32rem, calc(100% - 2.5rem))">
       <input type="radio" class="window-app" name="desk-app" id="app-display" aria-label="Switch to Display Properties">
       <input type="radio" class="window-open" name="vis-display" id="open-display" aria-label="Display Properties: open">
       <input type="radio" class="window-minimize" name="vis-display" id="min-display" aria-label="Display Properties: minimized">
@@ -430,15 +436,25 @@
               <p><button class="btn btn-sm" type="button" data-open-win="open-themes"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-layout-cards"/></svg> Browse themes with previews…</button></p>
             </div>
             <div class="tab-panel stack">
-              <fieldset class="field"><legend class="label">Wallpaper</legend>
-                <div class="list scroll" tabindex="0" style="--scroll-max: 9rem" role="radiogroup" aria-label="Wallpaper">
-                  <label class="list-item"><input type="radio" name="wallpaper" value="theme" checked> (Theme default)</label>
-                  <label class="list-item"><input type="radio" name="wallpaper" value="hills"> Green hills</label>
-                  <label class="list-item"><input type="radio" name="wallpaper" value="azure"> Azure</label>
-                  <label class="list-item"><input type="radio" name="wallpaper" value="dusk"> Dusk</label>
-                  <label class="list-item"><input type="radio" name="wallpaper" value="none"> (None)</label>
-                </div></fieldset>
-              <p class="field-hint">CSS-drawn wallpapers, so they suit any theme. The Windows XP originals are in <code>references/winxp-luna/wallpapers/</code> for comparison only.</p>
+              <div class="display-preview" aria-hidden="true"><div class="desktop-monitor"><div class="desktop-monitor-screen"></div></div></div>
+              <div class="display-bg-row">
+                <fieldset class="field"><legend class="label">Background</legend>
+                  <div class="list scroll" tabindex="0" style="--scroll-max: 8rem" role="radiogroup" aria-label="Wallpaper">
+                    <label class="list-item"><input type="radio" name="wallpaper" value="theme" checked> (Theme default)</label>
+                    <label class="list-item"><input type="radio" name="wallpaper" value="hills"> Green hills</label>
+                    <label class="list-item"><input type="radio" name="wallpaper" value="azure"> Azure</label>
+                    <label class="list-item"><input type="radio" name="wallpaper" value="dusk"> Dusk</label>
+                    <label class="list-item"><input type="radio" name="wallpaper" value="none"> (None)</label>
+                  </div></fieldset>
+                <div class="field">
+                  <label class="label" for="gallery-wp-pos">Position:</label>
+                  <select class="select" id="gallery-wp-pos">
+                    <option value="stretch" selected>Stretch</option>
+                    <option value="tile">Tile</option>
+                    <option value="center">Center</option>
+                  </select>
+                </div>
+              </div>
             </div>
             <div class="tab-panel stack">
               <p class="field-hint">Each theme draws its own boot screen with <code>.splash</code>. This preview shows the current theme's; restart to watch it load for real.</p>
@@ -473,6 +489,7 @@
           <div class="modal-footer">
             <button class="btn btn-primary btn-sm" type="button" data-close-win="closed-display" id="gallery-display-ok">OK</button>
             <button class="btn btn-secondary btn-sm" type="button" data-close-win="closed-display" id="gallery-display-cancel">Cancel</button>
+            <button class="btn btn-secondary btn-sm" type="button" id="gallery-display-apply">Apply</button>
           </div>
         </div>
         
@@ -1060,26 +1077,51 @@ GAPS THIS DESKTOP FOUND
 <script>
 (function () {
   var WP_KEY = "gallery-wallpaper";
-  var snap = { wp: "theme", theme: "" };
+  var POS_KEY = "gallery-wallpaper-pos";
+  var posEl = document.getElementById("gallery-wp-pos");
+  var snap = { wp: "theme", pos: "stretch", theme: "" };
   var initialWp = "theme";
-  try { initialWp = localStorage.getItem(WP_KEY) || "theme"; } catch (e) {}
+  var initialPos = "stretch";
+  try {
+    initialWp = localStorage.getItem(WP_KEY) || "theme";
+    initialPos = localStorage.getItem(POS_KEY) || "stretch";
+  } catch (e) {}
+  function applyPos(pos) {
+    var val = (pos === "tile" || pos === "center") ? pos : "stretch";
+    if (document.body && document.body.dataset) document.body.dataset.wpPos = val;
+    if (posEl) posEl.value = val;
+  }
+  applyPos(initialPos);
   document.querySelectorAll('input[name="wallpaper"]').forEach(function (r) {
     r.checked = r.value === initialWp;
     r.addEventListener("change", function () {
       if (r.checked) { try { localStorage.setItem(WP_KEY, r.value || "theme"); } catch (e) {} }
     });
   });
+  posEl?.addEventListener("change", function () {
+    applyPos(posEl.value);
+    try { localStorage.setItem(POS_KEY, posEl.value || "stretch"); } catch (e) {}
+  });
   function captureSnap() {
     var curWp = "theme";
-    try { curWp = localStorage.getItem(WP_KEY) || "theme"; } catch (e) {}
+    var curPos = "stretch";
+    try {
+      curWp = localStorage.getItem(WP_KEY) || "theme";
+      curPos = localStorage.getItem(POS_KEY) || "stretch";
+    } catch (e) {}
     var ds = document.documentElement.dataset;
-    snap = { wp: curWp, theme: ds.theme + (ds.variant ? ":" + ds.variant : "") };
+    snap = { wp: curWp, pos: curPos, theme: ds.theme + (ds.variant ? ":" + ds.variant : "") };
   }
   document.getElementById("open-display")?.addEventListener("change", function (e) { if (e.target.checked) captureSnap(); });
+  document.getElementById("gallery-display-apply")?.addEventListener("click", captureSnap);
   document.getElementById("gallery-display-ok")?.addEventListener("click", captureSnap);
   document.getElementById("gallery-display-cancel")?.addEventListener("click", function () {
     document.querySelectorAll('input[name="wallpaper"]').forEach(function (r) { r.checked = r.value === snap.wp; });
-    try { localStorage.setItem(WP_KEY, snap.wp || "theme"); } catch (e) {}
+    try {
+      localStorage.setItem(WP_KEY, snap.wp || "theme");
+      localStorage.setItem(POS_KEY, snap.pos || "stretch");
+    } catch (e) {}
+    applyPos(snap.pos);
     var pk = document.getElementById("theme-picker");
     if (pk && snap.theme && pk.value !== snap.theme) { pk.value = snap.theme; pk.dispatchEvent(new Event("change")); }
   });

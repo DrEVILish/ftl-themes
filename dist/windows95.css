@@ -3164,7 +3164,8 @@ inline-size: 100%;
 block-size: max(100%, var(--tap-min));
 transform: translate(-50%, -50%);
 }
-.modal-header:not(:has(.btn-min, .btn-max)) > .btn-close:not([data-tooltip], .has-badge)::after {
+.modal-header:not(:has(.btn-min, .btn-max)) > .btn-close:not([data-tooltip], .has-badge)::after,
+.desktop-window.is-dialog > .modal > .modal-header > .btn-close:not([data-tooltip], .has-badge)::after {
 inline-size: max(100%, var(--tap-min));
 }
 :where(.toast) :is(a, button):not(.btn, .btn-icon, .btn-close) {
@@ -4530,6 +4531,20 @@ html[data-pointer="touch"] .matrix-point { min-inline-size: var(--tap-min, 44px)
 position: relative;
 }
 .desktop.desktop { background: var(--desktop-bg, var(--app-bg, transparent)); background-color: var(--desktop-bg-color, var(--bg)); }
+.app.desktop {
+block-size: 100vh;
+block-size: 100svh;
+block-size: 100dvh;
+overflow: hidden;
+overscroll-behavior: none;
+}
+@media (display-mode: standalone) {
+.app.desktop { block-size: 100vh; }
+}
+:where(.app.desktop) > .desktop-screen {
+min-block-size: 0;
+overflow: hidden;
+}
 @media (max-width: 480px) {
 .desktop { --_shell: home; height: 100svh; height: 100dvh; overflow: hidden; }
 .desktop > .desktop-screen { min-block-size: 0; overflow-y: auto; }
@@ -4614,7 +4629,7 @@ filter: var(--desktop-icon-filter, none);
 max-inline-size: 100%;
 padding: 0.25rem;
 overflow-wrap: break-word;
-hyphens: auto;
+hyphens: none;
 font-size: var(--desktop-icon-font-size, 0.8rem);
 line-height: 1.25;
 border: 1px dotted transparent;
@@ -4769,6 +4784,11 @@ display: none;
 .desktop-snap-preview[data-side="left"] { display: block; inset-inline-start: 0.35rem; inline-size: var(--snap-w, calc(50% - 0.5rem)); }
 .desktop-snap-preview[data-side="right"] { display: block; inset-inline-end: 0.35rem; inline-size: var(--snap-w, calc(50% - 0.5rem)); }
 .desktop-window .modal-header > .icon { flex: none; width: 1.1em; height: 1.1em; }
+.desktop-window.is-dialog > .modal > .modal-header > :is(.btn-min, .btn-max) { display: none; }
+.desktop-window.is-dialog > .modal > .modal-header > :is(.btn-min, .btn-max) + .btn-close,
+.desktop-window.is-dialog > .modal > .modal-header > .btn-close {
+margin-inline-start: var(--btn-close-push, auto);
+}
 .window-title {
 flex: 1 1 auto;
 min-inline-size: 0;
@@ -4791,7 +4811,15 @@ overflow: hidden;
 .desktop-window > .modal > .window-body > .tabset {
 flex: 1 1 auto;
 min-block-size: 0;
-overflow: auto;
+display: flex;
+flex-direction: column;
+overflow: hidden;
+}
+.desktop-window > .modal > .window-body > .tabset > .tabs { flex: none; }
+.desktop-window > .modal > .window-body > .tabset > .tab-panel {
+flex: 1 1 auto;
+min-block-size: 0;
+overflow-y: auto;
 }
 .desktop-window > .modal > .window-body > .modal-footer {
 flex: none;
@@ -4936,12 +4964,36 @@ filter: var(--window-header-filter-inactive, saturate(0.45) opacity(0.85));
 opacity: var(--window-caption-opacity-inactive, 1);
 }
 .desktop-monitor {
-inline-size: 9rem;
-padding: 0.55rem 0.55rem 1.1rem;
+position: relative;
+inline-size: 10.5rem;
+padding: 0.55rem 0.55rem 0.9rem;
+margin-block-end: 1.15rem;
 border-radius: var(--desktop-monitor-radius, 0.4rem);
 background: var(--desktop-monitor-bg, var(--surface-2));
 border: 1px solid var(--border);
 box-shadow: var(--panel-shadow, none);
+}
+.desktop-monitor::before,
+.desktop-monitor::after {
+content: "";
+position: absolute;
+inset-inline-start: 50%;
+transform: translateX(-50%);
+background: var(--desktop-monitor-bg, var(--surface-2));
+border: 1px solid var(--border);
+pointer-events: none;
+}
+.desktop-monitor::before {
+inset-block-start: 100%;
+inline-size: 2.6rem;
+block-size: 0.65rem;
+border-top: 0;
+}
+.desktop-monitor::after {
+inset-block-start: calc(100% + 0.6rem);
+inline-size: 6rem;
+block-size: 0.45rem;
+border-radius: var(--desktop-monitor-radius, 0.3rem);
 }
 .desktop-monitor-screen {
 aspect-ratio: 4 / 3;
@@ -5091,7 +5143,10 @@ overscroll-behavior: contain;
 }
 @supports (position-area: block-start) {
 .start-menu[popover] {
-max-block-size: calc(100% - env(safe-area-inset-top, 0px) - 0.5rem);
+max-block-size: min(
+calc(100% - env(safe-area-inset-top, 0px) - 0.5rem),
+calc(100dvh - max(var(--taskbar-height, 2.5rem), var(--tap-min, 24px)) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 1rem)
+);
 }
 }
 }
@@ -18225,6 +18280,8 @@ font-weight: 700;
 html[data-theme="windows95"] .modal-header > .btn-min { margin-inline-start: auto; }
 html[data-theme="windows95"] .modal-header .btn-min + .btn-max { margin-inline-start: -0.5rem; }
 html[data-theme="windows95"] .modal-header :is(.btn-min, .btn-max) + .btn-close { margin-inline-start: calc(2px - 0.5rem); }
+html[data-theme="windows95"] .desktop-window.is-dialog > .modal > .modal-header > .icon { display: none; }
+html[data-theme="windows95"] .desktop-window.is-dialog > .modal > .modal-header > .btn-close { margin-inline-start: auto; }
 html[data-theme="windows95"] .modal-header :has(> .btn-min + .btn-max) { gap: 0.5rem !important; }
 html[data-theme="windows95"] .desktop-window > .modal > .modal-header { gap: 0.5rem; }
 html[data-theme="windows95"] .modal-header :is(.btn-close, .btn-min, .btn-max):active {

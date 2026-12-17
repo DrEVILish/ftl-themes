@@ -169,6 +169,7 @@
 
   const snap = (win, side) => {
     if (!win || !win.matches?.('.desktop-window')) return;
+    if (win.classList?.contains?.('is-dialog')) return;
     if (isHomeMode(win)) return;
     setMax(win, false);
     win.classList.remove('is-snapped-left', 'is-snapped-right');
@@ -446,7 +447,7 @@
     if (win.matches?.('.desktop-window') && isHomeMode(win)) return;
     if (e.timeStamp - lastTap.t < 380 && lastTap.win === win && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 18) {
       lastTap = { t: 0, win: null, x: 0, y: 0 };
-      setMax(win);
+      if (!win.classList?.contains?.('is-dialog')) setMax(win);
       return;
     }
     lastTap = { t: e.timeStamp, win, x: e.clientX, y: e.clientY };
@@ -459,7 +460,8 @@
     const origW = r.width || win.offsetWidth || 400;
     const origH = r.height || win.offsetHeight || 280;
     let snapSide = '';
-    const preview = isDesk ? getSnapPreview(b.stage) : null;
+    const isDialog = Boolean(win.classList?.contains?.('is-dialog'));
+    const preview = (isDesk && !isDialog) ? getSnapPreview(b.stage) : null;
 
     bindDragSession(h, e.pointerId, (ev) => {
       win.classList.add('is-dragging');
@@ -468,14 +470,18 @@
         const nx = (ev.clientX - dx) - b.left;
         const ny = (ev.clientY - dy) - b.top;
         applyDesktopRect(win, nx, ny, origW, origH, true);
-        const relX = ev.clientX - b.left;
-        const hingeMid = b.width / 2;
-        if (relX < 18 || (b.book && relX > hingeMid - 28 && relX < hingeMid)) snapSide = 'left';
-        else if (relX > b.width - 18 || (b.book && relX >= hingeMid && relX < hingeMid + 28)) snapSide = 'right';
-        else snapSide = '';
-        if (preview) {
-          preview.style.setProperty('--snap-w', (b.book ? Math.floor((b.width - 20) / 2) : Math.floor(b.width / 2)) + 'px');
-          preview.setAttribute('data-side', snapSide);
+        if (isDialog) {
+          snapSide = '';
+        } else {
+          const relX = ev.clientX - b.left;
+          const hingeMid = b.width / 2;
+          if (relX < 18 || (b.book && relX > hingeMid - 28 && relX < hingeMid)) snapSide = 'left';
+          else if (relX > b.width - 18 || (b.book && relX >= hingeMid && relX < hingeMid + 28)) snapSide = 'right';
+          else snapSide = '';
+          if (preview) {
+            preview.style.setProperty('--snap-w', (b.book ? Math.floor((b.width - 20) / 2) : Math.floor(b.width / 2)) + 'px');
+            preview.setAttribute('data-side', snapSide);
+          }
         }
       } else {
         pinModal(win);

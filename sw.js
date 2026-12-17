@@ -1,4 +1,5 @@
-const CACHE_NAME = "os-shell-cache-v7";
+const CACHE_NAME = "os-shell-cache-v8";
+const STATIC_MEDIA_RE = /\.(?:png|jpe?g|webp|gif|svg|ico|woff2?|ttf|otf)$/i;
 
 const CORE_ASSETS = [
   "./",
@@ -80,11 +81,11 @@ self.addEventListener("fetch", (event) => {
 
   const cacheKey = cacheKeyFor(url);
 
-  if (req.mode === "navigate") {
+  if (req.mode === "navigate" || !STATIC_MEDIA_RE.test(url.pathname)) {
     event.respondWith(
       fetch(req)
         .then((res) => {
-          if (res && res.ok) {
+          if (res && res.ok && res.type !== "opaque") {
             const copy = res.clone();
             const putPromise = caches.open(CACHE_NAME).then((cache) => cache.put(cacheKey, copy)).catch(() => {});
             if (typeof event.waitUntil === "function") event.waitUntil(putPromise);
@@ -92,7 +93,13 @@ self.addEventListener("fetch", (event) => {
           return res;
         })
         .catch(() =>
-          caches.match(cacheKey).then((hit) => hit || caches.match("./desktop.html"))
+          caches.match(cacheKey).then((hit) => {
+            if (hit) return hit;
+            if (req.mode === "navigate") return caches.match("./desktop.html");
+            return typeof Response !== "undefined" && typeof Response.error === "function"
+              ? Response.error()
+              : new Response("Offline", { status: 503 });
+          })
         )
     );
     return;

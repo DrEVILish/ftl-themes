@@ -2899,5 +2899,58 @@ console.log('foldable CSS guard checks passed (dual-fold, tri-fold, and hinge cl
   curStageW = 800;
   for (const fn of winLs.get('resize') || []) fn();
   assert.equal(moved.win._props['--x'], '400px');
-  console.log('Window resize responsiveness & winMoved clamp regressions passed');
+
+  // Double-tap on .desktop-window.is-dialog header must NOT maximize the dialog
+  const dlg = makeDeskWin(() => ({ left: 200, top: 40, width: 460, height: 480 }));
+  dlg.win.classList.add('is-dialog');
+  for (const fn of docLs.get('pointerdown') || []) fn({ isPrimary: true, button: 0, pointerId: 32, timeStamp: 1000, clientX: 250, clientY: 55, target: dlg.hdr });
+  for (const fn of [...(winLs.get('pointerup') || [])]) fn({ pointerId: 32 });
+  for (const fn of docLs.get('pointerdown') || []) fn({ isPrimary: true, button: 0, pointerId: 33, timeStamp: 1120, clientX: 252, clientY: 56, target: dlg.hdr });
+  for (const fn of [...(winLs.get('pointerup') || [])]) fn({ pointerId: 33 });
+  assert.equal(dlg.win.classList.contains('is-maximized'), false);
+  assert.equal(dlg.maxInput.checked, false);
+
+  // sw.js network-first code/CSS freshness, offline cache fallback, and static media SWR
+  const swLs2 = new Map();
+  const swPut = [];
+  const swWaits = [];
+  let online = true;
+  const cachedMap = new Map([
+    ['https://example.com/dist/winxp-luna.css', { ok: true, type: 'basic', tag: 'stale-css' }],
+    ['https://example.com/assets/icons/pwa-192.png', { ok: true, type: 'basic', tag: 'cached-img' }],
+  ]);
+  vm.runInNewContext(fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), {
+    URL,
+    Response: class { constructor(b, o) { this.body = b; this.status = o?.status; this.ok = false; } static error() { return { ok: false, type: 'error', status: 0 }; } },
+    Request: class { constructor(u) { this.url = u; } },
+    self: { location: { origin: 'https://example.com' }, addEventListener: (t, fn) => swLs2.set(t, fn), skipWaiting() {}, clients: { claim() {} } },
+    caches: {
+      open: async () => ({ put: async (k) => { swPut.push(k); }, add: async () => {} }),
+      match: async (k) => cachedMap.get(k),
+      keys: async () => [],
+    },
+    fetch: async (req) => {
+      if (!online) return Promise.reject(new Error('offline'));
+      return { ok: true, type: 'basic', tag: req.url.endsWith('.png') ? 'fresh-img' : 'fresh-css', clone() { return this; } };
+    },
+  });
+  let pCss;
+  swLs2.get('fetch')({ request: { method: 'GET', mode: 'no-cors', url: 'https://example.com/dist/winxp-luna.css' }, respondWith: (p) => { pCss = p; }, waitUntil: (p) => swWaits.push(p) });
+  const rCss = await pCss;
+  assert.equal(rCss.tag, 'fresh-css');
+  await Promise.all(swWaits);
+  assert.ok(swPut.includes('https://example.com/dist/winxp-luna.css'));
+
+  let pImg;
+  swLs2.get('fetch')({ request: { method: 'GET', mode: 'no-cors', url: 'https://example.com/assets/icons/pwa-192.png' }, respondWith: (p) => { pImg = p; }, waitUntil: (p) => swWaits.push(p) });
+  const rImg = await pImg;
+  assert.equal(rImg.tag, 'cached-img');
+
+  online = false;
+  let pOffCss;
+  swLs2.get('fetch')({ request: { method: 'GET', mode: 'no-cors', url: 'https://example.com/dist/winxp-luna.css' }, respondWith: (p) => { pOffCss = p; }, waitUntil() {} });
+  const rOffCss = await pOffCss;
+  assert.equal(rOffCss.tag, 'stale-css');
+
+  console.log('Window resize responsiveness & winMoved clamp + sw.js network-first regressions passed');
 }
