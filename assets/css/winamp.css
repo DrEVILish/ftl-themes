@@ -1,0 +1,669 @@
+/* ftl-themes — Interactive Winamp 2.x Classic Emulator stylesheet.
+ * Relies on theme tokens with Winamp 2.95 fallbacks so the player looks iconic
+ * in winamp-classic while remaining high-contrast across all 87 themes. */
+
+.wa-shell {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 0.75rem;
+  padding-block: clamp(0.45rem, 1.8vw, 1.35rem);
+}
+
+.wa-heading {
+  margin: 0;
+  font-size: clamp(0.95rem, 1.5vw, 1.15rem);
+  letter-spacing: 0.04em;
+  text-align: center;
+  color: var(--heading-fg, var(--text));
+}
+
+.wa-subhead {
+  margin: -0.45rem 0 0;
+  font-size: 0.8rem;
+  text-align: center;
+  color: var(--muted);
+}
+
+.wa-stack {
+  --wa-lcd-bg: #04060c;
+  --wa-lcd-fg: #00ff3c;
+  --wa-lcd-dim: #79cf79;
+  --wa-gold: #ffefa6;
+  --wa-width: 24.5rem;
+  position: relative;
+  display: grid;
+  gap: 3px;
+  inline-size: min(100%, var(--wa-width));
+  padding: 3px;
+  background: var(--bg, #1b1b2b);
+  border: 1px solid var(--border, #686883);
+  border-radius: var(--radius, 0px);
+  box-shadow: var(--panel-shadow, 0 12px 30px rgba(0, 0, 0, 0.55));
+}
+
+.wa-toggle-input {
+  position: absolute;
+  opacity: 0;
+  inline-size: 1px;
+  block-size: 1px;
+  pointer-events: none;
+}
+
+@media (min-width: 720px) {
+  .wa-stack:has(#wa-double:checked) {
+    --wa-width: 34rem;
+    font-size: 108%;
+  }
+}
+
+/* Pure CSS :has() Windowshade and window visibility toggles */
+.wa-stack:has(#wa-eq-open:not(:checked)) .wa-eq { display: none; }
+.wa-stack:has(#wa-pl-open:not(:checked)) .wa-pl { display: none; }
+.wa-stack:has(#wa-shade:checked) .wa-main-body { display: none; }
+.wa-stack:has(#wa-shade:checked) .wa-shade-strip { display: flex; }
+
+.wa-stack:has(#wa-shade:focus-visible) label[for="wa-shade"],
+.wa-stack:has(#wa-double:focus-visible) label[for="wa-double"],
+.wa-stack:has(#wa-eq-open:focus-visible) label[for="wa-eq-open"],
+.wa-stack:has(#wa-pl-open:focus-visible) label[for="wa-pl-open"],
+.wa-led-btn:has(> input:focus-visible) {
+  outline: 2px solid var(--focus, #ffffff);
+  outline-offset: 2px;
+}
+
+.wa-window {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.3rem 0.4rem 0.4rem;
+  background: var(--panel-bg, #32324f);
+  color: var(--on-surface, #f0f2f8);
+  border: 2px solid var(--border, #686883);
+  border-radius: var(--panel-radius, 0px);
+}
+
+.wa-titlebar {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-block-size: 1.45rem;
+  padding: 0.15rem 0.3rem;
+  background: var(--surface-2, #484861);
+  border-bottom: 1px solid var(--border, #686883);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.wa-title {
+  flex: none;
+  color: var(--on-surface, #ffefa6);
+  white-space: nowrap;
+}
+
+.wa-ridge {
+  flex: 1 1 auto;
+  min-inline-size: 0.6rem;
+  block-size: 0.45rem;
+  background:
+    var(--ridge, repeating-linear-gradient(180deg, #ffefa6 0 1px, #c7b070 1px 2px, transparent 2px 4px));
+  opacity: 0.9;
+}
+
+.wa-win-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  flex: none;
+}
+
+.wa-cap {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: var(--tap-min, 24px);
+  min-block-size: var(--tap-min, 24px);
+  padding: 0 0.25rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+  background: var(--btn-bg, linear-gradient(180deg, #f0ffff, #deeff1 60%, #9fb0c0));
+  color: var(--btn-fg, #0c1624);
+  border: 1px solid var(--btn-border, #414f61);
+  border-radius: var(--btn-radius, 0px);
+  cursor: pointer;
+}
+
+@media (pointer: coarse) {
+  .wa-cap::after {
+    content: "";
+    position: absolute;
+    inset: 50% auto auto 50%;
+    inline-size: max(100%, var(--tap-min, 44px));
+    block-size: max(100%, var(--tap-min, 44px));
+    transform: translate(-50%, -50%);
+  }
+}
+
+.wa-shade-strip {
+  display: none;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.35rem;
+  background: var(--wa-lcd-bg);
+  color: var(--wa-lcd-fg);
+  border: 1px solid var(--border, #5b5b78);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.78rem;
+}
+
+.wa-shade-track {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wa-shade-btns {
+  display: inline-flex;
+  gap: 2px;
+  flex: none;
+}
+
+.wa-main-body {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.wa-deck-top {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.45rem;
+  align-items: stretch;
+}
+
+.wa-display-col {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.3rem;
+  align-items: stretch;
+}
+
+.wa-clutter {
+  display: grid;
+  gap: 2px;
+  align-content: space-between;
+  padding: 2px;
+  background: #141624;
+  border: 1px solid var(--border, #5b5b78);
+}
+
+.wa-clutter-btn {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: var(--tap-min, 24px);
+  min-block-size: var(--tap-min, 24px);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #b7c2d6;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.wa-clutter-btn.is-lit,
+.wa-stack:has(#wa-double:checked) label[for="wa-double"].wa-clutter-btn {
+  color: var(--wa-lcd-fg);
+  text-shadow: 0 0 4px rgba(0, 255, 60, 0.7);
+}
+
+.wa-lcd {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.35rem 0.45rem;
+  min-inline-size: 8.4rem;
+  background: var(--wa-lcd-bg);
+  color: var(--wa-lcd-fg);
+  border: 1px solid var(--border, #5b5b78);
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.9);
+  font-family: var(--font-mono, ui-monospace, monospace);
+}
+
+.wa-lcd-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem;
+}
+
+.wa-play-glyph {
+  font-size: 0.85rem;
+  line-height: 1;
+  color: var(--wa-lcd-fg);
+}
+
+.wa-time-btn {
+  border: 0;
+  padding: 0.15rem 0.2rem;
+  min-inline-size: var(--tap-min, 24px);
+  min-block-size: var(--tap-min, 24px);
+  background: transparent;
+  color: var(--wa-lcd-fg);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.wa-vis-btn {
+  display: grid;
+  align-items: center;
+  min-block-size: var(--tap-min, 24px);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  line-height: 0;
+}
+
+.wa-vis {
+  display: block;
+  inline-size: 100%;
+  block-size: 2.35rem;
+  background: #020307;
+  image-rendering: pixelated;
+}
+
+.wa-info-col {
+  display: grid;
+  align-content: space-between;
+  gap: 0.35rem;
+  min-inline-size: 0;
+}
+
+.wa-ticker-box {
+  display: flex;
+  align-items: center;
+  min-block-size: 1.7rem;
+  padding: 0.2rem 0.4rem;
+  overflow: hidden;
+  background: var(--wa-lcd-bg);
+  color: var(--wa-lcd-fg);
+  border: 1px solid var(--border, #5b5b78);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.78rem;
+}
+
+.wa-ticker-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wa-spec-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.3rem;
+}
+
+.wa-rate-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.72rem;
+}
+
+.wa-rate-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: max(5px, 0.28rem) max(6px, 0.4rem);
+  background: var(--wa-lcd-bg);
+  color: var(--wa-lcd-fg);
+  border: 1px solid var(--border, #5b5b78);
+}
+
+.wa-rate-unit {
+  color: var(--wa-lcd-fg);
+  opacity: 0.85;
+  font-size: 0.65rem;
+  text-transform: uppercase;
+}
+
+.wa-ch-mode {
+  display: inline-flex;
+  gap: 0.3rem;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted, #bcc0d0);
+}
+
+.wa-ch-mode .is-on {
+  color: var(--wa-lcd-fg);
+  background: var(--wa-lcd-bg);
+  padding: max(5px, 0.28rem) max(7px, 0.42rem);
+  border: 1px solid var(--border, #5b5b78);
+}
+
+.wa-sliders-row {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 0.45rem;
+  align-items: center;
+}
+
+.wa-slider-field {
+  display: grid;
+  gap: 0.12rem;
+}
+
+.wa-slider-field > label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted, #bcc0d0);
+}
+
+.wa-seek-wrap {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.wa-controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+}
+
+.wa-transport {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+
+.wa-transport .btn,
+.wa-strip-btn {
+  min-inline-size: max(var(--tap-min, 24px), 1.85rem);
+  min-block-size: max(var(--tap-min, 24px), 1.65rem);
+  padding: max(6px, 0.35rem) max(8px, 0.45rem);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.wa-transport .btn .icon,
+.wa-shade-btns .btn .icon {
+  inline-size: 0.88rem;
+  block-size: 0.88rem;
+}
+
+.wa-mode-toggles {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.wa-led-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-inline-size: var(--tap-min, 24px);
+  min-block-size: max(var(--tap-min, 24px), 1.6rem);
+  padding: 0.15rem 0.45rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.wa-led {
+  inline-size: 0.42rem;
+  block-size: 0.32rem;
+  background: #2e3a32;
+  border: 1px solid #000000;
+  flex: none;
+}
+
+.wa-led-btn.is-on .wa-led,
+.wa-led-btn:has(> input:checked) .wa-led,
+.wa-stack:has(#wa-eq-open:checked) label[for="wa-eq-open"] .wa-led,
+.wa-stack:has(#wa-pl-open:checked) label[for="wa-pl-open"] .wa-led,
+.wa-stack:has(#wa-eq-on:checked) .wa-eq-on-btn .wa-led,
+.wa-stack:has(#wa-eq-auto:checked) .wa-eq-auto-btn .wa-led {
+  background: #00ff3c;
+  box-shadow: 0 0 4px rgba(0, 255, 60, 0.75);
+}
+
+.wa-file-note {
+  font-size: 0.7rem;
+  color: var(--muted, #bcc0d0);
+  text-align: center;
+}
+
+/* Equalizer window */
+.wa-eq-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.wa-eq-graph-box {
+  flex: 1 1 8rem;
+  min-inline-size: 7rem;
+  block-size: 2.3rem;
+  padding: 2px;
+  background: var(--eq-bg, #080910);
+  border: 1px solid var(--eq-border, #5b5b78);
+}
+
+.wa-eq-svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.wa-eq-zero {
+  stroke: var(--eq-zero, rgba(199, 176, 112, 0.45));
+  stroke-width: 1;
+  stroke-dasharray: 2 2;
+}
+
+.wa-eq-fill {
+  fill: var(--eq-fill, rgba(164, 255, 48, 0.22));
+  stroke: none;
+}
+
+.wa-eq-line {
+  fill: none;
+  stroke: var(--eq-line, #a4ff30);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.wa-preset-select {
+  min-block-size: max(var(--tap-min, 24px), 1.65rem);
+  padding: 0.1rem 1.4rem 0.1rem 0.4rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.wa-eq-bands {
+  display: grid;
+  grid-template-columns: auto auto repeat(10, minmax(1.45rem, 1fr));
+  gap: 0.2rem;
+  align-items: end;
+  overflow-x: auto;
+  padding-block: 0.2rem 0.15rem;
+}
+
+.wa-eq-scale {
+  display: grid;
+  align-content: space-between;
+  justify-items: end;
+  block-size: 6.5rem;
+  margin-block-end: 1.15rem;
+  padding-inline-end: 0.15rem;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.62rem;
+  color: var(--muted, #bcc0d0);
+}
+
+.wa-band {
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+}
+
+.wa-band .slider.is-vertical {
+  --slider-length: 6.5rem;
+}
+
+.wa-band > label {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: var(--on-surface, #eef0f6);
+  white-space: nowrap;
+}
+
+/* Playlist window */
+.wa-pl-list {
+  list-style: none;
+  margin: 0;
+  padding: max(6px, 0.35rem);
+  max-block-size: 14rem;
+  min-block-size: 6.5rem;
+  overflow-y: auto;
+  background: var(--wa-lcd-bg);
+  border: 1px solid var(--border, #5b5b78);
+  font-family: var(--font, Arial, sans-serif);
+  font-size: 0.78rem;
+}
+
+.wa-pl-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  min-block-size: var(--tap-min, 24px);
+  padding: 0.2rem 0.35rem;
+  border: 0;
+  background: transparent;
+  color: #00e000;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.wa-pl-row:hover {
+  background: rgba(0, 0, 200, 0.35);
+}
+
+.wa-pl-row.is-current {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.wa-pl-row.is-selected {
+  background: #0000c8;
+  color: #ffffff;
+}
+
+.wa-pl-name {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wa-pl-dur {
+  flex: none;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-variant-numeric: tabular-nums;
+}
+
+.wa-pl-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+}
+
+.wa-pl-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+
+.wa-pl-summary {
+  padding: max(5px, 0.3rem) max(7px, 0.45rem);
+  background: var(--wa-lcd-bg);
+  color: var(--wa-lcd-fg);
+  border: 1px solid var(--border, #5b5b78);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 480px) {
+  .wa-deck-top {
+    grid-template-columns: 1fr;
+  }
+  .wa-lcd {
+    min-inline-size: 0;
+  }
+}
+
+@media (pointer: coarse) {
+  .wa-transport .btn,
+  .wa-strip-btn,
+  .wa-led-btn,
+  .wa-vis-btn {
+    min-block-size: max(var(--tap-min, 44px), 34px);
+  }
+  .wa-display-col {
+    grid-template-columns: 1fr;
+  }
+  .wa-clutter {
+    grid-template-columns: repeat(5, minmax(max(var(--tap-min, 44px), 44px), 1fr));
+    gap: 0.25rem;
+  }
+  .wa-clutter-btn {
+    min-block-size: max(var(--tap-min, 44px), 44px);
+    min-inline-size: max(var(--tap-min, 44px), 44px);
+  }
+  .wa-pl-row {
+    min-block-size: max(var(--tap-min, 44px), 44px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wa-vis { opacity: 0.92; }
+}
+html[data-motion="reduced"] .wa-vis,
+html[data-motion="none"] .wa-vis { opacity: 0.92; }

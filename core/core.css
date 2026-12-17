@@ -1278,6 +1278,7 @@ dialog.modal:modal:not(:where(.is-maximized, .window-max:checked + .modal)) {
   background: var(--strip-bg, var(--surface));
   border: 1px solid var(--strip-border, var(--hairline));
   border-radius: var(--strip-radius, calc(var(--radius) * 0.5));
+  -webkit-touch-callout: none;
 }
 .strip.is-master { flex-basis: var(--strip-width-master, 7.5rem); }
 .strip.is-selected,
@@ -4584,3 +4585,20 @@ progress.progress:indeterminate::-moz-progress-bar { background: transparent; }
 .drawer[popover]::backdrop { background: var(--overlay-bg, rgba(0, 0, 0, 0.6)); }
 
 .drawer.is-start[popover] { inset-inline-start: 0; inset-inline-end: auto; border-inline-end: var(--drawer-border-width, 1px) solid var(--drawer-border, var(--border)); border-inline-start: 0; }
+
+/* Touch press-and-hold feedback while a touch right-click gesture is armed */
+[data-ctx-hold="ready"] {
+  outline: 2px solid var(--focus, var(--accent));
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-ctx-hold="ready"]:not(.desktop-screen) {
+    transform: scale(0.97);
+    transition: transform 0.12s ease-out;
+  }
+}
+html[data-motion="reduced"] [data-ctx-hold="ready"],
+html[data-motion="none"] [data-ctx-hold="ready"] {
+  transform: none;
+  transition: none;
+}

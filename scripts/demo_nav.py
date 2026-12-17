@@ -21,7 +21,7 @@ SECTIONS = [
         ("mission-control", "Mission control"), ("smart-home", "Smart home"),
         ("trading", "Trading terminal"), ("inventory", "Inventory & assets"),
         ("fleet", "Fleet dispatch"), ("planner", "Planner"),
-        ("player", "Media player"), ("hud", "Game HUD"), ("desktop", "Desktop"),
+        ("player", "Media player"), ("winamp", "Winamp player"), ("hud", "Game HUD"), ("desktop", "Desktop"),
         ("signage", "Event displays"),
     ]),
     ("Vehicles", [

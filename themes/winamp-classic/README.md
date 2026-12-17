@@ -162,6 +162,8 @@ Tiers: mobile ≤480px, tablet 481–900px, desktop 901–1800px, XL ≥1801px (
 
 ## Reference status
 
+[`winamp.html`](../../winamp.html) provides a dedicated interactive Winamp 2.x Classic emulator built directly against this theme's tokens and primitives.
+
 `references/winamp-classic/` has 3 captures plus `RESEARCH.md`: `WinAmp_5.9.2,_Windows_10.png` (the classic base skin: main window, EQ and playlist, slightly rescaled), `ddbr1i4-….png` (a Classic Modern lite skin, full stack) and `winamp-classic-screenshot.avif`. They back the indigo-grey chassis, the silver keys, the green LCD readout and the playlist editor; `RESEARCH.md` tables the colours sampled from the base-skin capture. `ddbr1i4-….png` is a modern remake of the classic skin, not the original.
 
 ## Adoption

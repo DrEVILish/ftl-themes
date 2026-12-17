@@ -43,7 +43,11 @@ color-scheme: light;
 --window-task-border: #deddda;
 --desktop-shell: dock;
 --os-family: linux;
---desktop-bg: radial-gradient(circle at 25% 20%, rgba(53, 132, 228, 0.35), transparent 55%), radial-gradient(circle at 80% 75%, rgba(46, 194, 126, 0.25), transparent 55%), linear-gradient(150deg, #1a5fb4 0%, #2a7bde 48%, #26a269 100%);
+--desktop-icons-justify: start;
+--desktop-bg:
+linear-gradient(128deg, transparent 42%, rgba(98, 160, 234, 0.38) 42% 58%, transparent 58%),
+linear-gradient(38deg, rgba(26, 95, 180, 0.75) 0 46%, rgba(53, 132, 228, 0.85) 46% 68%, rgba(46, 194, 126, 0.48) 68% 100%),
+linear-gradient(155deg, #1a5fb4 0%, #2a7bde 48%, #26a269 100%);
 --desktop-menubar-height: max(1.8rem, var(--tap-min));
 --desktop-tray-room: 19rem;
 --desktop-icon-fg: #ffffff;
@@ -54,11 +58,17 @@ color-scheme: light;
 --desktop-icon-tile-radius: 14px;
 --desktop-icon-tile-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
 --desktop-icon-text-shadow: 0 1px 3px rgba(0, 0, 0, 0.72);
---dock-bg: rgba(242, 242, 245, 0.84);
---dock-border: rgba(255, 255, 255, 0.55);
---dock-radius: 1.15rem;
+--dock-bg: rgba(24, 24, 28, 0.86);
+--dock-border: rgba(255, 255, 255, 0.14);
+--dock-radius: 1.25rem;
+--dock-magnify: 1.12;
 --dock-glyph: #ffffff;
---dock-indicator: var(--accent);
+--dock-indicator: #ffffff;
+--window-header-bg: #ebebeb;
+--window-header-fg: #241f31;
+--window-header-bg-inactive: #fafafa;
+--window-header-fg-inactive: #5e5c64;
+--window-header-filter-inactive: none;
 --taskbar-bg: var(--app-status-bg);
 --taskbar-fg: var(--app-bar-fg);
 --taskbar-start-bg: var(--accent);
@@ -110,10 +120,17 @@ color-scheme: dark;
 --window-tasks-border: #3d3d3d;
 --window-task-bg: #303030;
 --window-task-border: #454545;
---desktop-bg: radial-gradient(circle at 25% 20%, rgba(120, 174, 237, 0.22), transparent 55%), radial-gradient(circle at 80% 75%, rgba(51, 209, 122, 0.16), transparent 55%), linear-gradient(150deg, #102a4e 0%, #1c2432 52%, #133022 100%);
---desktop-icon-tile: linear-gradient(180deg, rgba(48, 48, 48, 0.78), rgba(28, 28, 28, 0.68));
---dock-bg: rgba(34, 34, 38, 0.84);
---dock-border: rgba(255, 255, 255, 0.16);
+--desktop-bg:
+linear-gradient(128deg, transparent 42%, rgba(120, 174, 237, 0.16) 42% 58%, transparent 58%),
+linear-gradient(38deg, rgba(16, 42, 78, 0.92) 0 46%, rgba(28, 63, 115, 0.85) 46% 68%, rgba(21, 61, 46, 0.78) 68% 100%),
+linear-gradient(150deg, #0d213d 0%, #172030 52%, #10261b 100%);
+--desktop-icon-tile: linear-gradient(180deg, rgba(48, 48, 52, 0.82), rgba(24, 24, 28, 0.72));
+--dock-bg: rgba(24, 24, 28, 0.86);
+--dock-border: rgba(255, 255, 255, 0.14);
+--window-header-bg: #303030;
+--window-header-fg: #ffffff;
+--window-header-bg-inactive: #242424;
+--window-header-fg-inactive: #b8b8b8;
 --taskbar-task-bg-active: rgba(120, 174, 237, 0.2);
 --chart-series-1: #78aeed;
 --chart-series-2: #57e389;
@@ -175,6 +192,38 @@ html[data-theme="adwaita"] {
 --meter-low: #26a269;
 --meter-mid: #e5a50a;
 --meter-high: #c01c28;
+}
+html[data-theme="adwaita"][data-variant="dark"] {
+--mixer-bg: #242424;
+--mixer-border: #4f4f4f;
+--strip-bg: #303030;
+--strip-border: #454545;
+--strip-selected: #78aeed;
+--strip-rule: #3d3d3d;
+--strip-label-fg: #b8b8b8;
+--knob-color: #383838;
+--knob-border: #686868;
+--knob-pointer: #78aeed;
+--knob-arc: #78aeed;
+--knob-track: #4f4f4f;
+--fader-slot: #1c1c1c;
+--fader-cap-bg: #454545;
+--fader-cap-border: #707070;
+--fader-cap-line: #78aeed;
+--key-bg: #383838;
+--key-fg: #ffffff;
+--key-border: #4f4f4f;
+--scribble-bg: #1e1e1e;
+--scribble-fg: #ffffff;
+--scribble-num-fg: #78aeed;
+--scale-fg: #b8b8b8;
+--scale-unity-fg: #78aeed;
+--eq-bg: #1a1a1f;
+--eq-border: #4f4f4f;
+--vu-face: #1e1e22;
+--vu-bezel: #4f4f4f;
+--vu-ink: #ffffff;
+--meter-track: #3d3d3d;
 }
 @media (pointer: fine) {
 html[data-theme="alienware"] { --root-font-size: 81.25%; font-size: 81.25%;}
@@ -290,8 +339,8 @@ color-scheme: light;
 --taskbar-task-border: rgba(0, 20, 90, 0.25);
 --taskbar-task-radius: 4px;
 --taskbar-task-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
---taskbar-task-bg-active: linear-gradient(180deg, #2f6fe0, #2456d6);
---taskbar-task-shadow-active: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 0 8px rgba(255, 255, 255, 0.3);
+--taskbar-task-bg-active: linear-gradient(180deg, #1b50b8 0%, #1d57c8 15%, #245fd6 85%, #1e4eb4 100%);
+--taskbar-task-shadow-active: inset 0 2px 3px rgba(0, 14, 62, 0.72), inset 0 0 0 1px rgba(0, 18, 84, 0.65);
 --taskbar-tray-fg: #ffffff;}
 html[data-theme="alienware"] {
 --desktop-bg-color: #4f84e0;
@@ -574,6 +623,29 @@ color-scheme: light;
 --nav-brand-fg: #005a96;
 --nav-item-fg-active: #000000;
 --window-pane-bg: #ffffff;
+--path-bar-bg: var(--surface-2);
+--path-bar-fg: var(--text);
+--path-bar-crumb-hover-bg: color-mix(in srgb, var(--accent) 22%, var(--surface-2));
+--file-toolbar-bg: var(--surface-2);
+--file-toolbar-fg: var(--text);
+--file-toolbar-muted: var(--muted);
+--aw-icon-glow: #00c8ff;
+--desktop-icon-glyph: var(--aw-icon-glow);
+--desktop-icon-glyph-selected: var(--aw-icon-glow);
+--desktop-icon-label-bg-selected: var(--accent);
+--desktop-icon-label-fg-selected: var(--on-accent);
+--desktop-icon-filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.78));
+--desktop-icon-filter-selected: drop-shadow(0 0 6px var(--aw-icon-glow));
+--window-icon-glyph: var(--aw-icon-glow);
+--window-task-special-bg: linear-gradient(180deg, #32363e, #181a1f 55%, #0c0d10);
+--window-task-special-fg: #ffffff;
+--taskbar-height: 31px;
+--home-tile: linear-gradient(180deg, #353942, #1b1e24 55%, #0e1014);
+--home-tile-radius: 6px;
+--home-tile-shadow: inset 0 1px rgba(255, 255, 255, 0.25), 0 2px 6px rgba(0, 0, 0, 0.75);
+--home-glyph: var(--aw-icon-glow);
+--home-dock-glyph: var(--aw-icon-glow);
+--home-dock-bg: rgba(16, 18, 24, 0.88);
 --danger: #c41e1e;
 --danger-text: #b01818;
 --on-danger: #ffffff;
@@ -610,10 +682,16 @@ color-scheme: light;
 --taskbar-task-shadow: none;
 --taskbar-task-shadow-active: inset 0 0 0 1px #000000, inset 0 2px 3px rgba(0, 0, 0, 0.9);
 --taskbar-tray-fg: #ffffff;
+--taskbar-tray-bg: var(--aw-tray-bg);
 --aw-tray-bg: linear-gradient(180deg, #1a1a1a, #000000);
 --aw-tray-border: #3a3a3a;
---taskbar-start-bg: radial-gradient(ellipse 7px 3px at 50% 30%, rgba(255, 255, 255, 0.85), transparent), radial-gradient(circle at 50% 50%, #5fc8ff 0 2px, #0a5fd0 7px, #023d81 11px, #02275a 13.5px, #000000 14px, #f0f0f0 14.5px, #c8c8c8 16px, #8a8a8a 17.5px, #000000 18px, transparent 18.5px);
---taskbar-start-bg-open: radial-gradient(circle at 50% 50%, #35bdfb 0 2px, #0374f4 7px, #023d81 11px, #011f42 13.5px, #000000 14px, #c8c8c8 14.5px, #a0a0a0 16px, #6a6a6a 17.5px, #000000 18px, transparent 18.5px);
+--taskbar-start-bg:
+url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 4.2c3.5 0 6.2 2.5 6.2 6.2 0 4.2-3.1 9.1-6.2 9.1S5.8 14.6 5.8 10.4c0-3.7 2.7-6.2 6.2-6.2z' fill='%23dfe6ee' stroke='%23000' stroke-width='.9'/%3E%3Cpath d='M8.1 10.2c1.2.1 2.2 1.1 2.6 2.3-1.4-.2-2.4-1-2.6-2.3zm7.8 0c-.2 1.3-1.2 2.1-2.6 2.3.4-1.2 1.4-2.2 2.6-2.3z' fill='%2300c8ff'/%3E%3C/svg%3E") 50% 50% / 20px 20px no-repeat,
+radial-gradient(ellipse 7px 3px at 50% 24%, rgba(255, 255, 255, 0.75), transparent),
+radial-gradient(circle at 50% 50%, #0d4b96 0 11px, #02275a 13.5px, #000000 14px, #f0f0f0 14.5px, #c8c8c8 16px, #8a8a8a 17.5px, #000000 18px, transparent 18.5px);
+--taskbar-start-bg-open:
+url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 4.2c3.5 0 6.2 2.5 6.2 6.2 0 4.2-3.1 9.1-6.2 9.1S5.8 14.6 5.8 10.4c0-3.7 2.7-6.2 6.2-6.2z' fill='%23ffffff' stroke='%23000' stroke-width='.9'/%3E%3Cpath d='M8.1 10.2c1.2.1 2.2 1.1 2.6 2.3-1.4-.2-2.4-1-2.6-2.3zm7.8 0c-.2 1.3-1.2 2.1-2.6 2.3.4-1.2 1.4-2.2 2.6-2.3z' fill='%2335bdfb'/%3E%3C/svg%3E") 50% 50% / 20px 20px no-repeat,
+radial-gradient(circle at 50% 50%, #0374f4 0 11px, #011f42 13.5px, #000000 14px, #c8c8c8 14.5px, #a0a0a0 16px, #6a6a6a 17.5px, #000000 18px, transparent 18.5px);
 --taskbar-start-fg: #ffffff;
 --taskbar-start-border: #000000;
 --taskbar-start-radius: 0 14px 14px 0;
@@ -700,6 +778,7 @@ color-scheme: light;
 --nav-brand-fg: #5c0000;
 --nav-item-fg-active: #ffffff;
 --window-pane-bg: #ffffff;
+--aw-icon-glow: #ff2a2a;
 --luna-titlebar: linear-gradient(180deg, #4d5059 0%, #44474e 25%, #393c42 50%, #2d2f34 58%, #111113 62%, #1f1f23 68%, #1f2125 85%, #0f0f11 94%, #040505 100%);
 --luna-lip: inset 0 1px #151617, inset 0 2px #71737f;
 --modal-header-bg: var(--luna-titlebar);
@@ -725,8 +804,9 @@ color-scheme: light;
 --taskbar-task-shadow: none;
 --taskbar-task-shadow-active: inset 0 0 0 1px #e01b1b, 0 0 6px color-mix(in srgb, #e01b1b 60%, transparent);
 --taskbar-tray-fg: #ffffff;
---aw-tray-bg: linear-gradient(180deg, #2a2c31, #111113);
---aw-tray-border: #4a4d55;
+--aw-tray-bg: linear-gradient(180deg, #47474a, #1f1f22);
+--aw-tray-border: #111113;
+--aw-start-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 4.2c3.5 0 6.2 2.5 6.2 6.2 0 4.2-3.1 9.1-6.2 9.1S5.8 14.6 5.8 10.4c0-3.7 2.7-6.2 6.2-6.2z' fill='%23dfe6ee' stroke='%23000' stroke-width='.9'/%3E%3Cpath d='M8.1 10.2c1.2.1 2.2 1.1 2.6 2.3-1.4-.2-2.4-1-2.6-2.3zm7.8 0c-.2 1.3-1.2 2.1-2.6 2.3.4-1.2 1.4-2.2 2.6-2.3z' fill='%23ff2a2a'/%3E%3C/svg%3E");
 --taskbar-start-bg: linear-gradient(180deg, #3a3c42, #1a1b1f 50%, #0a0a0c);
 --taskbar-start-bg-open: linear-gradient(180deg, #3a3c42, #1a1b1f 50%, #0a0a0c);
 --taskbar-start-fg: #ff3b3b;
@@ -799,6 +879,7 @@ color-scheme: light;
 --nav-brand-fg: #005b7a;
 --nav-item-fg-active: #000000;
 --window-pane-bg: #ffffff;
+--aw-icon-glow: #01bdfe;
 --luna-titlebar: linear-gradient(180deg, #c3c4c9 0%, #e4e5eb 8%, #ffffff 16%, #eaecf3 24%, #e9ebf3 100%);
 --luna-lip: inset 0 1px #5c5d61, inset 0 2px #9f9fa5;
 --modal-header-bg: var(--luna-titlebar);
@@ -823,9 +904,10 @@ color-scheme: light;
 --taskbar-task-fg: #000000;
 --taskbar-task-shadow: none;
 --taskbar-task-shadow-active: inset 0 0 0 1px #01bdfe, 0 0 6px color-mix(in srgb, #01bdfe 60%, transparent);
---taskbar-tray-fg: #000000;
---aw-tray-bg: linear-gradient(180deg, #eceef4, #c8cad2);
---aw-tray-border: #94959b;
+--taskbar-tray-fg: #01bdfe;
+--aw-tray-bg: linear-gradient(180deg, #26272b, #121315);
+--aw-tray-border: #000000;
+--aw-start-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 4.2c3.5 0 6.2 2.5 6.2 6.2 0 4.2-3.1 9.1-6.2 9.1S5.8 14.6 5.8 10.4c0-3.7 2.7-6.2 6.2-6.2z' fill='%231e2228' stroke='%23000' stroke-width='.9'/%3E%3Cpath d='M8.1 10.2c1.2.1 2.2 1.1 2.6 2.3-1.4-.2-2.4-1-2.6-2.3zm7.8 0c-.2 1.3-1.2 2.1-2.6 2.3.4-1.2 1.4-2.2 2.6-2.3z' fill='%2301bdfe'/%3E%3C/svg%3E");
 --taskbar-start-bg: linear-gradient(180deg, #5fd8ff, #01bdfe 50%, #0098cc);
 --taskbar-start-bg-open: linear-gradient(180deg, #5fd8ff, #01bdfe 50%, #0098cc);
 --taskbar-start-fg: #000000;
@@ -899,6 +981,7 @@ color-scheme: light;
 --nav-brand-fg: #003a5c;
 --nav-item-fg-active: #000000;
 --window-pane-bg: #ffffff;
+--aw-icon-glow: #12acfe;
 --luna-titlebar: linear-gradient(180deg, #f2f2f3 0%, #d9dbde 8%, #c6c8cc 18%, #b5b9bd 30%, #a1a6ab 42%, #959ba0 50%, #94999f 55%, #9da3a8 70%, #a7acb1 82%, #b2b6bb 88%, #8c9298 94%, #54595e 100%);
 --luna-lip: inset 0 1px #868c93, inset 0 2px #c7cacd, inset 0 3px #ffffff;
 --modal-header-bg: var(--luna-titlebar);
@@ -921,9 +1004,10 @@ color-scheme: light;
 --taskbar-task-fg: #000000;
 --taskbar-task-shadow: none;
 --taskbar-task-shadow-active: inset 0 0 0 1px #12acfe, 0 0 6px color-mix(in srgb, #12acfe 60%, transparent);
---taskbar-tray-fg: #000000;
---aw-tray-bg: linear-gradient(180deg, #c8cace, #979ca2);
---aw-tray-border: #868c93;
+--taskbar-tray-fg: #ffffff;
+--aw-tray-bg: linear-gradient(180deg, #1b1d20, #010101);
+--aw-tray-border: #000000;
+--aw-start-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 4.2c3.5 0 6.2 2.5 6.2 6.2 0 4.2-3.1 9.1-6.2 9.1S5.8 14.6 5.8 10.4c0-3.7 2.7-6.2 6.2-6.2z' fill='%231e2228' stroke='%23000' stroke-width='.9'/%3E%3Cpath d='M8.1 10.2c1.2.1 2.2 1.1 2.6 2.3-1.4-.2-2.4-1-2.6-2.3zm7.8 0c-.2 1.3-1.2 2.1-2.6 2.3.4-1.2 1.4-2.2 2.6-2.3z' fill='%2312acfe'/%3E%3C/svg%3E");
 --taskbar-start-bg: linear-gradient(180deg, #ffffff, #d5d6da 50%, #b5b9bd);
 --taskbar-start-bg-open: linear-gradient(180deg, #ffffff, #d5d6da 50%, #b5b9bd);
 --taskbar-start-fg: #0060c0;
@@ -996,6 +1080,7 @@ color-scheme: light;
 --nav-brand-fg: #005b8a;
 --nav-item-fg-active: #000000;
 --window-pane-bg: #ffffff;
+--aw-icon-glow: #12acfe;
 --luna-titlebar: linear-gradient(180deg, #f8f8f8 0%, #fcfcfc 5%, #f9fafa 30%, #f5f6f6 55%, #eef0f0 60%, #e4e7e7 80%, #dfe2e2 90%, #d4d7d7 95%, #acacad 100%);
 --luna-lip: inset 0 1px #d5d5d6;
 --modal-header-bg: var(--luna-titlebar);
@@ -1018,9 +1103,10 @@ color-scheme: light;
 --taskbar-task-fg: #000000;
 --taskbar-task-shadow: none;
 --taskbar-task-shadow-active: inset 0 0 0 1px #12acfe, 0 0 6px color-mix(in srgb, #12acfe 60%, transparent);
---taskbar-tray-fg: #000000;
---aw-tray-bg: linear-gradient(180deg, #f5f6f6, #dfe2e2);
---aw-tray-border: #acacad;
+--taskbar-tray-fg: #ffffff;
+--aw-tray-bg: linear-gradient(180deg, #1e2022, #010101);
+--aw-tray-border: #000000;
+--aw-start-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 4.2c3.5 0 6.2 2.5 6.2 6.2 0 4.2-3.1 9.1-6.2 9.1S5.8 14.6 5.8 10.4c0-3.7 2.7-6.2 6.2-6.2z' fill='%231e2228' stroke='%23000' stroke-width='.9'/%3E%3Cpath d='M8.1 10.2c1.2.1 2.2 1.1 2.6 2.3-1.4-.2-2.4-1-2.6-2.3zm7.8 0c-.2 1.3-1.2 2.1-2.6 2.3.4-1.2 1.4-2.2 2.6-2.3z' fill='%2312acfe'/%3E%3C/svg%3E");
 --taskbar-start-bg: linear-gradient(180deg, #ffffff, #e4e7e7 50%, #d4d7d7);
 --taskbar-start-bg-open: linear-gradient(180deg, #ffffff, #e4e7e7 50%, #d4d7d7);
 --taskbar-start-fg: #0060c0;
@@ -1093,6 +1179,7 @@ color-scheme: light;
 --nav-brand-fg: #000000;
 --nav-item-fg-active: #ffffff;
 --window-pane-bg: #ffffff;
+--aw-icon-glow: #ff2a2a;
 --luna-titlebar: linear-gradient(180deg, #00376d 0%, #0465b9 8%, #4888db 18%, #6aacf7 24%, #83baff 36%, #4aa0f6 40%, #0085e2 44%, #0075ca 55%, #0065ad 70%, #0f5eab 80%, #255eb5 90%, #183866 100%);
 --luna-lip: inset 0 1px #002b58;
 --modal-header-bg: var(--luna-titlebar);
@@ -1116,8 +1203,10 @@ color-scheme: light;
 --taskbar-task-shadow: none;
 --taskbar-task-shadow-active: inset 0 0 0 1px #ffd700, 0 0 6px color-mix(in srgb, #ffd700 60%, transparent);
 --taskbar-tray-fg: #ffffff;
---aw-tray-bg: linear-gradient(180deg, #1f5fb0, #0f3f7c);
---aw-tray-border: #0f3f7c;
+--aw-tray-bg: linear-gradient(180deg, #d5000c, #ba0008);
+--aw-tray-border: #6e0000;
+--aw-tray-lip: inset 1px 0 #fe868f, inset 0 1px #fe868f;
+--aw-start-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 4.2c3.5 0 6.2 2.5 6.2 6.2 0 4.2-3.1 9.1-6.2 9.1S5.8 14.6 5.8 10.4c0-3.7 2.7-6.2 6.2-6.2z' fill='%2316181e' stroke='%23ffd700' stroke-width='.9'/%3E%3Cpath d='M8.1 10.2c1.2.1 2.2 1.1 2.6 2.3-1.4-.2-2.4-1-2.6-2.3zm7.8 0c-.2 1.3-1.2 2.1-2.6 2.3.4-1.2 1.4-2.2 2.6-2.3z' fill='%23ff2a2a'/%3E%3C/svg%3E");
 --taskbar-start-bg: linear-gradient(180deg, #e8352e, #c4211b 50%, #a0120c);
 --taskbar-start-bg-open: linear-gradient(180deg, #e8352e, #c4211b 50%, #a0120c);
 --taskbar-start-fg: #ffd700;
@@ -1191,6 +1280,7 @@ color-scheme: light;
 --nav-brand-fg: #6b4300;
 --nav-item-fg-active: #000000;
 --window-pane-bg: #ffffff;
+--aw-icon-glow: #ffb224;
 --luna-titlebar: linear-gradient(180deg, #bd7312 0%, #e99d16 12%, #f5b61b 30%, #f9bd21 45%, #f1e1ae 55%, #f4d070 65%, #db8715 80%, #b47611 100%);
 --luna-lip: inset 0 1px #31230c;
 --modal-header-bg: var(--luna-titlebar);
@@ -1199,7 +1289,7 @@ color-scheme: light;
 --app-bar-fg: #1a1000;
 --luna-frame: #a67b2e;
 --luna-frame-inactive: #cbb88a;
---window-header-bg-inactive: linear-gradient(180deg, #bd7312 0%, #e99d16 12%, #f5b61b 30%, #f9bd21 45%, #f1e1ae 55%, #f4d070 65%, #db8715 80%, #b47611 100%);
+--window-header-bg-inactive: var(--luna-titlebar);
 --window-header-fg-inactive: #5a4a2a;
 --window-header-filter-inactive: saturate(0.45) opacity(0.85);
 --luna-caption: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='67' height='21'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23e2e0d6'/%3E%3Cstop offset='1' stop-color='%23b2aea4'/%3E%3C/linearGradient%3E%3ClinearGradient id='r' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f5c45a'/%3E%3Cstop offset='1' stop-color='%23d68a16'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg stroke='%237a642a'%3E%3Crect x='.5' y='.5' width='20' height='20' rx='3' fill='url%28%23b%29'/%3E%3Crect x='23.5' y='.5' width='20' height='20' rx='3' fill='url%28%23b%29'/%3E%3Crect x='46.5' y='.5' width='20' height='20' rx='3' fill='url%28%23r%29'/%3E%3C/g%3E%3Crect x='5' y='13' width='8' height='2.5' fill='%231a1000'/%3E%3Crect x='28.5' y='5.5' width='10' height='10' fill='none' stroke='%231a1000' stroke-width='1.2'/%3E%3Crect x='28' y='5' width='11' height='2.5' fill='%231a1000'/%3E%3Cpath d='M51.5 5.5l10 10M61.5 5.5l-10 10' stroke='%231a1000' stroke-width='2.2'/%3E%3C/svg%3E");
@@ -1216,6 +1306,7 @@ color-scheme: light;
 --taskbar-tray-fg: #000000;
 --aw-tray-bg: linear-gradient(180deg, #d0cdc3, #b2aea4);
 --aw-tray-border: #a09c92;
+--aw-start-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 4.2c3.5 0 6.2 2.5 6.2 6.2 0 4.2-3.1 9.1-6.2 9.1S5.8 14.6 5.8 10.4c0-3.7 2.7-6.2 6.2-6.2z' fill='%231c1506' stroke='%237a642a' stroke-width='.9'/%3E%3Cpath d='M8.1 10.2c1.2.1 2.2 1.1 2.6 2.3-1.4-.2-2.4-1-2.6-2.3zm7.8 0c-.2 1.3-1.2 2.1-2.6 2.3.4-1.2 1.4-2.2 2.6-2.3z' fill='%23ffb224'/%3E%3C/svg%3E");
 --taskbar-start-bg: linear-gradient(180deg, #f5c45a, #eaa62f 50%, #d68a16);
 --taskbar-start-bg-open: linear-gradient(180deg, #f5c45a, #eaa62f 50%, #d68a16);
 --taskbar-start-fg: #2a1a00;
@@ -1288,6 +1379,7 @@ color-scheme: light;
 --nav-brand-fg: #6b4300;
 --nav-item-fg-active: #000000;
 --window-pane-bg: #ffffff;
+--aw-icon-glow: #ffb224;
 --luna-titlebar: linear-gradient(180deg, #bd7312 0%, #e99d16 12%, #f5b61b 30%, #f9bd21 45%, #f1e1ae 55%, #f4d070 65%, #db8715 80%, #b47611 100%);
 --luna-lip: inset 0 1px #31230c;
 --modal-header-bg: var(--luna-titlebar);
@@ -1296,7 +1388,7 @@ color-scheme: light;
 --app-bar-fg: #1a1000;
 --luna-frame: #a67b2e;
 --luna-frame-inactive: #cbb88a;
---window-header-bg-inactive: linear-gradient(180deg, #bd7312 0%, #e99d16 12%, #f5b61b 30%, #f9bd21 45%, #f1e1ae 55%, #f4d070 65%, #db8715 80%, #b47611 100%);
+--window-header-bg-inactive: var(--luna-titlebar);
 --window-header-fg-inactive: #5a4a2a;
 --window-header-filter-inactive: saturate(0.45) opacity(0.85);
 --luna-caption: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='67' height='21'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23e2e0d6'/%3E%3Cstop offset='1' stop-color='%23b2aea4'/%3E%3C/linearGradient%3E%3ClinearGradient id='r' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f5c45a'/%3E%3Cstop offset='1' stop-color='%23d68a16'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg stroke='%237a642a'%3E%3Crect x='.5' y='.5' width='20' height='20' rx='3' fill='url%28%23b%29'/%3E%3Crect x='23.5' y='.5' width='20' height='20' rx='3' fill='url%28%23b%29'/%3E%3Crect x='46.5' y='.5' width='20' height='20' rx='3' fill='url%28%23r%29'/%3E%3C/g%3E%3Crect x='5' y='13' width='8' height='2.5' fill='%231a1000'/%3E%3Crect x='28.5' y='5.5' width='10' height='10' fill='none' stroke='%231a1000' stroke-width='1.2'/%3E%3Crect x='28' y='5' width='11' height='2.5' fill='%231a1000'/%3E%3Cpath d='M51.5 5.5l10 10M61.5 5.5l-10 10' stroke='%231a1000' stroke-width='2.2'/%3E%3C/svg%3E");
@@ -1313,6 +1405,7 @@ color-scheme: light;
 --taskbar-tray-fg: #000000;
 --aw-tray-bg: linear-gradient(180deg, #d0cdc3, #b2aea4);
 --aw-tray-border: #a09c92;
+--aw-start-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 4.2c3.5 0 6.2 2.5 6.2 6.2 0 4.2-3.1 9.1-6.2 9.1S5.8 14.6 5.8 10.4c0-3.7 2.7-6.2 6.2-6.2z' fill='%231c1506' stroke='%237a642a' stroke-width='.9'/%3E%3Cpath d='M8.1 10.2c1.2.1 2.2 1.1 2.6 2.3-1.4-.2-2.4-1-2.6-2.3zm7.8 0c-.2 1.3-1.2 2.1-2.6 2.3.4-1.2 1.4-2.2 2.6-2.3z' fill='%23ffb224'/%3E%3C/svg%3E");
 --taskbar-start-bg: linear-gradient(180deg, #f5c45a, #eaa62f 50%, #d68a16);
 --taskbar-start-bg-open: linear-gradient(180deg, #f5c45a, #eaa62f 50%, #d68a16);
 --taskbar-start-fg: #2a1a00;
@@ -1359,7 +1452,7 @@ color-scheme: light;
 }
 html[data-theme="alienware"]:is(:not([data-variant]), [data-variant]) h1 { font-size: 1.35rem; }
 html[data-theme="alienware"] {
---splash-art: none;
+--splash-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 6c12 0 21 8.5 21 21 0 14-10.5 31-21 31S11 41 11 27C11 14.5 20 6 32 6z' fill='%2316181e' stroke='%239aa4b2' stroke-width='2'/%3E%3Cpath d='M18.5 26.5c4.5.6 7.5 3.8 8.8 7.6-5-.7-8-3.4-8.8-7.6zm27 0c-.8 4.2-3.8 6.9-8.8 7.6 1.3-3.8 4.3-7 8.8-7.6z' fill='%2300c8ff'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 html[data-theme="alienware"] {
 background: var(--bg);
@@ -1465,6 +1558,87 @@ html[data-theme="alienware"] {
 --vu-needle: #35bdfb;
 --vu-zone: #ff4d4d;
 --vu-glow: 0 0 8px rgba(0, 147, 240, 0.45);
+--meter-track: #10141c;
+--meter-low: #1ee66b;
+--meter-mid: #ffd24d;
+--meter-high: #ff3838;
+}
+html[data-theme="alienware"][data-variant="darkstar"] {
+--mixer-bg: #1c1d21;
+--mixer-border: #4a4d55;
+--strip-bg: linear-gradient(180deg, #32343a, #191a1e);
+--strip-border: #4a4d55;
+--strip-selected: #e01b1b;
+--strip-rule: #3a3c42;
+--strip-label-fg: #d4d4d8;
+--knob-border: #e01b1b;
+--knob-pointer: #ff3b3b;
+--knob-arc: #e01b1b;
+--knob-track: #27282e;
+--fader-cap-border: #e01b1b;
+--fader-cap-line: #ff3b3b;
+--key-sel: #e01b1b;
+--scribble-fg: #ff4d4d;
+--scale-fg: #d4d4d8;
+--scale-unity-fg: #ff4d4d;
+--eq-border: #e01b1b;
+--eq-line: #ff3b3b;
+--eq-fill: rgba(224, 27, 27, 0.28);
+--eq-grid: rgba(224, 27, 27, 0.16);
+--vu-ink: #ff4d4d;
+--vu-needle: #ff3b3b;
+--vu-glow: 0 0 8px rgba(224, 27, 27, 0.5);
+}
+html[data-theme="alienware"][data-variant="area-51"] {
+--mixer-bg: #1d4e89;
+--mixer-border: #0f3f7c;
+--strip-bg: linear-gradient(180deg, #ffffff, #dce8f6);
+--strip-border: #7fb0e6;
+--strip-selected: #c4211b;
+--strip-rule: #b8d0ec;
+--strip-label-fg: #000000;
+--knob-border: #c4211b;
+--knob-pointer: #c4211b;
+--knob-arc: #c4211b;
+--fader-cap-border: #c4211b;
+--fader-cap-line: #ffd700;
+--key-sel: #c4211b;
+--scribble-fg: #ffd700;
+--scale-fg: #0f3f7c;
+--scale-unity-fg: #c4211b;
+--eq-border: #c4211b;
+--eq-line: #ffd700;
+--eq-fill: rgba(196, 33, 27, 0.28);
+--eq-grid: rgba(255, 215, 0, 0.16);
+--vu-ink: #ffd700;
+--vu-needle: #ff4242;
+--vu-glow: 0 0 8px rgba(255, 215, 0, 0.45);
+}
+html[data-theme="alienware"]:is([data-variant="aurora-dark"], [data-variant="aurora-light"]) {
+--mixer-bg: #d1cec5;
+--mixer-border: #a09c92;
+--strip-bg: linear-gradient(180deg, #f7f7f6, #e2e0d6);
+--strip-border: #a09c92;
+--strip-selected: #eaa62f;
+--strip-rule: #c6c2b5;
+--strip-label-fg: #3a3d40;
+--knob-border: #a67b2e;
+--knob-pointer: #d68a16;
+--knob-arc: #eaa62f;
+--fader-cap-border: #a67b2e;
+--fader-cap-line: #f5b61b;
+--key-sel: #eaa62f;
+--key-sel-fg: #1a1000;
+--scribble-fg: #f5b61b;
+--scale-fg: #3a3d40;
+--scale-unity-fg: #6b4300;
+--eq-border: #a67b2e;
+--eq-line: #eaa62f;
+--eq-fill: rgba(234, 166, 47, 0.25);
+--eq-grid: rgba(234, 166, 47, 0.16);
+--vu-ink: #f5b61b;
+--vu-needle: #eaa62f;
+--vu-glow: 0 0 8px rgba(234, 166, 47, 0.45);
 }
 html[data-theme="ant-man"] {
 color-scheme: dark;
@@ -2010,7 +2184,7 @@ linear-gradient(170deg, #120a26 0%, #2a1a4a 50%, #1a0f30 100%);
 --desktop-icon-tile-pad: 0.55rem;
 --desktop-icon-tile-radius: 22%;
 --desktop-icon-tile-shadow: inset 0 0 0 1px rgba(20, 50, 110, 0.5);
---window-icon-glyph: #ffffff;
+--window-icon-glyph: #1f58b8;
 --desktop-icon-size: 3.5rem;
 --desktop-icon-cell: 7rem;
 --desktop-icon-row: 6.5rem;
@@ -2020,7 +2194,9 @@ linear-gradient(170deg, #120a26 0%, #2a1a4a 50%, #1a0f30 100%);
 --desktop-icon-filter-selected: drop-shadow(0 0 0.15rem rgba(0, 0, 0, 0.7)) brightness(0.8);
 --window-pad: 0px;
 --window-header-pad: 0.3rem 0.5rem;
---window-header-filter-inactive: grayscale(1) opacity(0.85);
+--window-header-bg-inactive: linear-gradient(180deg, #fafafa, #efefef);
+--window-header-fg-inactive: #585c61;
+--window-header-filter-inactive: none;
 --window-pane-bg: #ffffff;
 --window-pane-border: var(--border);
 --dock-bg:
@@ -3183,6 +3359,8 @@ linear-gradient(var(--bracket), var(--bracket)) calc(100% - 4px) calc(100% - 4px
 --badge-fg-active: var(--text);
 --menubar-item-bg-active: var(--bf-selected-bg);
 --menubar-item-fg-active: var(--text);
+--context-menu-item-bg-hover: var(--bf-selected-bg);
+--context-menu-item-fg-hover: var(--text);
 --tab-fg-active: var(--text);
 --tab-underline-active: var(--accent-2);
 --cell-dirty-bg: transparent;
@@ -3236,10 +3414,101 @@ linear-gradient(var(--bracket), var(--bracket)) calc(100% - 4px) calc(100% - 4px
 --lamp-off: #0d2b4a;
 --lamp-on: var(--accent);
 --lamp-glow: 0 0 0.5rem rgba(0, 217, 255, 0.7);
---desktop-icon-label-bg-selected: color-mix(in srgb, var(--accent-2) 35%, var(--surface));
+--desktop-shell: taskbar;
+--os-family: scifi;
+--desktop-bg:
+linear-gradient(90deg, transparent calc(50% - 0.5px), rgba(0, 217, 255, 0.08) calc(50% - 0.5px) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
+linear-gradient(180deg, transparent calc(46% - 0.5px), rgba(0, 217, 255, 0.08) calc(46% - 0.5px) calc(46% + 0.5px), transparent calc(46% + 0.5px)),
+radial-gradient(circle at 50% 46%, transparent 0 110px, rgba(0, 217, 255, 0.14) 110px 111px, transparent 112px 210px, rgba(77, 125, 255, 0.14) 210px 211px, transparent 212px 320px, rgba(0, 217, 255, 0.08) 320px 321px, transparent 322px),
+linear-gradient(rgba(0, 217, 255, 0.055) 1px, transparent 1px) 0 0 / 48px 48px,
+linear-gradient(90deg, rgba(0, 217, 255, 0.055) 1px, transparent 1px) 0 0 / 48px 48px,
+linear-gradient(rgba(15, 58, 92, 0.22) 1px, transparent 1px) 0 0 / 12px 12px,
+linear-gradient(90deg, rgba(15, 58, 92, 0.22) 1px, transparent 1px) 0 0 / 12px 12px,
+radial-gradient(ellipse 75% 65% at 50% 45%, #07192d 0%, #020509 75%);
+--desktop-bg-color: #020509;
+--desktop-icon-tile: rgba(7, 17, 29, 0.78);
+--desktop-icon-tile-pad: 0.45rem;
+--desktop-icon-tile-radius: 3px;
+--desktop-icon-tile-shadow: inset 0 0 0 1px var(--border);
+--desktop-icon-size: 2.85rem;
+--desktop-icon-glyph: var(--accent);
+--desktop-icon-glyph-selected: var(--text);
+--desktop-icon-fg: var(--text);
+--desktop-icon-label-bg-selected: var(--bf-selected-bg);
 --desktop-icon-label-fg-selected: var(--text);
+--window-icon-glyph: var(--accent);
+--taskbar-bg: rgba(3, 8, 15, 0.94);
+--taskbar-fg: var(--text);
+--taskbar-border: var(--border);
+--taskbar-height: 2.65rem;
+--taskbar-start-bg: #07111d;
+--taskbar-start-bg-open: var(--bf-selected-bg);
+--taskbar-start-fg: var(--accent);
+--taskbar-start-border: var(--accent);
+--taskbar-start-radius: 3px;
+--taskbar-start-style: normal;
+--taskbar-start-shadow: none;
+--taskbar-start-shadow-open: inset 0 0 0 1px var(--accent-2);
+--taskbar-start-text-shadow: none;
+--taskbar-task-bg: #040b14;
+--taskbar-task-fg: var(--muted);
+--taskbar-task-border: var(--border);
+--taskbar-task-radius: 3px;
+--taskbar-task-bg-active: var(--bf-selected-bg);
+--taskbar-task-fg-active: var(--text);
+--taskbar-task-border-active: var(--accent-2);
+--taskbar-task-shadow-active: inset 0 -2px 0 var(--accent);
+--taskbar-tray-bg: #040b14;
+--taskbar-tray-fg: var(--accent);
+--taskbar-tray-border: var(--border);
+--taskbar-tray-radius: 3px;
+--desktop-launchers-rule: var(--border);
+--start-menu-layout: columns;
+--start-menu-search-display: block;
+--start-menu-bg: var(--brackets), #040a13;
+--start-menu-border: var(--accent-2);
+--start-menu-radius: 3px;
+--start-menu-header-bg: #07111d;
+--start-menu-header-fg: var(--accent);
+--start-menu-programs-bg: #06101e;
+--start-menu-places-bg: #030912;
+--start-menu-rule: var(--border);
+--start-menu-footer-bg: #07111d;
+--start-menu-footer-fg: var(--text);
+--window-pad: 0px;
+--modal-header-bg: #081829;
+--modal-header-fg: var(--accent);
 --window-header-pad: 0.3rem 0.4rem 0.3rem 0.8rem;
 --window-header-fg-inactive: var(--muted);
+--window-header-bg-inactive: #040b14;
+--window-header-filter-inactive: none;
+--window-shadow-active: 0 0 0 1px var(--accent), 0 14px 32px rgba(0, 0, 0, 0.75);
+--window-tasks-bg: #050d18;
+--window-tasks-border: var(--border);
+--window-task-bg: #071322;
+--window-task-border: var(--border);
+--window-task-radius: 3px;
+--window-task-header-bg: #0a1b30;
+--window-task-header-fg: var(--accent);
+--window-task-link-fg: var(--text);
+--window-task-link-fg-hover: var(--accent);
+--window-pane-bg: #03080f;
+--window-pane-fg: var(--text);
+--window-pane-border: var(--border);
+--terminal-bg: #020509;
+--terminal-fg: var(--text);
+--terminal-cmd: var(--accent);
+--splash-art: conic-gradient(from 0deg, transparent 0 315deg, rgba(0, 217, 255, 0.55) 360deg);
+--home-tile: #07111d;
+--home-tile-radius: 3px;
+--home-tile-shadow: inset 0 0 0 1px var(--border);
+--home-glyph: var(--accent);
+--home-dock-bg: rgba(7, 17, 29, 0.94);
+--home-statusbar-bg: rgba(3, 8, 15, 0.94);
+--home-statusbar-fg: var(--accent);
+--home-indicator: var(--accent);
+--home-sheet-radius: 3px;
+--dock-radius: 3px;
 --desktop-icon-font-size: 0.75rem;
 --desktop-icon-cell: 6.25rem;
 --prose-measure: 66ch;
@@ -3258,6 +3527,7 @@ html[data-theme="blue-future"] {
 background-attachment: scroll;
 background-image: radial-gradient(ellipse at top, #0a1a2e, #020509 70%);
 background-size: auto;
+--desktop-bg: radial-gradient(ellipse at top, #0a1a2e, #020509 70%);
 --panel-shadow: none;
 --card-shadow: none;
 --transport-shadow: none;
@@ -6219,15 +6489,36 @@ color-scheme: light;
 --window-task-header-bg: transparent;
 --window-task-header-fg: #1b1b1b;
 --desktop-shell: taskbar;
---desktop-bg: radial-gradient(ellipse 65% 55% at 52% 48%, #a6d8ff 0%, #73b7f7 40%, #c8e3fc 85%), linear-gradient(160deg, #dcecfb 0%, #b7d7f6 100%);
+--os-family: windows;
+--desktop-bg:
+radial-gradient(ellipse 36% 42% at 54% 44%, rgba(30, 144, 255, 0.85), transparent 65%),
+radial-gradient(ellipse 32% 48% at 43% 50%, rgba(0, 95, 200, 0.82), rgba(0, 62, 150, 0.45) 48%, transparent 72%),
+radial-gradient(ellipse 46% 36% at 56% 62%, rgba(96, 205, 255, 0.85), transparent 68%),
+radial-gradient(circle at 50% 50%, #eef6ff 0%, #dcebfc 50%, #c6dff9 100%);
 --desktop-icon-fg: #1b1b1b;
---desktop-icon-text-shadow: 0 1px 2px rgba(255, 255, 255, 0.8);
---taskbar-bg: rgba(243, 243, 243, 0.88);
+--desktop-icon-glyph: #005fb8;
+--desktop-icon-glyph-selected: var(--desktop-icon-glyph);
+--desktop-icon-tile: linear-gradient(180deg, rgba(255, 255, 255, 0.88), rgba(235, 244, 255, 0.72));
+--desktop-icon-tile-pad: 0.45rem;
+--desktop-icon-tile-radius: 8px;
+--desktop-icon-tile-shadow: 0 2px 6px rgba(0, 40, 100, 0.14), inset 0 0 0 1px rgba(255, 255, 255, 0.9);
+--desktop-icon-text-shadow: 0 1px 2px rgba(255, 255, 255, 0.9);
+--taskbar-bg: rgba(243, 243, 243, 0.86);
 --taskbar-fg: #1b1b1b;
---taskbar-start-bg: #005fb8;
---taskbar-start-fg: #ffffff;
---taskbar-task-bg-active: rgba(0, 95, 184, 0.12);
---taskbar-task-border-active: #005fb8;
+--taskbar-height: 2.85rem;
+--taskbar-start-bg: transparent;
+--taskbar-start-bg-open: rgba(255, 255, 255, 0.78);
+--taskbar-start-fg: #1b1b1b;
+--taskbar-task-bg: transparent;
+--taskbar-task-bg-active: linear-gradient(var(--accent), var(--accent)) 50% calc(100% - 2px) / 16px 3px no-repeat, rgba(255, 255, 255, 0.75);
+--taskbar-task-border: transparent;
+--taskbar-task-border-active: rgba(0, 0, 0, 0.08);
+--taskbar-task-shadow-active: 0 1px 2px rgba(0, 0, 0, 0.06);
+--window-header-bg: #f3f3f3;
+--window-header-fg: #1b1b1b;
+--window-header-bg-inactive: #fafafa;
+--window-header-fg-inactive: #5c5c5c;
+--window-header-filter-inactive: none;
 --panel-header-bg: var(--surface-2);
 --panel-header-fg: var(--text);
 --chart-series-1: #0078d4;
@@ -6274,15 +6565,28 @@ color-scheme: dark;
 --window-task-bg: #2b2b2b;
 --window-task-border: #383838;
 --window-task-header-fg: #f5f5f5;
---desktop-bg: radial-gradient(ellipse 65% 55% at 52% 48%, rgba(36, 130, 224, 0.55) 0%, rgba(16, 62, 128, 0.5) 45%, #091321 90%), #080d16;
+--desktop-bg:
+radial-gradient(ellipse 36% 42% at 54% 44%, rgba(76, 194, 255, 0.55), transparent 65%),
+radial-gradient(ellipse 32% 48% at 43% 50%, rgba(0, 110, 224, 0.72), rgba(8, 38, 102, 0.5) 50%, transparent 72%),
+radial-gradient(ellipse 46% 36% at 56% 62%, rgba(0, 140, 235, 0.55), transparent 68%),
+radial-gradient(circle at 50% 50%, #0d2244 0%, #071122 60%, #030712 100%);
 --desktop-icon-fg: #f5f5f5;
---desktop-icon-text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
---taskbar-bg: rgba(32, 32, 32, 0.88);
+--desktop-icon-glyph: #60cdff;
+--desktop-icon-glyph-selected: var(--desktop-icon-glyph);
+--desktop-icon-tile: linear-gradient(180deg, rgba(48, 56, 72, 0.82), rgba(24, 28, 38, 0.72));
+--desktop-icon-tile-shadow: 0 3px 10px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+--desktop-icon-text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+--taskbar-bg: rgba(28, 28, 30, 0.86);
 --taskbar-fg: #f5f5f5;
---taskbar-start-bg: #60cdff;
---taskbar-start-fg: #001a29;
---taskbar-task-bg-active: rgba(96, 205, 255, 0.16);
---taskbar-task-border-active: #60cdff;
+--taskbar-start-bg: transparent;
+--taskbar-start-bg-open: rgba(255, 255, 255, 0.12);
+--taskbar-start-fg: #f5f5f5;
+--taskbar-task-bg-active: linear-gradient(var(--accent), var(--accent)) 50% calc(100% - 2px) / 16px 3px no-repeat, rgba(255, 255, 255, 0.1);
+--taskbar-task-border-active: rgba(255, 255, 255, 0.08);
+--window-header-bg: #202020;
+--window-header-fg: #f5f5f5;
+--window-header-bg-inactive: #2b2b2b;
+--window-header-fg-inactive: #b3b3b3;
 --chart-series-1: #60cdff;
 --chart-series-2: #4cc2ff;
 --chart-series-3: #6ccb5f;
@@ -6343,6 +6647,38 @@ html[data-theme="fluent"] {
 --meter-low: #0f7b0f;
 --meter-mid: #c47d00;
 --meter-high: #c42b1c;
+}
+html[data-theme="fluent"][data-variant="dark"] {
+--mixer-bg: #202020;
+--mixer-border: #454545;
+--strip-bg: #2b2b2b;
+--strip-border: #3d3d3d;
+--strip-selected: #60cdff;
+--strip-rule: #383838;
+--strip-label-fg: #b3b3b3;
+--knob-color: #383838;
+--knob-border: #666666;
+--knob-pointer: #60cdff;
+--knob-arc: #60cdff;
+--knob-track: #454545;
+--fader-slot: #141414;
+--fader-cap-bg: #3d3d3d;
+--fader-cap-border: #6e6e6e;
+--fader-cap-line: #60cdff;
+--key-bg: #323232;
+--key-fg: #f5f5f5;
+--key-border: #454545;
+--scribble-bg: #1c1c1c;
+--scribble-fg: #f5f5f5;
+--scribble-num-fg: #60cdff;
+--scale-fg: #b3b3b3;
+--scale-unity-fg: #60cdff;
+--eq-bg: #141920;
+--eq-border: #454545;
+--vu-face: #1b222c;
+--vu-bezel: #454545;
+--vu-ink: #f5f5f5;
+--meter-track: #383838;
 }
 html[data-theme="gameboy"] {
 color-scheme: light;
@@ -7356,8 +7692,12 @@ linear-gradient(165deg, var(--surface-2) 0%, var(--bg) 100%);
 --dock-border: var(--imac-g3-ice);
 --dock-radius: 1.15rem;
 --dock-glyph: #ffffff;
---dock-tile: linear-gradient(180deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.05) 45%, var(--imac-g3-gel));
+--dock-tile: linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.08) 45%, var(--_tile, var(--imac-g3-gel)));
 --dock-indicator: #ffffff;
+--window-icon-glyph: var(--imac-g3-gel);
+--window-header-bg-inactive: #e4f1f5;
+--window-header-fg-inactive: #2b5059;
+--window-header-filter-inactive: none;
 --motion-leave: genie;
 color-scheme: dark;
 --bg: #0a545f;
@@ -8509,6 +8849,17 @@ linear-gradient(160deg, #4a86e0, #7b68d9 60%, #c56cb8);
 --window-pad: 0px;
 --window-header-pad: 0.6rem 1rem;
 }
+html[data-theme="ios-flat"][data-variant="dark"] {
+--desktop-bg:
+radial-gradient(circle at 20% 24%, rgba(56, 114, 212, 0.55), transparent 48%),
+radial-gradient(circle at 82% 32%, rgba(94, 92, 230, 0.48), transparent 52%),
+radial-gradient(circle at 55% 88%, rgba(48, 176, 199, 0.35), transparent 56%),
+linear-gradient(160deg, #0b152c 0%, #161436 55%, #1c1028 100%);
+--home-dock-bg: rgba(38, 38, 44, 0.62);
+--home-statusbar-bg: rgba(0, 0, 0, 0.42);
+--home-statusbar-fg: #ffffff;
+--home-indicator: #ffffff;
+}
 html[data-theme="ios-flat"] { --mention-bg: color-mix(in srgb, var(--accent) 8%, transparent); }
 html[data-theme="ios-flat"][data-variant="dark"] { --bulk-bar-bg: color-mix(in srgb, var(--accent) 8%, var(--surface)); }
 html[data-theme="ios-skeuomorphic"] {
@@ -8848,6 +9199,8 @@ html[data-theme="ios-skeuomorphic"] {
 --desktop-shell: home;
 --os-family: ios;
 --desktop-bg:
+radial-gradient(6px 6px at 18% 22%, rgba(255, 255, 255, 0.45), rgba(140, 185, 235, 0.16) 55%, transparent 72%) 0 0 / 7rem 7rem,
+radial-gradient(9px 9px at 64% 38%, rgba(255, 255, 255, 0.35), rgba(130, 175, 225, 0.12) 55%, transparent 72%) 0 0 / 10rem 9rem,
 radial-gradient(ellipse 80% 45% at 50% 28%, rgba(140, 180, 225, 0.55), transparent 70%),
 radial-gradient(ellipse 60% 40% at 30% 80%, rgba(60, 100, 150, 0.6), transparent 70%),
 linear-gradient(180deg, #24406b 0%, #1a2f52 55%, #0d1a30 100%);
@@ -10231,6 +10584,11 @@ html[data-theme="liquid-glass"] {
 --desktop-icon-tile-shadow: var(--lg-rim), 0 4px 12px rgba(0, 0, 0, 0.22);
 --desktop-icon-size: 3.3rem;
 --desktop-icon-cell: 7rem;
+--dock-bg: rgba(255, 255, 255, 0.42);
+--dock-border: rgba(255, 255, 255, 0.65);
+--dock-radius: 1.35rem;
+--dock-shadow: inset 0 1px rgba(255, 255, 255, 0.8), 0 8px 28px rgba(0, 0, 0, 0.22);
+--dock-blur: blur(22px) saturate(170%);
 --window-tasks-bg: var(--surface-2);
 --window-tasks-border: var(--hairline);
 --window-task-bg: transparent;
@@ -11805,6 +12163,27 @@ html[data-theme="msdos"] {
 html[data-theme="msdos"] :is(code, kbd) { font-size: 1em; }
 html[data-theme="msdos"] pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 html[data-theme="msdos"] :is(h1, h2, h3) + :is(p, ul, ol, dl, h2, h3, h4, pre, blockquote) { margin-block-start: 1rem; }
+html[data-theme="msdos"] {
+--desktop-bg: var(--app-gutter-art);
+--desktop-icon-glyph: #55ffff;
+--window-icon-glyph: #55ffff;
+--desktop-icon-glyph-selected: #000000;
+--window-switcher-bg: #aaaaaa;
+--window-switcher-fg: #000000;
+--window-header-bg-inactive: #555555;
+--window-header-fg-inactive: #ffffff;
+--taskbar-start-bg: #00aaaa;
+--taskbar-start-fg: #000000;
+--taskbar-start-bg-open: #ffffff;
+--taskbar-task-bg: #0000aa;
+--taskbar-task-fg: #ffffff;
+--taskbar-task-border: #aaaaaa;
+--taskbar-task-bg-active: #00aaaa;
+--taskbar-task-fg-active: #000000;
+--taskbar-task-border-active: #ffffff;
+--taskbar-tray-bg: #000000;
+--taskbar-tray-fg: #aaaaaa;
+}
 html[data-theme="neobrutalism"] {
 color-scheme: light;
 --bg: #fff9e6;
@@ -18441,8 +18820,8 @@ color-scheme: light;
 --taskbar-task-border: rgba(0, 20, 90, 0.25);
 --taskbar-task-radius: 4px;
 --taskbar-task-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
---taskbar-task-bg-active: linear-gradient(180deg, #2f6fe0, #2456d6);
---taskbar-task-shadow-active: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 0 8px rgba(255, 255, 255, 0.3);
+--taskbar-task-bg-active: linear-gradient(180deg, #1b50b8 0%, #1d57c8 15%, #245fd6 85%, #1e4eb4 100%);
+--taskbar-task-shadow-active: inset 0 2px 3px rgba(0, 14, 62, 0.72), inset 0 0 0 1px rgba(0, 18, 84, 0.65);
 --taskbar-tray-fg: #ffffff;}
 html[data-theme="win7-aero"] {
 --desktop-bg-color: #4f84e0;
@@ -18808,10 +19187,12 @@ color-scheme: light;
 --taskbar-bg: color-mix(in srgb, var(--aero-tint) 22%, rgb(40 70 100 / 0.55));
 --taskbar-start-size: max(2.4em, var(--tap-min));
 --taskbar-start-padding: 0;
---taskbar-start-bg: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.9), rgba(160, 210, 255, 0.55) 45%, rgba(40, 110, 190, 0.75));
+--taskbar-start-bg:
+radial-gradient(ellipse 60% 34% at 50% 20%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0) 75%),
+radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.9), rgba(160, 210, 255, 0.55) 45%, rgba(40, 110, 190, 0.75));
 --taskbar-start-border: rgba(255, 255, 255, 0.55);
 --taskbar-start-radius: 50%;
---taskbar-start-shadow: 0 0 12px rgba(140, 210, 255, 0.8), inset 0 1px 2px rgba(255, 255, 255, 0.8);
+--taskbar-start-shadow: 0 0 12px rgba(140, 210, 255, 0.8), inset 0 1px 2px rgba(255, 255, 255, 0.9), inset 0 -2px 4px rgba(10, 42, 86, 0.45);
 --taskbar-task-bg: rgba(255, 255, 255, 0.12);
 --taskbar-task-fg: #ffffff;
 --taskbar-task-border: rgba(255, 255, 255, 0.35);
@@ -18927,8 +19308,12 @@ html[data-theme="win7-aero"] {
 html[data-theme="win7-aero"] {
 --desktop-shell: taskbar;
 --desktop-bg:
-radial-gradient(ellipse 70% 40% at 60% 55%, rgba(170, 225, 255, 0.55), transparent 70%),
-radial-gradient(ellipse 120% 25% at 40% 62%, rgba(255, 255, 255, 0.35), transparent 60%),
+radial-gradient(ellipse 34% 48% at 48% 52%, rgba(185, 238, 255, 0.55), transparent 65%),
+linear-gradient(125deg, transparent 32%, rgba(255, 255, 255, 0.22) 44%, rgba(120, 215, 255, 0.14) 56%, transparent 68%),
+linear-gradient(218deg, transparent 42%, rgba(155, 230, 255, 0.2) 52%, transparent 66%),
+radial-gradient(ellipse 68% 40% at 62% 56%, rgba(120, 215, 255, 0.48), transparent 72%),
+radial-gradient(ellipse 115% 24% at 40% 62%, rgba(255, 255, 255, 0.34), transparent 60%),
+radial-gradient(ellipse 55% 50% at 15% 20%, rgba(45, 195, 230, 0.32), transparent 65%),
 linear-gradient(180deg, #0b4d9c 0%, #1a73c9 45%, #2a8ee0 60%, #0d4a96 100%);
 --desktop-icon-fg: #ffffff;
 --desktop-icon-text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
@@ -18981,9 +19366,15 @@ html[data-theme="win7-aero"] {
 --card-bg: #ffffff;
 --scrollbar-track: #f0f0f0;
 --luna-heading: #1e395b;
---window-header-bg-inactive: transparent;
---window-header-fg-inactive: #1a1a1a;
+--window-header-bg-inactive: linear-gradient(180deg, rgba(235, 244, 255, 0.56), rgba(205, 224, 246, 0.42));
+--window-header-fg-inactive: #1a2430;
 --window-header-filter-inactive: none;
+--path-bar-bg: linear-gradient(180deg, #eff6fd, #dce8f6);
+--path-bar-fg: #1e395b;
+--path-bar-crumb-hover-bg: rgba(168, 212, 252, 0.5);
+--file-toolbar-bg: linear-gradient(180deg, #f5faff, #dce8f6);
+--file-toolbar-fg: #1e395b;
+--file-toolbar-muted: #38506e;
 --slider-height: 4px;
 }
 @media (pointer: coarse) {
@@ -19934,6 +20325,12 @@ html[data-theme="windows95"] {
 --window-status-field-border: #808080 #ffffff #ffffff #808080;
 --window-pane-bg: #ffffff;
 --window-pane-border: #808080 #ffffff #ffffff #808080;
+--path-bar-bg: var(--surface);
+--path-bar-fg: #000000;
+--path-bar-crumb-hover-bg: #000080;
+--file-toolbar-bg: var(--surface);
+--file-toolbar-fg: #000000;
+--file-toolbar-muted: #000000;
 --taskbar-height: 1.9rem;
 --taskbar-padding: 2px;
 --taskbar-pad-inline: 2px;
@@ -20257,8 +20654,8 @@ color-scheme: light;
 --taskbar-task-border: rgba(0, 20, 90, 0.25);
 --taskbar-task-radius: 4px;
 --taskbar-task-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
---taskbar-task-bg-active: linear-gradient(180deg, #2f6fe0, #2456d6);
---taskbar-task-shadow-active: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 0 8px rgba(255, 255, 255, 0.3);
+--taskbar-task-bg-active: linear-gradient(180deg, #1b50b8 0%, #1d57c8 15%, #245fd6 85%, #1e4eb4 100%);
+--taskbar-task-shadow-active: inset 0 2px 3px rgba(0, 14, 62, 0.72), inset 0 0 0 1px rgba(0, 18, 84, 0.65);
 --taskbar-tray-fg: #ffffff;
 }
 html[data-theme="winxp-luna"] {
@@ -20938,6 +21335,14 @@ html[data-theme="winxp-luna"] {
 --meter-low: #2e7a14;
 --meter-mid: #e09a00;
 --meter-high: #c83222;
+}
+html[data-theme="winxp-luna"]:is(:not([data-variant]), [data-variant]) {
+--path-bar-bg: linear-gradient(180deg, #f3f1e8, #e6e3d3);
+--path-bar-fg: #000000;
+--path-bar-crumb-hover-bg: #c1d2ee;
+--file-toolbar-bg: linear-gradient(180deg, #faf9f5, #ece9d8);
+--file-toolbar-fg: #000000;
+--file-toolbar-muted: #4b4a43;
 }
 @font-face {
 font-family: "Selawik";

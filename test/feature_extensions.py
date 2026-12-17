@@ -476,7 +476,16 @@ for slug, fam in (("aqua", "mac"), ("liquid-glass", "mac"), ("imac-g3", "mac"), 
 adwaita_src = (ROOT / "themes/adwaita/theme.css").read_text()
 assert "--desktop-icon-glyph: #ffffff;" in adwaita_src and "--desktop-menubar-height:" in adwaita_src
 imac_src = (ROOT / "themes/imac-g3/theme.css").read_text()
-assert "--desktop-shell: dock;" in imac_src and "--app-bar-fg: #ffffff;" in imac_src
+assert "--desktop-shell: dock;" in imac_src and "--app-bar-fg: #0f3a44;" in imac_src
+bf_src = (ROOT / "themes/blue-future/theme.css").read_text()
+assert "--os-family: scifi;" in bf_src and "--desktop-shell: taskbar;" in bf_src
+aw_icons = (ROOT / "themes/alienware/icons.svg").read_text()
+assert "xp-" not in aw_icons and "aw-screen" in aw_icons
+winamp_html = (ROOT / "winamp.html").read_text()
+winamp_css = (ROOT / "assets/css/winamp.css").read_text()
+winamp_js = (ROOT / "assets/js/winamp.js").read_text()
+assert "winamp-classic.css" in winamp_html and "assets/js/winamp.js" in winamp_html
+assert ":has(#wa-shade:checked)" in winamp_css and "osWinamp" in winamp_js
 for needle in ('src="assets/js/desktop-apps.js"', 'id="display-variants"', 'id="display-os-links"', "theme-card-variants", 'style="--scroll-max: 9.75rem"', '<span class="os-lbl">'):
     assert needle in gal_html, f"missing {needle} in gallery.html"
 assert "v.slug" not in gal_html and "v.slug" not in (ROOT / "assets/js/desktop-apps.js").read_text()

@@ -1042,6 +1042,7 @@ padding: calc(0.4rem * var(--density)) 0.3rem;
 background: var(--strip-bg, var(--surface));
 border: 1px solid var(--strip-border, var(--hairline));
 border-radius: var(--strip-radius, calc(var(--radius) * 0.5));
+-webkit-touch-callout: none;
 }
 .strip.is-master { flex-basis: var(--strip-width-master, 7.5rem); }
 .strip.is-selected,
@@ -3615,6 +3616,25 @@ border-inline-end: 0;
 .drawer[popover]:popover-open { transform: none; visibility: visible; }
 .drawer[popover]::backdrop { background: var(--overlay-bg, rgba(0, 0, 0, 0.6)); }
 .drawer.is-start[popover] { inset-inline-start: 0; inset-inline-end: auto; border-inline-end: var(--drawer-border-width, 1px) solid var(--drawer-border, var(--border)); border-inline-start: 0; }
+[data-ctx-hold="ready"] {
+outline: 2px solid var(--focus, var(--accent));
+outline-offset: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+[data-ctx-hold="ready"]:not(.desktop-screen) {
+transform: scale(0.97);
+transition: transform 0.12s ease-out;
+}
+}
+:root[data-motion="always"] [data-ctx-hold="ready"]:not(.desktop-screen) {
+transform: scale(0.97);
+transition: transform 0.12s ease-out;
+}
+html[data-motion="reduced"] [data-ctx-hold="ready"],
+html[data-motion="none"] [data-ctx-hold="ready"] {
+transform: none;
+transition: none;
+}
 .meter-rms {
 position: absolute;
 inset: 30% auto 30% 0;
@@ -3839,6 +3859,8 @@ background: var(--pad-bg, var(--surface-2));
 color: var(--pad-fg, var(--text));
 text-align: start;
 font: inherit;
+-webkit-touch-callout: none;
+-webkit-user-select: none;
 user-select: none;
 touch-action: manipulation;
 }
@@ -4617,18 +4639,22 @@ min-block-size: var(--tap-min);
 padding: 0.25rem 0.15rem;
 text-align: center;
 cursor: var(--cursor-default, default);
+-webkit-touch-callout: none;
+-webkit-user-select: none;
 user-select: none;
 }
 .desktop-icon .icon {
 flex: none;
+width: var(--window-icon-size, 2rem);
+height: var(--window-icon-size, 2rem);
+color: var(--window-icon-glyph, var(--accent));
+}
+.desktop-screen > .desktop-icons .icon {
 width: var(--desktop-icon-size, 2rem);
 height: var(--desktop-icon-size, 2rem);
 padding: var(--desktop-icon-tile-pad, 0);
 border-radius: var(--desktop-icon-tile-radius, 0);
 background: var(--desktop-icon-tile, transparent);
-color: var(--window-icon-glyph, var(--accent));
-}
-.desktop-screen > .desktop-icons .icon {
 color: var(--desktop-icon-glyph, var(--accent));
 box-shadow: var(--desktop-icon-tile-shadow, none);
 filter: var(--desktop-icon-filter, none);
@@ -4664,6 +4690,9 @@ position: absolute;
 inset: 0;
 display: none;
 cursor: var(--cursor-default, default);
+-webkit-touch-callout: none;
+-webkit-user-select: none;
+user-select: none;
 }
 .desktop-icon:has(input:checked) > .desktop-icon-open { display: block; }
 @media (pointer: coarse), (hover: none) {
@@ -4703,6 +4732,19 @@ height: 100%;
 max-height: none;
 overflow: hidden;
 }
+.desktop-screen,
+.desktop-screen > .desktop-icons .desktop-icon,
+.desktop-bar :is(.taskbar-task, .taskbar-start, .dock-item) {
+-webkit-touch-callout: none;
+-webkit-user-select: none;
+user-select: none;
+}
+.desktop-window .window-body :is(p, pre, code, input, textarea, [contenteditable]),
+.terminal-output {
+-webkit-touch-callout: default;
+-webkit-user-select: text;
+user-select: text;
+}
 .desktop-window > .modal > .modal-header {
 flex: none;
 margin: calc(-1 * var(--surface-pad, 0px)) calc(-1 * var(--surface-pad, 0px)) 0;
@@ -4710,6 +4752,7 @@ gap: var(--window-header-gap, var(--modal-header-gap, 0.35rem));
 padding: var(--window-header-pad, var(--modal-header-pad, 0.2rem 0.3rem));
 cursor: var(--cursor-grab, grab);
 touch-action: none;
+-webkit-touch-callout: none;
 user-select: none;
 -webkit-user-select: none;
 }
@@ -4823,7 +4866,16 @@ display: flex;
 flex-direction: column;
 overflow: hidden;
 }
-.desktop-window > .modal > .window-body > .tabset > .tabs { flex: none; }
+.desktop-window > .modal > .window-body > .tabset > .tabs {
+flex: none;
+flex-wrap: nowrap;
+overflow-x: auto;
+scrollbar-width: none;
+}
+.desktop-window > .modal > .window-body > .tabset > .tabs > .tab {
+flex: none;
+white-space: nowrap;
+}
 .desktop-window > .modal > .window-body > .tabset > .tab-panel {
 flex: 1 1 auto;
 min-block-size: 0;
@@ -5165,7 +5217,7 @@ overscroll-behavior: contain;
 }
 .start-menu-header {
 grid-area: header;
-display: flex;
+display: var(--start-menu-header-display, flex);
 align-items: center;
 gap: 0.6rem;
 padding: 0.5rem 0.7rem;
@@ -5398,6 +5450,7 @@ body.app.desktop > header.app-bar.demo-topbar { display: none; }
 }
 }
 @container style(--_shell: dock) {
+.start-menu { --start-menu-header-display: none; }
 body.app.desktop > header.app-bar.demo-topbar {
 flex-wrap: nowrap;
 align-items: center;
@@ -5908,6 +5961,7 @@ align-items: center;
 gap: 0.2rem;
 padding: 0.25rem 0.5rem;
 background: var(--window-pane-bg, var(--input-bg, var(--surface)));
+color: var(--path-bar-fg, var(--window-pane-fg, var(--input-fg, var(--text))));
 border: 1px solid var(--border);
 border-radius: calc(var(--radius) * 0.6);
 overflow-x: auto;
@@ -5915,27 +5969,31 @@ scrollbar-width: none;
 font-size: 0.82rem;
 }
 .path-bar-crumb {
+display: inline-flex;
+align-items: center;
+min-block-size: var(--tap-min, 24px);
 background: transparent;
 border: 0;
-color: var(--text);
+color: inherit;
 font: inherit;
 padding: 0.1em 0.35em;
 border-radius: calc(var(--radius) * 0.4);
 cursor: var(--cursor-pointer, pointer);
 white-space: nowrap;
 }
-.path-bar-crumb:hover { background: var(--surface-2); }
+.path-bar-crumb:hover { background: var(--path-bar-crumb-hover-bg, var(--surface-2)); }
 .file-toolbar {
 display: flex;
 flex-wrap: wrap;
 align-items: center;
 gap: 0.4rem;
 padding: 0.35rem 0.5rem;
-background: var(--surface);
+background: var(--file-toolbar-bg, var(--toolbar-bg, var(--modal-bg, var(--surface))));
+color: var(--file-toolbar-fg, inherit);
 border-block-end: 1px solid var(--hairline);
 font-size: 0.82rem;
 }
-.file-toolbar-count { margin-inline-start: auto; color: var(--muted); white-space: nowrap; }
+.file-toolbar-count { margin-inline-start: auto; color: var(--file-toolbar-muted, var(--muted)); white-space: nowrap; }
 .window-switcher[popover] {
 position: fixed;
 inset: 0;
@@ -5944,8 +6002,8 @@ inline-size: min(32rem, calc(100vw - 2rem - env(safe-area-inset-left, 0px) - env
 max-block-size: calc(100dvh - 4rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
 padding: var(--space-m);
 z-index: var(--z-modal);
-background: var(--modal-bg, var(--surface));
-color: var(--text);
+background: var(--window-switcher-bg, var(--modal-bg, var(--surface)));
+color: var(--window-switcher-fg, var(--on-surface, var(--text)));
 border: 1px solid var(--border);
 border-radius: var(--panel-radius, var(--radius));
 box-shadow: var(--modal-shadow, 0 18px 48px rgb(0 0 0 / 0.35));
@@ -6042,6 +6100,21 @@ outline-offset: 2px;
 [data-os-role="trash"] { --_os-label: "Trash"; }
 [data-os-role="documents"] { --_os-label: "Documents"; }
 [data-os-role="brand"] { --_os-label: "Activities"; }
+}
+@container style(--os-family: scifi) {
+[data-os-role] > .os-lbl { display: none; }
+[data-os-role="computer"] { --_os-label: "CORE SYS"; }
+[data-os-role="browser"] { --_os-label: "SUBSPACE"; }
+[data-os-role="settings"] { --_os-label: "SYS CONFIG"; }
+[data-os-role="terminal"] { --_os-label: "CMD SHELL"; }
+[data-os-role="taskmgr"] { --_os-label: "TELEMETRY"; }
+[data-os-role="notes"] { --_os-label: "FIELD LOG"; }
+[data-os-role="media"] { --_os-label: "AUDIO DECK"; }
+[data-os-role="messenger"] { --_os-label: "COMMS"; }
+[data-os-role="volume"] { --_os-label: "GAIN BUS"; }
+[data-os-role="trash"] { --_os-label: "PURGE BIN"; }
+[data-os-role="documents"] { --_os-label: "DATA LOGS"; }
+[data-os-role="brand"] { --_os-label: "BF-OS"; }
 }
 .desktop .btn:is([data-theme-chip], [data-variant-chip])[aria-pressed="true"] {
 --btn-bg: var(--accent);
@@ -18283,8 +18356,8 @@ color-scheme: light;
 --taskbar-task-border: rgba(0, 20, 90, 0.25);
 --taskbar-task-radius: 4px;
 --taskbar-task-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
---taskbar-task-bg-active: linear-gradient(180deg, #2f6fe0, #2456d6);
---taskbar-task-shadow-active: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 0 8px rgba(255, 255, 255, 0.3);
+--taskbar-task-bg-active: linear-gradient(180deg, #1b50b8 0%, #1d57c8 15%, #245fd6 85%, #1e4eb4 100%);
+--taskbar-task-shadow-active: inset 0 2px 3px rgba(0, 14, 62, 0.72), inset 0 0 0 1px rgba(0, 18, 84, 0.65);
 --taskbar-tray-fg: #ffffff;}
 html[data-theme="alienware"] {
 --desktop-bg-color: #4f84e0;
@@ -18947,6 +19020,29 @@ color-scheme: light;
 --nav-brand-fg: #005a96;
 --nav-item-fg-active: #000000;
 --window-pane-bg: #ffffff;
+--path-bar-bg: var(--surface-2);
+--path-bar-fg: var(--text);
+--path-bar-crumb-hover-bg: color-mix(in srgb, var(--accent) 22%, var(--surface-2));
+--file-toolbar-bg: var(--surface-2);
+--file-toolbar-fg: var(--text);
+--file-toolbar-muted: var(--muted);
+--aw-icon-glow: #00c8ff;
+--desktop-icon-glyph: var(--aw-icon-glow);
+--desktop-icon-glyph-selected: var(--aw-icon-glow);
+--desktop-icon-label-bg-selected: var(--accent);
+--desktop-icon-label-fg-selected: var(--on-accent);
+--desktop-icon-filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.78));
+--desktop-icon-filter-selected: drop-shadow(0 0 6px var(--aw-icon-glow));
+--window-icon-glyph: var(--aw-icon-glow);
+--window-task-special-bg: linear-gradient(180deg, #32363e, #181a1f 55%, #0c0d10);
+--window-task-special-fg: #ffffff;
+--taskbar-height: 31px;
+--home-tile: linear-gradient(180deg, #353942, #1b1e24 55%, #0e1014);
+--home-tile-radius: 6px;
+--home-tile-shadow: inset 0 1px rgba(255, 255, 255, 0.25), 0 2px 6px rgba(0, 0, 0, 0.75);
+--home-glyph: var(--aw-icon-glow);
+--home-dock-glyph: var(--aw-icon-glow);
+--home-dock-bg: rgba(16, 18, 24, 0.88);
 --danger: #c41e1e;
 --danger-text: #b01818;
 --on-danger: #ffffff;
@@ -18983,10 +19079,16 @@ color-scheme: light;
 --taskbar-task-shadow: none;
 --taskbar-task-shadow-active: inset 0 0 0 1px #000000, inset 0 2px 3px rgba(0, 0, 0, 0.9);
 --taskbar-tray-fg: #ffffff;
+--taskbar-tray-bg: var(--aw-tray-bg);
 --aw-tray-bg: linear-gradient(180deg, #1a1a1a, #000000);
 --aw-tray-border: #3a3a3a;
---taskbar-start-bg: radial-gradient(ellipse 7px 3px at 50% 30%, rgba(255, 255, 255, 0.85), transparent), radial-gradient(circle at 50% 50%, #5fc8ff 0 2px, #0a5fd0 7px, #023d81 11px, #02275a 13.5px, #000000 14px, #f0f0f0 14.5px, #c8c8c8 16px, #8a8a8a 17.5px, #000000 18px, transparent 18.5px);
---taskbar-start-bg-open: radial-gradient(circle at 50% 50%, #35bdfb 0 2px, #0374f4 7px, #023d81 11px, #011f42 13.5px, #000000 14px, #c8c8c8 14.5px, #a0a0a0 16px, #6a6a6a 17.5px, #000000 18px, transparent 18.5px);
+--taskbar-start-bg:
+url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 4.2c3.5 0 6.2 2.5 6.2 6.2 0 4.2-3.1 9.1-6.2 9.1S5.8 14.6 5.8 10.4c0-3.7 2.7-6.2 6.2-6.2z' fill='%23dfe6ee' stroke='%23000' stroke-width='.9'/%3E%3Cpath d='M8.1 10.2c1.2.1 2.2 1.1 2.6 2.3-1.4-.2-2.4-1-2.6-2.3zm7.8 0c-.2 1.3-1.2 2.1-2.6 2.3.4-1.2 1.4-2.2 2.6-2.3z' fill='%2300c8ff'/%3E%3C/svg%3E") 50% 50% / 20px 20px no-repeat,
+radial-gradient(ellipse 7px 3px at 50% 24%, rgba(255, 255, 255, 0.75), transparent),
+radial-gradient(circle at 50% 50%, #0d4b96 0 11px, #02275a 13.5px, #000000 14px, #f0f0f0 14.5px, #c8c8c8 16px, #8a8a8a 17.5px, #000000 18px, transparent 18.5px);
+--taskbar-start-bg-open:
+url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 4.2c3.5 0 6.2 2.5 6.2 6.2 0 4.2-3.1 9.1-6.2 9.1S5.8 14.6 5.8 10.4c0-3.7 2.7-6.2 6.2-6.2z' fill='%23ffffff' stroke='%23000' stroke-width='.9'/%3E%3Cpath d='M8.1 10.2c1.2.1 2.2 1.1 2.6 2.3-1.4-.2-2.4-1-2.6-2.3zm7.8 0c-.2 1.3-1.2 2.1-2.6 2.3.4-1.2 1.4-2.2 2.6-2.3z' fill='%2335bdfb'/%3E%3C/svg%3E") 50% 50% / 20px 20px no-repeat,
+radial-gradient(circle at 50% 50%, #0374f4 0 11px, #011f42 13.5px, #000000 14px, #c8c8c8 14.5px, #a0a0a0 16px, #6a6a6a 17.5px, #000000 18px, transparent 18.5px);
 --taskbar-start-fg: #ffffff;
 --taskbar-start-border: #000000;
 --taskbar-start-radius: 0 14px 14px 0;
@@ -19038,12 +19140,22 @@ color-scheme: light;
 }
 html[data-theme="alienware"] .app-bar { --focus: var(--app-bar-fg); }
 html[data-theme="alienware"] .app-status { --focus: var(--app-status-fg); }
+html[data-theme="alienware"] .path-bar-trail { border-color: var(--border); border-radius: 0; background: var(--window-pane-bg); }
 html[data-theme="alienware"] .modal-header { --focus: var(--modal-header-fg); }
 html[data-theme="alienware"] .start-menu-header { --focus: var(--start-menu-header-fg); }
 html[data-theme="alienware"] .start-menu-programs { --focus: var(--aw-start-menu-programs-fg); }
 html[data-theme="alienware"] .start-menu-footer { --focus: var(--start-menu-footer-fg); }
 html[data-theme="alienware"] .app-bar { --nav-brand-fg: #ffffff; --nav-item-fg: #ffffff; --nav-item-fg-active: #ffffff; --muted: #ffffff; }
-html[data-theme="alienware"] .app-status > :last-child:not(:first-child) { background: var(--aw-tray-bg); border-left-color: var(--aw-tray-border); box-shadow: inset 1px 0 color-mix(in srgb, var(--aw-tray-border) 50%, #ffffff); }
+html[data-theme="alienware"] .app-status:not(.desktop-bar) > :last-child:not(:first-child) {
+background: var(--aw-tray-bg);
+color: var(--taskbar-tray-fg, inherit);
+}
+html[data-theme="alienware"] :is(.app-status > :last-child:not(:first-child), .desktop-bar > .taskbar-tray) {
+border-left: 1px solid var(--aw-tray-border);
+box-shadow: var(--aw-tray-lip, inset 1px 0 color-mix(in srgb, var(--aw-tray-border) 50%, #ffffff));
+text-shadow: none;
+}
+html[data-theme="alienware"] :is(.app-bar .nav-item, .app-bar .breadcrumbs) { text-shadow: none; }
 html[data-theme="alienware"][data-variant="darkstar"] {
 color-scheme: light;
 --bg: #9d9d9d;
@@ -19081,6 +19193,7 @@ color-scheme: light;
 --nav-brand-fg: #5c0000;
 --nav-item-fg-active: #ffffff;
 --window-pane-bg: #ffffff;
+--aw-icon-glow: #ff2a2a;
 --luna-titlebar: linear-gradient(180deg, #4d5059 0%, #44474e 25%, #393c42 50%, #2d2f34 58%, #111113 62%, #1f1f23 68%, #1f2125 85%, #0f0f11 94%, #040505 100%);
 --luna-lip: inset 0 1px #151617, inset 0 2px #71737f;
 --modal-header-bg: var(--luna-titlebar);
@@ -19106,8 +19219,9 @@ color-scheme: light;
 --taskbar-task-shadow: none;
 --taskbar-task-shadow-active: inset 0 0 0 1px #e01b1b, 0 0 6px color-mix(in srgb, #e01b1b 60%, transparent);
 --taskbar-tray-fg: #ffffff;
---aw-tray-bg: linear-gradient(180deg, #2a2c31, #111113);
---aw-tray-border: #4a4d55;
+--aw-tray-bg: linear-gradient(180deg, #47474a, #1f1f22);
+--aw-tray-border: #111113;
+--aw-start-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 4.2c3.5 0 6.2 2.5 6.2 6.2 0 4.2-3.1 9.1-6.2 9.1S5.8 14.6 5.8 10.4c0-3.7 2.7-6.2 6.2-6.2z' fill='%23dfe6ee' stroke='%23000' stroke-width='.9'/%3E%3Cpath d='M8.1 10.2c1.2.1 2.2 1.1 2.6 2.3-1.4-.2-2.4-1-2.6-2.3zm7.8 0c-.2 1.3-1.2 2.1-2.6 2.3.4-1.2 1.4-2.2 2.6-2.3z' fill='%23ff2a2a'/%3E%3C/svg%3E");
 --taskbar-start-bg: linear-gradient(180deg, #3a3c42, #1a1b1f 50%, #0a0a0c);
 --taskbar-start-bg-open: linear-gradient(180deg, #3a3c42, #1a1b1f 50%, #0a0a0c);
 --taskbar-start-fg: #ff3b3b;
@@ -19153,7 +19267,6 @@ color-scheme: light;
 --desktop-bg: linear-gradient(90deg, transparent 17.6%, #c00000 17.6% 18%, transparent 18% 19%, #c00000 19% 19.4%, transparent 19.4% 20.4%, #c00000 20.4% 20.8%, transparent 20.8% 79.2%, #c00000 79.2% 79.6%, transparent 79.6% 80.6%, #c00000 80.6% 81%, transparent 81% 82%, #c00000 82% 82.4%, transparent 82.4%) 0 22% / 100% 14% no-repeat, linear-gradient(90deg, transparent 17.6%, #c00000 17.6% 18%, transparent 18% 19%, #c00000 19% 19.4%, transparent 19.4% 79.2%, #c00000 79.2% 79.6%, transparent 79.6% 80.6%, #c00000 80.6% 81%, transparent 81%) 0 72% / 100% 14% no-repeat, repeating-linear-gradient(90deg, transparent 0 calc(25% - 2px), #000000 calc(25% - 2px) 25%), repeating-linear-gradient(180deg, transparent 0 calc(25% - 2px), #000000 calc(25% - 2px) 25%), radial-gradient(ellipse 45% 50% at 50% 50%, #6a6a6e, #2a2a2e 55%, #050505 100%);
 }
 html[data-theme="alienware"][data-variant="darkstar"] .app-bar { --nav-brand-fg: #e6e6e6; --nav-item-fg: #e6e6e6; --nav-item-fg-active: #e6e6e6; --muted: #e6e6e6; }
-html[data-theme="alienware"][data-variant="darkstar"] .app-status > :last-child:not(:first-child) { background: var(--aw-tray-bg); border-left-color: var(--aw-tray-border); box-shadow: inset 1px 0 color-mix(in srgb, var(--aw-tray-border) 50%, #ffffff); }
 html[data-theme="alienware"][data-variant="invader"] {
 color-scheme: light;
 --bg: #d9dbe5;
@@ -19182,6 +19295,7 @@ color-scheme: light;
 --nav-brand-fg: #005b7a;
 --nav-item-fg-active: #000000;
 --window-pane-bg: #ffffff;
+--aw-icon-glow: #01bdfe;
 --luna-titlebar: linear-gradient(180deg, #c3c4c9 0%, #e4e5eb 8%, #ffffff 16%, #eaecf3 24%, #e9ebf3 100%);
 --luna-lip: inset 0 1px #5c5d61, inset 0 2px #9f9fa5;
 --modal-header-bg: var(--luna-titlebar);
@@ -19206,9 +19320,10 @@ color-scheme: light;
 --taskbar-task-fg: #000000;
 --taskbar-task-shadow: none;
 --taskbar-task-shadow-active: inset 0 0 0 1px #01bdfe, 0 0 6px color-mix(in srgb, #01bdfe 60%, transparent);
---taskbar-tray-fg: #000000;
---aw-tray-bg: linear-gradient(180deg, #eceef4, #c8cad2);
---aw-tray-border: #94959b;
+--taskbar-tray-fg: #01bdfe;
+--aw-tray-bg: linear-gradient(180deg, #26272b, #121315);
+--aw-tray-border: #000000;
+--aw-start-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 4.2c3.5 0 6.2 2.5 6.2 6.2 0 4.2-3.1 9.1-6.2 9.1S5.8 14.6 5.8 10.4c0-3.7 2.7-6.2 6.2-6.2z' fill='%231e2228' stroke='%23000' stroke-width='.9'/%3E%3Cpath d='M8.1 10.2c1.2.1 2.2 1.1 2.6 2.3-1.4-.2-2.4-1-2.6-2.3zm7.8 0c-.2 1.3-1.2 2.1-2.6 2.3.4-1.2 1.4-2.2 2.6-2.3z' fill='%2301bdfe'/%3E%3C/svg%3E");
 --taskbar-start-bg: linear-gradient(180deg, #5fd8ff, #01bdfe 50%, #0098cc);
 --taskbar-start-bg-open: linear-gradient(180deg, #5fd8ff, #01bdfe 50%, #0098cc);
 --taskbar-start-fg: #000000;
@@ -19255,7 +19370,6 @@ color-scheme: light;
 --desktop-bg: radial-gradient(ellipse 13% 22% at 48% 43%, #8a8a8e, #3a3a3e 45%, transparent 70%), radial-gradient(ellipse 80% 40% at 60% 85%, rgba(90, 90, 96, 0.5), transparent 70%), radial-gradient(ellipse 70% 70% at 45% 45%, #1a1a1c, #000000 75%);
 }
 html[data-theme="alienware"][data-variant="invader"] .app-bar { --nav-brand-fg: #1a1a1a; --nav-item-fg: #1a1a1a; --nav-item-fg-active: #1a1a1a; --muted: #1a1a1a; }
-html[data-theme="alienware"][data-variant="invader"] .app-status > :last-child:not(:first-child) { background: var(--aw-tray-bg); border-left-color: var(--aw-tray-border); box-shadow: inset 1px 0 color-mix(in srgb, var(--aw-tray-border) 50%, #ffffff); }
 html[data-theme="alienware"][data-variant="invader"] :is(.desktop-bar, .app-status) > .taskbar-start,
 html[data-theme="alienware"][data-variant="invader"] .app-status::before { text-transform: uppercase; font-size: 0.95rem; letter-spacing: 0.04em; }
 html[data-theme="alienware"][data-variant="alx"] {
@@ -19286,6 +19400,7 @@ color-scheme: light;
 --nav-brand-fg: #003a5c;
 --nav-item-fg-active: #000000;
 --window-pane-bg: #ffffff;
+--aw-icon-glow: #12acfe;
 --luna-titlebar: linear-gradient(180deg, #f2f2f3 0%, #d9dbde 8%, #c6c8cc 18%, #b5b9bd 30%, #a1a6ab 42%, #959ba0 50%, #94999f 55%, #9da3a8 70%, #a7acb1 82%, #b2b6bb 88%, #8c9298 94%, #54595e 100%);
 --luna-lip: inset 0 1px #868c93, inset 0 2px #c7cacd, inset 0 3px #ffffff;
 --modal-header-bg: var(--luna-titlebar);
@@ -19308,9 +19423,10 @@ color-scheme: light;
 --taskbar-task-fg: #000000;
 --taskbar-task-shadow: none;
 --taskbar-task-shadow-active: inset 0 0 0 1px #12acfe, 0 0 6px color-mix(in srgb, #12acfe 60%, transparent);
---taskbar-tray-fg: #000000;
---aw-tray-bg: linear-gradient(180deg, #c8cace, #979ca2);
---aw-tray-border: #868c93;
+--taskbar-tray-fg: #ffffff;
+--aw-tray-bg: linear-gradient(180deg, #1b1d20, #010101);
+--aw-tray-border: #000000;
+--aw-start-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 4.2c3.5 0 6.2 2.5 6.2 6.2 0 4.2-3.1 9.1-6.2 9.1S5.8 14.6 5.8 10.4c0-3.7 2.7-6.2 6.2-6.2z' fill='%231e2228' stroke='%23000' stroke-width='.9'/%3E%3Cpath d='M8.1 10.2c1.2.1 2.2 1.1 2.6 2.3-1.4-.2-2.4-1-2.6-2.3zm7.8 0c-.2 1.3-1.2 2.1-2.6 2.3.4-1.2 1.4-2.2 2.6-2.3z' fill='%2312acfe'/%3E%3C/svg%3E");
 --taskbar-start-bg: linear-gradient(180deg, #ffffff, #d5d6da 50%, #b5b9bd);
 --taskbar-start-bg-open: linear-gradient(180deg, #ffffff, #d5d6da 50%, #b5b9bd);
 --taskbar-start-fg: #0060c0;
@@ -19356,7 +19472,6 @@ color-scheme: light;
 --desktop-bg: linear-gradient(115deg, transparent 88%, #0a7dff 88% 89.5%, transparent 89.5%), radial-gradient(circle at 50% 52%, #ffffff 0%, #d5d6da 30%, #9a9ea4 55%, #4a4e53 80%, #1a1d20 100%);
 }
 html[data-theme="alienware"][data-variant="alx"] .app-bar { --nav-brand-fg: #000000; --nav-item-fg: #000000; --nav-item-fg-active: #000000; --muted: #000000; }
-html[data-theme="alienware"][data-variant="alx"] .app-status > :last-child:not(:first-child) { background: var(--aw-tray-bg); border-left-color: var(--aw-tray-border); box-shadow: inset 1px 0 color-mix(in srgb, var(--aw-tray-border) 50%, #ffffff); }
 html[data-theme="alienware"][data-variant="alx"] :is(.desktop-bar, .app-status) > .taskbar-start,
 html[data-theme="alienware"][data-variant="alx"] .app-status::before { text-transform: uppercase; font-size: 0.95rem; letter-spacing: 0.04em; }
 html[data-theme="alienware"][data-variant="alienmorph"] {
@@ -19387,6 +19502,7 @@ color-scheme: light;
 --nav-brand-fg: #005b8a;
 --nav-item-fg-active: #000000;
 --window-pane-bg: #ffffff;
+--aw-icon-glow: #12acfe;
 --luna-titlebar: linear-gradient(180deg, #f8f8f8 0%, #fcfcfc 5%, #f9fafa 30%, #f5f6f6 55%, #eef0f0 60%, #e4e7e7 80%, #dfe2e2 90%, #d4d7d7 95%, #acacad 100%);
 --luna-lip: inset 0 1px #d5d5d6;
 --modal-header-bg: var(--luna-titlebar);
@@ -19409,9 +19525,10 @@ color-scheme: light;
 --taskbar-task-fg: #000000;
 --taskbar-task-shadow: none;
 --taskbar-task-shadow-active: inset 0 0 0 1px #12acfe, 0 0 6px color-mix(in srgb, #12acfe 60%, transparent);
---taskbar-tray-fg: #000000;
---aw-tray-bg: linear-gradient(180deg, #f5f6f6, #dfe2e2);
---aw-tray-border: #acacad;
+--taskbar-tray-fg: #ffffff;
+--aw-tray-bg: linear-gradient(180deg, #1e2022, #010101);
+--aw-tray-border: #000000;
+--aw-start-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 4.2c3.5 0 6.2 2.5 6.2 6.2 0 4.2-3.1 9.1-6.2 9.1S5.8 14.6 5.8 10.4c0-3.7 2.7-6.2 6.2-6.2z' fill='%231e2228' stroke='%23000' stroke-width='.9'/%3E%3Cpath d='M8.1 10.2c1.2.1 2.2 1.1 2.6 2.3-1.4-.2-2.4-1-2.6-2.3zm7.8 0c-.2 1.3-1.2 2.1-2.6 2.3.4-1.2 1.4-2.2 2.6-2.3z' fill='%2312acfe'/%3E%3C/svg%3E");
 --taskbar-start-bg: linear-gradient(180deg, #ffffff, #e4e7e7 50%, #d4d7d7);
 --taskbar-start-bg-open: linear-gradient(180deg, #ffffff, #e4e7e7 50%, #d4d7d7);
 --taskbar-start-fg: #0060c0;
@@ -19457,7 +19574,6 @@ color-scheme: light;
 --desktop-bg: linear-gradient(112deg, transparent 90%, #0a7dff 90% 92%, transparent 92%), linear-gradient(170deg, transparent 4%, #1a6fe6 4% 5%, transparent 5%), radial-gradient(ellipse 18% 14% at 38% 30%, #3a3a3c, #6a6a6c 50%, transparent 70%), radial-gradient(circle at 40% 45%, #ffffff 0%, #f4f4f4 40%, #d0d0d2 75%, #a0a0a4 100%);
 }
 html[data-theme="alienware"][data-variant="alienmorph"] .app-bar { --nav-brand-fg: #1a1a1a; --nav-item-fg: #1a1a1a; --nav-item-fg-active: #1a1a1a; --muted: #1a1a1a; }
-html[data-theme="alienware"][data-variant="alienmorph"] .app-status > :last-child:not(:first-child) { background: var(--aw-tray-bg); border-left-color: var(--aw-tray-border); box-shadow: inset 1px 0 color-mix(in srgb, var(--aw-tray-border) 50%, #ffffff); }
 html[data-theme="alienware"][data-variant="alienmorph"] :is(.desktop-bar, .app-status) > .taskbar-start,
 html[data-theme="alienware"][data-variant="alienmorph"] .app-status::before { text-transform: uppercase; font-size: 0.95rem; letter-spacing: 0.04em; }
 html[data-theme="alienware"][data-variant="area-51"] {
@@ -19488,6 +19604,7 @@ color-scheme: light;
 --nav-brand-fg: #000000;
 --nav-item-fg-active: #ffffff;
 --window-pane-bg: #ffffff;
+--aw-icon-glow: #ff2a2a;
 --luna-titlebar: linear-gradient(180deg, #00376d 0%, #0465b9 8%, #4888db 18%, #6aacf7 24%, #83baff 36%, #4aa0f6 40%, #0085e2 44%, #0075ca 55%, #0065ad 70%, #0f5eab 80%, #255eb5 90%, #183866 100%);
 --luna-lip: inset 0 1px #002b58;
 --modal-header-bg: var(--luna-titlebar);
@@ -19511,8 +19628,10 @@ color-scheme: light;
 --taskbar-task-shadow: none;
 --taskbar-task-shadow-active: inset 0 0 0 1px #ffd700, 0 0 6px color-mix(in srgb, #ffd700 60%, transparent);
 --taskbar-tray-fg: #ffffff;
---aw-tray-bg: linear-gradient(180deg, #1f5fb0, #0f3f7c);
---aw-tray-border: #0f3f7c;
+--aw-tray-bg: linear-gradient(180deg, #d5000c, #ba0008);
+--aw-tray-border: #6e0000;
+--aw-tray-lip: inset 1px 0 #fe868f, inset 0 1px #fe868f;
+--aw-start-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 4.2c3.5 0 6.2 2.5 6.2 6.2 0 4.2-3.1 9.1-6.2 9.1S5.8 14.6 5.8 10.4c0-3.7 2.7-6.2 6.2-6.2z' fill='%2316181e' stroke='%23ffd700' stroke-width='.9'/%3E%3Cpath d='M8.1 10.2c1.2.1 2.2 1.1 2.6 2.3-1.4-.2-2.4-1-2.6-2.3zm7.8 0c-.2 1.3-1.2 2.1-2.6 2.3.4-1.2 1.4-2.2 2.6-2.3z' fill='%23ff2a2a'/%3E%3C/svg%3E");
 --taskbar-start-bg: linear-gradient(180deg, #e8352e, #c4211b 50%, #a0120c);
 --taskbar-start-bg-open: linear-gradient(180deg, #e8352e, #c4211b 50%, #a0120c);
 --taskbar-start-fg: #ffd700;
@@ -19559,7 +19678,6 @@ color-scheme: light;
 --desktop-bg: radial-gradient(1px 1px at 12% 18%, #ffffff 50%, transparent 51%) 0 0 / 9rem 7rem, radial-gradient(1px 1px at 63% 71%, #cfd8ff 50%, transparent 51%) 0 0 / 6rem 6rem, radial-gradient(ellipse 30% 25% at 85% 80%, rgba(60, 160, 60, 0.45), transparent 70%), radial-gradient(ellipse 60% 50% at 40% 40%, #1d2a6e, #0d0a2e 60%, #05031a 100%);
 }
 html[data-theme="alienware"][data-variant="area-51"] .app-bar { --nav-brand-fg: #ffffff; --nav-item-fg: #ffffff; --nav-item-fg-active: #ffffff; --muted: #ffffff; }
-html[data-theme="alienware"][data-variant="area-51"] .app-status > :last-child:not(:first-child) { background: var(--aw-tray-bg); border-left-color: var(--aw-tray-border); box-shadow: inset 1px 0 color-mix(in srgb, var(--aw-tray-border) 50%, #ffffff); }
 html[data-theme="alienware"][data-variant="aurora-dark"] {
 color-scheme: light;
 --bg: #d1cec5;
@@ -19588,6 +19706,7 @@ color-scheme: light;
 --nav-brand-fg: #6b4300;
 --nav-item-fg-active: #000000;
 --window-pane-bg: #ffffff;
+--aw-icon-glow: #ffb224;
 --luna-titlebar: linear-gradient(180deg, #bd7312 0%, #e99d16 12%, #f5b61b 30%, #f9bd21 45%, #f1e1ae 55%, #f4d070 65%, #db8715 80%, #b47611 100%);
 --luna-lip: inset 0 1px #31230c;
 --modal-header-bg: var(--luna-titlebar);
@@ -19596,7 +19715,7 @@ color-scheme: light;
 --app-bar-fg: #1a1000;
 --luna-frame: #a67b2e;
 --luna-frame-inactive: #cbb88a;
---window-header-bg-inactive: linear-gradient(180deg, #bd7312 0%, #e99d16 12%, #f5b61b 30%, #f9bd21 45%, #f1e1ae 55%, #f4d070 65%, #db8715 80%, #b47611 100%);
+--window-header-bg-inactive: var(--luna-titlebar);
 --window-header-fg-inactive: #5a4a2a;
 --window-header-filter-inactive: saturate(0.45) opacity(0.85);
 --luna-caption: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='67' height='21'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23e2e0d6'/%3E%3Cstop offset='1' stop-color='%23b2aea4'/%3E%3C/linearGradient%3E%3ClinearGradient id='r' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f5c45a'/%3E%3Cstop offset='1' stop-color='%23d68a16'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg stroke='%237a642a'%3E%3Crect x='.5' y='.5' width='20' height='20' rx='3' fill='url%28%23b%29'/%3E%3Crect x='23.5' y='.5' width='20' height='20' rx='3' fill='url%28%23b%29'/%3E%3Crect x='46.5' y='.5' width='20' height='20' rx='3' fill='url%28%23r%29'/%3E%3C/g%3E%3Crect x='5' y='13' width='8' height='2.5' fill='%231a1000'/%3E%3Crect x='28.5' y='5.5' width='10' height='10' fill='none' stroke='%231a1000' stroke-width='1.2'/%3E%3Crect x='28' y='5' width='11' height='2.5' fill='%231a1000'/%3E%3Cpath d='M51.5 5.5l10 10M61.5 5.5l-10 10' stroke='%231a1000' stroke-width='2.2'/%3E%3C/svg%3E");
@@ -19613,6 +19732,7 @@ color-scheme: light;
 --taskbar-tray-fg: #000000;
 --aw-tray-bg: linear-gradient(180deg, #d0cdc3, #b2aea4);
 --aw-tray-border: #a09c92;
+--aw-start-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 4.2c3.5 0 6.2 2.5 6.2 6.2 0 4.2-3.1 9.1-6.2 9.1S5.8 14.6 5.8 10.4c0-3.7 2.7-6.2 6.2-6.2z' fill='%231c1506' stroke='%237a642a' stroke-width='.9'/%3E%3Cpath d='M8.1 10.2c1.2.1 2.2 1.1 2.6 2.3-1.4-.2-2.4-1-2.6-2.3zm7.8 0c-.2 1.3-1.2 2.1-2.6 2.3.4-1.2 1.4-2.2 2.6-2.3z' fill='%23ffb224'/%3E%3C/svg%3E");
 --taskbar-start-bg: linear-gradient(180deg, #f5c45a, #eaa62f 50%, #d68a16);
 --taskbar-start-bg-open: linear-gradient(180deg, #f5c45a, #eaa62f 50%, #d68a16);
 --taskbar-start-fg: #2a1a00;
@@ -19658,7 +19778,6 @@ color-scheme: light;
 --desktop-bg: linear-gradient(170deg, #c9c7bb 0 12%, #e9a92a 12% 13.2%, transparent 13.2%), radial-gradient(ellipse 50% 60% at 45% 55%, #a71d12, #5a0a06 55%, #1a0302 100%);
 }
 html[data-theme="alienware"][data-variant="aurora-dark"] .app-bar { --nav-brand-fg: #1a1000; --nav-item-fg: #1a1000; --nav-item-fg-active: #1a1000; --muted: #1a1000; }
-html[data-theme="alienware"][data-variant="aurora-dark"] .app-status > :last-child:not(:first-child) { background: var(--aw-tray-bg); border-left-color: var(--aw-tray-border); box-shadow: inset 1px 0 color-mix(in srgb, var(--aw-tray-border) 50%, #ffffff); }
 html[data-theme="alienware"][data-variant="aurora-light"] {
 color-scheme: light;
 --bg: #d1cec5;
@@ -19687,6 +19806,7 @@ color-scheme: light;
 --nav-brand-fg: #6b4300;
 --nav-item-fg-active: #000000;
 --window-pane-bg: #ffffff;
+--aw-icon-glow: #ffb224;
 --luna-titlebar: linear-gradient(180deg, #bd7312 0%, #e99d16 12%, #f5b61b 30%, #f9bd21 45%, #f1e1ae 55%, #f4d070 65%, #db8715 80%, #b47611 100%);
 --luna-lip: inset 0 1px #31230c;
 --modal-header-bg: var(--luna-titlebar);
@@ -19695,7 +19815,7 @@ color-scheme: light;
 --app-bar-fg: #1a1000;
 --luna-frame: #a67b2e;
 --luna-frame-inactive: #cbb88a;
---window-header-bg-inactive: linear-gradient(180deg, #bd7312 0%, #e99d16 12%, #f5b61b 30%, #f9bd21 45%, #f1e1ae 55%, #f4d070 65%, #db8715 80%, #b47611 100%);
+--window-header-bg-inactive: var(--luna-titlebar);
 --window-header-fg-inactive: #5a4a2a;
 --window-header-filter-inactive: saturate(0.45) opacity(0.85);
 --luna-caption: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='67' height='21'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23e2e0d6'/%3E%3Cstop offset='1' stop-color='%23b2aea4'/%3E%3C/linearGradient%3E%3ClinearGradient id='r' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f5c45a'/%3E%3Cstop offset='1' stop-color='%23d68a16'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg stroke='%237a642a'%3E%3Crect x='.5' y='.5' width='20' height='20' rx='3' fill='url%28%23b%29'/%3E%3Crect x='23.5' y='.5' width='20' height='20' rx='3' fill='url%28%23b%29'/%3E%3Crect x='46.5' y='.5' width='20' height='20' rx='3' fill='url%28%23r%29'/%3E%3C/g%3E%3Crect x='5' y='13' width='8' height='2.5' fill='%231a1000'/%3E%3Crect x='28.5' y='5.5' width='10' height='10' fill='none' stroke='%231a1000' stroke-width='1.2'/%3E%3Crect x='28' y='5' width='11' height='2.5' fill='%231a1000'/%3E%3Cpath d='M51.5 5.5l10 10M61.5 5.5l-10 10' stroke='%231a1000' stroke-width='2.2'/%3E%3C/svg%3E");
@@ -19712,6 +19832,7 @@ color-scheme: light;
 --taskbar-tray-fg: #000000;
 --aw-tray-bg: linear-gradient(180deg, #d0cdc3, #b2aea4);
 --aw-tray-border: #a09c92;
+--aw-start-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 4.2c3.5 0 6.2 2.5 6.2 6.2 0 4.2-3.1 9.1-6.2 9.1S5.8 14.6 5.8 10.4c0-3.7 2.7-6.2 6.2-6.2z' fill='%231c1506' stroke='%237a642a' stroke-width='.9'/%3E%3Cpath d='M8.1 10.2c1.2.1 2.2 1.1 2.6 2.3-1.4-.2-2.4-1-2.6-2.3zm7.8 0c-.2 1.3-1.2 2.1-2.6 2.3.4-1.2 1.4-2.2 2.6-2.3z' fill='%23ffb224'/%3E%3C/svg%3E");
 --taskbar-start-bg: linear-gradient(180deg, #f5c45a, #eaa62f 50%, #d68a16);
 --taskbar-start-bg-open: linear-gradient(180deg, #f5c45a, #eaa62f 50%, #d68a16);
 --taskbar-start-fg: #2a1a00;
@@ -19757,7 +19878,6 @@ color-scheme: light;
 --desktop-bg: linear-gradient(170deg, #c9c7bb 0 12%, #e9a92a 12% 13.2%, transparent 13.2%), linear-gradient(160deg, transparent 38%, rgba(160, 225, 255, 0.9) 38% 39%, transparent 39.5%), radial-gradient(ellipse 50% 60% at 50% 55%, #1a7f8f, #0a3a46 55%, #031418 100%);
 }
 html[data-theme="alienware"][data-variant="aurora-light"] .app-bar { --nav-brand-fg: #1a1000; --nav-item-fg: #1a1000; --nav-item-fg-active: #1a1000; --muted: #1a1000; }
-html[data-theme="alienware"][data-variant="aurora-light"] .app-status > :last-child:not(:first-child) { background: var(--aw-tray-bg); border-left-color: var(--aw-tray-border); box-shadow: inset 1px 0 color-mix(in srgb, var(--aw-tray-border) 50%, #ffffff); }
 html[data-theme="alienware"] .modal-header,
 html[data-theme="alienware"] .app-bar .nav-brand {
 font-family: Arial, Arimo, "Liberation Sans", Helvetica, var(--font);
@@ -19766,7 +19886,7 @@ text-shadow: none;
 }
 html[data-theme="alienware"]:not([data-variant]) .modal-header { text-shadow: 0 1px 1px rgba(0, 0, 0, 0.8), 0 0 2px rgba(3, 116, 244, 0.6), 0 0 6px rgba(3, 116, 244, 0.35); }
 html[data-theme="alienware"] .app-status::before {
-padding-left: 0.9rem;
+padding-left: calc(0.9rem + env(safe-area-inset-left, 0px));
 background: var(--taskbar-start-bg);
 border-radius: var(--taskbar-start-radius);
 color: var(--taskbar-start-fg);
@@ -19784,11 +19904,23 @@ font-style: normal;
 text-transform: none;
 border: 1px solid var(--taskbar-start-border);
 }
-html[data-theme="alienware"] .taskbar-start > .icon { background: none; transform: none; filter: none; }
+html[data-theme="alienware"] .taskbar-start > .icon { display: none; }
+html[data-theme="alienware"][data-variant] .desktop-bar > .taskbar-start { padding-inline: 0.7rem; gap: 0.4rem; }
+html[data-theme="alienware"][data-variant] :is(.desktop-bar, .app-status) > .taskbar-start::before {
+content: "";
+flex: none;
+width: 1.15rem;
+height: 1.15rem;
+background: var(--aw-start-emblem) center / contain no-repeat;
+}
 html[data-theme="alienware"]:not([data-variant]) :is(.desktop-bar, .app-status) > .taskbar-start { inline-size: 36px; block-size: 36px; padding: 0; margin-block: -5px 0; border: 0; border-radius: 50%; font-size: 0; box-shadow: none; }
-html[data-theme="alienware"]:not([data-variant]) .taskbar-start > .icon { display: none; }
 html[data-theme="alienware"] .desktop-launchers { color: var(--app-status-fg); box-shadow: 1px 0 var(--desktop-launchers-rule); }
-html[data-theme="alienware"] .start-menu-header { border-block-end-color: var(--aw-start-menu-header-rule); text-shadow: none; }
+@container style(--_shell: home) {
+html[data-theme="alienware"] .desktop-launchers { box-shadow: none; }
+html[data-theme="alienware"] .desktop-bar { --taskbar-tray-bg: transparent; }
+html[data-theme="alienware"] .desktop-bar > .taskbar-tray { border-left: 0; box-shadow: none; }
+}
+html[data-theme="alienware"] .start-menu-header { border-block-end-color: var(--aw-start-menu-header-rule); text-shadow: none; box-shadow: none; }
 html[data-theme="alienware"] .start-menu-programs { color: var(--aw-start-menu-programs-fg); --context-menu-item-fg: var(--aw-start-menu-programs-fg); }
 html[data-theme="alienware"] .start-menu-places { color: var(--aw-start-menu-places-fg); --context-menu-item-fg: var(--aw-start-menu-places-fg); }
 html[data-theme="alienware"] .start-menu-footer { box-shadow: none; }
@@ -19797,9 +19929,14 @@ html[data-theme="alienware"] .start-menu-header .avatar { border-color: #c8c8c8;
 html[data-theme="alienware"] .start-menu-all > button::after { content: "\2794"; background: none; color: inherit; font-size: 0.95rem; }
 html[data-theme="alienware"]:is(:not([data-variant]), [data-variant]) h1 { font-size: 1.35rem; }
 html[data-theme="alienware"] {
---splash-art: none;
+--splash-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 6c12 0 21 8.5 21 21 0 14-10.5 31-21 31S11 41 11 27C11 14.5 20 6 32 6z' fill='%2316181e' stroke='%239aa4b2' stroke-width='2'/%3E%3Cpath d='M18.5 26.5c4.5.6 7.5 3.8 8.8 7.6-5-.7-8-3.4-8.8-7.6zm27 0c-.8 4.2-3.8 6.9-8.8 7.6 1.3-3.8 4.3-7 8.8-7.6z' fill='%2300c8ff'/%3E%3C/svg%3E") center / contain no-repeat;
 }
-html[data-theme="alienware"] .splash > progress:indeterminate { border-color: color-mix(in srgb, var(--accent) 60%, #808080); }
+html[data-theme="alienware"] .splash > progress:indeterminate {
+border-color: color-mix(in srgb, var(--accent) 60%, #808080);
+background:
+linear-gradient(90deg, transparent 0 44%, var(--accent) 44% 46.5%, transparent 46.5% 47.5%, var(--accent-2, var(--accent)) 47.5% 50%, transparent 50% 51%, var(--accent) 51% 53.5%, transparent 53.5%) 50% 0 / 200% 70% no-repeat,
+#000000;
+}
 html[data-theme="alienware"] {
 background: var(--bg);
 --app-gutter-art: var(--desktop-bg);
@@ -19899,17 +20036,26 @@ html[data-theme="alienware"] .slider.is-vertical::-webkit-slider-thumb { backgro
 html[data-theme="alienware"] .slider.is-vertical::-moz-range-thumb { background: linear-gradient(90deg, #6a6a6a, #2a2a2a 50%, #111111); box-shadow: inset 1px 0 #9a9a9a; }
 html[data-theme="alienware"]:is([data-variant="darkstar"], [data-variant="alx"]) { --callout-tip-text: #073514; }
 html[data-theme="alienware"][data-variant="area-51"] { --callout-bg: var(--surface-2); --panel-header-fg: #000000; }
-html[data-theme="alienware"]:is(:not([data-variant]), [data-variant="darkstar"], [data-variant="invader"]) .modal-header:has(.btn-min, .btn-max) { column-gap: 0.35rem; }
-html[data-theme="alienware"]:is(:not([data-variant]), [data-variant="darkstar"], [data-variant="invader"]) .modal-header :is(.btn-min, .btn-max) + :is(.btn-max, .btn-close) { margin-inline-start: calc(-0.35rem - 2px); }
+html[data-theme="alienware"]:is(:not([data-variant]), [data-variant="darkstar"], [data-variant="invader"]) .desktop-window:not(.is-dialog) > .modal > .modal-header:has(.btn-min, .btn-max),
+html[data-theme="alienware"]:is(:not([data-variant]), [data-variant="darkstar"], [data-variant="invader"]) .modal:not(.desktop-window > .modal) > .modal-header:has(.btn-min, .btn-max) { column-gap: 0.35rem; }
+html[data-theme="alienware"]:is(:not([data-variant]), [data-variant="darkstar"], [data-variant="invader"]) .desktop-window:not(.is-dialog) > .modal > .modal-header :is(.btn-min, .btn-max) + :is(.btn-max, .btn-close),
+html[data-theme="alienware"]:is(:not([data-variant]), [data-variant="darkstar"], [data-variant="invader"]) .modal:not(.desktop-window > .modal) > .modal-header :is(.btn-min, .btn-max) + :is(.btn-max, .btn-close) { margin-inline-start: calc(-0.35rem - 2px); }
 html[data-theme="alienware"]:is(:not([data-variant]), [data-variant="darkstar"], [data-variant="invader"]) .modal-header :is(.btn-min, .btn-max)::before { width: 22px; }
-html[data-theme="alienware"]:is(:not([data-variant]), [data-variant="darkstar"], [data-variant="invader"]) .modal-header:has(.btn-min, .btn-max) .btn-close {
+html[data-theme="alienware"]:is(:not([data-variant]), [data-variant="darkstar"], [data-variant="invader"]) .desktop-window:not(.is-dialog) > .modal > .modal-header:has(.btn-min, .btn-max) .btn-close,
+html[data-theme="alienware"]:is(:not([data-variant]), [data-variant="darkstar"], [data-variant="invader"]) .modal:not(.desktop-window > .modal) > .modal-header:has(.btn-min, .btn-max) .btn-close {
 --btn-close-bg: var(--aw-close-joined) no-repeat 1px center / 21px 21px;
 --btn-close-bg-hover: var(--aw-close-joined-hover) no-repeat 1px center / 21px 21px;
 }
 html[data-theme="alienware"] .desktop-window.is-dialog > .modal > .modal-header > .btn-close { margin-inline-start: auto; }
+html[data-theme="alienware"] .desktop-window.is-dialog > .modal > .modal-header > .icon { display: none; }
 html[data-theme="alienware"][data-variant="invader"] .modal-header { justify-content: center; text-align: center; }
-html[data-theme="alienware"] .desktop-window > .modal { padding: var(--surface-pad); }
+html[data-theme="alienware"] .desktop-window > .modal {
+--surface-pad: var(--window-pad, 3px);
+padding: var(--surface-pad);
+}
 html[data-theme="alienware"] .desktop-window .modal-footer { margin-top: var(--space-s); }
+html[data-theme="alienware"] .desktop-window.is-dialog .tabset > .tabs { flex-wrap: nowrap; border-bottom-color: var(--border); }
+html[data-theme="alienware"] .desktop-window.is-dialog .tabset > .tabs > .tab { min-block-size: min(var(--tap-min), 26px); padding: 3px 9px; font-size: 0.9em; }
 html[data-theme="alienware"]:not([data-variant]) .desktop-window {
 --window-pad: 6px;
 --modal-shadow: inset 0 0 0 1px #000000, inset 0 0 0 2px #555555, inset 0 0 0 4px #181818, inset 0 0 0 5px #555555, inset 0 0 0 6px #000000, 2px 4px 14px rgba(0, 0, 0, 0.4);
@@ -20018,5 +20164,86 @@ html[data-theme="alienware"] {
 --vu-needle: #35bdfb;
 --vu-zone: #ff4d4d;
 --vu-glow: 0 0 8px rgba(0, 147, 240, 0.45);
+--meter-track: #10141c;
+--meter-low: #1ee66b;
+--meter-mid: #ffd24d;
+--meter-high: #ff3838;
+}
+html[data-theme="alienware"][data-variant="darkstar"] {
+--mixer-bg: #1c1d21;
+--mixer-border: #4a4d55;
+--strip-bg: linear-gradient(180deg, #32343a, #191a1e);
+--strip-border: #4a4d55;
+--strip-selected: #e01b1b;
+--strip-rule: #3a3c42;
+--strip-label-fg: #d4d4d8;
+--knob-border: #e01b1b;
+--knob-pointer: #ff3b3b;
+--knob-arc: #e01b1b;
+--knob-track: #27282e;
+--fader-cap-border: #e01b1b;
+--fader-cap-line: #ff3b3b;
+--key-sel: #e01b1b;
+--scribble-fg: #ff4d4d;
+--scale-fg: #d4d4d8;
+--scale-unity-fg: #ff4d4d;
+--eq-border: #e01b1b;
+--eq-line: #ff3b3b;
+--eq-fill: rgba(224, 27, 27, 0.28);
+--eq-grid: rgba(224, 27, 27, 0.16);
+--vu-ink: #ff4d4d;
+--vu-needle: #ff3b3b;
+--vu-glow: 0 0 8px rgba(224, 27, 27, 0.5);
+}
+html[data-theme="alienware"][data-variant="area-51"] {
+--mixer-bg: #1d4e89;
+--mixer-border: #0f3f7c;
+--strip-bg: linear-gradient(180deg, #ffffff, #dce8f6);
+--strip-border: #7fb0e6;
+--strip-selected: #c4211b;
+--strip-rule: #b8d0ec;
+--strip-label-fg: #000000;
+--knob-border: #c4211b;
+--knob-pointer: #c4211b;
+--knob-arc: #c4211b;
+--fader-cap-border: #c4211b;
+--fader-cap-line: #ffd700;
+--key-sel: #c4211b;
+--scribble-fg: #ffd700;
+--scale-fg: #0f3f7c;
+--scale-unity-fg: #c4211b;
+--eq-border: #c4211b;
+--eq-line: #ffd700;
+--eq-fill: rgba(196, 33, 27, 0.28);
+--eq-grid: rgba(255, 215, 0, 0.16);
+--vu-ink: #ffd700;
+--vu-needle: #ff4242;
+--vu-glow: 0 0 8px rgba(255, 215, 0, 0.45);
+}
+html[data-theme="alienware"]:is([data-variant="aurora-dark"], [data-variant="aurora-light"]) {
+--mixer-bg: #d1cec5;
+--mixer-border: #a09c92;
+--strip-bg: linear-gradient(180deg, #f7f7f6, #e2e0d6);
+--strip-border: #a09c92;
+--strip-selected: #eaa62f;
+--strip-rule: #c6c2b5;
+--strip-label-fg: #3a3d40;
+--knob-border: #a67b2e;
+--knob-pointer: #d68a16;
+--knob-arc: #eaa62f;
+--fader-cap-border: #a67b2e;
+--fader-cap-line: #f5b61b;
+--key-sel: #eaa62f;
+--key-sel-fg: #1a1000;
+--scribble-fg: #f5b61b;
+--scale-fg: #3a3d40;
+--scale-unity-fg: #6b4300;
+--eq-border: #a67b2e;
+--eq-line: #eaa62f;
+--eq-fill: rgba(234, 166, 47, 0.25);
+--eq-grid: rgba(234, 166, 47, 0.16);
+--vu-ink: #f5b61b;
+--vu-needle: #eaa62f;
+--vu-glow: 0 0 8px rgba(234, 166, 47, 0.45);
 }
 }

@@ -1042,6 +1042,7 @@ padding: calc(0.4rem * var(--density)) 0.3rem;
 background: var(--strip-bg, var(--surface));
 border: 1px solid var(--strip-border, var(--hairline));
 border-radius: var(--strip-radius, calc(var(--radius) * 0.5));
+-webkit-touch-callout: none;
 }
 .strip.is-master { flex-basis: var(--strip-width-master, 7.5rem); }
 .strip.is-selected,
@@ -3615,6 +3616,25 @@ border-inline-end: 0;
 .drawer[popover]:popover-open { transform: none; visibility: visible; }
 .drawer[popover]::backdrop { background: var(--overlay-bg, rgba(0, 0, 0, 0.6)); }
 .drawer.is-start[popover] { inset-inline-start: 0; inset-inline-end: auto; border-inline-end: var(--drawer-border-width, 1px) solid var(--drawer-border, var(--border)); border-inline-start: 0; }
+[data-ctx-hold="ready"] {
+outline: 2px solid var(--focus, var(--accent));
+outline-offset: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+[data-ctx-hold="ready"]:not(.desktop-screen) {
+transform: scale(0.97);
+transition: transform 0.12s ease-out;
+}
+}
+:root[data-motion="always"] [data-ctx-hold="ready"]:not(.desktop-screen) {
+transform: scale(0.97);
+transition: transform 0.12s ease-out;
+}
+html[data-motion="reduced"] [data-ctx-hold="ready"],
+html[data-motion="none"] [data-ctx-hold="ready"] {
+transform: none;
+transition: none;
+}
 .meter-rms {
 position: absolute;
 inset: 30% auto 30% 0;
@@ -3839,6 +3859,8 @@ background: var(--pad-bg, var(--surface-2));
 color: var(--pad-fg, var(--text));
 text-align: start;
 font: inherit;
+-webkit-touch-callout: none;
+-webkit-user-select: none;
 user-select: none;
 touch-action: manipulation;
 }
@@ -4617,18 +4639,22 @@ min-block-size: var(--tap-min);
 padding: 0.25rem 0.15rem;
 text-align: center;
 cursor: var(--cursor-default, default);
+-webkit-touch-callout: none;
+-webkit-user-select: none;
 user-select: none;
 }
 .desktop-icon .icon {
 flex: none;
+width: var(--window-icon-size, 2rem);
+height: var(--window-icon-size, 2rem);
+color: var(--window-icon-glyph, var(--accent));
+}
+.desktop-screen > .desktop-icons .icon {
 width: var(--desktop-icon-size, 2rem);
 height: var(--desktop-icon-size, 2rem);
 padding: var(--desktop-icon-tile-pad, 0);
 border-radius: var(--desktop-icon-tile-radius, 0);
 background: var(--desktop-icon-tile, transparent);
-color: var(--window-icon-glyph, var(--accent));
-}
-.desktop-screen > .desktop-icons .icon {
 color: var(--desktop-icon-glyph, var(--accent));
 box-shadow: var(--desktop-icon-tile-shadow, none);
 filter: var(--desktop-icon-filter, none);
@@ -4664,6 +4690,9 @@ position: absolute;
 inset: 0;
 display: none;
 cursor: var(--cursor-default, default);
+-webkit-touch-callout: none;
+-webkit-user-select: none;
+user-select: none;
 }
 .desktop-icon:has(input:checked) > .desktop-icon-open { display: block; }
 @media (pointer: coarse), (hover: none) {
@@ -4703,6 +4732,19 @@ height: 100%;
 max-height: none;
 overflow: hidden;
 }
+.desktop-screen,
+.desktop-screen > .desktop-icons .desktop-icon,
+.desktop-bar :is(.taskbar-task, .taskbar-start, .dock-item) {
+-webkit-touch-callout: none;
+-webkit-user-select: none;
+user-select: none;
+}
+.desktop-window .window-body :is(p, pre, code, input, textarea, [contenteditable]),
+.terminal-output {
+-webkit-touch-callout: default;
+-webkit-user-select: text;
+user-select: text;
+}
 .desktop-window > .modal > .modal-header {
 flex: none;
 margin: calc(-1 * var(--surface-pad, 0px)) calc(-1 * var(--surface-pad, 0px)) 0;
@@ -4710,6 +4752,7 @@ gap: var(--window-header-gap, var(--modal-header-gap, 0.35rem));
 padding: var(--window-header-pad, var(--modal-header-pad, 0.2rem 0.3rem));
 cursor: var(--cursor-grab, grab);
 touch-action: none;
+-webkit-touch-callout: none;
 user-select: none;
 -webkit-user-select: none;
 }
@@ -4823,7 +4866,16 @@ display: flex;
 flex-direction: column;
 overflow: hidden;
 }
-.desktop-window > .modal > .window-body > .tabset > .tabs { flex: none; }
+.desktop-window > .modal > .window-body > .tabset > .tabs {
+flex: none;
+flex-wrap: nowrap;
+overflow-x: auto;
+scrollbar-width: none;
+}
+.desktop-window > .modal > .window-body > .tabset > .tabs > .tab {
+flex: none;
+white-space: nowrap;
+}
 .desktop-window > .modal > .window-body > .tabset > .tab-panel {
 flex: 1 1 auto;
 min-block-size: 0;
@@ -5165,7 +5217,7 @@ overscroll-behavior: contain;
 }
 .start-menu-header {
 grid-area: header;
-display: flex;
+display: var(--start-menu-header-display, flex);
 align-items: center;
 gap: 0.6rem;
 padding: 0.5rem 0.7rem;
@@ -5398,6 +5450,7 @@ body.app.desktop > header.app-bar.demo-topbar { display: none; }
 }
 }
 @container style(--_shell: dock) {
+.start-menu { --start-menu-header-display: none; }
 body.app.desktop > header.app-bar.demo-topbar {
 flex-wrap: nowrap;
 align-items: center;
@@ -5908,6 +5961,7 @@ align-items: center;
 gap: 0.2rem;
 padding: 0.25rem 0.5rem;
 background: var(--window-pane-bg, var(--input-bg, var(--surface)));
+color: var(--path-bar-fg, var(--window-pane-fg, var(--input-fg, var(--text))));
 border: 1px solid var(--border);
 border-radius: calc(var(--radius) * 0.6);
 overflow-x: auto;
@@ -5915,27 +5969,31 @@ scrollbar-width: none;
 font-size: 0.82rem;
 }
 .path-bar-crumb {
+display: inline-flex;
+align-items: center;
+min-block-size: var(--tap-min, 24px);
 background: transparent;
 border: 0;
-color: var(--text);
+color: inherit;
 font: inherit;
 padding: 0.1em 0.35em;
 border-radius: calc(var(--radius) * 0.4);
 cursor: var(--cursor-pointer, pointer);
 white-space: nowrap;
 }
-.path-bar-crumb:hover { background: var(--surface-2); }
+.path-bar-crumb:hover { background: var(--path-bar-crumb-hover-bg, var(--surface-2)); }
 .file-toolbar {
 display: flex;
 flex-wrap: wrap;
 align-items: center;
 gap: 0.4rem;
 padding: 0.35rem 0.5rem;
-background: var(--surface);
+background: var(--file-toolbar-bg, var(--toolbar-bg, var(--modal-bg, var(--surface))));
+color: var(--file-toolbar-fg, inherit);
 border-block-end: 1px solid var(--hairline);
 font-size: 0.82rem;
 }
-.file-toolbar-count { margin-inline-start: auto; color: var(--muted); white-space: nowrap; }
+.file-toolbar-count { margin-inline-start: auto; color: var(--file-toolbar-muted, var(--muted)); white-space: nowrap; }
 .window-switcher[popover] {
 position: fixed;
 inset: 0;
@@ -5944,8 +6002,8 @@ inline-size: min(32rem, calc(100vw - 2rem - env(safe-area-inset-left, 0px) - env
 max-block-size: calc(100dvh - 4rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
 padding: var(--space-m);
 z-index: var(--z-modal);
-background: var(--modal-bg, var(--surface));
-color: var(--text);
+background: var(--window-switcher-bg, var(--modal-bg, var(--surface)));
+color: var(--window-switcher-fg, var(--on-surface, var(--text)));
 border: 1px solid var(--border);
 border-radius: var(--panel-radius, var(--radius));
 box-shadow: var(--modal-shadow, 0 18px 48px rgb(0 0 0 / 0.35));
@@ -6042,6 +6100,21 @@ outline-offset: 2px;
 [data-os-role="trash"] { --_os-label: "Trash"; }
 [data-os-role="documents"] { --_os-label: "Documents"; }
 [data-os-role="brand"] { --_os-label: "Activities"; }
+}
+@container style(--os-family: scifi) {
+[data-os-role] > .os-lbl { display: none; }
+[data-os-role="computer"] { --_os-label: "CORE SYS"; }
+[data-os-role="browser"] { --_os-label: "SUBSPACE"; }
+[data-os-role="settings"] { --_os-label: "SYS CONFIG"; }
+[data-os-role="terminal"] { --_os-label: "CMD SHELL"; }
+[data-os-role="taskmgr"] { --_os-label: "TELEMETRY"; }
+[data-os-role="notes"] { --_os-label: "FIELD LOG"; }
+[data-os-role="media"] { --_os-label: "AUDIO DECK"; }
+[data-os-role="messenger"] { --_os-label: "COMMS"; }
+[data-os-role="volume"] { --_os-label: "GAIN BUS"; }
+[data-os-role="trash"] { --_os-label: "PURGE BIN"; }
+[data-os-role="documents"] { --_os-label: "DATA LOGS"; }
+[data-os-role="brand"] { --_os-label: "BF-OS"; }
 }
 .desktop .btn:is([data-theme-chip], [data-variant-chip])[aria-pressed="true"] {
 --btn-bg: var(--accent);
@@ -18215,15 +18288,36 @@ color-scheme: light;
 --window-task-header-bg: transparent;
 --window-task-header-fg: #1b1b1b;
 --desktop-shell: taskbar;
---desktop-bg: radial-gradient(ellipse 65% 55% at 52% 48%, #a6d8ff 0%, #73b7f7 40%, #c8e3fc 85%), linear-gradient(160deg, #dcecfb 0%, #b7d7f6 100%);
+--os-family: windows;
+--desktop-bg:
+radial-gradient(ellipse 36% 42% at 54% 44%, rgba(30, 144, 255, 0.85), transparent 65%),
+radial-gradient(ellipse 32% 48% at 43% 50%, rgba(0, 95, 200, 0.82), rgba(0, 62, 150, 0.45) 48%, transparent 72%),
+radial-gradient(ellipse 46% 36% at 56% 62%, rgba(96, 205, 255, 0.85), transparent 68%),
+radial-gradient(circle at 50% 50%, #eef6ff 0%, #dcebfc 50%, #c6dff9 100%);
 --desktop-icon-fg: #1b1b1b;
---desktop-icon-text-shadow: 0 1px 2px rgba(255, 255, 255, 0.8);
---taskbar-bg: rgba(243, 243, 243, 0.88);
+--desktop-icon-glyph: #005fb8;
+--desktop-icon-glyph-selected: var(--desktop-icon-glyph);
+--desktop-icon-tile: linear-gradient(180deg, rgba(255, 255, 255, 0.88), rgba(235, 244, 255, 0.72));
+--desktop-icon-tile-pad: 0.45rem;
+--desktop-icon-tile-radius: 8px;
+--desktop-icon-tile-shadow: 0 2px 6px rgba(0, 40, 100, 0.14), inset 0 0 0 1px rgba(255, 255, 255, 0.9);
+--desktop-icon-text-shadow: 0 1px 2px rgba(255, 255, 255, 0.9);
+--taskbar-bg: rgba(243, 243, 243, 0.86);
 --taskbar-fg: #1b1b1b;
---taskbar-start-bg: #005fb8;
---taskbar-start-fg: #ffffff;
---taskbar-task-bg-active: rgba(0, 95, 184, 0.12);
---taskbar-task-border-active: #005fb8;
+--taskbar-height: 2.85rem;
+--taskbar-start-bg: transparent;
+--taskbar-start-bg-open: rgba(255, 255, 255, 0.78);
+--taskbar-start-fg: #1b1b1b;
+--taskbar-task-bg: transparent;
+--taskbar-task-bg-active: linear-gradient(var(--accent), var(--accent)) 50% calc(100% - 2px) / 16px 3px no-repeat, rgba(255, 255, 255, 0.75);
+--taskbar-task-border: transparent;
+--taskbar-task-border-active: rgba(0, 0, 0, 0.08);
+--taskbar-task-shadow-active: 0 1px 2px rgba(0, 0, 0, 0.06);
+--window-header-bg: #f3f3f3;
+--window-header-fg: #1b1b1b;
+--window-header-bg-inactive: #fafafa;
+--window-header-fg-inactive: #5c5c5c;
+--window-header-filter-inactive: none;
 --panel-header-bg: var(--surface-2);
 --panel-header-fg: var(--text);
 --chart-series-1: #0078d4;
@@ -18270,15 +18364,28 @@ color-scheme: dark;
 --window-task-bg: #2b2b2b;
 --window-task-border: #383838;
 --window-task-header-fg: #f5f5f5;
---desktop-bg: radial-gradient(ellipse 65% 55% at 52% 48%, rgba(36, 130, 224, 0.55) 0%, rgba(16, 62, 128, 0.5) 45%, #091321 90%), #080d16;
+--desktop-bg:
+radial-gradient(ellipse 36% 42% at 54% 44%, rgba(76, 194, 255, 0.55), transparent 65%),
+radial-gradient(ellipse 32% 48% at 43% 50%, rgba(0, 110, 224, 0.72), rgba(8, 38, 102, 0.5) 50%, transparent 72%),
+radial-gradient(ellipse 46% 36% at 56% 62%, rgba(0, 140, 235, 0.55), transparent 68%),
+radial-gradient(circle at 50% 50%, #0d2244 0%, #071122 60%, #030712 100%);
 --desktop-icon-fg: #f5f5f5;
---desktop-icon-text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
---taskbar-bg: rgba(32, 32, 32, 0.88);
+--desktop-icon-glyph: #60cdff;
+--desktop-icon-glyph-selected: var(--desktop-icon-glyph);
+--desktop-icon-tile: linear-gradient(180deg, rgba(48, 56, 72, 0.82), rgba(24, 28, 38, 0.72));
+--desktop-icon-tile-shadow: 0 3px 10px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+--desktop-icon-text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+--taskbar-bg: rgba(28, 28, 30, 0.86);
 --taskbar-fg: #f5f5f5;
---taskbar-start-bg: #60cdff;
---taskbar-start-fg: #001a29;
---taskbar-task-bg-active: rgba(96, 205, 255, 0.16);
---taskbar-task-border-active: #60cdff;
+--taskbar-start-bg: transparent;
+--taskbar-start-bg-open: rgba(255, 255, 255, 0.12);
+--taskbar-start-fg: #f5f5f5;
+--taskbar-task-bg-active: linear-gradient(var(--accent), var(--accent)) 50% calc(100% - 2px) / 16px 3px no-repeat, rgba(255, 255, 255, 0.1);
+--taskbar-task-border-active: rgba(255, 255, 255, 0.08);
+--window-header-bg: #202020;
+--window-header-fg: #f5f5f5;
+--window-header-bg-inactive: #2b2b2b;
+--window-header-fg-inactive: #b3b3b3;
 --chart-series-1: #60cdff;
 --chart-series-2: #4cc2ff;
 --chart-series-3: #6ccb5f;
@@ -18339,5 +18446,97 @@ html[data-theme="fluent"] {
 --meter-low: #0f7b0f;
 --meter-mid: #c47d00;
 --meter-high: #c42b1c;
+}
+html[data-theme="fluent"][data-variant="dark"] {
+--mixer-bg: #202020;
+--mixer-border: #454545;
+--strip-bg: #2b2b2b;
+--strip-border: #3d3d3d;
+--strip-selected: #60cdff;
+--strip-rule: #383838;
+--strip-label-fg: #b3b3b3;
+--knob-color: #383838;
+--knob-border: #666666;
+--knob-pointer: #60cdff;
+--knob-arc: #60cdff;
+--knob-track: #454545;
+--fader-slot: #141414;
+--fader-cap-bg: #3d3d3d;
+--fader-cap-border: #6e6e6e;
+--fader-cap-line: #60cdff;
+--key-bg: #323232;
+--key-fg: #f5f5f5;
+--key-border: #454545;
+--scribble-bg: #1c1c1c;
+--scribble-fg: #f5f5f5;
+--scribble-num-fg: #60cdff;
+--scale-fg: #b3b3b3;
+--scale-unity-fg: #60cdff;
+--eq-bg: #141920;
+--eq-border: #454545;
+--vu-face: #1b222c;
+--vu-bezel: #454545;
+--vu-ink: #f5f5f5;
+--meter-track: #383838;
+}
+html[data-theme="fluent"] .desktop-bar {
+-webkit-backdrop-filter: blur(20px) saturate(150%);
+backdrop-filter: blur(20px) saturate(150%);
+border-top: 1px solid rgba(0, 0, 0, 0.08);
+}
+html[data-theme="fluent"][data-variant="dark"] .desktop-bar { border-top-color: rgba(255, 255, 255, 0.1); }
+html[data-theme="fluent"] .desktop-bar > .taskbar-start {
+min-inline-size: 2.5rem;
+justify-content: center;
+padding-inline: 0.55rem;
+border-radius: 5px;
+}
+html[data-theme="fluent"] .desktop-bar > .taskbar-start > .icon { display: none; }
+html[data-theme="fluent"] .desktop-bar > .taskbar-start > .taskbar-start-label {
+position: absolute;
+width: 1px;
+height: 1px;
+overflow: hidden;
+clip-path: inset(50%);
+}
+html[data-theme="fluent"] .desktop-bar > .taskbar-start::before {
+content: "";
+width: 1.25rem;
+height: 1.25rem;
+background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Crect x='1.5' y='1.5' width='7.5' height='7.5' rx='1' fill='%2323a4f7'/%3E%3Crect x='11' y='1.5' width='7.5' height='7.5' rx='1' fill='%23108ce0'/%3E%3Crect x='1.5' y='11' width='7.5' height='7.5' rx='1' fill='%230c72c4'/%3E%3Crect x='11' y='11' width='7.5' height='7.5' rx='1' fill='%23005fb8'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+html[data-theme="fluent"] .start-menu {
+--start-menu-header-display: none;
+background: rgba(245, 245, 248, 0.9);
+-webkit-backdrop-filter: blur(24px) saturate(160%);
+backdrop-filter: blur(24px) saturate(160%);
+border-radius: 10px;
+}
+html[data-theme="fluent"][data-variant="dark"] .start-menu { background: rgba(34, 34, 38, 0.92); }
+@media (min-width: 901px) and (pointer: fine), (min-width: 1025px) {
+@container style(--_shell: taskbar) {
+html[data-theme="fluent"] .desktop-bar > .taskbar-start { margin-inline-start: auto; }
+html[data-theme="fluent"] .desktop-bar .desktop-dock,
+html[data-theme="fluent"] .desktop-bar .taskbar-tasks { flex: 0 1 auto; }
+html[data-theme="fluent"] .desktop-bar .taskbar-tasks > li { flex: 0 1 auto; max-inline-size: 11.5rem; }
+html[data-theme="fluent"] .desktop-bar .taskbar-task { border-radius: 5px; }
+html[data-theme="fluent"] .desktop-bar > .taskbar-tray { margin-inline-start: auto; }
+html[data-theme="fluent"] .start-menu[popover] {
+inset: auto 0 calc(var(--taskbar-height, 2.85rem) + 0.65rem + env(safe-area-inset-bottom, 0px));
+position-area: none;
+margin-inline: auto;
+}
+}
+}
+html[data-theme="fluent"] .desktop-window > .modal { border-radius: 8px; }
+html[data-theme="fluent"] .desktop-window .modal-header { padding: 0 0 0 0.75rem; border-bottom: 1px solid var(--hairline); }
+html[data-theme="fluent"] .desktop-window .modal-header > :is(.btn-min, .btn-max, .btn-close) {
+--btn-close-bg: transparent;
+--btn-close-bg-hover: rgba(128, 128, 128, 0.14);
+--btn-close-radius: 0px;
+}
+html[data-theme="fluent"] .desktop-window .modal-header > .btn-close:hover {
+background: #c42b1c;
+color: #ffffff;
 }
 }

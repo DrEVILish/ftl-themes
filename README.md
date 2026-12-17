@@ -236,6 +236,7 @@ theme.
     each other.
 - **Demo apps:**
   - [`desktop.html`](desktop.html), a windowed OS shell with draggable/resizable windows, VFS Explorer, Notepad, Terminal, and CD player
+  - [`winamp.html`](winamp.html), an interactive Winamp 2.x Classic emulator (procedural Web Audio synth + local file playback, 10-band peaking EQ with spline presets, Windowshade/2x CSS modes, and playlist editor)
   - [`dashboard.html`](dashboard.html), [`marketing.html`](marketing.html), [`ticketsystem.html`](ticketsystem.html), [`livechat.html`](livechat.html)
   - [`powerstation.html`](powerstation.html), [`soundmixer.html`](soundmixer.html), [`proseries.html`](proseries.html) (live console), [`metering.html`](metering.html), [`media-decks.html`](media-decks.html)
   - [`audio-blocks.html`](audio-blocks.html), [`audio-components.html`](audio-components.html) ([AudioCN map and usage guide](docs/components/audio.md))

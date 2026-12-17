@@ -436,8 +436,173 @@
     }
   }
 
+  const LONG_PRESS_MS = 460;
+  const MOVE_CANCEL_PX = 10;
+  const EXCLUDE_HOLD_SEL =
+    '.window-resize, .split-handle, .knob, input[type="range"], .slider, .fader, [data-for], [data-fader-readout], .waveform-region:not(.is-static), .waveform.is-zoom-select, .drag-handle, .context-menu, .start-menu, [popover]:popover-open';
+  const HOLD_TARGET_SEL =
+    '.desktop-icon, .desktop-window > .modal > .modal-header, .taskbar-task, .theme-card, .strip, .ps-strip, .pad, .track, .kanban-card, .kanban-column, .list-item, .message, .card, .metric-tile, .product, .table tr, .tab, [role="tab"]';
+
+  const activeTouchPointers = new Set();
+  let holdState = null;
+  let longPressTimer = null;
+  let longPressReady = false;
+  let pendingNativeCtx = null;
+  let suppressClickUntil = 0;
+  let lastLongPress = { time: 0, x: 0, y: 0 };
+  let lastNativeCtx = { time: 0, x: 0, y: 0 };
+
+  function clearPendingHold(keepReady = false) {
+    if (longPressTimer && typeof clearTimeout === "function") {
+      clearTimeout(longPressTimer);
+    }
+    longPressTimer = null;
+    if (!keepReady && holdState?.visual?.dataset) {
+      delete holdState.visual.dataset.ctxHold;
+    }
+    if (!keepReady) {
+      holdState = null;
+      longPressReady = false;
+    }
+  }
+
+  function triggerHeldContextMenu(target, x, y) {
+    const ev = {
+      type: "contextmenu",
+      target,
+      clientX: x,
+      clientY: y,
+      shiftKey: false,
+      preventDefault() {},
+      stopPropagation() {},
+    };
+    handleOpenAt(ev, x, y);
+  }
+
   document.addEventListener("contextmenu", (e) => {
-    handleOpenAt(e, e.clientX ?? 120, e.clientY ?? 120);
+    const x = e.clientX ?? 120;
+    const y = e.clientY ?? 120;
+    if (longPressTimer) clearPendingHold(false);
+    if (Date.now() - lastLongPress.time < 650 && Math.hypot(x - lastLongPress.x, y - lastLongPress.y) <= 28) {
+      e.preventDefault?.();
+      e.stopPropagation?.();
+      return;
+    }
+    lastNativeCtx = { time: Date.now(), x, y };
+    if (activeTouchPointers.size > 0 && !e.shiftKey) {
+      e.preventDefault?.();
+      e.stopPropagation?.();
+      suppressClickUntil = Date.now() + 650;
+      clearPendingHold(false);
+      pendingNativeCtx = { target: e.target, x, y };
+      return;
+    }
+    handleOpenAt(e, x, y);
+  }, true);
+
+  document.addEventListener("pointerdown", (e) => {
+    suppressClickUntil = 0;
+    pendingNativeCtx = null;
+    const pt = e.pointerType;
+    if (pt !== "touch" && pt !== "pen") return;
+    if (e.pointerId != null) activeTouchPointers.add(e.pointerId);
+    if (!e.isPrimary || activeTouchPointers.size > 1) {
+      clearPendingHold(false);
+      return;
+    }
+    if (shouldAllowNative(e)) return;
+    const t = e.target;
+    if (t?.closest?.(EXCLUDE_HOLD_SEL)) return;
+    const visual = t?.closest?.(HOLD_TARGET_SEL) || (!t?.closest?.(".desktop-window") && document.getElementById("desk-context-menu") ? t?.closest?.(".desktop-screen") : null);
+    if (!visual) return;
+    clearPendingHold(false);
+    const sx = e.clientX ?? 0;
+    const sy = e.clientY ?? 0;
+    holdState = { id: e.pointerId, target: t, visual, sx, sy, x: sx, y: sy, ready: false };
+    if (typeof setTimeout === "function") {
+      longPressTimer = setTimeout(() => {
+        longPressTimer = null;
+        if (!holdState) return;
+        const sel = window.getSelection?.()?.toString?.()?.trim?.();
+        if (sel || activeTouchPointers.size > 1) {
+          clearPendingHold(false);
+          return;
+        }
+        holdState.ready = true;
+        longPressReady = true;
+        lastLongPress = { time: Date.now(), x: holdState.x, y: holdState.y };
+        if (holdState.visual?.dataset) holdState.visual.dataset.ctxHold = "ready";
+        try { window.navigator?.vibrate?.(12); } catch (_) {}
+      }, LONG_PRESS_MS);
+    }
+  }, true);
+
+  document.addEventListener("pointermove", (e) => {
+    if (!holdState || (e.pointerId != null && holdState.id != null && e.pointerId !== holdState.id)) return;
+    const x = e.clientX ?? holdState.x;
+    const y = e.clientY ?? holdState.y;
+    holdState.x = x;
+    holdState.y = y;
+    if (!holdState.ready && Math.hypot(x - holdState.sx, y - holdState.sy) > MOVE_CANCEL_PX) {
+      clearPendingHold(false);
+    }
+  }, true);
+
+  function finishHoldPointer(e, isCancel) {
+    if (e.pointerId != null) activeTouchPointers.delete(e.pointerId);
+    if (!isCancel && pendingNativeCtx && activeTouchPointers.size === 0) {
+      const p = pendingNativeCtx;
+      pendingNativeCtx = null;
+      suppressClickUntil = Date.now() + 450;
+      clearPendingHold(false);
+      if (typeof setTimeout === "function") {
+        setTimeout(() => triggerHeldContextMenu(p.target, p.x, p.y), 0);
+      } else {
+        triggerHeldContextMenu(p.target, p.x, p.y);
+      }
+      return;
+    }
+    if (isCancel) pendingNativeCtx = null;
+    if (!holdState || (e.pointerId != null && holdState.id != null && e.pointerId !== holdState.id)) return;
+    const state = holdState;
+    clearPendingHold(false);
+    if (isCancel || !state.ready) return;
+    // Suppress trailing synthetic click after long-press and open popover on next tick
+    // so pointerup cannot trigger HTML [popover="auto"] light-dismiss on release.
+    suppressClickUntil = Date.now() + 450;
+    lastLongPress = { time: Date.now(), x: state.x, y: state.y };
+    if (Date.now() - lastNativeCtx.time < 650 && Math.hypot(state.x - lastNativeCtx.x, state.y - lastNativeCtx.y) <= 28) {
+      return;
+    }
+    if (typeof setTimeout === "function") {
+      setTimeout(() => triggerHeldContextMenu(state.target, state.x, state.y), 0);
+    } else {
+      triggerHeldContextMenu(state.target, state.x, state.y);
+    }
+  }
+
+  document.addEventListener("pointerup", (e) => finishHoldPointer(e, false), true);
+  document.addEventListener("pointercancel", (e) => finishHoldPointer(e, true), true);
+  document.addEventListener("scroll", () => { if (holdState && !holdState.ready) clearPendingHold(false); }, true);
+  if (typeof window.addEventListener === "function") {
+    window.addEventListener("blur", () => {
+      activeTouchPointers.clear();
+      pendingNativeCtx = null;
+      clearPendingHold(false);
+    });
+  }
+
+  document.addEventListener("click", (e) => {
+    if (Date.now() < suppressClickUntil) {
+      if (!e.target?.closest?.("#os-ctx-menu, #desk-context-menu, #track-menu, #msg-menu, #col-menu, #pad-menu, #mp-track-menu, .context-menu:popover-open")) {
+        suppressClickUntil = 0;
+        e.preventDefault?.();
+        e.stopPropagation?.();
+        e.stopImmediatePropagation?.();
+        return;
+      }
+      suppressClickUntil = 0;
+    }
   }, true);
 
   document.addEventListener("click", (e) => {
@@ -505,5 +670,9 @@
     }
   });
 
-  window.osContextMenu = { close: closeMenu };
+  window.osContextMenu = {
+    close: closeMenu,
+    cancelTouchHold: () => clearPendingHold(false),
+    isLongPressActive: () => Boolean(longPressReady || Date.now() < suppressClickUntil),
+  };
 })();

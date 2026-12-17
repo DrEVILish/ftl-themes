@@ -27,6 +27,7 @@
     { id: "soundmixer", href: "soundmixer.html", title: "Sound Mixer", category: "Audio & Media", icon: "volume", w: 940, h: 600, desc: "Channel strips, EQ, and meters" },
     { id: "proseries", href: "proseries.html", title: "ProSeries Console", category: "Audio & Media", icon: "activity", w: 960, h: 620, desc: "21-unit live rack and PEQ console" },
     { id: "player", href: "player.html", title: "Media Player", category: "Audio & Media", icon: "music", w: 880, h: 560, desc: "Track queue, artwork, and scrubber" },
+    { id: "winamp", href: "winamp.html", title: "Winamp Classic", category: "Audio & Media", icon: "music", w: 460, h: 660, desc: "2.x audio deck, 10-band EQ, and playlist" },
     { id: "audio-components", href: "audio-components.html", title: "Audio Components", category: "Audio & Media", icon: "headphones", w: 900, h: 580, desc: "Knobs, faders, and waveforms" },
     { id: "audio-blocks", href: "audio-blocks.html", title: "Audio Blocks", category: "Audio & Media", icon: "grid", w: 900, h: 580, desc: "Drum pads, transport, and arrangement" },
     { id: "metering", href: "metering.html", title: "Metering & EQ", category: "Audio & Media", icon: "bar-chart", w: 880, h: 560, desc: "LUFS, phase correlation, and spectrum" },
@@ -1284,6 +1285,7 @@
     { slug: "adwaita", short: "GNOME Adwaita" },
     { slug: "msdos", short: "MS-DOS" },
     { slug: "alienware", short: "AlienGUIse" },
+    { slug: "blue-future", short: "Blue Future OS" },
   ];
 
   function applyThemeSelection(slug, variant) {

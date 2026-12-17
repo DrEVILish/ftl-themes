@@ -741,7 +741,7 @@ console.log('foldable CSS guard checks passed (dual-fold, tri-fold, and hinge cl
     MutationObserver: class { observe() {} },
   };
   vm.runInNewContext(fs.readFileSync(new URL('../assets/js/desktop-apps.js', import.meta.url), 'utf8'), stageCtx);
-  assert.equal(stageCtx.window.osDesktopApps.APPS.length, 49);
+  assert.equal(stageCtx.window.osDesktopApps.APPS.length, 50);
 
   const cmDocListeners = new Map();
   let menuShown = false;
@@ -3052,4 +3052,287 @@ console.log('foldable CSS guard checks passed (dual-fold, tri-fold, and hinge cl
   assert.equal(prevDefSelf, false);
   assert.equal(spawnedChildren[0]?.dataset?.appHref, 'desktop.html');
   console.log('In-OS { id, label } sub-theme chips & gallery embedded launch unit checks passed');
+}
+
+// Two-sided touch press-and-hold right-click: context-menu.js + window.js round trip
+{
+  const timers = new Map();
+  let nextTimerId = 1;
+  let clockMs = 10000;
+  const FakeDate = class extends Date {
+    static now() { return clockMs; }
+  };
+  const docCaps = new Map();
+  const docBubbles = new Map();
+  const iconListeners = new Map();
+  const attrs = new Map();
+  const makeClassList = () => {
+    const s = new Set();
+    return { add: (...xs) => xs.forEach((x) => s.add(x)), remove: (...xs) => xs.forEach((x) => s.delete(x)), toggle: (k, f) => (f === undefined ? (s.has(k) ? (s.delete(k), false) : (s.add(k), true)) : (f ? s.add(k) : s.delete(k), !!f)), contains: (k) => s.has(k) };
+  };
+  let menuShown = false;
+  let dispatchedCtxCount = 0;
+  const radioInput = { type: 'radio', checked: false };
+  const iconEl = {
+    dataset: { app: 'winamp' },
+    classList: makeClassList(),
+    style: { setProperty(k, v) { this[k] = v; } },
+    setAttribute(k, v) { attrs.set(k, String(v)); },
+    getAttribute(k) { return attrs.has(k) ? attrs.get(k) : null; },
+    removeAttribute(k) { attrs.delete(k); },
+    addEventListener(t, fn) { if (!iconListeners.has(t)) iconListeners.set(t, []); iconListeners.get(t).push(fn); },
+    removeEventListener(t, fn) {
+      const xs = iconListeners.get(t);
+      if (xs) iconListeners.set(t, xs.filter((f) => f !== fn));
+    },
+    querySelector: (s) => (s.includes('radio') ? radioInput : null),
+    closest(s) {
+      if (s.includes('.desktop-icon')) return iconEl;
+      if (s.includes('.desktop-screen > .desktop-icons')) return iconEl;
+      if (s.includes('.desktop-screen')) return deskStage;
+      return null;
+    },
+    getBoundingClientRect: () => ({ left: 40, top: 60, width: 64, height: 64 }),
+    dispatchEvent(ev) {
+      if (ev.type === 'contextmenu') {
+        dispatchedCtxCount += 1;
+        for (const fn of docBubbles.get('contextmenu') || []) fn(ev);
+      }
+      return true;
+    },
+  };
+  const headerAttrs = new Map();
+  const headerListeners = new Map();
+  const winOpenInput = { type: 'checkbox', checked: true };
+  const winModal = { style: {}, querySelector: () => null, getBoundingClientRect: () => ({ left: 100, top: 80, width: 420, height: 320 }), offsetWidth: 420, offsetHeight: 320 };
+  const deskWin = {
+    style: { left: '100px', top: '80px', width: '420px', height: '320px', zIndex: '10', setProperty(k, v) { this[k] = v; } },
+    dataset: {},
+    classList: makeClassList(),
+    matches: (s) => s.includes('.desktop-window'),
+    querySelector: (s) => (s === '.modal' ? winModal : s === '.window-open' ? winOpenInput : null),
+    querySelectorAll: () => [],
+    getBoundingClientRect: () => ({ left: 100, top: 80, width: 420, height: 320 }),
+    closest: (s) => (s.includes('.desktop-window') ? deskWin : s.includes('.desktop-screen') ? deskStage : null),
+  };
+  winModal.parentElement = deskWin;
+  winModal.matches = (s) => s.includes('.modal');
+  const winHeader = {
+    style: {},
+    parentElement: winModal,
+    setAttribute(k, v) { headerAttrs.set(k, String(v)); },
+    removeAttribute(k) { headerAttrs.delete(k); },
+    addEventListener(t, fn) { if (!headerListeners.has(t)) headerListeners.set(t, []); headerListeners.get(t).push(fn); },
+    removeEventListener(t, fn) {
+      const xs = headerListeners.get(t);
+      if (xs) headerListeners.set(t, xs.filter((f) => f !== fn));
+    },
+    setPointerCapture() {},
+    releasePointerCapture() {},
+    closest: (s) => (s.includes('.modal-header') ? winHeader : s.includes('.desktop-window') ? deskWin : null),
+  };
+  const deskStage = {
+    classList: makeClassList(),
+    style: {},
+    getBoundingClientRect: () => ({ left: 0, top: 28, width: 1280, height: 740 }),
+    querySelector: () => null,
+    querySelectorAll: (s) => (s === '.desktop-icon' ? [iconEl] : s === '.desktop-window' ? [deskWin] : []),
+    appendChild() {},
+    closest: (s) => (s.includes('.desktop-screen') ? deskStage : null),
+  };
+  let dynMenuShown = false;
+  const makeMenuNode = (id, onToggle) => ({
+    id,
+    style: { setProperty(k, v) { this[k] = v; } },
+    dataset: {},
+    children: [],
+    className: '',
+    innerHTML: '',
+    showPopover() { onToggle(true); },
+    hidePopover() { onToggle(false); },
+    matches: (s) => (s === ':popover-open' ? (id === 'os-ctx-menu' ? dynMenuShown : menuShown) : false),
+    querySelector: () => null,
+    querySelectorAll: () => [],
+    getBoundingClientRect: () => ({ width: 180, height: 140 }),
+    addEventListener() {},
+    setAttribute() {},
+    removeAttribute() {},
+    appendChild(c) { this.children.push(c); },
+    replaceChildren(...xs) { this.children = xs; },
+    closest: (s) => (s.includes('#desk-context-menu') || s.includes('#os-ctx-menu') ? deskMenu : null),
+  });
+  const deskMenu = makeMenuNode('desk-context-menu', (v) => { menuShown = v; });
+  const dynMenu = makeMenuNode('os-ctx-menu', (v) => { dynMenuShown = v; });
+  const ctx = {
+    Date: FakeDate,
+    setTimeout(fn) { const id = nextTimerId++; timers.set(id, fn); return id; },
+    clearTimeout(id) { timers.delete(id); },
+    MouseEvent: class { constructor(t, o) { this.type = t; Object.assign(this, o); this.defaultPrevented = false; } preventDefault() { this.defaultPrevented = true; } stopPropagation() {} },
+    navigator: { vibrate() {} },
+    document: {
+      readyState: 'complete',
+      documentElement: { clientWidth: 1280, clientHeight: 800, dataset: { theme: 'blue-future' } },
+      body: { appendChild() {} },
+      getElementById: (id) => (id === 'desk-context-menu' ? deskMenu : id === 'os-ctx-menu' ? dynMenu : null),
+      createElement: () => makeMenuNode('created', () => {}),
+      querySelector: (s) => (s === '.desktop-screen' ? deskStage : s === '.desktop-icon' ? iconEl : s === '.desktop-window' ? deskWin : null),
+      querySelectorAll: (s) => {
+        if (s === '.desktop-icon') return [iconEl];
+        if (s === '.desktop-window') return [deskWin];
+        if (s === '.desktop-window > .modal > .modal-header') return [winHeader];
+        return [];
+      },
+      addEventListener(t, fn, opts) {
+        const cap = typeof opts === 'boolean' ? opts : Boolean(opts && opts.capture);
+        const m = cap ? docCaps : docBubbles;
+        if (!m.has(t)) m.set(t, []);
+        m.get(t).push(fn);
+      },
+    },
+    window: {
+      innerWidth: 1280,
+      innerHeight: 800,
+      location: { href: 'http://localhost/desktop.html' },
+      getSelection: () => ({ toString: () => '' }),
+    },
+  };
+  vm.runInNewContext(fs.readFileSync(new URL('../assets/js/context-menu.js', import.meta.url), 'utf8'), ctx);
+  vm.runInNewContext(fs.readFileSync(new URL('../assets/js/window.js', import.meta.url), 'utf8'), ctx);
+  ctx.window.ftlWindows.init();
+
+  const fireDoc = (t, ev) => {
+    for (const fn of docCaps.get(t) || []) fn(ev);
+    for (const fn of docBubbles.get(t) || []) fn(ev);
+  };
+  const fireIcon = (t, ev) => {
+    fireDoc(t, ev);
+    for (const fn of (iconListeners.get(t) || []).slice()) fn(ev);
+  };
+  const flushTimers = () => {
+    for (const [id, fn] of Array.from(timers.entries())) { timers.delete(id); fn(); }
+  };
+
+  // Scenario A: touch pointerdown -> hold (460ms) -> pointerup opens menu after release & suppresses click
+  fireIcon('pointerdown', { pointerId: 11, pointerType: 'touch', isPrimary: true, button: 0, clientX: 60, clientY: 80, target: iconEl });
+  assert.equal(timers.size > 0, true);
+  flushTimers();
+  assert.equal(iconEl.dataset.ctxHold, 'ready');
+  assert.equal(ctx.window.osContextMenu.isLongPressActive(), true);
+  assert.equal(dynMenuShown, false, 'menu must defer until pointerup to avoid popover light-dismiss');
+
+  fireIcon('pointerup', { pointerId: 11, pointerType: 'touch', clientX: 60, clientY: 80, target: iconEl });
+  assert.equal((iconListeners.get('pointermove') || []).length, 0);
+  assert.equal(dynMenuShown, false, 'menu defers 0ms macrotask after pointerup');
+  flushTimers();
+  assert.equal(dynMenuShown, true);
+  assert.equal(dynMenu.children.length > 0, true);
+  assert.equal(iconEl.dataset.ctxHold, undefined);
+
+  let clickPrevented = false, clickStopped = false;
+  for (const fn of docCaps.get('click') || []) {
+    fn({ type: 'click', target: iconEl, clientX: 60, clientY: 80, preventDefault() { clickPrevented = true; }, stopPropagation() {}, stopImmediatePropagation() { clickStopped = true; } });
+  }
+  assert.equal(clickPrevented, true);
+  assert.equal(clickStopped, true);
+
+  // Scenario B: move >10px cancels hold, and multi-touch cancels hold
+  dynMenuShown = false;
+  fireIcon('pointerdown', { pointerId: 12, pointerType: 'touch', isPrimary: true, button: 0, clientX: 70, clientY: 90, target: iconEl });
+  assert.equal(ctx.window.osContextMenu.isLongPressActive(), false);
+  fireIcon('pointermove', { pointerId: 12, pointerType: 'touch', clientX: 90, clientY: 90, target: iconEl });
+  assert.equal(timers.size, 0);
+  fireIcon('pointerup', { pointerId: 12, pointerType: 'touch', clientX: 90, clientY: 90, target: iconEl });
+  flushTimers();
+  assert.equal(dynMenuShown, false);
+
+  fireIcon('pointerdown', { pointerId: 13, pointerType: 'touch', isPrimary: true, button: 0, clientX: 70, clientY: 90, target: iconEl });
+  fireDoc('pointerdown', { pointerId: 14, pointerType: 'touch', isPrimary: false, button: 0, clientX: 110, clientY: 90, target: iconEl });
+  assert.equal(timers.size, 0);
+  fireIcon('pointerup', { pointerId: 13, pointerType: 'touch', clientX: 70, clientY: 90, target: iconEl });
+  fireDoc('pointerup', { pointerId: 14, pointerType: 'touch', clientX: 110, clientY: 90, target: iconEl });
+
+  // Scenario C: touch drag threshold on window header ignores <10px jitter & crossing >=10px cancels hold
+  const fireHeader = (t, ev) => {
+    fireDoc(t, ev);
+    for (const fn of (headerListeners.get(t) || []).slice()) fn(ev);
+  };
+  fireDoc('pointerdown', { pointerId: 15, pointerType: 'touch', isPrimary: true, button: 0, timeStamp: 500, clientX: 150, clientY: 90, target: winHeader, preventDefault() {} });
+  fireHeader('pointermove', { pointerId: 15, pointerType: 'touch', clientX: 158, clientY: 90, target: winHeader });
+  assert.equal(deskWin.classList.contains('is-dragging'), false, '<10px touch header move must not start drag');
+  fireHeader('pointermove', { pointerId: 15, pointerType: 'touch', clientX: 162, clientY: 90, target: winHeader });
+  assert.equal(deskWin.classList.contains('is-dragging'), true, '>=10px touch header move must start drag');
+  assert.notEqual(deskWin.style['--x'], undefined);
+  flushTimers();
+  assert.equal(ctx.window.osContextMenu.isLongPressActive(), false, 'dragging >=10px must cancel pending long-press');
+  fireHeader('pointerup', { pointerId: 15, pointerType: 'touch', clientX: 162, clientY: 90, target: winHeader });
+
+  // Scenario D: icon pointermove cleans up listeners immediately when long-press becomes active
+  fireIcon('pointerdown', { pointerId: 16, pointerType: 'touch', isPrimary: true, button: 0, clientX: 60, clientY: 80, target: iconEl });
+  flushTimers();
+  assert.equal((iconListeners.get('pointermove') || []).length, 1);
+  fireIcon('pointermove', { pointerId: 16, pointerType: 'touch', clientX: 61, clientY: 81, target: iconEl });
+  assert.equal((iconListeners.get('pointermove') || []).length, 0, 'icon pointermove listener must clean up when long-press wins');
+  fireIcon('pointerup', { pointerId: 16, pointerType: 'touch', clientX: 61, clientY: 81, target: iconEl });
+  flushTimers();
+  console.log('Two-sided touch long-press context menu and window drag threshold checks passed');
+}
+
+// winamp.js: EQ presets, clamping, spline SVG, time format, playlist & transport checks
+{
+  const revokedUrls = [];
+  const docLs = new Map();
+  const winCtx = {
+    URL: { revokeObjectURL: (u) => revokedUrls.push(u) },
+    setInterval: () => 1,
+    clearInterval() {},
+    document: {
+      readyState: 'loading',
+      documentElement: { getAttribute: () => null },
+      addEventListener(t, fn) { if (!docLs.has(t)) docLs.set(t, []); docLs.get(t).push(fn); },
+      getElementById: () => null,
+      querySelectorAll: () => [],
+    },
+    window: { addEventListener() {}, matchMedia: () => ({ matches: true }) },
+  };
+  vm.runInNewContext(fs.readFileSync(new URL('../assets/js/winamp.js', import.meta.url), 'utf8'), winCtx);
+  const wa = winCtx.window.osWinamp;
+  assert.equal(wa.BAND_FREQS.length, 10);
+  assert.equal(Object.keys(wa.PRESETS).length, 12);
+  assert.equal(wa.applyPreset('Rock'), true);
+  assert.equal(wa.getState().preset, 'Rock');
+  assert.equal(wa.getState().eqGains[0], 5);
+
+  wa.setEqGain(0, 99);
+  assert.equal(wa.getState().eqGains[0], 12);
+  assert.equal(wa.getState().preset, 'Custom');
+  wa.setPreamp(-99);
+  assert.equal(wa.getState().preamp, -12);
+
+  const curve = wa.eqSplinePath(wa.getState().eqGains, 114, 34);
+  assert.ok(curve.line.startsWith('M ') && curve.line.includes(' C ') && curve.area.endsWith(' Z'));
+  assert.equal(wa.formatTime(65, false, 120), '01:05');
+  assert.equal(wa.formatTime(65, true, 120), '-00:55');
+
+  assert.equal(wa.getState().trackCount, 4);
+  assert.equal(wa.addTracks([{ title: 'Custom Wave', duration: 90, url: 'blob:http://localhost/custom-1' }]), 5);
+  wa.playTrack(4);
+  assert.equal(wa.getState().status, 'playing');
+  assert.equal(wa.getState().currentIndex, 4);
+  wa.removeTrack(0);
+  assert.equal(wa.getState().trackCount, 4);
+  assert.equal(wa.getState().currentIndex, 3, 'removing earlier track must keep currentIndex on Custom Wave');
+  wa.pause();
+  assert.equal(wa.getState().status, 'paused');
+  wa.stop();
+  assert.equal(wa.getState().status, 'stopped');
+  wa.next();
+  assert.equal(wa.getState().currentIndex, 0);
+  wa.removeTrack(3);
+  assert.equal(revokedUrls.includes('blob:http://localhost/custom-1'), true);
+  assert.equal(wa.getState().trackCount, 3);
+  wa.addTracks([{ title: 'Temp Blob', duration: 60, url: 'blob:http://localhost/custom-2' }]);
+  wa.resetPlaylist();
+  assert.equal(revokedUrls.includes('blob:http://localhost/custom-2'), true);
+  assert.equal(wa.getState().trackCount, 4);
+  console.log('winamp.js EQ, spline, transport, and playlist unit checks passed');
 }

@@ -1,5 +1,6 @@
 /* ftl-themes: Blue Future
  * Theme-Name: Blue Future
+ * Navigation-Patterns: start-menu
  * Description: Deep-space navy HUD with cyan neon glow — the catalog's baseline sci-fi console look.
  *
  * Restored from the original CuTePi default ("Future SciFi") spec; palette
@@ -139,6 +140,8 @@ html[data-theme="blue-future"] {
   --badge-fg-active: var(--text);
   --menubar-item-bg-active: var(--bf-selected-bg);
   --menubar-item-fg-active: var(--text);
+  --context-menu-item-bg-hover: var(--bf-selected-bg);
+  --context-menu-item-fg-hover: var(--text);
   --tab-fg-active: var(--text);
   --tab-underline-active: var(--accent-2);
 
@@ -218,18 +221,150 @@ html[data-theme="blue-future"] {
 
   /* A selected desktop icon is a blue-tinted cell, like every other
      selected state; solid cyan is for live data only. */
-  --desktop-icon-label-bg-selected: color-mix(in srgb, var(--accent-2) 35%, var(--surface));
+  --desktop-shell: taskbar;
+  --os-family: scifi;
+  --desktop-bg:
+    linear-gradient(90deg, transparent calc(50% - 0.5px), rgba(0, 217, 255, 0.08) calc(50% - 0.5px) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
+    linear-gradient(180deg, transparent calc(46% - 0.5px), rgba(0, 217, 255, 0.08) calc(46% - 0.5px) calc(46% + 0.5px), transparent calc(46% + 0.5px)),
+    radial-gradient(circle at 50% 46%, transparent 0 110px, rgba(0, 217, 255, 0.14) 110px 111px, transparent 112px 210px, rgba(77, 125, 255, 0.14) 210px 211px, transparent 212px 320px, rgba(0, 217, 255, 0.08) 320px 321px, transparent 322px),
+    linear-gradient(rgba(0, 217, 255, 0.055) 1px, transparent 1px) 0 0 / 48px 48px,
+    linear-gradient(90deg, rgba(0, 217, 255, 0.055) 1px, transparent 1px) 0 0 / 48px 48px,
+    linear-gradient(rgba(15, 58, 92, 0.22) 1px, transparent 1px) 0 0 / 12px 12px,
+    linear-gradient(90deg, rgba(15, 58, 92, 0.22) 1px, transparent 1px) 0 0 / 12px 12px,
+    radial-gradient(ellipse 75% 65% at 50% 45%, #07192d 0%, #020509 75%);
+  --desktop-bg-color: #020509;
+  --desktop-icon-tile: rgba(7, 17, 29, 0.78);
+  --desktop-icon-tile-pad: 0.45rem;
+  --desktop-icon-tile-radius: 3px;
+  --desktop-icon-tile-shadow: inset 0 0 0 1px var(--border);
+  --desktop-icon-size: 2.85rem;
+  --desktop-icon-glyph: var(--accent);
+  --desktop-icon-glyph-selected: var(--text);
+  --desktop-icon-fg: var(--text);
+  --desktop-icon-label-bg-selected: var(--bf-selected-bg);
   --desktop-icon-label-fg-selected: var(--text);
-  /* The title bar clears the inset top-left bracket. */
+  --window-icon-glyph: var(--accent);
+  /* Taskbar, Start Command Launcher, and VFD Tray. */
+  --taskbar-bg: rgba(3, 8, 15, 0.94);
+  --taskbar-fg: var(--text);
+  --taskbar-border: var(--border);
+  --taskbar-height: 2.65rem;
+  --taskbar-start-bg: #07111d;
+  --taskbar-start-bg-open: var(--bf-selected-bg);
+  --taskbar-start-fg: var(--accent);
+  --taskbar-start-border: var(--accent);
+  --taskbar-start-radius: 3px;
+  --taskbar-start-style: normal;
+  --taskbar-start-shadow: none;
+  --taskbar-start-shadow-open: inset 0 0 0 1px var(--accent-2);
+  --taskbar-start-text-shadow: none;
+  --taskbar-task-bg: #040b14;
+  --taskbar-task-fg: var(--muted);
+  --taskbar-task-border: var(--border);
+  --taskbar-task-radius: 3px;
+  --taskbar-task-bg-active: var(--bf-selected-bg);
+  --taskbar-task-fg-active: var(--text);
+  --taskbar-task-border-active: var(--accent-2);
+  --taskbar-task-shadow-active: inset 0 -2px 0 var(--accent);
+  --taskbar-tray-bg: #040b14;
+  --taskbar-tray-fg: var(--accent);
+  --taskbar-tray-border: var(--border);
+  --taskbar-tray-radius: 3px;
+  --desktop-launchers-rule: var(--border);
+  --start-menu-layout: columns;
+  --start-menu-search-display: block;
+  --start-menu-bg: var(--brackets), #040a13;
+  --start-menu-border: var(--accent-2);
+  --start-menu-radius: 3px;
+  --start-menu-header-bg: #07111d;
+  --start-menu-header-fg: var(--accent);
+  --start-menu-programs-bg: #06101e;
+  --start-menu-places-bg: #030912;
+  --start-menu-rule: var(--border);
+  --start-menu-footer-bg: #07111d;
+  --start-menu-footer-fg: var(--text);
+  /* Desktop windows, captions, Explorer, and Terminal. */
+  --window-pad: 0px;
+  --modal-header-bg: #081829;
+  --modal-header-fg: var(--accent);
   --window-header-pad: 0.3rem 0.4rem 0.3rem 0.8rem;
-  /* Only the focused window is energized: the others dim their title. */
   --window-header-fg-inactive: var(--muted);
-  /* The mono face is wide: a slightly smaller caption in a slightly wider
-     cell, so "Neighborhood" wraps as a whole word. */
+  --window-header-bg-inactive: #040b14;
+  --window-header-filter-inactive: none;
+  --window-shadow-active: 0 0 0 1px var(--accent), 0 14px 32px rgba(0, 0, 0, 0.75);
+  --window-tasks-bg: #050d18;
+  --window-tasks-border: var(--border);
+  --window-task-bg: #071322;
+  --window-task-border: var(--border);
+  --window-task-radius: 3px;
+  --window-task-header-bg: #0a1b30;
+  --window-task-header-fg: var(--accent);
+  --window-task-link-fg: var(--text);
+  --window-task-link-fg-hover: var(--accent);
+  --window-pane-bg: #03080f;
+  --window-pane-fg: var(--text);
+  --window-pane-border: var(--border);
+  --terminal-bg: #020509;
+  --terminal-fg: var(--text);
+  --terminal-cmd: var(--accent);
+  --splash-art: conic-gradient(from 0deg, transparent 0 315deg, rgba(0, 217, 255, 0.55) 360deg);
+  /* Touch Home shell (phones & foldables): squared HUD cells instead of rainbow pills. */
+  --home-tile: #07111d;
+  --home-tile-radius: 3px;
+  --home-tile-shadow: inset 0 0 0 1px var(--border);
+  --home-glyph: var(--accent);
+  --home-dock-bg: rgba(7, 17, 29, 0.94);
+  --home-statusbar-bg: rgba(3, 8, 15, 0.94);
+  --home-statusbar-fg: var(--accent);
+  --home-indicator: var(--accent);
+  --home-sheet-radius: 3px;
+  --dock-radius: 3px;
+  /* Mono runs wide: slightly smaller icon caption in a 6.25rem cell; hold reading copy to 66ch. */
   --desktop-icon-font-size: 0.75rem;
   --desktop-icon-cell: 6.25rem;
-  /* Mono runs wide: hold reading copy to a terminal-like measure. */
   --prose-measure: 66ch;
+}
+html[data-theme="blue-future"] .desktop-window > .modal > .modal-header > :is(.btn-min, .btn-max, .btn-close) {
+  --btn-close-bg: #07111d;
+  --btn-close-border: var(--border);
+  --btn-close-border-width: 1px;
+  --btn-close-radius: 2px;
+  --modal-header-close-fg: var(--text);
+  --btn-close-bg-hover: var(--bf-selected-bg);
+  --btn-close-fg-hover: var(--accent);
+}
+html[data-theme="blue-future"] .desktop-window > .modal > .modal-header > .btn-close {
+  --btn-close-bg-hover: var(--danger);
+  --btn-close-fg-hover: var(--on-danger);
+}
+html[data-theme="blue-future"] .desktop-bar > .taskbar-start {
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+@container style(--_shell: taskbar) {
+  html[data-theme="blue-future"] .desktop-bar > .taskbar-tray::before {
+    content: "";
+    display: inline-block;
+    inline-size: 0.45em;
+    block-size: 0.45em;
+    margin-inline-end: 0.35em;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0.4em var(--accent);
+  }
+}
+html[data-theme="blue-future"] .start-menu-header {
+  --avatar-bg: #0a1b30;
+  --avatar-fg: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+html[data-theme="blue-future"] .start-menu-header .avatar {
+  border-color: var(--accent);
+}
+html[data-theme="blue-future"] .desktop-screen > .desktop-icons .desktop-icon:has(input:checked) .icon {
+  box-shadow: inset 0 0 0 1px var(--accent-2), 0 0 10px rgba(77, 125, 255, 0.35);
 }
 /* The energized window: a cyan hairline under its title bar. Core sets
    --_inactive on every other window, which zeroes the rule's alpha. */
@@ -293,6 +428,7 @@ html[data-theme="blue-future"] {
     background-attachment: scroll;
     background-image: radial-gradient(ellipse at top, #0a1a2e, #020509 70%);
     background-size: auto;
+    --desktop-bg: radial-gradient(ellipse at top, #0a1a2e, #020509 70%);
     /* Blur shadows on every card repaint on scroll; touch keeps the glow
        on what is live (readouts, lamps) only. */
     --panel-shadow: none;
@@ -572,13 +708,13 @@ html[data-theme="blue-future"] {
 }
 /* The status bar stays above anything spilling out of the page: a menu or
    submenu open near the bottom of .app-main must not sit on the bar's
-   buttons. Both become stacking contexts at the same level, so the later
-   one in the tree (the bar) paints on top; neither gains a position. */
-html[data-theme="blue-future"] :is(.app-main, .app-status) { isolation: isolate; }
+   buttons. Exclude desktop-screen / desktop-bar so mobile home positioning stays clean. */
+html[data-theme="blue-future"] :is(.app-main:not(.desktop-screen), .app-status:not(.desktop-bar)) { isolation: isolate; }
 /* The status strip is the telemetry line: tabular figures, and a lit lamp
-   before its first item so every page carries one live readout. */
+   before its first item so every page carries one live readout (desktop
+   taskbar moves that lamp into .taskbar-tray above). */
 html[data-theme="blue-future"] .app-status { font-variant-numeric: tabular-nums; }
-html[data-theme="blue-future"] .app-status:not(.tabbar) > :first-child::before {
+html[data-theme="blue-future"] .app-status:not(.tabbar, .desktop-bar) > :first-child::before {
   content: "";
   display: inline-block;
   inline-size: 0.5em;

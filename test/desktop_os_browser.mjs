@@ -55,7 +55,8 @@ const OS_SUITES = [
   { slug: 'ios-skeuomorphic', shell: 'home', variants: [] },
   { slug: 'adwaita', shell: 'dock', variants: ['dark'] },
   { slug: 'msdos', shell: 'taskbar', variants: [] },
-  { slug: 'alienware', shell: 'taskbar', variants: ['invader'] },
+  { slug: 'alienware', shell: 'taskbar', variants: ['invader', 'darkstar', 'area-51'] },
+  { slug: 'blue-future', shell: 'taskbar', variants: [] },
 ];
 
 async function waitThemeReady(page, slug, variant = '') {
@@ -200,8 +201,8 @@ try {
             assert.equal(m.iconGlyphColor, 'rgb(255, 255, 255)', `[${engine}] adwaita icons must be white, got ${m.iconGlyphColor}`);
           }
           totalChecks += 1;
-          if (!variant && engine === engines[0]) {
-            await saveShot(page, `desk1280-desktop-${osItem.slug}`);
+          if ((!variant || osItem.slug === 'alienware') && engine === engines[0]) {
+            await saveShot(page, `desk1280-desktop-${osItem.slug}${variant ? '-' + variant : ''}`);
           }
         }
       }
@@ -379,6 +380,80 @@ try {
         }
       }
       await ctx.close();
+    }
+
+    // 4. Touch press-and-hold right-click on desktop.html + 5. Interactive Winamp standalone & embedded
+    {
+      const touchCtx = await browser.newContext(contextOptions(engine, {
+        viewport: { width: 390, height: 844 },
+        hasTouch: true,
+        isMobile: true,
+      }));
+      const tPage = await touchCtx.newPage();
+      await openThemed(tPage, `${base}/desktop.html?theme=blue-future`, 'blue-future');
+      await prepareDesktop(tPage, 'desktop');
+
+      const openWinsBefore = await tPage.locator('.desktop-window > .window-open:checked').count();
+      const coords = await tPage.locator('.desktop-screen > .desktop-icons > .desktop-icon').first().evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) };
+      });
+      await tPage.locator('.desktop-screen > .desktop-icons > .desktop-icon').first().evaluate((el, pt) => {
+        el.dispatchEvent(new PointerEvent('pointerdown', {
+          pointerId: 91, pointerType: 'touch', isPrimary: true, button: 0, bubbles: true, cancelable: true, clientX: pt.x, clientY: pt.y,
+        }));
+      }, coords);
+      await tPage.waitForTimeout(540);
+      const holdState = await tPage.locator('.desktop-screen > .desktop-icons > .desktop-icon').first().getAttribute('data-ctx-hold');
+      assert.equal(holdState, 'ready', `[${engine}] long-press should mark icon data-ctx-hold="ready"`);
+      await tPage.locator('.desktop-screen > .desktop-icons > .desktop-icon').first().evaluate((el, pt) => {
+        el.dispatchEvent(new PointerEvent('pointerup', {
+          pointerId: 91, pointerType: 'touch', isPrimary: true, button: 0, bubbles: true, cancelable: true, clientX: pt.x, clientY: pt.y,
+        }));
+        el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: pt.x, clientY: pt.y }));
+      }, coords);
+      await tPage.waitForSelector('#os-ctx-menu:popover-open', { timeout: 3000 });
+      await tPage.waitForTimeout(240);
+      const ctxOpacity = await tPage.locator('#os-ctx-menu').evaluate((el) => Number(getComputedStyle(el).opacity));
+      assert.ok(ctxOpacity > 0.9, `[${engine}] #os-ctx-menu opacity ${ctxOpacity} should settle > 0.9`);
+      const openWinsAfter = await tPage.locator('.desktop-window > .window-open:checked').count();
+      assert.equal(openWinsAfter, openWinsBefore, `[${engine}] long-press right-click must not launch app window on release`);
+      if (engine === engines[0]) await saveShot(tPage, 'iphone-touch-contextmenu-blue-future');
+      totalChecks += 2;
+      await touchCtx.close();
+
+      // Standalone Winamp + Desktop-embedded Winamp check
+      const waCtx = await browser.newContext(contextOptions(engine, { viewport: { width: 1280, height: 800 } }));
+      const wPage = await waCtx.newPage();
+      const waErrors = [];
+      wPage.on('pageerror', (e) => waErrors.push(e.message));
+      await openThemed(wPage, `${base}/winamp.html?theme=winamp-classic`, 'winamp-classic');
+      await wPage.waitForSelector('#wa-root .wa-pl-row');
+      assert.equal(await wPage.locator('#wa-pl-list .wa-pl-row').count(), 4, `[${engine}] winamp default playlist should have 4 tracks`);
+      await wPage.selectOption('#wa-eq-preset', 'Rock');
+      assert.equal(await wPage.locator('#wa-band-0').inputValue(), '5', `[${engine}] Rock preset 60Hz should be +5 dB`);
+      await wPage.click('.wa-transport [data-wa-action="play"]');
+      assert.equal((await wPage.locator('#wa-play-glyph').textContent()).trim(), '▶');
+      await wPage.click('.wa-transport [data-wa-action="stop"]');
+      await wPage.click('label[for="wa-shade"]');
+      assert.equal(await wPage.locator('.wa-shade-strip').isVisible(), true, `[${engine}] Windowshade should reveal compact bar`);
+      assert.equal(await wPage.locator('.wa-main-body').isVisible(), false, `[${engine}] Windowshade should hide full deck body`);
+      await wPage.click('label[for="wa-shade"]');
+      const overflow = await wPage.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      assert.ok(overflow <= 2, `[${engine}] winamp.html overflow ${overflow}px`);
+      assert.deepEqual(waErrors, [], `[${engine}] winamp.html page errors: ${waErrors.join('; ')}`);
+      if (engine === engines[0]) await saveShot(wPage, 'winamp-standalone');
+
+      await openThemed(wPage, `${base}/desktop.html?theme=winamp-classic`, 'winamp-classic');
+      await prepareDesktop(wPage, 'desktop');
+      await wPage.evaluate(() => { window.osDesktopApps.open('winamp.html'); });
+      const waFrame = wPage.frameLocator('.desktop-window[data-app-href="winamp.html"] iframe.app-window-frame');
+      await waFrame.locator('#wa-root').waitFor({ state: 'visible', timeout: 8000 });
+      const embeddedTheme = await waFrame.locator('html').evaluate((el) => el.dataset.theme);
+      assert.equal(embeddedTheme, 'winamp-classic', `[${engine}] embedded winamp must sync winamp-classic theme`);
+      if (engine === engines[0]) await saveShot(wPage, 'desk1280-winamp-embedded');
+      totalChecks += 4;
+      await waCtx.close();
     }
 
     await browser.close();

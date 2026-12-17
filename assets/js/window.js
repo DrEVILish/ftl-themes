@@ -209,8 +209,10 @@
     }
   };
 
-  const bindDragSession = (host, pointerId, onMove, onEnd) => {
-    try { host.setPointerCapture?.(pointerId); } catch (_) {}
+  const bindDragSession = (host, pointerId, onMove, onEnd, deferCapture = false) => {
+    if (!deferCapture) {
+      try { host.setPointerCapture?.(pointerId); } catch (_) {}
+    }
     let finished = false;
     let lastMoveEv = null;
     const move = (ev) => {
@@ -365,9 +367,24 @@
       const startX = ir.left - sr.left;
       const startY = ir.top - sr.top;
 
+      const cleanup = () => {
+        iconEl.removeEventListener('pointermove', move);
+        iconEl.removeEventListener('pointerup', up);
+        iconEl.removeEventListener('pointercancel', up);
+        offWin('pointermove', move);
+        offWin('pointerup', up);
+        offWin('pointercancel', up);
+      };
+
       const move = (ev) => {
         if (finished || ev === lastMoveEv) return;
         if (ev.pointerId != null && e.pointerId != null && ev.pointerId !== e.pointerId) return;
+        if (typeof window !== 'undefined' && window.osContextMenu?.isLongPressActive?.()) {
+          finished = true;
+          iconEl.classList.remove('is-dragging');
+          cleanup();
+          return;
+        }
         lastMoveEv = ev;
         const dist = Math.hypot(ev.clientX - sx, ev.clientY - sy);
         if (!moved && dist < 10) return;
@@ -388,17 +405,15 @@
         if (ev?.pointerId != null && e.pointerId != null && ev.pointerId !== e.pointerId) return;
         finished = true;
         iconEl.classList.remove('is-dragging');
-        iconEl.removeEventListener('pointermove', move);
-        iconEl.removeEventListener('pointerup', up);
-        iconEl.removeEventListener('pointercancel', up);
-        offWin('pointermove', move);
-        offWin('pointerup', up);
-        offWin('pointercancel', up);
+        cleanup();
         if (moved) {
           if (!inHome) {
             iconEl.dataset.justDragged = '1';
             setTimeout(() => { if (iconEl.dataset) delete iconEl.dataset.justDragged; }, 350);
           }
+          return;
+        }
+        if (ev?.type === 'pointercancel' || (typeof window !== 'undefined' && window.osContextMenu?.isLongPressActive?.())) {
           return;
         }
         if (pointerType === 'touch' || pointerType === 'pen') {
@@ -459,11 +474,24 @@
     const dx = e.clientX - r.left, dy = e.clientY - r.top;
     const origW = r.width || win.offsetWidth || 400;
     const origH = r.height || win.offsetHeight || 280;
+    const isTouchHeader = e.pointerType === 'touch' || e.pointerType === 'pen';
+    let headerDragStarted = !isTouchHeader;
+    const hStartX = e.clientX, hStartY = e.clientY;
     let snapSide = '';
     const isDialog = Boolean(win.classList?.contains?.('is-dialog'));
     const preview = (isDesk && !isDialog) ? getSnapPreview(b.stage) : null;
 
     bindDragSession(h, e.pointerId, (ev) => {
+      if (typeof window !== 'undefined' && window.osContextMenu?.isLongPressActive?.()) {
+        lastTap = { t: 0, win: null, x: 0, y: 0 };
+        return;
+      }
+      if (!headerDragStarted) {
+        if (Math.hypot((ev.clientX ?? hStartX) - hStartX, (ev.clientY ?? hStartY) - hStartY) < 10) return;
+        headerDragStarted = true;
+        if (typeof window !== 'undefined') window.osContextMenu?.cancelTouchHold?.();
+        try { h.setPointerCapture?.(e.pointerId); } catch (_) {}
+      }
       win.classList.add('is-dragging');
       win.classList.remove('is-snapped-left', 'is-snapped-right');
       if (isDesk) {
@@ -490,8 +518,12 @@
     }, () => {
       win.classList.remove('is-dragging');
       if (preview) preview.removeAttribute('data-side');
+      if (typeof window !== 'undefined' && window.osContextMenu?.isLongPressActive?.()) {
+        lastTap = { t: 0, win: null, x: 0, y: 0 };
+        return;
+      }
       if (isDesk && snapSide) snap(win, snapSide);
-    });
+    }, isTouchHeader);
   });
 
   // Prevent suppressed open click right after icon drag
