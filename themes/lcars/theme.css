@@ -811,6 +811,42 @@ html[data-theme="lcars"] .slider.is-vertical {
    capped at both ends. */
 html[data-theme="lcars"] .fader { border-radius: 999px; }
 
+/* Seek and volume bars are the bars of the sensor graphs (#25): a solid bar
+   with a pale leading edge, over a ruled grid that runs on to the end. */
+html[data-theme="lcars"] {
+  --scrubber-height: 1rem;
+  --scrubber-thumb: var(--lcars-tan);
+  --scrubber-track: transparent;
+}
+html[data-theme="lcars"] :is(.scrubber, .volume) > input[type="range"] {
+  background:
+    linear-gradient(var(--lcars-lavender), var(--lcars-lavender)) 0 calc(50% + 0.5rem) / 100% 2px no-repeat,
+    repeating-linear-gradient(90deg, var(--lcars-lavender) 0 1px, transparent 1px calc((100% - 1px) / 10)) center / 100% 1rem no-repeat;
+}
+html[data-theme="lcars"] :is(.scrubber, .volume) > input[type="range"]::-webkit-slider-thumb { inline-size: 0.35rem; block-size: 1rem; border-radius: 0; }
+html[data-theme="lcars"] :is(.scrubber, .volume) > input[type="range"]::-moz-range-thumb { inline-size: 0.35rem; block-size: 1rem; border-radius: 0; }
+
+/* Waveforms are bars on a ruled black grid (#226, #335). The panels stop the
+   trace at the present moment; here the rest stays, dimmed, to seek into. */
+html[data-theme="lcars"] {
+  --waveform-bg: #000;
+  --waveform-radius: 0;
+  --waveform-unplayed: color-mix(in srgb, var(--lcars-lavender) 65%, #000);
+  --waveform-head: var(--lcars-tan);
+  --waveform-head-width: 3px;
+}
+html[data-theme="lcars"] .waveform-bars { position: relative; }
+html[data-theme="lcars"] .waveform-bars::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--lcars-lavender), var(--lcars-lavender)) 0 50% / 100% 1px no-repeat,
+    repeating-linear-gradient(90deg, var(--lcars-lavender) 0 1px, transparent 1px calc((100% - 1px) / 10));
+  opacity: 0.45;
+}
+
 /* A switch is a bar segment lit when on, its end cap marking the side: no
    round knob in a slot. */
 html[data-theme="lcars"] .switch { --switch-shift: calc(1.4em * var(--density)); }
@@ -827,6 +863,14 @@ html[data-theme="lcars"] .switch-thumb {
 
 /* Vector look (§2): no gradients, glows or emboss on controls. Knobs are
    flat candy discs with a black pointer; lit keys are simply lit. */
+html[data-theme="lcars"] { --knob-arc-width: 0.4rem; }
+/* The ring is the round pad's (#503, #271): flat segments with black joints. */
+html[data-theme="lcars"] .knob-dial::before {
+  mask:
+    repeating-conic-gradient(from 225deg, #000 0 23deg, transparent 23deg 27deg),
+    radial-gradient(farthest-side, transparent calc(100% - var(--knob-arc-width)), #000 calc(100% - var(--knob-arc-width) + 0.5px));
+  mask-composite: intersect;
+}
 html[data-theme="lcars"] .knob-dial::after {
   background:
     linear-gradient(#000, #000) 50% 8% / 2px 38% no-repeat,
@@ -1008,6 +1052,11 @@ html[data-theme="lcars"] :is(.panel, .card, .modal, .drawer) :not(.panel, .card)
 /* A scrolling panel clips anything pulled out of its scrollport, so its
    title sits on black under the bar instead, like a modal's. */
 html[data-theme="lcars"] .panel.scroll > .panel-header { margin-top: 0; }
+/* A drawer has no top bar to ride up into, and on a phone its top edge is
+   under the notch: title and close button stay in the row. */
+html[data-theme="lcars"] .drawer > .panel-header { margin-top: 0; width: auto; max-width: none; }
+html[data-theme="lcars"] .drawer .modal-header { width: auto; max-width: none; }
+html[data-theme="lcars"] .drawer .modal-header > .btn-close { position: relative; top: auto; right: auto; --btn-close-bg: var(--accent); }
 /* A header that carries form controls is a control row, not a title in a
    break of the bar: the bar can't hold a field. It sits under the bar,
    full width, and wraps. */
@@ -1119,8 +1168,9 @@ html[data-theme="lcars"] { --window-header-filter-inactive: opacity(0.8); }
 /* Fields: no stroke, a dark well with a candy cap on its left end. The cap
    carries the state: red when invalid, periwinkle when valid, orange in a
    table cell being edited. Inside an input group the addon is the cap. */
-html[data-theme="lcars"] :is(.input, .select, .textarea):not(.input-group > *) { border-left: 0.8rem solid var(--lcars-lavender); }
-html[data-theme="lcars"] .textarea { --input-radius: 0.8rem 0.3rem 0.3rem 0.8rem; }
+/* The corner is as wide as the border, so the cap's inner side is flat. */
+html[data-theme="lcars"] :is(.input, .select, .textarea):not(.input-group > *) { border-left: 0.8rem solid var(--lcars-lavender); border-radius: 0.8rem 0 0 0.8rem / 50% 0 0 50%; }
+html[data-theme="lcars"] .textarea:not(.input-group > *) { border-radius: 0.8rem 0 0 0.8rem; }
 html[data-theme="lcars"] :is(.input, .select, .textarea):not(.input-group > *):is(.is-valid, .is-validated :user-valid[required]) { border-left-color: var(--success); }
 html[data-theme="lcars"] :is(.input, .select, .textarea):not(.input-group > *):is(.is-invalid, [aria-invalid="true"], .is-validated :user-invalid) { border-left-color: var(--danger); }
 html[data-theme="lcars"] .table :is(td.is-editing, tr.is-editing > td) > :is(.input, .select, .textarea) { border-left-color: var(--accent); outline: 0; }

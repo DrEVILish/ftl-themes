@@ -30,6 +30,8 @@ const page = (base, slug) => `<!doctype html><html data-theme="${slug}"><head>
   <table class="table is-sticky"><thead><tr><th id="th1"><details open><summary>f</summary>
     <div class="dropdown">opts</div></details></th><th id="th2">b</th></tr></thead><tbody><tr><td>1</td><td>2</td></tr></tbody></table>
   <div class="throttle"><label class="throttle-lever"><input class="fader" id="lever" type="range" aria-label="Thrust"><span>1</span></label></div>
+  <div class="table-wrap"><table class="table"><tbody><tr class="is-selected"><td id="pin">Keys</td><td>1</td></tr></tbody></table></div>
+  <div class="scrubber" dir="rtl"><input type="range" id="rtlseek" value="30" aria-label="Seek"></div>
   <div id="selbox" style="width: 10rem"><select class="select" id="sel" aria-label="Long"><option>${'A long option label '.repeat(5)}</option></select></div>
 </main></div>
 <div class="modal-overlay" id="ov"><div class="modal modal-lg" id="m">
@@ -114,6 +116,11 @@ try {
     const lever = await p.evaluate(() => document.getElementById('lever').getBoundingClientRect().width);
     if (lever < 43.5) fail(t, `.throttle-lever fader is ${lever.toFixed(1)}px wide at 390px (floor 44)`);
     const spill = await p.evaluate(() => { const b = document.getElementById('selbox'); return b.scrollWidth - b.clientWidth; });
+    // A theme's gradient selection colour once voided the pinned cell's whole background.
+    const pin = await p.evaluate(() => getComputedStyle(document.getElementById('pin')).backgroundImage);
+    if (pin === 'none') fail(t, 'the pinned first cell of a selected row has no background');
+    const from = await p.evaluate(() => getComputedStyle(document.getElementById('rtlseek')).getPropertyValue('--_from').trim());
+    if (from !== '270deg') fail(t, `a right-to-left .scrubber fills from the wrong side (${from || 'unset'})`);
     if (spill > 1) fail(t, `long option label in a narrow .select overflows its container by ${spill}px`);
     if (small.closed || small.dir !== 'column') fail(t, `.nav-collapse at 390px: closed nav visible=${small.closed}, open direction ${small.dir}`);
   }

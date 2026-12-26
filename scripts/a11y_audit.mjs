@@ -11,6 +11,10 @@
 //   node scripts/a11y_audit.mjs [--theme slug[~variant]]... [--page name]...
 //                               [--tier mobile|desktop]... [--engine firefox|webkit]...
 //                               [--strict | --blame slug] [--out report.json]
+//                               [--fast] [--shard i/n]
+// --fast is for every page in every theme and variant: it loads a page once,
+// swaps themes with the page's own picker, and runs only the rules a theme can
+// change (contrast and target size). --shard splits the pages, counted from 1.
 // Prints violations by impact per theme/page/tier and the rules, worst
 // first, each attributed to core/page markup or to the themes that cause
 // it, and writes test/a11y/report.json. Exit 0 unless --strict and a
@@ -22,7 +26,7 @@
 import fs from 'fs';
 import path from 'path';
 import { createRequire } from 'module';
-import { ROOT as root, takeEngines, launch, contextOptions, knownIssues, serveRoot, openThemed, themeEntries, examplePages, FREEZE_CSS } from './_harness.mjs';
+import { ROOT as root, takeEngines, launch, contextOptions, knownIssues, serveRoot, openThemed, themeReady, themeEntries, examplePages, FREEZE_CSS } from './_harness.mjs';
 
 let axePath;
 try { axePath = createRequire(import.meta.url).resolve('axe-core/axe.min.js'); } catch {
@@ -38,12 +42,13 @@ const IMPACTS = ['critical', 'serious', 'moderate', 'minor'];
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 // ---- args
-const argv = process.argv.slice(2), want = { theme: [], page: [], tier: [], out: [] };
+const argv = process.argv.slice(2), want = { theme: [], page: [], tier: [], out: [], shard: [] };
 const engines = takeEngines(argv);
-let strict = false, blame = null;
+let strict = false, fast = false, blame = null;
 for (let i = 0; i < argv.length; i++) {
   const a = argv[i];
   if (a === '--strict') strict = true;
+  else if (a === '--fast') fast = true;
   else if (a === '--blame' && argv[i + 1]) blame = argv[++i];
   else if (a.startsWith('--') && a.slice(2) in want && argv[i + 1]) want[a.slice(2)].push(argv[++i]);
   else { console.error(`unknown or incomplete argument: ${a}`); process.exit(2); }
@@ -54,7 +59,18 @@ const pages = want.page.length ? want.page : PAGES;
 const tiers = want.tier.length ? want.tier : Object.keys(TIERS);
 for (const [list, known, what] of [[themes, all, 'theme'], [pages, PAGES, 'page'], [tiers, Object.keys(TIERS), 'tier']])
   for (const x of list) if (!known.includes(x)) { console.error(`unknown ${what}: ${x} (known: ${known.join(', ')})`); process.exit(2); }
-const variantPages = want.page.length ? pages : ['dashboard'];
+const [shard, shards] = (want.shard[0] || '1/1').split('/').map(Number);
+if (!(shard >= 1 && shard <= shards)) { console.error('--shard is i/n, counted from 1'); process.exit(2); }
+const variantPages = want.page.length || fast ? pages : ['dashboard'];
+const runOnly = fast ? { type: 'rule', values: ['color-contrast', 'target-size', 'link-in-text-block'] } : { type: 'tag', values: TAGS };
+// The page's own picker swaps the theme without a reload; false if it can't.
+const swap = async (pw, slug, variant = '') => await pw.evaluate((value) => {
+  const p = document.getElementById('theme-picker');
+  if (!p || ![...p.options].some((o) => o.value === value)) return false;
+  p.value = value;
+  p.dispatchEvent(new Event('change', { bubbles: true }));
+  return true;
+}, variant ? `${slug}:${variant}` : slug) && await themeReady(pw, slug, 5000, variant);
 const matchesBlame = t => t === blame || t.startsWith(blame + '~');
 if (blame && (!themes.some(matchesBlame) || !themes.some(t => !matchesBlame(t)))) {
   console.error('--blame needs the named theme and a comparison theme in the run');
@@ -70,38 +86,42 @@ for (const engine of engines) {
   const known = knownIssues(engine, 'a11y');
   console.log(`\n[${engine}]  rules (nodes) by impact`);
   console.log(['theme'.padEnd(22), 'tier'.padEnd(8), 'page'.padEnd(22), ...IMPACTS.map(h => h.padStart(9))].join(' '));
-  for (const tier of tiers) {
+  for (const tier of tiers) for (const pg of pages.filter((_, i) => i % shards === shard - 1)) {
     const ctx = await browser.newContext(contextOptions(engine, TIERS[tier]));
     const pw = await ctx.newPage();
+    let loaded = false;
     for (const entry of themes) {
       const [slug, variant] = entry.split('~');
-      for (const pg of variant ? variantPages : pages) {
-        const url = `${base}/${pg}.html?theme=${slug}` + (variant ? `&variant=${variant}` : '') + (pg === 'components' ? '&embed=1' : '');
-        const row = { engine, theme: entry, tier, page: pg, counts: {}, violations: [] };
-        try {
+      if (variant && !variantPages.includes(pg)) continue;
+      const url = `${base}/${pg}.html?theme=${slug}` + (variant ? `&variant=${variant}` : '') + (pg === 'components' ? '&embed=1' : '');
+      const row = { engine, theme: entry, tier, page: pg, counts: {}, violations: [] };
+      try {
+        if (!(fast && loaded && await swap(pw, slug, variant))) {
+          loaded = false;
           await openThemed(pw, url, slug);
           await pw.addStyleTag({ content: FREEZE_CSS });
           await pw.addScriptTag({ path: axePath });
-          const v = await pw.evaluate(async (tags) => (await window.axe.run(document, { runOnly: { type: 'tag', values: tags }, resultTypes: ['violations'] })).violations
-            .map(x => ({ id: x.id, impact: x.impact, help: x.help, url: x.helpUrl, nodes: x.nodes.length,
-              targets: x.nodes.slice(0, 5).map(n => n.target.join(' ')), summary: x.nodes[0]?.failureSummary?.split('\n').slice(0, 2).join(' ') })), TAGS);
-          for (const x of v) {
-            const k = known(`${entry} ${tier} ${pg} ${x.id}`);
-            if (k) x.knownIssue = k.reason || k.match;
-          }
-          row.violations = v;
-        } catch (err) {
-          row.error = String(err?.message || err);
+          loaded = true;
         }
-        for (const i of IMPACTS) {
-          const hit = row.violations.filter(x => x.impact === i);
-          row.counts[i] = { rules: hit.length, nodes: hit.reduce((n, x) => n + x.nodes, 0) };
+        const v = await pw.evaluate(async (runOnly) => (await window.axe.run(document, { runOnly, resultTypes: ['violations'] })).violations
+          .map(x => ({ id: x.id, impact: x.impact, help: x.help, url: x.helpUrl, nodes: x.nodes.length,
+            targets: x.nodes.slice(0, 5).map(n => n.target.join(' ')), summary: x.nodes[0]?.failureSummary?.split('\n').slice(0, 2).join(' ') })), runOnly);
+        for (const x of v) {
+          const k = known(`${entry} ${tier} ${pg} ${x.id}`);
+          if (k) x.knownIssue = k.reason || k.match;
         }
-        row.fail = !!row.error || row.violations.some(x => !x.knownIssue && (x.impact === 'critical' || x.impact === 'serious'));
-        results.push(row);
-        const cells = row.error ? ['ERROR', row.error.split('\n')[0]] : IMPACTS.map(i => row.counts[i].rules ? `${row.counts[i].rules} (${row.counts[i].nodes})` : '-');
-        console.log([entry.padEnd(22), tier.padEnd(8), pg.padEnd(22), ...cells.map(c => c.padStart(9))].join(' '));
+        row.violations = v;
+      } catch (err) {
+        row.error = String(err?.message || err);
       }
+      for (const i of IMPACTS) {
+        const hit = row.violations.filter(x => x.impact === i);
+        row.counts[i] = { rules: hit.length, nodes: hit.reduce((n, x) => n + x.nodes, 0) };
+      }
+      row.fail = !!row.error || row.violations.some(x => !x.knownIssue && (x.impact === 'critical' || x.impact === 'serious'));
+      results.push(row);
+      const cells = row.error ? ['ERROR', row.error.split('\n')[0]] : IMPACTS.map(i => row.counts[i].rules ? `${row.counts[i].rules} (${row.counts[i].nodes})` : '-');
+      console.log([entry.padEnd(22), tier.padEnd(8), pg.padEnd(22), ...cells.map(c => c.padStart(9))].join(' '));
     }
     await ctx.close();
   }

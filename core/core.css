@@ -1350,10 +1350,11 @@ dialog.modal:modal:not(:where(.is-maximized, .window-max:checked + .modal)) {
   margin: 0;
   opacity: 0;
   cursor: var(--cursor-resize-y, ns-resize);
-  /* controls.js turns knobs by vertical drag; this stops a swipe that
-     starts on a knob from scrolling the page instead. */
-  touch-action: none;
 }
+/* controls.js turns knobs by vertical drag; this stops a swipe that starts on
+   one from scrolling the page instead. The dial lies over the input, so the
+   whole knob needs it. */
+.knob, .knob input { touch-action: none; }
 /* Values that drag-adjust a control (controls.js): the knob's own label
    and any [data-for] readout. */
 :is([data-for], [data-fader-readout]) { cursor: var(--cursor-resize-y, ns-resize); touch-action: none; user-select: none; }
@@ -3391,7 +3392,7 @@ pre code { padding: 0; background: none; border-radius: 0; }
 .is-gap-l { gap: var(--space-l); }
 .is-gap-xl { gap: var(--space-xl); }
 
-/* Margin-step utilities — the mt-*/mb-* sentences a template reaches for
+/* Margin-step utilities — the mt-* and mb-* sentences a template reaches for
    most often. Deliberately not a full margin/padding utility grid (that's
    what a real utility framework is for); this is the ~6-name subset that
    shows up constantly in practice. */
@@ -4086,7 +4087,9 @@ html[data-pointer="touch"] { --tap-min: 44px; }
   height: max(100%, var(--tap-min));
   transform: translate(-50%, -50%);
 }
-.slider { touch-action: none; }
+/* A finger along the control moves it; a finger across it still scrolls. */
+:where(input[type="range"]) { touch-action: pan-y; }
+:where(.slider.is-vertical, .fader, .geq-band > input) { touch-action: pan-x; }
 /* The range input's own box is both its track and its target. It grows to
    --tap-min (44px on touch tiers, 24px on desktop); padding keeps the drawn
    track the same thin line in the middle. The border can't follow it, so it
@@ -4118,8 +4121,9 @@ html[data-pointer="touch"] { --tap-min: 44px; }
 input[type="color"] { min-block-size: var(--tap-min); min-inline-size: var(--tap-min); }
 
 /* iOS Safari zooms the page when a focused field's text is under 16px. */
-@media (any-pointer: coarse) {
-  :is(.input, .select, .textarea),
+@media (max-width: 900px), (any-pointer: coarse) {
+  /* !important: a floor no theme's own field size goes under. */
+  :is(.input, .select, .textarea, .tag-input, .composer-input) { font-size: max(16px, 1em) !important; }
   .input-group > :is(.input-addon, .btn) { font-size: max(16px, 1em); }
 }
 
@@ -4173,9 +4177,18 @@ input[type="color"] { min-block-size: var(--tap-min); min-inline-size: var(--tap
   width: fit-content;
   height: fit-content;
   max-width: min(22rem, calc(100vw - 1.5rem - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
-  max-height: calc(100dvh - 1.5rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  max-height: min(var(--_max-h, 100dvh), calc(100dvh - 1.5rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)));
   overflow: auto;
   color: var(--text);
+}
+@position-try --popover-wide-below {
+  position-area: block-end span-all;
+  margin-inline: 0.5rem;
+}
+@position-try --popover-wide-above {
+  position-area: block-start span-all;
+  margin-inline: 0.5rem;
+  margin-block: calc(0.25rem + var(--_safe-y)) 0.25rem;
 }
 /* Anchor positioning (not yet Baseline): sit beside the button that opened
    it, flipping at the screen edges. A popovertarget button is the
@@ -4183,19 +4196,26 @@ input[type="color"] { min-block-size: var(--tap-min); min-inline-size: var(--tap
 @supports (position-area: block-end) {
   :is(.popover, .context-menu, .dropdown)[popover] {
     inset: auto;
-    margin: 0.25rem 0;
+    /* The far sides stay clear of the notch and the home bar; a flip swaps
+       the margins with it. */
+    --_safe-y: max(env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px));
+    margin: 0.25rem max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)) calc(0.25rem + var(--_safe-y)) 0;
     position-area: block-end span-inline-end;
-    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+    /* Last: wider than the room on either side of the button, so take the
+       whole width. */
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, --popover-wide-below, --popover-wide-above;
     /* Take the side with more room and scroll inside it, so the inline
        flip can still fit when neither side holds the whole menu. */
     position-try-order: most-block-size;
-    max-height: calc(100% - 0.5rem);
+    max-height: min(var(--_max-h, 100dvh), calc(100% - 0.5rem - var(--_safe-y)));
   }
+  :is(.popover, .context-menu, .dropdown)[popover]:where(:dir(rtl)) { margin-inline: 0 max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); }
 }
 /* A context menu shown at the pointer: the app sets --x/--y. */
 .context-menu[popover].is-at-pointer {
   inset: auto;
   position-area: none;
+  position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
   left: var(--x, 0);
   top: var(--y, 0);
   margin: 0;
@@ -4605,6 +4625,7 @@ progress.progress:indeterminate::-moz-progress-bar { background: transparent; }
   border-inline-end: 0;
 }
 .drawer[popover]:popover-open { transform: none; visibility: visible; }
+.drawer > .panel-header > .btn-close { margin-inline-start: auto; }
 .drawer[popover]::backdrop { background: var(--overlay-bg, rgba(0, 0, 0, 0.6)); }
 
 .drawer.is-start[popover] { inset-inline-start: 0; inset-inline-end: auto; border-inline-end: var(--drawer-border-width, 1px) solid var(--drawer-border, var(--border)); border-inline-start: 0; }

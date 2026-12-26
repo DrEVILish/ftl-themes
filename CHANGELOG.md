@@ -5,6 +5,30 @@ changes are called out explicitly here.
 
 ## Unreleased
 
+## v5.5.0 — phone fixes, a touch test suite and slim stylesheets (2026-12-26)
+
+### Added
+- **`scripts/slim.py`** cuts a theme bundle down to the rules your app can use, from your own templates and scripts. The demo dashboard drops from 137 KB to 44 KB compressed. The full bundles are unchanged, and `test/slim_browser.mjs` checks that every example page computes to the same styles either way.
+- **`test/phone_browser.mjs`** checks what you would otherwise try on a real phone, with real touches: dragging, scrolling past controls, long press, the notch, the on-screen keyboard, rotation and larger text. See `test/README.md`.
+- `a11y_audit.mjs --fast` runs the contrast and target size rules on every page in every theme and variant; `--shard` splits it.
+- `scripts/migrate-v4.py` and its rename map are back in the repo. `docs/MIGRATING-v4.md` fetched them from a tag that is no longer published.
+
+### Fixed
+- **Knobs** turn on touch screens. A swipe that started on the dial scrolled the page instead.
+- **Desktop icons** can be dragged by touch where the desktop has windows.
+- **Sliders on touch screens:** swiping across one now scrolls the page, and vertical faders and graphic EQ bands no longer scroll it when dragged. With `controls.js`, an iPhone slider follows the finger from anywhere on its track, not only from the thumb.
+- **Selected table rows** keep their colour in the pinned first column when a theme's `--row-selected-bg` is a gradient. The first cell was white on white in iOS Skeuomorphic and unselected in Windows 7, Windows Live and Hot Wheels.
+- **Right to left:** `.scrubber`, `.volume` and `.waveform` fill from the right.
+- **`.mt-xs`** works. A comment in `core.css` closed early and swallowed it; the same slip hid the last third of that file from `check.py`, which now reports CSS it can't read.
+- **Waveforms:** a drag that lands on a cue marker moves the playhead. It did nothing before.
+- **Popovers and menus** keep clear of the notch and the home bar, and one that fits on neither side of its button takes the full width instead of running off the edge.
+- **Text fields** are at least 16px on every touch screen in every theme, so an iPhone no longer zooms in when you tap one. LCARS, MS-DOS, Silo, Bloomberg and others set a smaller size that won.
+- **Desktop on a phone:** the clock is no longer cut off in LCARS, the status bar can be read in Liquid Glass, Teenage Engineering and Cassette Futurism (new `--home-statusbar-shadow`), Windows 95 Start menu rows are full height, windows stay clear of the notch in landscape, and the Dock fits with larger text.
+- **Drawers:** the close button sits at the end of the header, and in LCARS the title and close button are no longer cut off at the top.
+- On phones, `.app-status` readouts wrap when larger text no longer fits one line, and the ProSeries master strip holds its lights.
+- Contrast and target size: error text in Aquaman and Cyborg, lit mute keys in Motorsport Telemetry, links in Windows 7, cancelled events in Catppuccin Frappé, the window buttons in Alienware and Windows 7, and steppers in Windows 95 and Winamp.
+- **LCARS:** seek and volume bars, waveforms, knobs and text fields now follow on-screen panels: plain bars with a pale leading edge on a ruled grid, and a knob ringed by flat segments. `references/lcars/RESEARCH.md` §12 lists the panel behind each one.
+
 ## v5.4.1 — full-size touch targets and LCARS controls from the source (2026-12-26)
 
 ### Fixed

@@ -196,7 +196,8 @@ out to stay usable at any width.
 | `--home-tile` / `--home-tile-gloss` / `--home-glyph` / `--home-tile-radius` / `--home-tile-shadow` | a `--chart-series-n` gradient per icon / none / white / `22%` / soft |
 | `--home-label-fg` / `--home-label-shadow` / `--home-label-size` | the desktop icon values / `0.75rem` |
 | `--home-dot` / `--home-dot-active` | faded / full icon colour |
-| `--home-statusbar-bg` / `--home-statusbar-fg` | transparent / `--app-bar-fg` |
+| `--home-statusbar-bg` / `--home-statusbar-fg` | transparent / `--desktop-icon-fg` |
+| `--home-statusbar-shadow` | `--desktop-icon-text-shadow` |
 | `--home-dock-bg` / `--home-dock-icon-size` / `--home-dock-glyph` | `--dock-bg` / `3.1rem` / `--home-glyph` |
 | `--home-sheet-max` / `--home-sheet-radius` / `--home-indicator` | none / `0` / `--text` |
 | `--desktop-battery-display` | none (shown in `home`) |

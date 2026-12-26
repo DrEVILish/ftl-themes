@@ -83,6 +83,39 @@
   });
 })();
 
+/* iPhone Safari moves a range input only when the touch starts on its thumb,
+ * so a tap on the track or a grab beside a thin thumb does nothing. There,
+ * the value follows the finger from wherever it lands. A swipe across the
+ * control scrolls the page (touch-action) and cancels, changing nothing.
+ * On every phone, a drag that lands on a waveform marker moves the playhead
+ * the same way: the two are often too close for a finger to tell apart. */
+(function () {
+  var iphone = typeof CSS !== "undefined" && CSS.supports && CSS.supports("-webkit-touch-callout", "none");
+  document.addEventListener("pointerdown", function (e) {
+    if (e.pointerType !== "touch" || !e.target.closest) return;
+    var marker = e.target.closest(".waveform > .waveform-marker"), input = marker ? marker.parentElement.querySelector(":scope > input[type=range]") : iphone && e.target;
+    if (!input || !input.matches("input[type=range]") || input.disabled || input.closest(".knob")) return;
+    var cs = getComputedStyle(input), vertical = cs.writingMode.indexOf("vertical") === 0, rtl = cs.direction === "rtl", moved = false, changed = false;
+    function follow(ev) {
+      // Until the finger has clearly gone along the control it may be scrolling past.
+      moved = moved || (ev.type === "pointerup" && !marker) || Math.abs(vertical ? ev.clientY - e.clientY : ev.clientX - e.clientX) > 8;
+      if (!moved) return;
+      var r = input.getBoundingClientRect(), min = +input.min || 0, max = input.max === "" ? 100 : +input.max;
+      var f = vertical ? (ev.clientY - r.top) / Math.max(1, r.height) : (ev.clientX - r.left) / Math.max(1, r.width);
+      f = Math.min(1, Math.max(0, rtl ? 1 - f : f));
+      var was = input.value;
+      input.value = min + f * (max - min);
+      if (input.value === was) return;
+      changed = true;
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    window.ftlControls._bindDrag(marker || input, e.pointerId, follow, function (ev) {
+      if (ev && ev.type === "pointerup") follow(ev);
+      if (changed) input.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+  });
+})();
+
 /* Knobs turn by dragging up and down, the way hardware-style rotaries are
  * used on touch screens and mixing desks (a native range input drags
  * sideways). Up raises the value; a full sweep is 200px, Shift for fine.

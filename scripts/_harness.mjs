@@ -75,18 +75,18 @@ export const examplePages = () => fs.readdirSync(ROOT)
   .map(f => f.replace(/\.html$/, '')).sort();
 
 // Static server on the repo root (pages fetch dist/themes.json). Resolves to
-// { base, close }.
+// { base, close }. rewrite, if given, edits every CSS and HTML file served.
 const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json',
   '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif',
   '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.otf': 'font/otf' };
-export async function serveRoot() {
+export async function serveRoot(rewrite) {
   const server = http.createServer((req, res) => {
     const file = path.join(ROOT, decodeURIComponent(new URL(req.url, 'http://x').pathname));
     if (!file.startsWith(ROOT + path.sep)) { res.writeHead(403); return res.end(); }
     fs.readFile(file, (err, buf) => {
       if (err) { res.writeHead(404); return res.end(); }
       res.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' });
-      res.end(buf);
+      res.end(rewrite && /\.(css|html)$/.test(file) ? rewrite(buf.toString(), file) : buf);
     });
   });
   await new Promise(r => server.listen(0, '127.0.0.1', r));
@@ -113,7 +113,7 @@ export async function themeReady(page, slug, timeout = 5000, variant = '') {
 export async function openThemed(page, url, slug) {
   const variant = new URL(url).searchParams.get('variant') || '';
   for (let i = 0; i < 3; i++) {
-    await page.goto(url, { waitUntil: 'networkidle' });
+    try { await page.goto(url, { waitUntil: 'networkidle' }); } catch (err) { if (i === 2 || err.name !== 'TimeoutError') throw err; continue; }
     if (await themeReady(page, slug, 5000, variant)) return true;
   }
   throw new Error(`theme ${slug}${variant ? '~' + variant : ''} CSS/fonts never fully applied after 3 attempts`);

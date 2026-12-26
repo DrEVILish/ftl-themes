@@ -60,6 +60,6 @@ emails and `schedule.js`. See CHANGELOG.md and `docs/components/`.
 
 ```sh
 git submodule update --remote --depth 1 third_party/ftl-themes   # or however you pin it
-git -C third_party/ftl-themes fetch --depth 1 origin tag v5.4.1   # or the newest v5 tag
-git -C third_party/ftl-themes checkout v5.4.1
+git -C third_party/ftl-themes fetch --depth 1 origin tag v5.5.0   # or the newest v5 tag
+git -C third_party/ftl-themes checkout v5.5.0
 ```

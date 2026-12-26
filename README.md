@@ -195,6 +195,21 @@ in an existing app"):
 
 Move templates onto the classes one at a time.
 
+### Smaller stylesheet
+
+A bundle holds every component. If your app uses a few, cut the rules it can't
+use:
+
+```sh
+python3 scripts/slim.py --theme fluent --out static/fluent.css templates static/js
+```
+
+It reads your templates and scripts, and drops a rule only when it needs a
+class that appears in none of them. Give it every file that can put a class on
+the page, and `--keep 'chart-*'` for names your code builds from pieces. The
+demo dashboard goes from 137 KB to 44 KB compressed and looks the same. Run it
+in your build so new classes are picked up. The full bundles don't change.
+
 ### Optional scripts
 
 None of these are part of the contract. They are small reference
@@ -347,6 +362,8 @@ scripts/theme-ready.sh      all quality gates for one theme
 scripts/core_regressions.mjs, v5_audit.mjs, a11y_audit.mjs   rendered checks (Playwright)
 scripts/screenshot_themes.py  regenerates gallery screenshots
 scripts/new-theme.sh        scaffolds a new theme
+scripts/slim.py             cuts a bundle down to the classes one app uses
+scripts/migrate-v4.py       renames v3 classes and tokens in your app
 ```
 
 No app-specific integration notes live in this repo. Those belong in each

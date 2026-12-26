@@ -777,6 +777,8 @@ panes with **no JavaScript**:
   scrolls sideways inside its panel, card or modal instead of being cut off.
   A sticky header inside a modal sticks to the modal's edge (covering its
   padding band); `--sticky-top` adjusts it.
+  If nothing in the table takes focus, add `tabindex="0" role="region"` and an
+  `aria-label` to the wrap, or keyboard users cannot scroll it in Safari.
 - **Capped scroll regions:** `<div class="scroll" style="--scroll-max: 12rem">`.
 - **Drawers** pad their content (`--drawer-pad`), so a `.panel-header`
   inside one lines up like it does in a panel.

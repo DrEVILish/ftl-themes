@@ -26,6 +26,8 @@ npx --prefix scripts playwright install firefox   # optionally add webkit as wel
 | `test/feature_extensions_browser.mjs` | Rendered feature flows: family themes, reduced motion, feedback drawing (requires Playwright) |
 | `test/interaction_browser.mjs` | Real pointer, keyboard and frame flows: window resize and split, Always On Top, tint sync, RTL carousel, Winamp playback |
 | `test/desktop_os_browser.mjs` | The desktop page across OS themes: windows, start menus, apps, phone home screen |
+| `test/phone_browser.mjs` | What you would check on a real phone, with real touches: see "Phone checks" |
+| `test/slim_browser.mjs` | `scripts/slim.py` output looks the same as the full bundle on every example page |
 | `scripts/core_regressions.mjs` | Core layout bugs reported by adopting apps |
 | `scripts/v5_audit.mjs` | Overflow, touch targets, spacing, text-to-edge, XL cap |
 | `scripts/a11y_audit.mjs` | axe-core on every example page |
@@ -76,6 +78,48 @@ reported as warnings instead of failures:
 
 Keep entries narrow, give a reason (with the browser bug where there is
 one), and delete them when the engine is fixed.
+
+# Phone checks: `test/phone_browser.mjs`
+
+So nobody has to pick up a phone before a release. `test/_phone.mjs` sends
+real touches (start, move, end, cancel) through each engine's own input
+channel, and adds the phone behaviour desktop engines leave out:
+
+- **The browser takes over a swipe.** Where `touch-action` lets the page pan
+  along the finger's path, the touch is cancelled and the page scrolls, as on
+  a phone. A drag that needs `touch-action` and lacks it fails here.
+- **iPhone sliders** move only when touched on the thumb.
+- **Safe areas.** `env(safe-area-inset-*)` is 0 on a desktop, so served CSS is
+  rewritten with each phone's notch, home bar and corner sizes.
+- **Long press** with Android's `contextmenu` event and without it (iPhone).
+
+| `--part` | Checks |
+|---|---|
+| `pages` | Every page: nothing under the notch or home bar, no sideways scroll (also after turning the phone, and with 130% text), 16px form text (iPhone zoom), the focused field visible above the on-screen keyboard, no spot where a swipe can't scroll, pinch zoom allowed |
+| `sliders` | One of every kind of slider and knob on every page: dragging along it moves it, swiping across it scrolls and changes nothing |
+| `desktop` | Windows drag, held or not, and resize; icons drag; long press opens the menu on screen; the Start menu and each submenu open by tap and stay on screen |
+| `menus` | Every popover button: not covered, opens on tap, stays on screen and clear of the notch |
+
+```sh
+node test/phone_browser.mjs --engine webkit                      # everything, about 20 minutes
+node test/phone_browser.mjs --part sliders --page player         # one part, one page
+for i in 1 2 3 4; do node test/phone_browser.mjs --part pages --shard $i/4 & done; wait
+```
+
+`--device` takes `iphone`, `iphone-landscape`, `iphone-se`, `small-android`
+and `fold`. What this can't show: how it feels (speed, haptics, momentum), a
+phone maker's own browser changes, and bugs in iOS itself that WebKit's
+desktop build doesn't share.
+
+# Every page in every theme: `a11y_audit.mjs --fast`
+
+The normal audit runs every rule and loads the page for each theme. `--fast`
+loads it once, swaps all 87 themes and their variants with the page's own
+picker, and runs only what a theme can change (contrast, target size):
+
+```sh
+for i in 1 2 3 4; do node scripts/a11y_audit.mjs --fast --shard $i/4 --out /tmp/a11y-$i.json & done; wait
+```
 
 # Visual regression testing
 

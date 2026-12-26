@@ -11,6 +11,7 @@ python3 scripts/radio_state.py --test
 python3 scripts/build_emails.py --test
 python3 scripts/build_favicons.py --test
 python3 scripts/demo_nav.py --test
+python3 scripts/slim.py --test
 python3 scripts/build_component_index.py --check
 python3 test/feature_extensions.py
 python3 test/feature_edge_cases.py

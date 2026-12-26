@@ -220,12 +220,37 @@ evidence are kept apart: **seen** in a capture listed in `INDEX.md`, or
   sinks or grows an outline.
 - **Round pads** (#160, #503): a direction pad cut into flat wedges.
 
+- **Plain bars on a grid** (#25 *Composite Sensor Analysis*): solid flat bars,
+  each with a **white block at the leading edge**, over a fine ruled grid that
+  runs on past them to the end of the scale, with ticks along it.
+- **Waveforms** (#226 *Life Functions Status*, #335 *Transporter System Log*,
+  #22, #148): upright bars or a trace mirrored about a centre line, on black,
+  over a ruled grid. The trace **stops at the present moment** and the grid
+  carries on without it.
+- **Dials** (#503, #271): a flat disc in rings of flat wedges with black joints
+  between them. Every wedge is a key with a number on it; nothing on the dial
+  rotates.
+- **Typed input** (#246 *Maglock Portal Servo Ctl*, `ACCESS CODE =
+  324782388470578`): plain text on black after its label. No box, no rule under
+  it, no caret. The Picard panel (*Communications*) does the same with
+  `MYRIAD CODEC AUTHORIZATION`.
+- **Marks beside a label** (#49 *Neural Sensor Analysis*): a column of small
+  solid lozenges, orange or lavender, one beside each line of text. State is
+  the colour of the lozenge.
+
 ### Rules for the theme
 
 - **Slider:** a ruled level. Lit to the value, pale leading block, black beyond,
   flat ends. Never a thin rail with a handle.
 - **Fader and throttle:** a touch bar. Fat, capped at both ends, lit from the
   bottom, with the same pale leading block to show where to press.
+- **Seek and volume bars:** #25's plain bar, pale leading edge, ruled grid to
+  the end of the scale.
+- **Waveform:** bars on a black ruled grid, lit up to the play position.
+- **Knob:** the round pad's ring of flat wedges, lit up to the value, round a
+  flat disc.
+- **Text field:** text on black, no box. The cap at its start is a frame end,
+  cut flat on the inside like every other cap.
 - **Lit** is the highlight colour (`--accent`); the leading block is tan.
 
 ### Adapted (no source found)
@@ -236,8 +261,16 @@ evidence are kept apart: **seen** in a capture listed in `INDEX.md`, or
 - **Leading block on a touch bar.** The transporter's bars have none. It is
   borrowed from #28, because a user has to see the value without the glow of
   a real panel.
-- **Knobs, checkboxes, radios, text fields.** LCARS has no rotary knob and no
-  form fields. These are flat shapes in the palette and nothing more.
+- **Turning a knob.** The ring is from #503 and #271, but there each wedge is
+  pressed. LCARS has no control that rotates, so the pointer on the disc is an
+  invention that shows which way the value goes.
+- **The rest of a waveform.** Panels leave the future blank. The theme dims it
+  instead, because a user has to see what they are seeking into.
+- **Checkboxes and radios.** Closest are #49's lozenges, which say on or off by
+  colour alone. The theme adds a black tick or dot when on, and an unfilled
+  frame when off, so that colour is not the only sign.
+- **The field's start cap.** #246 has none; without it an empty field would be
+  invisible. It also carries the valid and invalid colours.
 
 The numbered captures come from the lcars.org.uk galleries and are small, so
 colours and proportions are read by eye.

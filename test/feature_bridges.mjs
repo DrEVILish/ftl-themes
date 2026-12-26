@@ -1149,6 +1149,33 @@ console.log('theme-loader.js loads window.js submenus once passed');
   console.log('window.js non-drag resize tap position preservation passed');
 }
 
+// controls.js: a finger on a waveform marker drags the playhead on every phone; on a
+// slider's track it does so only on iPhone, where the engine doesn't.
+for (const iphone of [false, true]) {
+  const doc = new Map(), sent = [];
+  const on = (map) => (type, fn) => map.set(type, [...(map.get(type) || []), fn]);
+  const target = (extra) => { const own = new Map(); return { own, addEventListener: on(own), removeEventListener() {}, setPointerCapture() {}, releasePointerCapture() {}, hasPointerCapture: () => false, ...extra }; };
+  const input = target({
+    value: '10', min: '0', max: '100', matches: (s) => s === 'input[type=range]', closest: () => null,
+    getBoundingClientRect: () => ({ left: 0, top: 0, width: 200, height: 40 }), dispatchEvent(e) { sent.push(`${e.type} ${input.value}`); },
+  });
+  const marker = target({ closest: (s) => (s.includes('.waveform-marker') && !s.includes('[data-time]') ? marker : null), parentElement: { querySelector: () => input }, matches: () => false });
+  const ctx = {
+    CSS: { supports: () => iphone }, getComputedStyle: () => ({ writingMode: 'horizontal-tb', direction: 'ltr' }),
+    document: { documentElement: { classList: { add() {}, remove() {} } }, querySelectorAll: () => [], addEventListener: on(doc), removeEventListener() {} },
+    window: { addEventListener: on(doc), removeEventListener() {} },
+    Event: class { constructor(type) { this.type = type; } }, CustomEvent: class { constructor(type) { this.type = type; } },
+  };
+  vm.runInNewContext(fs.readFileSync(new URL('../assets/js/controls.js', import.meta.url), 'utf8'), ctx);
+  const send = (el, type, x) => { const ev = { type, target: el, pointerId: 7, pointerType: 'touch', button: 0, clientX: x, clientY: 20, preventDefault() {} }; for (const fn of [...(el.own.get(type) || []), ...(doc.get(type) || [])]) fn(ev); };
+  const drag = (el, xs) => { sent.length = 0; send(el, 'pointerdown', xs[0]); for (const x of xs.slice(1)) send(el, 'pointermove', x); send(el, 'pointerup', xs.at(-1)); return sent.join(', '); };
+  assert.equal(drag(marker, [20, 22]), '', 'a tap on a marker is left to its click');
+  assert.equal(drag(marker, [20, 100]), 'input 50, change 50');
+  assert.equal(drag(input, [100, 160]), iphone ? 'input 80, change 80' : '', 'other engines move the slider themselves');
+  assert.equal(drag(input, [40]), iphone ? 'input 20, change 20' : '', 'a tap on the track');
+}
+console.log('controls.js touch slider and waveform marker checks passed');
+
 // controls.js zero-length ruler + console.js escaped selector guards
 {
   const rulerEl = { clientWidth: 400, innerHTML: 'stale' };

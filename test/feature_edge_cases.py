@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
 """Regression cases for theme-family inheritance edge conditions."""
+import subprocess
 import tempfile
 from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import theme_inheritance
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_missing_parent_fails_with_slug():
@@ -75,6 +78,19 @@ def test_kit_sits_under_the_theme_and_respects_its_accents():
     assert theme_inheritance.kit("no-such-theme", []) == ""
     out = theme_inheritance.rules("thor")
     assert out.index("category kit: superhero") < out.index("theme source: thor")
+
+
+def test_v4_codemod_renames_and_checks():
+    # docs/MIGRATING-v4.md tells apps to run this straight from the repo.
+    run = lambda *a: subprocess.run([sys.executable, str(ROOT / "scripts/migrate-v4.py"), *a], capture_output=True, text=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        page = Path(tmp) / "a.html"
+        old = '<p class="ftl-btn my-ftl-btn" style="--ftl-text: red">ftl-themes</p>'
+        page.write_text(old)
+        assert run("--check", tmp).returncode == 1
+        assert run("--dry-run", tmp).returncode == 0 and page.read_text() == old
+        assert run(tmp).returncode == 0
+        assert page.read_text() == '<p class="btn my-ftl-btn" style="--text: red">ftl-themes</p>'
 
 
 if __name__ == "__main__":

@@ -98,7 +98,10 @@ def statements(css):
                 break
             j += 1
         if j >= n:
-            break  # trailing whitespace or an unterminated statement
+            if css[i:].strip():
+                # Stopping quietly here once hid a third of core.css from every check.
+                raise ValueError(f"CSS has text outside any rule: {css[i:].strip()[:80]!r}")
+            break
         if css[j] == ";":
             out.append((css[i:j + 1].strip(), None))
             i = j + 1

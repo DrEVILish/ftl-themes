@@ -87,6 +87,16 @@ def test_compact_css_preserves_strings_and_calc():
     assert "\n\n" not in out
 
 
+def test_text_outside_a_rule_is_an_error():
+    # `mt-*/mb-*` in a comment ends it; the apostrophe then swallowed the file.
+    css = cssparse.strip_comments("/* the mt-*/mb-* that's */ .a { top: 0 } .b { top: 0 }")
+    try:
+        cssparse.statements(css)
+    except ValueError:
+        return
+    raise AssertionError("statements() stopped early without saying so")
+
+
 if __name__ == "__main__":
     tests = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_")]
     failed = 0

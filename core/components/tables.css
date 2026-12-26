@@ -127,7 +127,7 @@ html[data-pointer="touch"] { --_cell-pencil: inline-block; }
   border-color: var(--cell-editing-border, var(--accent));
 }
 /* iOS zooms on focus below 16px; the 44px touch row absorbs the difference. */
-@media (any-pointer: coarse) {
+@media (max-width: 900px), (any-pointer: coarse) {
   .table :is(td.is-editing, tr.is-editing > td) > :is(.input, .select, .textarea) { font-size: max(16px, 1em); }
 }
 /* A validation message in an editing cell lines up with the control's text. */
@@ -244,6 +244,11 @@ html[data-pointer="touch"] { --_cell-pencil: inline-block; }
    scroller and widens the page. */
 .table-wrap { position: relative; }
 
+/* The tint may be a colour or a gradient. Each of these takes the one it
+   understands and stays empty for the other, so neither voids the cell. */
+@property --_tint-color { syntax: "<color>"; inherits: false; initial-value: transparent; }
+@property --_tint-image { syntax: "<image>#"; inherits: false; initial-value: linear-gradient(transparent, transparent); }
+
 :is(.table-wrap > .table, .table.is-frozen-1, .table.is-frozen-2):not(.is-stacked) > * > tr > :first-child,
 .table.is-frozen-2:not(.is-stacked) > * > tr > :nth-child(2) {
   position: sticky;
@@ -261,13 +266,17 @@ html[data-pointer="touch"] { --_cell-pencil: inline-block; }
 }
 :is(.table-wrap > .table, .table.is-frozen-1, .table.is-frozen-2):not(.is-stacked) > :is(tbody, tfoot) > tr > td:first-child,
 .table.is-frozen-2:not(.is-stacked) > :is(tbody, tfoot) > tr > td:nth-child(2) {
-  background: linear-gradient(var(--_row-tint, transparent) 0 0), var(--_base) !important;
+  --_tint-color: var(--_row-tint, transparent);
+  --_tint-image: var(--_row-tint);
+  background: var(--_tint-image), linear-gradient(var(--_tint-color) 0 0), var(--_base) !important;
 }
 /* Header cells in a frozen column sit above the frozen body cells and a
    sticky header's other cells (the top-left corner). */
 :is(.table-wrap > .table, .table.is-frozen-1, .table.is-frozen-2):not(.is-stacked) > thead > tr > th:first-child,
 .table.is-frozen-2:not(.is-stacked) > thead > tr > th:nth-child(2) {
-  background: linear-gradient(var(--table-head-bg, transparent) 0 0), var(--_base);
+  --_tint-color: var(--table-head-bg, transparent);
+  --_tint-image: var(--table-head-bg);
+  background: var(--_tint-image), linear-gradient(var(--_tint-color) 0 0), var(--_base);
   z-index: calc(var(--z-sticky) + 1);
 }
 /* The edge of the last frozen column: a hairline for .is-frozen-N, and a

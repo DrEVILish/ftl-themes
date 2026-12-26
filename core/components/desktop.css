@@ -77,7 +77,11 @@
   --app-main-padding-mobile: 0;
   --app-main-padding-tablet: 0;
   padding: 0;
+  /* Icons and windows clear the notch on a phone held sideways; the
+     wallpaper is the .desktop's and still reaches both edges. */
+  margin-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
 }
+.desktop:dir(rtl) > .app-main.desktop-screen { margin-inline: env(safe-area-inset-right, 0px) env(safe-area-inset-left, 0px); }
 @media (orientation: landscape) and (max-height: 500px) {
   .desktop-screen { min-block-size: var(--desktop-min-height, 16rem); }
 }
@@ -197,6 +201,14 @@
   z-index: var(--z-modal, 200);
   touch-action: none;
   cursor: var(--cursor-grabbing, grabbing);
+}
+/* window.js drags icons where the desktop has windows; the phone home screen
+   (its isHomeMode) keeps the page's own scrolling. */
+@media (min-width: 481px) {
+  .desktop-screen > .desktop-icons .desktop-icon { touch-action: none; }
+}
+@container style(--_shell: home) {
+  .desktop-screen > .desktop-icons .desktop-icon { touch-action: auto; }
 }
 .desktop-icon[data-pos] {
   position: absolute;
@@ -1516,10 +1528,16 @@ html[data-motion="none"] .desktop-dock .icon { transition: none !important; }
     background: var(--home-statusbar-bg, transparent);
     box-shadow: none;
     color: var(--home-statusbar-fg, var(--desktop-icon-fg, var(--text)));
+    text-shadow: var(--home-statusbar-shadow, var(--desktop-icon-text-shadow, none));
     font-weight: 600;
     --desktop-battery-display: inline;
   }
   .desktop-bar > .taskbar-tray > :is(time, :has(> time)) { order: -1; margin-inline-end: auto; }
+  /* No room for the decorative wifi, volume and battery marks. */
+  @media (max-width: 24em) {
+    .desktop-bar > .taskbar-tray { gap: 0.25rem; padding-inline: 0.5rem; }
+    .desktop-bar > .taskbar-tray > svg.icon { display: none; }
+  }
   .desktop-bar > .taskbar-tray > button { position: relative; min-block-size: 0; block-size: 100%; padding-block: 0; flex-shrink: 0; }
   .desktop-bar > .taskbar-tray > button::after {
     content: "";
@@ -1534,7 +1552,10 @@ html[data-motion="none"] .desktop-dock .icon { transition: none !important; }
   }
   .desktop > .app-bar:not(.demo-topbar) { padding-block-start: calc(var(--desktop-statusbar-height, 1.6rem) + 0.2rem + env(safe-area-inset-top, 0px)); }
   .taskbar-tasks { display: none; }
-  .desktop-dock { flex: 0 1 auto; justify-content: center; min-inline-size: 0; }
+  .desktop-bar > .taskbar-start { min-inline-size: 0; flex-shrink: 1; }
+  .desktop-bar > .taskbar-start > .icon { flex: none; }
+  .desktop-bar > .taskbar-start > .taskbar-start-label { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
+  .desktop-dock { flex: 0 0 auto; justify-content: center; min-inline-size: 0; }
   .desktop .desktop-bar .desktop-launchers {
     display: flex;
     gap: 0.55rem;
@@ -1547,10 +1568,11 @@ html[data-motion="none"] .desktop-dock .icon { transition: none !important; }
   .desktop-launchers > li:nth-child(n + 5) { display: none; }
   .desktop-launchers .dock-item { min-inline-size: 0; }
   .desktop .desktop-bar .desktop-launchers .dock-item .icon {
-    width: var(--home-dock-icon-size, 3.1rem);
-    height: var(--home-dock-icon-size, 3.1rem);
-    min-width: var(--home-dock-icon-size, 3.1rem);
-    padding: calc(var(--home-dock-icon-size, 3.1rem) * 0.2);
+    --_dock-icon: min(var(--home-dock-icon-size, 3.1rem), 14vw);  /* still four across with large text */
+    width: var(--_dock-icon);
+    height: var(--_dock-icon);
+    min-width: var(--_dock-icon);
+    padding: calc(var(--_dock-icon) * 0.2);
     border-radius: var(--home-tile-radius, 22%);
     background: var(--home-tile, var(--home-tile-gloss, var(--dock-tile-gloss, linear-gradient(transparent, transparent))), linear-gradient(180deg, color-mix(in srgb, var(--_tile, var(--accent)) 75%, #ffffff), var(--_tile, var(--accent))));
     color: var(--home-dock-glyph, var(--home-glyph, #ffffff));

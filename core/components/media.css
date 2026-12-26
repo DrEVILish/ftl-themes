@@ -295,9 +295,10 @@ html[data-motion="reduced"] .track > .track-play::before { animation: none; }
   margin: 0;
   background: none;
   overflow: hidden;
-  touch-action: none;
 }
 .volume > input[type="range"] { flex: 0 1 var(--volume-size, 6rem); }
+/* Right to left, the played side is on the right. */
+:is(.scrubber, .volume, .waveform) > input[type="range"]:dir(rtl) { --_from: 270deg; }
 :is(.scrubber, .volume) > input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
   inline-size: var(--_thumb);
@@ -305,7 +306,7 @@ html[data-motion="reduced"] .track > .track-play::before { animation: none; }
   border: 0;
   border-radius: var(--scrubber-thumb-radius, 50%);
   background: var(--scrubber-thumb, var(--text));
-  border-image: linear-gradient(90deg, var(--scrubber-fill, var(--accent)) 50%, var(--scrubber-track, color-mix(in srgb, var(--text) 25%, transparent)) 0) 0 1 / calc(50% - var(--_track) / 2) 100vw / 0 100vw;
+  border-image: linear-gradient(var(--_from, 90deg), var(--scrubber-fill, var(--accent)) 50%, var(--scrubber-track, color-mix(in srgb, var(--text) 25%, transparent)) 0) 0 1 / calc(50% - var(--_track) / 2) 100vw / 0 100vw;
 }
 :is(.scrubber, .volume, .waveform) > input[type="range"]::-moz-range-track { background: none; }
 :is(.scrubber, .volume) > input[type="range"]::-moz-range-thumb {
@@ -314,7 +315,7 @@ html[data-motion="reduced"] .track > .track-play::before { animation: none; }
   border: 0;
   border-radius: var(--scrubber-thumb-radius, 50%);
   background: var(--scrubber-thumb, var(--text));
-  border-image: linear-gradient(90deg, var(--scrubber-fill, var(--accent)) 50%, var(--scrubber-track, color-mix(in srgb, var(--text) 25%, transparent)) 0) 0 1 / calc(50% - var(--_track) / 2) 100vw / 0 100vw;
+  border-image: linear-gradient(var(--_from, 90deg), var(--scrubber-fill, var(--accent)) 50%, var(--scrubber-track, color-mix(in srgb, var(--text) 25%, transparent)) 0) 0 1 / calc(50% - var(--_track) / 2) 100vw / 0 100vw;
 }
 :is(.scrubber, .volume) > input[type="range"]:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 /* The waveform clips its input, so the ring goes on the waveform. */
@@ -349,7 +350,6 @@ html[data-motion="reduced"] .track > .track-play::before { animation: none; }
   margin: 0;
   background: none;
   overflow: hidden;
-  touch-action: none;
 }
 .waveform > input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
@@ -358,7 +358,7 @@ html[data-motion="reduced"] .track > .track-play::before { animation: none; }
   border: 0;
   background: var(--waveform-head, var(--waveform-played, var(--accent)));
   /* The paint reaches past both ends however far the waveform is zoomed. */
-  border-image: linear-gradient(90deg, var(--waveform-played, var(--accent)) 50%, var(--waveform-unplayed, var(--muted)) 0) 0 1 / 0 calc(100vw / (var(--zoom-to, 1) - var(--zoom-from, 0))) / 0 calc(100vw / (var(--zoom-to, 1) - var(--zoom-from, 0)));
+  border-image: linear-gradient(var(--_from, 90deg), var(--waveform-played, var(--accent)) 50%, var(--waveform-unplayed, var(--muted)) 0) 0 1 / 0 calc(100vw / (var(--zoom-to, 1) - var(--zoom-from, 0))) / 0 calc(100vw / (var(--zoom-to, 1) - var(--zoom-from, 0)));
 }
 .waveform > input[type="range"]::-moz-range-thumb {
   inline-size: var(--waveform-head-width, 2px);
@@ -366,7 +366,7 @@ html[data-motion="reduced"] .track > .track-play::before { animation: none; }
   border: 0;
   border-radius: 0;
   background: var(--waveform-head, var(--waveform-played, var(--accent)));
-  border-image: linear-gradient(90deg, var(--waveform-played, var(--accent)) 50%, var(--waveform-unplayed, var(--muted)) 0) 0 1 / 0 calc(100vw / (var(--zoom-to, 1) - var(--zoom-from, 0))) / 0 calc(100vw / (var(--zoom-to, 1) - var(--zoom-from, 0)));
+  border-image: linear-gradient(var(--_from, 90deg), var(--waveform-played, var(--accent)) 50%, var(--waveform-unplayed, var(--muted)) 0) 0 1 / 0 calc(100vw / (var(--zoom-to, 1) - var(--zoom-from, 0))) / 0 calc(100vw / (var(--zoom-to, 1) - var(--zoom-from, 0)));
 }
 /* Hover preview: a tint from the start to --hover, under the bar mask. */
 .waveform::before {
@@ -466,7 +466,6 @@ html[data-motion="reduced"] .track > .track-play::before { animation: none; }
   margin: 0;
   background: none;
   pointer-events: none;
-  touch-action: none;
 }
 .waveform-region > input[type="range"]::-webkit-slider-runnable-track { background: none; }
 .waveform-region > input[type="range"]::-moz-range-track { background: none; }
@@ -542,6 +541,7 @@ html[data-motion="reduced"] .track > .track-play::before { animation: none; }
 span.waveform-marker { pointer-events: none; }
 /* A seeking marker is a target: at least 24px tall (WCAG 2.5.8). */
 button.waveform-marker:not(:empty) { min-block-size: 24px; }
+button.waveform-marker { touch-action: pan-y; }  /* a drag from it moves the playhead (controls.js) */
 button.waveform-marker:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 /* ---- Gain, ghost and fades (#69) -------------------------------------------
  * --gain (0–1) on a bar scales it: the visible height is --level × --gain,
