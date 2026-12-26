@@ -1,0 +1,1524 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="winxp-luna" data-theme-default>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0053ee">
+<link rel="manifest" href="manifest.webmanifest">
+<title>ftl-themes — the desktop gallery</title>
+<link id="theme-link" rel="stylesheet" href="dist/winxp-luna.css">
+<link rel="stylesheet" href="assets/css/demo.css">
+<script src="assets/js/prefs.js"></script>
+<style>
+  /* Layout glue for this page only; every look is the theme's. Window
+     bodies stack their parts so an app fills its window. */
+  .desktop-window .window-body { display: flex; flex-direction: column; gap: .4rem; }
+  .desktop-window .window-body > :is(.tabset, .welcome) { flex: 1; min-block-size: 0; }
+  /* An Explorer window, measured from a genuine XP capture at 200%: the task
+     pane and the content run to the window frame (no margin, no border), and
+     each content section has a bold heading over a 1px rule that fades from
+     the light caption blue to the background. */
+  .window-body:has(> .explorer) { padding: 0; }
+  .explorer { display: grid; grid-template-columns: minmax(12rem, 16rem) 1fr; min-block-size: 0; flex: 1; }
+  .explorer > * { min-inline-size: 0; overflow: auto; }
+  .explorer > .window-pane { border: 0; }
+  .explorer-group { margin: 0 0 .5rem; padding: 0 0 2px 4px; font-size: .85rem; font-weight: 700; color: var(--window-pane-fg, var(--text));
+    background: linear-gradient(90deg, var(--explorer-rule, var(--accent)), transparent 140px) bottom left / 100% 1px no-repeat; }
+  html[data-theme="winxp-luna"] .explorer-group { --explorer-rule: #3d95ff; color: #000; }
+  .explorer-files { padding: 6px 8px; }
+  /* Explorer's Standard Buttons and Address bars (genuine capture): a rebar
+     band under the menu bar, round green Back / Forward, labelled tools, then
+     the Address label and field. */
+  .explorer-toolbar, .explorer-address { flex: none; }
+  .explorer-toolbar { flex-wrap: nowrap; gap: 2px; padding: 2px 4px; overflow: hidden; }
+  .explorer-toolbar > .btn { gap: 4px; }
+  .explorer-toolbar > .btn .icon { width: 1.4em; height: 1.4em; min-width: 1.4em; }
+  .explorer-nav { display: inline-grid; place-items: center; inline-size: 1.8em; block-size: 1.8em; border-radius: 50%; color: var(--on-accent, #fff);
+    background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--success, #3cb043) 40%, #fff), var(--success, #3cb043) 55%, color-mix(in srgb, var(--success, #3cb043) 70%, #000)); }
+  .explorer-nav .icon { width: 1em; height: 1em; min-width: 1em; stroke-width: 3; }
+  html[data-theme="winxp-luna"] .explorer-nav { background: radial-gradient(circle at 35% 30%, #c5f0a5, #4cb52c 55%, #1f7a17); color: #fff; }
+  .btn:disabled .explorer-nav { filter: grayscale(1); opacity: .55; }
+  .explorer-toolbar-sep { align-self: stretch; inline-size: 1px; margin: 3px 4px; background: var(--border); }
+  .explorer-address { display: flex; align-items: center; gap: 6px; padding: 2px 4px; background: var(--toolbar-bg, var(--surface)); border-bottom: 1px solid var(--border); font-size: max(.85rem, 11px); }
+  .explorer-address > label { color: var(--muted); }
+  .explorer-address > .input { flex: 1; min-inline-size: 0; }
+  /* Items as Explorer's Tiles view: a large icon beside the name and a detail line. */
+  .explorer-files .menu-feature { align-items: center; }
+  .explorer-files .menu-feature > .icon { width: var(--explorer-tile-icon, 32px); height: var(--explorer-tile-icon, 32px); min-width: var(--explorer-tile-icon, 32px); margin: 0; }
+  html[data-theme="winxp-luna"] .explorer-files { --explorer-tile-icon: 48px; font-size: max(0.85rem, 11px); }
+  html[data-theme="winxp-luna"] .explorer-files .menu-feature strong { font-weight: 400; color: #000; }
+  html[data-theme="winxp-luna"] .explorer-files .menu-feature strong + span { color: #808080; }
+  .example-grid, .theme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: .25rem .5rem; margin: 0; padding: 0; list-style: none; }
+  .theme-grid { align-content: start; padding: .5rem; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); }
+  .theme-card { display: grid; gap: .3rem; align-content: start; -webkit-touch-callout: none; }
+  .theme-card img { inline-size: 100%; block-size: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-2); }
+  .theme-thumb-missing { display: grid; place-items: center; aspect-ratio: 16 / 10; padding: .5rem; border: 1px dashed var(--border); border-radius: var(--radius); color: var(--muted); font-size: .8rem; text-align: center; }
+  .theme-thumb-live {
+    aspect-ratio: 16 / 10;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--p-bg, var(--bg));
+    color: var(--p-text, var(--text));
+    font-size: .7rem;
+  }
+  .theme-thumb-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: .28rem .45rem;
+    background: var(--p-bar, var(--surface));
+    border-block-end: 2px solid var(--p-accent, var(--accent));
+    font-weight: 700;
+  }
+  .theme-thumb-dots { display: flex; gap: .2rem; }
+  .theme-thumb-dots i { display: block; inline-size: .45rem; block-size: .45rem; border-radius: 50%; background: var(--p-accent, var(--accent)); }
+  .theme-thumb-dots i:last-child { background: var(--p-accent2, var(--accent-2)); }
+  .theme-thumb-body {
+    display: grid;
+    grid-template-columns: 28% 1fr;
+    gap: .35rem;
+    padding: .4rem;
+    min-block-size: 0;
+  }
+  .theme-thumb-rail {
+    background: var(--p-surface, var(--surface));
+    border-radius: 3px;
+    border-inline-start: 2px solid var(--p-accent2, var(--accent-2));
+  }
+  .theme-thumb-card {
+    display: grid;
+    align-content: space-between;
+    padding: .35rem .45rem;
+    background: var(--p-surface, var(--surface));
+    border-radius: 3px;
+  }
+  .theme-thumb-pill {
+    justify-self: start;
+    padding: .1rem .45rem;
+    border-radius: 999px;
+    background: var(--p-accent, var(--accent));
+    color: var(--p-bg, #fff);
+    font-weight: 700;
+    font-size: .62rem;
+  }
+  .theme-browser-main { display: flex; flex-direction: column; min-inline-size: 0; overflow: hidden; }
+  .theme-browser-main > .theme-grid { flex: 1 1 auto; min-block-size: 0; overflow: auto; }
+  .theme-browser-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .4rem;
+    padding: .45rem .5rem;
+    border-block-end: 1px solid var(--hairline);
+    background: var(--surface-2);
+  }
+  .theme-browser-bar > .input { flex: 1 1 10rem; min-inline-size: 0; }
+  .theme-browser-bar > .select { flex: 0 1 12rem; min-inline-size: 0; }
+  .theme-browser-bar > .chip-group { flex: 1 0 100%; min-inline-size: 0; }
+  #balloon {
+    inset: auto max(1rem, env(safe-area-inset-right, 0px)) calc(max(var(--taskbar-height, 2.5rem), var(--tap-min, 24px)) + env(safe-area-inset-bottom, 0px) + .75rem) auto;
+    bottom: max(
+      calc(max(var(--taskbar-height, 2.5rem), var(--tap-min, 24px)) + env(safe-area-inset-bottom, 0px) + .75rem),
+      calc(anchor(--desktop-bar top, calc(max(var(--taskbar-height, 2.5rem), var(--tap-min, 24px)) + env(safe-area-inset-bottom, 0px))) + .75rem)
+    );
+    margin: 0;
+  }
+  #balloon p { margin: .2rem 0 0; }
+  @container style(--_shell: dock) {
+    #balloon {
+      inset: calc(var(--desktop-menubar-height, 1.6rem) + env(safe-area-inset-top, 0px) + .5rem) max(.75rem, env(safe-area-inset-right, 0px)) auto auto;
+      bottom: auto;
+    }
+  }
+  .theme-card-variants { gap: .25rem; }
+  .theme-card-variants .btn { min-block-size: 26px; padding: .2em .55em; font-size: .75rem; }
+  .theme-card h3 { margin: 0; font-size: .95rem; }
+  .theme-card p { margin: 0; color: var(--muted); font-size: .8rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .theme-card .cluster { gap: .3rem; }
+  .explorer:has([name=theme-cat][value=os-shell]:checked) .theme-card:not([data-category=os-shell]) { display: none; }
+  .explorer:has([name=theme-cat][value=sci-fi]:checked) .theme-card:not([data-category=sci-fi]) { display: none; }
+  .explorer:has([name=theme-cat][value=game-ui]:checked) .theme-card:not([data-category=game-ui]) { display: none; }
+  .explorer:has([name=theme-cat][value=media-player]:checked) .theme-card:not([data-category=media-player]) { display: none; }
+  .explorer:has([name=theme-cat][value=handheld-device]:checked) .theme-card:not([data-category=handheld-device]) { display: none; }
+  .explorer:has([name=theme-cat][value=broadcast]:checked) .theme-card:not([data-category=broadcast]) { display: none; }
+  .explorer:has([name=theme-cat][value=toy-brand]:checked) .theme-card:not([data-category=toy-brand]) { display: none; }
+  .explorer:has([name=theme-cat][value=finance-terminal]:checked) .theme-card:not([data-category=finance-terminal]) { display: none; }
+  .explorer:has([name=theme-cat][value=design-system]:checked) .theme-card:not([data-category=design-system]) { display: none; }
+  .explorer:has([name=theme-cat][value=app-shell]:checked) .theme-card:not([data-category=app-shell]) { display: none; }
+  .explorer:has([name=theme-cat][value=superhero]:checked) .theme-card:not([data-category=superhero]) { display: none; }
+  .welcome-hero { display: flex; gap: 1.25rem; align-items: center; }
+  .welcome-hero .splash-art { flex: none; }
+  .welcome-hero h1 { margin: 0 0 .4rem; }
+  .welcome-hero p { margin: 0; }
+  .welcome-kicker { color: var(--muted); font-size: .85rem; }
+  .welcome { padding: .5rem; overflow: auto; }
+  .welcome-tour { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: .25rem; margin: 0; padding: 0; list-style: none; }
+  .link-label { color: var(--link, var(--accent)); text-decoration: underline; cursor: pointer; }
+  .player-app { display: grid; grid-template-columns: 1fr 1.2fr; gap: 2px; min-block-size: 0; flex: 1; }
+  .player-app > * { min-inline-size: 0; overflow: auto; }
+  .player-now { display: grid; align-content: center; gap: .5rem; padding: .75rem; }
+  .player-title { display: grid; margin: 0; text-align: center; }
+  .player-title span { color: var(--muted); font-size: .85rem; }
+  .messenger { display: grid; grid-template-columns: 11rem 1fr; gap: 2px; flex: 1; min-block-size: 0; }
+  .messenger > * { min-inline-size: 0; }
+  .messenger-contacts { overflow: auto; padding: .4rem; }
+  .messenger-me { display: flex; gap: .5rem; align-items: center; margin: 0 0 .5rem; }
+  .messenger-me > span:last-child { display: grid; }
+  .messenger-chat { display: flex; flex-direction: column; gap: .35rem; min-block-size: 0; }
+  .messenger-chat .thread { flex: 1 1 0; min-block-size: 0; overflow: auto; padding: .5rem; }
+  .messenger-chat > .input-group { flex: none; }
+  .window-body .mixer { flex: 1; min-block-size: 0; overflow: auto; }
+  .notepad { flex: 1; min-block-size: 0; display: flex; }
+  .notepad > .textarea { flex: 1; resize: none; border-radius: 0; font-family: var(--font-mono); white-space: pre; }
+  .display-preview { display: grid; place-items: center; padding-block: 0.25rem; }
+  .display-bg-row { display: grid; grid-template-columns: minmax(0, 1fr) 8.5rem; gap: 0.65rem; align-items: start; }
+  @container (max-width: 24rem) { .display-bg-row { grid-template-columns: 1fr; } }
+  .splash-preview { position: relative; block-size: 13rem; overflow: hidden; border: 1px solid var(--border); }
+  @container (max-width: 30rem) { .explorer, .player-app, .messenger { grid-template-columns: 1fr; } .explorer-tasks, .messenger-contacts { display: none; } }
+  /* Wallpapers (Display Properties > Desktop). */
+  .desktop:has([name=wallpaper][value=hills]:checked) { --desktop-bg: radial-gradient(120% 60% at 30% 105%, #4f9a2d 0 55%, transparent 56%), radial-gradient(90% 55% at 85% 110%, #3f8a22 0 58%, transparent 59%), linear-gradient(180deg, #2f6fd6 0%, #6aa5ec 45%, #c8ddf7 70%, #8cc463 70.5%); }
+  .desktop:has([name=wallpaper][value=azure]:checked) { --desktop-bg: radial-gradient(80% 70% at 70% 30%, #6fb7ff, transparent 70%), linear-gradient(160deg, #003b8e, #0a6ad6 55%, #00285f); }
+  .desktop:has([name=wallpaper][value=dusk]:checked) { --desktop-bg: radial-gradient(60% 40% at 50% 80%, #ffb36b, transparent 70%), linear-gradient(180deg, #1b1747, #6a2f73 55%, #e0735a); }
+  .desktop:has([name=wallpaper][value=none]:checked) { --desktop-bg: var(--bg); }
+  .desktop[data-wp-pos="tile"],
+  .desktop[data-wp-pos="tile"] .desktop-monitor-screen { background-size: 96px 72px; background-repeat: repeat; }
+  .desktop[data-wp-pos="center"],
+  .desktop[data-wp-pos="center"] .desktop-monitor-screen { background-size: 72% 72%; background-position: center; background-repeat: no-repeat; }
+  /* Turn off computer: XP's chrome-less dialog, measured from a genuine
+     capture: solid bands top and bottom (a light rule under the top one), a
+     body brightest in the middle, and big coloured tiles labelled below.
+     Other themes derive the colours from --accent. */
+  .shutdown { --sd-band: color-mix(in srgb, var(--accent) 45%, #000); --sd-rule: color-mix(in srgb, var(--accent) 20%, #fff);
+    --sd-mid: color-mix(in srgb, var(--accent) 45%, #fff); --sd-edge: color-mix(in srgb, var(--accent) 75%, #fff);
+    inline-size: min(25rem, calc(100vw - 2rem)); padding: 0; border: 1px solid #000; border-radius: 0; box-shadow: 0 6px 24px rgba(0, 0, 0, .5);
+    background: radial-gradient(ellipse 60% 120% at 50% 50%, var(--sd-mid), var(--sd-edge)); color: #fff; overflow: hidden; }
+  html[data-theme="winxp-luna"] .shutdown { --sd-band: #003399; --sd-rule: #d5e4f8; --sd-mid: #94b1f4; --sd-edge: #5a7dde; }
+  .shutdown > .modal-header { min-block-size: 3.4rem; padding: 0 1rem; background: var(--sd-band); border-block-end: 2px solid var(--sd-rule);
+    color: #fff; font: 400 1.45rem "Franklin Gothic Medium", "Trebuchet MS", var(--font); text-shadow: none; box-shadow: none; border-radius: 0; }
+  .shutdown > .modal-header::before, .shutdown > .modal-header::after { display: none; }
+  .shutdown > .modal-header .btn-close { display: none; }
+  .shutdown-choices { display: flex; justify-content: center; gap: 1.6rem; padding: 1.6rem 1rem 1.3rem; }
+  .shutdown-choice { display: grid; justify-items: center; gap: .45rem; min-inline-size: 4.5rem; color: #fff; text-decoration: none; font-weight: 700; cursor: default; }
+  .shutdown-tile { display: grid; place-items: center; inline-size: 33px; block-size: 33px; border: 1px solid #fff; border-radius: 4px; color: #fff; overflow: hidden; }
+  .shutdown-tile .icon { width: 21px; height: 21px; min-width: 21px; }
+  .is-standby .shutdown-tile { background: linear-gradient(180deg, #ffd56e, #e8a41c 55%, #c97a05); }
+  .is-restart .shutdown-tile { background: linear-gradient(180deg, #8de06a, #3cae2c 55%, #1d7d17); }
+  .is-restart .shutdown-tile .icon { filter: brightness(0) invert(1); }
+  /* The power icon brings its own red tile (18 of its 24 units): scale it so the tile fills. */
+  .is-off .shutdown-tile { border: 0; overflow: visible; }
+  .is-off .shutdown-tile .icon { width: 44px; height: 44px; min-width: 44px; margin: -5.5px; }
+  .shutdown-choice:hover .shutdown-tile, .shutdown-choice:focus-visible .shutdown-tile { filter: brightness(1.12); }
+  .shutdown-choice:focus-visible { outline: 1px dotted #fff; outline-offset: 2px; }
+  .shutdown > .modal-footer { margin: 0; padding: .6rem 1rem; justify-content: flex-end; background: var(--sd-band); border-block-start: 1px solid color-mix(in srgb, var(--sd-band) 70%, #fff); }
+  /* The logon screen: shown until "Visitor" is picked; Log Off brings it back.
+     Geometry and colours measured from a genuine XP logon (640x480): bands
+     12.5% / 15.6% of the height, flat blue with a top-left glow, a white
+     rule and a 2px orange rule that fade out at both ends, a faint centre
+     divider, and a selected user tile that fades into the background.
+     Other themes derive the same layout from --accent. */
+  .logon { --logon-bg: color-mix(in srgb, var(--accent) 80%, #fff); --logon-band: color-mix(in srgb, var(--accent) 35%, #000);
+    --logon-band-start: var(--logon-band); --logon-glow: color-mix(in srgb, var(--logon-bg) 55%, #fff);
+    --logon-rule-top: #fff; --logon-rule-bottom: #f0a050; --logon-tile: color-mix(in srgb, var(--accent) 60%, #000);
+    --logon-tile-mid: color-mix(in srgb, var(--accent) 80%, #000);
+    position: fixed; inset: 0; z-index: calc(var(--z-window, 1500) + 1); display: grid; grid-template-rows: max(12.5%, calc(3rem + env(safe-area-inset-top, 0px))) 1fr max(15.6%, calc(3.5rem + env(safe-area-inset-bottom, 0px)));
+    background: radial-gradient(circle 32vh at 6% 20%, var(--logon-glow), transparent), var(--logon-bg);
+    color: #fff; font-family: var(--font); }
+  html[data-theme="winxp-luna"] .logon { --logon-bg: #3f7cf9; --logon-band: #0a2ab3; --logon-band-start: #3327c7;
+    --logon-glow: #8ab8fd; --logon-rule-top: #c8ecff; --logon-rule-bottom: #ec913e; --logon-tile: #053cbf; --logon-tile-mid: #276eea; }
+  .logon::before { content: ""; background: linear-gradient(90deg, transparent, var(--logon-rule-top) 30%, transparent) bottom / 100% 2px no-repeat, var(--logon-band); }
+  .logon-foot { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0 max(5%, env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) max(2.4%, env(safe-area-inset-left, 0px));
+    background: linear-gradient(90deg, transparent, var(--logon-rule-bottom) 25%, transparent 80%) top / 100% 2px no-repeat,
+      linear-gradient(90deg, var(--logon-band-start), var(--logon-band) 31%); font-size: .75rem; }
+  .logon-foot p { margin: 0; text-align: end; }
+  .logon-off { display: inline-flex; align-items: center; gap: .5rem; color: #fff; font-size: .95rem; text-decoration: none; }
+  .logon-off::before { content: "\23FB"; display: grid; place-items: center; inline-size: 1.4rem; block-size: 1.4rem; border: 1px solid #fff;
+    border-radius: .2rem; background: linear-gradient(135deg, #f0835b, #d4380c); font-size: 1rem; }
+  .logon-off:hover, .logon-off:focus-visible { text-decoration: underline; }
+  .logon-body { display: grid; grid-template-columns: 1fr 2px 1fr; gap: 1.25rem; align-items: center; padding: 1rem 0; }
+  .logon-brand { --splash-art-size: 3.4rem; display: grid; justify-items: end; gap: .6rem; text-align: end; }
+  .logon-brand h2 { margin: 0; font-size: 1.6rem; color: #fff; }
+  .logon-brand p { margin: 0; max-inline-size: 18rem; font-size: .9rem; }
+  .logon-rule { align-self: stretch; margin-block: 2.2vh; background: linear-gradient(transparent, rgba(255,255,255,.16), transparent); }
+  .logon-users { display: grid; gap: .75rem; justify-items: stretch; }
+  .logon-user { display: flex; gap: .9rem; align-items: center; min-block-size: 3.4rem; padding: .3rem .9rem .3rem .4rem; border-radius: .45rem 0 0 .45rem; color: #fff; font-size: 1rem; cursor: default; }
+  .logon-user:hover, .logon-user:focus-within { background: linear-gradient(90deg, var(--logon-tile), var(--logon-tile-mid) 75%, transparent 95%); }
+  .logon-user .avatar { --avatar-size: 2.7rem; border: 2px solid #fff; border-radius: .3rem; }
+  .logon-user small { display: block; font-size: .8rem; opacity: .85; }
+  #logged-on { position: fixed; opacity: 0; pointer-events: none; }
+  :root:has(#logged-on:checked) .logon { display: none; }
+  @media (max-width: 30rem) { .logon-body { grid-template-columns: 1fr; text-align: center; } .logon-brand { justify-items: center; text-align: center; } .logon-rule { display: none; } .logon-users { justify-items: center; } .logon-foot p { display: none; } }
+</style>
+<script src="assets/js/foldable.js" defer></script>
+</head>
+<!-- The ftl-themes gallery: a whole desktop (Windows XP Luna unless ?theme=
+     says otherwise) whose every part, from the windows, Start menu and
+     taskbar to the media player and chat, is ftl-themes markup. Theme
+     Browser applies any of the 87 themes to the whole desktop. Generated
+     from a script; the boot screen waits for dist/themes.json. -->
+<body class="app desktop">
+  <input type="checkbox" id="logged-on" aria-label="Logged on">
+  <section class="logon" aria-labelledby="logon-title">
+    <div class="logon-body">
+      <div class="logon-brand"><div class="splash-art" aria-hidden="true"></div><h2 id="logon-title">ftl-themes</h2><p>To begin, click your user name</p></div>
+      <div class="logon-rule" aria-hidden="true"></div>
+      <div class="logon-users">
+        <label class="logon-user" for="logged-on"><span class="avatar" data-color="1">V</span><span>Visitor<small>87 themes to try</small></span></label>
+        <label class="logon-user" for="logged-on" data-logon-cmd="1"><span class="avatar" data-color="3">D</span><span>Developer<small>Start with Command Prompt</small></span></label>
+      </div>
+    </div>
+    <footer class="logon-foot">
+      <a class="logon-off" href="gallery.html">Turn off computer</a>
+      <p>After you log on, you can change the theme.<br>Open Theme Browser from the desktop.</p>
+    </footer>
+  </section>
+
+  <div class="splash" data-boot-screen role="status" aria-live="polite">
+    <div class="splash-art" aria-hidden="true"></div>
+    <p class="splash-title">ftl-themes</p>
+    <progress class="progress" aria-label="Loading"></progress>
+    <p class="splash-message">Loading 87 themes…</p>
+  </div>
+
+  <header class="app-bar demo-topbar">
+    <span class="nav-brand" data-os-role="brand"><span class="os-lbl">ftl-themes</span></span>
+    <nav class="demo-nav" aria-label="Demo pages">
+      <ul class="menubar" role="menubar">
+        <li role="none" class="has-submenu"><button role="menuitem" aria-haspopup="menu">Apps</button>
+          <ul role="menu">
+            <li role="none"><a role="menuitem" href="dashboard.html" data-demo-link>Analytics dashboard</a></li>
+            <li role="none"><a role="menuitem" href="marketing.html" data-demo-link>Marketing site</a></li>
+            <li role="none"><a role="menuitem" href="ticketsystem.html" data-demo-link>Support desk</a></li>
+            <li role="none"><a role="menuitem" href="livechat.html" data-demo-link>Team chat</a></li>
+            <li role="none"><a role="menuitem" href="powerstation.html" data-demo-link>Power station</a></li>
+            <li role="none"><a role="menuitem" href="soundmixer.html" data-demo-link>Sound mixer</a></li>
+            <li role="none"><a role="menuitem" href="mission-control.html" data-demo-link>Mission control</a></li>
+            <li role="none"><a role="menuitem" href="smart-home.html" data-demo-link>Smart home</a></li>
+            <li role="none"><a role="menuitem" href="trading.html" data-demo-link>Trading terminal</a></li>
+            <li role="none"><a role="menuitem" href="inventory.html" data-demo-link>Inventory &amp; assets</a></li>
+            <li role="none"><a role="menuitem" href="fleet.html" data-demo-link>Fleet dispatch</a></li>
+            <li role="none"><a role="menuitem" href="planner.html" data-demo-link>Planner</a></li>
+            <li role="none"><a role="menuitem" href="player.html" data-demo-link>Media player</a></li>
+            <li role="none"><a role="menuitem" href="winamp.html" data-demo-link>Winamp player</a></li>
+            <li role="none"><a role="menuitem" href="hud.html" data-demo-link>Game HUD</a></li>
+            <li role="none"><a role="menuitem" href="desktop.html" data-demo-link>Desktop</a></li>
+            <li role="none"><a role="menuitem" href="signage.html" data-demo-link>Event displays</a></li>
+          </ul></li>
+        <li role="none" class="has-submenu"><button role="menuitem" aria-haspopup="menu">Vehicles</button>
+          <ul role="menu">
+            <li role="none"><a role="menuitem" href="cockpit-car.html" data-demo-link>Car</a></li>
+            <li role="none"><a role="menuitem" href="cockpit-plane.html" data-demo-link>Airliner</a></li>
+            <li role="none"><a role="menuitem" href="cockpit-jet.html" data-demo-link>Fighter jet</a></li>
+            <li role="none"><a role="menuitem" href="cockpit-boat.html" data-demo-link>Boat</a></li>
+            <li role="none"><a role="menuitem" href="cockpit-submarine.html" data-demo-link>Submarine</a></li>
+            <li role="none"><a role="menuitem" href="cockpit-spaceship.html" data-demo-link>Spaceship</a></li>
+          </ul></li>
+        <li role="none" class="has-submenu is-end"><button role="menuitem" aria-haspopup="menu">Templates</button>
+          <ul role="menu">
+            <li role="none"><a role="menuitem" href="auth.html" data-demo-link>Sign in</a></li>
+            <li role="none"><a role="menuitem" href="settings.html" data-demo-link>Settings</a></li>
+            <li role="none"><a role="menuitem" href="master-detail.html" data-demo-link>Master–detail</a></li>
+            <li role="none"><a role="menuitem" href="inbox.html" data-demo-link>Inbox</a></li>
+            <li role="none"><a role="menuitem" href="onboarding.html" data-demo-link>Onboarding</a></li>
+            <li role="none"><a role="menuitem" href="pricing.html" data-demo-link>Pricing</a></li>
+            <li role="none"><a role="menuitem" href="404.html" data-demo-link>Not found</a></li>
+          </ul></li>
+        <li role="none" class="has-submenu is-end"><button role="menuitem" aria-haspopup="menu" class="is-active">Components</button>
+          <ul role="menu">
+            <li role="none"><a role="menuitem" href="gallery.html" data-demo-link aria-current="page">Theme gallery</a></li>
+            <li role="none"><a role="menuitem" href="components.html" data-demo-link>Core components</a></li>
+            <li role="none"><a role="menuitem" href="components-tables.html" data-demo-link>Tables</a></li>
+            <li role="none"><a role="menuitem" href="components-instruments.html" data-demo-link>Instruments</a></li>
+            <li role="none"><a role="menuitem" href="audio-components.html" data-demo-link>Audio components</a></li>
+            <li role="none"><a role="menuitem" href="audio-blocks.html" data-demo-link>Audio blocks</a></li>
+            <li role="none"><a role="menuitem" href="proseries.html" data-demo-link>ProSeries console</a></li>
+            <li role="none"><a role="menuitem" href="metering.html" data-demo-link>Metering &amp; EQ</a></li>
+            <li role="none"><a role="menuitem" href="media-decks.html" data-demo-link>Media decks</a></li>
+            <li role="none"><a role="menuitem" href="components-forms.html" data-demo-link>Buttons &amp; forms</a></li>
+            <li role="none"><a role="menuitem" href="components-navigation.html" data-demo-link>Navigation</a></li>
+            <li role="none"><a role="menuitem" href="navigation-patterns.html" data-demo-link>Signature navigation patterns</a></li>
+            <li role="none"><a role="menuitem" href="components-surfaces.html" data-demo-link>Surfaces</a></li>
+            <li role="none"><a role="menuitem" href="components-experience.html" data-demo-link>Display settings</a></li>
+            <li role="none"><a role="menuitem" href="components-social.html" data-demo-link>Collaboration</a></li>
+            <li role="none"><a role="menuitem" href="components-prose.html" data-demo-link>Prose &amp; code</a></li>
+            <li role="none"><a role="menuitem" href="components-sections.html" data-demo-link>Page sections</a></li>
+            <li role="none"><a role="menuitem" href="components-shop.html" data-demo-link>Shop</a></li>
+            <li role="none"><a role="menuitem" href="nesting.html" data-demo-link>Nesting</a></li>
+            <li role="none"><a role="menuitem" href="theme-feedback.html" data-demo-link>Theme feedback</a></li>
+          </ul></li>
+      </ul>
+    </nav>
+    <div class="cluster push">
+      <button class="btn btn-sm" type="button" popovertarget="token-inspector">Inspect tokens</button>
+      <button class="btn btn-sm btn-primary" type="button" data-open-win="open-themes"><span>Themes (<span data-theme-count>87</span>)</span></button>
+      <button class="btn btn-sm" type="button" data-open-win="open-display">Display</button>
+    </div>
+  </header>
+
+  <aside class="app-rail" aria-hidden="true"></aside>
+
+  <main class="app-main desktop-screen">
+    <h1 class="visually-hidden">ftl-themes desktop gallery</h1>
+    <input type="radio" class="desktop-home" name="desk-app" id="app-home" checked aria-label="Show the desktop">
+
+    <div class="desktop-icons" role="radiogroup" aria-label="Desktop icons">
+      <div class="desktop-icon">
+        <label><input type="radio" name="desk-icon"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-device-desktop"/></svg><span data-os-role="computer"><span class="os-lbl">My Computer</span></span></label><label class="desktop-icon-open" for="open-computer"></label><label class="desktop-icon-launch" for="app-computer"></label>
+      </div>
+      <div class="desktop-icon">
+        <label><input type="radio" name="desk-icon"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-palette"/></svg><span>Theme Browser</span></label><label class="desktop-icon-open" for="open-themes"></label><label class="desktop-icon-launch" for="app-themes"></label>
+      </div>
+      <div class="desktop-icon">
+        <label><input type="radio" name="desk-icon"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-settings"/></svg><span data-os-role="settings"><span class="os-lbl">Display Properties</span></span></label><label class="desktop-icon-open" for="open-display"></label><label class="desktop-icon-launch" for="app-display"></label>
+      </div>
+      <div class="desktop-icon">
+        <label><input type="radio" name="desk-icon"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-music"/></svg><span data-os-role="media"><span class="os-lbl">Media Player</span></span></label><label class="desktop-icon-open" for="open-player"></label><label class="desktop-icon-launch" for="app-player"></label>
+      </div>
+      <div class="desktop-icon">
+        <label><input type="radio" name="desk-icon"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-message"/></svg><span data-os-role="messenger"><span class="os-lbl">Messenger</span></span></label><label class="desktop-icon-open" for="open-messenger"></label><label class="desktop-icon-launch" for="app-messenger"></label>
+      </div>
+      <div class="desktop-icon">
+        <label><input type="radio" name="desk-icon"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-globe"/></svg><span data-os-role="browser"><span class="os-lbl">Internet Explorer</span></span></label><label class="desktop-icon-open" for="open-ie"></label><label class="desktop-icon-launch" for="app-ie"></label>
+      </div>
+      <div class="desktop-icon">
+        <label><input type="radio" name="desk-icon"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-volume"/></svg><span data-os-role="volume"><span class="os-lbl">Volume Control</span></span></label><label class="desktop-icon-open" for="open-volume"></label><label class="desktop-icon-launch" for="app-volume"></label>
+      </div>
+      <div class="desktop-icon">
+        <label><input type="radio" name="desk-icon"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-activity"/></svg><span data-os-role="taskmgr"><span class="os-lbl">Task Manager</span></span></label><label class="desktop-icon-open" for="open-taskmgr"></label><label class="desktop-icon-launch" for="app-taskmgr"></label>
+      </div>
+      <div class="desktop-icon">
+        <label><input type="radio" name="desk-icon"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-terminal"/></svg><span data-os-role="terminal"><span class="os-lbl">Command Prompt</span></span></label><label class="desktop-icon-open" for="open-cmd"></label><label class="desktop-icon-launch" for="app-cmd"></label>
+      </div>
+      <div class="desktop-icon">
+        <label><input type="radio" name="desk-icon"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file-text"/></svg><span data-os-role="notes"><span class="os-lbl">readme.txt</span></span></label><label class="desktop-icon-open" for="open-notepad"></label><label class="desktop-icon-launch" for="app-notepad"></label>
+      </div>
+      <div class="desktop-icon">
+        <label><input type="radio" name="desk-icon"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-star"/></svg><span>Welcome</span></label><label class="desktop-icon-open" for="open-welcome"></label><label class="desktop-icon-launch" for="app-welcome"></label>
+      </div>
+      <div class="desktop-icon is-trash">
+        <label><input type="radio" name="desk-icon"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-trash"/></svg><span data-os-role="trash"><span class="os-lbl">Recycle Bin</span></span></label><label class="desktop-icon-open" for="open-computer"></label><label class="desktop-icon-launch" for="app-computer"></label>
+      </div>
+    </div>
+    <div class="desktop-pages" aria-hidden="true"><span class="is-active"></span><span></span></div>
+
+    <!-- Window: Display Properties -->
+    <section class="desktop-window is-dialog" aria-label="Display Properties" style="--x: calc(50% - 14.5rem); --y: 1.5rem; --w: 29rem; --h: min(32rem, calc(100% - 2.5rem))">
+      <input type="radio" class="window-app" name="desk-app" id="app-display" aria-label="Switch to Display Properties">
+      <input type="radio" class="window-open" name="vis-display" id="open-display" aria-label="Display Properties: open">
+      <input type="radio" class="window-minimize" name="vis-display" id="min-display" aria-label="Display Properties: minimized">
+      <input type="radio" class="window-close" name="vis-display" id="closed-display" checked aria-label="Display Properties: closed">
+      <input type="checkbox" class="window-max" id="max-display" aria-label="Maximize Display Properties">
+      <div class="modal" role="dialog" aria-labelledby="title-display" tabindex="-1">
+        <div class="modal-header">
+          <svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-settings"/></svg>
+          <span class="window-title" id="title-display" data-os-role="settings"><span class="os-lbl">Display Properties</span></span>
+          <label class="btn-min" for="min-display"><span class="visually-hidden">Minimize</span></label>
+          <label class="btn-max" for="max-display"><span class="visually-hidden">Maximize</span></label>
+          <label class="btn-close" for="closed-display"><span class="visually-hidden">Close</span></label>
+        </div>
+        
+        <div class="window-body">
+          <div class="tabset">
+            <div class="tabs">
+              <label class="tab"><input type="radio" name="display-tab" checked>Themes</label>
+              <label class="tab"><input type="radio" name="display-tab">Desktop</label>
+              <label class="tab"><input type="radio" name="display-tab">Loading screens</label>
+              <label class="tab"><input type="radio" name="display-tab">Appearance</label>
+            </div>
+            <div class="tab-panel stack">
+              <div class="display-preview" aria-hidden="true"><div class="desktop-monitor"><div class="desktop-monitor-screen"></div></div></div>
+              <div class="field"><label class="label" for="theme-picker">Theme</label><select class="select" id="theme-picker"></select>
+                <p class="field-hint">Every theme and palette variant. Switching plays the outgoing theme's exit.</p></div>
+              <div class="field" id="display-variants-wrap" hidden><span class="label">Color scheme / sub-theme</span><div class="cluster" id="display-variants" role="group" aria-label="Theme variants"></div></div>
+              <div class="field"><span class="label">Switch OS environment</span><div class="cluster" id="display-os-links" role="group" aria-label="OS environments"></div></div>
+              <p><button class="btn btn-sm" type="button" data-open-win="open-themes"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-layout-cards"/></svg> Browse themes with previews…</button></p>
+            </div>
+            <div class="tab-panel stack">
+              <div class="display-preview" aria-hidden="true"><div class="desktop-monitor"><div class="desktop-monitor-screen"></div></div></div>
+              <div class="display-bg-row">
+                <fieldset class="field"><legend class="label">Background</legend>
+                  <div class="list scroll" tabindex="0" style="--scroll-max: 9.75rem" role="radiogroup" aria-label="Wallpaper">
+                    <label class="list-item"><input type="radio" name="wallpaper" value="theme" checked> (Theme default)</label>
+                    <label class="list-item"><input type="radio" name="wallpaper" value="hills"> Green hills</label>
+                    <label class="list-item"><input type="radio" name="wallpaper" value="azure"> Azure</label>
+                    <label class="list-item"><input type="radio" name="wallpaper" value="dusk"> Dusk</label>
+                    <label class="list-item"><input type="radio" name="wallpaper" value="none"> (None)</label>
+                  </div></fieldset>
+                <div class="field">
+                  <label class="label" for="gallery-wp-pos">Position:</label>
+                  <select class="select" id="gallery-wp-pos">
+                    <option value="stretch" selected>Stretch</option>
+                    <option value="tile">Tile</option>
+                    <option value="center">Center</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div class="tab-panel stack">
+              <p class="field-hint">Each theme draws its own boot screen with <code>.splash</code>. This preview shows the current theme's; restart to watch it load for real.</p>
+              <div class="splash-preview">
+                <div class="splash is-contained" role="img" aria-label="Boot screen preview">
+                  <div class="splash-art" aria-hidden="true"></div><p class="splash-title">ftl-themes</p>
+                  <progress class="progress" aria-label="Loading preview"></progress><p class="splash-message">Starting up…</p>
+                </div>
+              </div>
+              <p><a class="btn btn-sm" href="gallery.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-refresh"/></svg> Restart</a></p>
+            </div>
+            <div class="tab-panel">
+              <form class="prefs" aria-label="Display settings">
+                <fieldset class="prefs-item"><legend class="prefs-label">Text size</legend><div class="segmented" role="radiogroup" aria-label="Text size">
+                  <label class="segmented-item"><input type="radio" name="text-size" value="s"><span aria-hidden="true">S</span><span class="visually-hidden">Small</span></label><label class="segmented-item"><input type="radio" name="text-size" value="" checked><span aria-hidden="true">M</span><span class="visually-hidden">Medium</span></label><label class="segmented-item"><input type="radio" name="text-size" value="l"><span aria-hidden="true">L</span><span class="visually-hidden">Large</span></label><label class="segmented-item"><input type="radio" name="text-size" value="xl"><span aria-hidden="true">XL</span><span class="visually-hidden">Extra large</span></label></div></fieldset>
+                <fieldset class="prefs-item"><legend class="prefs-label">Density</legend><div class="segmented" role="radiogroup" aria-label="Density">
+                  <label class="segmented-item"><input type="radio" name="density" value="compact">Compact</label><label class="segmented-item"><input type="radio" name="density" value="" checked>Default</label><label class="segmented-item"><input type="radio" name="density" value="comfortable">Roomy</label></div></fieldset>
+                <fieldset class="prefs-item"><legend class="prefs-label">Contrast</legend><div class="segmented" role="radiogroup" aria-label="Contrast">
+                  <label class="segmented-item"><input type="radio" name="contrast" value="" checked>Standard</label><label class="segmented-item"><input type="radio" name="contrast" value="high" data-media="(prefers-contrast: more)">High</label><label class="segmented-item"><input type="radio" name="contrast" value="more">More</label></div></fieldset>
+                <fieldset class="prefs-item"><legend class="prefs-label">Motion</legend><div class="segmented" role="radiogroup" aria-label="Motion">
+                  <label class="segmented-item"><input type="radio" name="motion" value="full" checked>Full</label><label class="segmented-item"><input type="radio" name="motion" value="reduced" data-media="(prefers-reduced-motion: reduce)">Reduced</label><label class="segmented-item"><input type="radio" name="motion" value="none">Off</label></div></fieldset>
+                <label class="prefs-item"><span>Reduce transparency</span><span class="switch"><input type="checkbox" name="transparency" value="reduced" data-media="(prefers-reduced-transparency: reduce)" data-off="default"><span class="switch-track"><span class="switch-thumb"></span></span></span></label>
+                <label class="prefs-item"><span>Large touch targets</span><span class="switch"><input type="checkbox" name="pointer" value="touch"><span class="switch-track"><span class="switch-thumb"></span></span></span></label>
+                <label class="prefs-item"><span>Underline links</span><span class="switch"><input type="checkbox" name="underline-links" value="on"><span class="switch-track"><span class="switch-thumb"></span></span></span></label>
+                <fieldset class="prefs-item"><legend class="prefs-label">Accent</legend><div class="prefs-accents" data-prefs-accents>
+                  <label class="prefs-swatch is-default"><input type="radio" name="accent" value="" checked><span>Theme</span></label>
+                </div></fieldset>
+                <div class="prefs-actions"><button class="btn btn-sm btn-ghost" type="reset">Reset to system</button></div>
+              </form>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-primary btn-sm" type="button" data-close-win="closed-display" id="gallery-display-ok">OK</button>
+            <button class="btn btn-secondary btn-sm" type="button" data-close-win="closed-display" id="gallery-display-cancel">Cancel</button>
+            <button class="btn btn-secondary btn-sm" type="button" id="gallery-display-apply">Apply</button>
+          </div>
+        </div>
+        
+        <label class="window-home" for="app-home"><span class="visually-hidden">Home</span></label>
+      </div>
+    </section>
+    <!-- Window: Theme Browser -->
+    <section class="desktop-window" aria-label="Theme Browser" style="--x: 6rem; --y: 1rem; --w: 48rem; --h: 30rem">
+      <input type="radio" class="window-app" name="desk-app" id="app-themes" aria-label="Switch to Theme Browser">
+      <input type="radio" class="window-open" name="vis-themes" id="open-themes" aria-label="Theme Browser: open">
+      <input type="radio" class="window-minimize" name="vis-themes" id="min-themes" aria-label="Theme Browser: minimized">
+      <input type="radio" class="window-close" name="vis-themes" id="closed-themes" checked aria-label="Theme Browser: closed">
+      <input type="checkbox" class="window-max" id="max-themes" aria-label="Maximize Theme Browser">
+      <div class="modal" role="dialog" aria-labelledby="title-themes" tabindex="-1">
+        <div class="modal-header">
+          <svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-palette"/></svg>
+          <span class="window-title" id="title-themes">Theme Browser</span>
+          <label class="btn-min" for="min-themes"><span class="visually-hidden">Minimize</span></label>
+          <label class="btn-max" for="max-themes"><span class="visually-hidden">Maximize</span></label>
+          <label class="btn-close" for="closed-themes"><span class="visually-hidden">Close</span></label>
+        </div>
+        <ul class="menubar" role="menubar" aria-label="Theme Browser menu"><li role="none"><button role="menuitem" type="button">File</button></li><li role="none"><button role="menuitem" type="button">Edit</button></li><li role="none"><button role="menuitem" type="button">View</button></li><li role="none"><button role="menuitem" type="button">Favorites</button></li><li role="none"><button role="menuitem" type="button">Help</button></li></ul>
+        <div class="window-body">
+          <div class="explorer">
+            <aside class="explorer-tasks window-tasks" aria-label="Theme tasks">
+              <details class="explorer-task window-task" open><summary><h2>Show</h2></summary><ul class="list" role="radiogroup" aria-label="Category"><li><label class="list-item"><input type="radio" name="theme-cat" value="all" checked> All themes</label></li><li><label class="list-item"><input type="radio" name="theme-cat" value="os-shell"> OS shells</label></li><li><label class="list-item"><input type="radio" name="theme-cat" value="sci-fi"> Sci-fi</label></li><li><label class="list-item"><input type="radio" name="theme-cat" value="game-ui"> Game UI</label></li><li><label class="list-item"><input type="radio" name="theme-cat" value="media-player"> Media players</label></li><li><label class="list-item"><input type="radio" name="theme-cat" value="handheld-device"> Handheld devices</label></li><li><label class="list-item"><input type="radio" name="theme-cat" value="broadcast"> Broadcast</label></li><li><label class="list-item"><input type="radio" name="theme-cat" value="toy-brand"> Toy brands</label></li><li><label class="list-item"><input type="radio" name="theme-cat" value="finance-terminal"> Finance terminals</label></li><li><label class="list-item"><input type="radio" name="theme-cat" value="design-system"> Design systems</label></li><li><label class="list-item"><input type="radio" name="theme-cat" value="app-shell"> App shells</label></li><li><label class="list-item"><input type="radio" name="theme-cat" value="superhero"> Superheroes</label></li></ul></details>
+              <details class="explorer-task window-task" open><summary><h2>Details</h2></summary><p class="field-hint"><b id="theme-count">87</b> themes. Apply one to restyle this whole desktop: the taskbar becomes a Dock on Aqua and a home screen on iOS.</p></details>
+            </aside>
+            <div class="window-pane theme-browser-main">
+              <div class="theme-browser-bar">
+                <input type="search" class="input input-sm" id="theme-search" placeholder="Filter 87 themes…" aria-label="Filter themes">
+                <select class="select input-sm" id="theme-cat-select" aria-label="Category">
+                  <option value="all">All categories</option>
+                  <option value="os-shell">OS shells</option>
+                  <option value="design-system">Design systems</option>
+                  <option value="superhero">Superheroes</option>
+                  <option value="sci-fi">Sci-fi</option>
+                  <option value="game-ui">Game UI</option>
+                  <option value="media-player">Media players</option>
+                  <option value="handheld-device">Handheld devices</option>
+                  <option value="broadcast">Broadcast</option>
+                  <option value="toy-brand">Toy brands</option>
+                  <option value="finance-terminal">Finance terminals</option>
+                  <option value="app-shell">App shells</option>
+                </select>
+                <div class="chip-group is-scroll" id="theme-quick-filters" role="group" aria-label="Quick theme filters">
+                  <label class="chip"><input type="checkbox" data-qf="light"> Light</label>
+                  <label class="chip"><input type="checkbox" data-qf="dark"> Dark</label>
+                  <label class="chip is-accent"><input type="checkbox" data-qf="nav"> Nav patterns</label>
+                  <label class="chip is-outline"><input type="checkbox" data-qf="variants"> Variants</label>
+                </div>
+              </div>
+              <div class="theme-grid" id="theme-grid" aria-live="polite">
+                <p class="field-hint">Loading themes…</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="window-status"><span>Apply restyles this desktop</span><span>Screenshots from test/visual-baseline</span></div>
+        <label class="window-home" for="app-home"><span class="visually-hidden">Home</span></label>
+      </div>
+    </section>
+    <!-- Window: Windows Media Player -->
+    <section class="desktop-window" aria-label="Windows Media Player" style="--x: calc(100% - 44rem); --y: 1.5rem; --w: 42rem; --h: 30rem">
+      <input type="radio" class="window-app" name="desk-app" id="app-player" aria-label="Switch to Windows Media Player">
+      <input type="radio" class="window-open" name="vis-player" id="open-player" aria-label="Windows Media Player: open">
+      <input type="radio" class="window-minimize" name="vis-player" id="min-player" aria-label="Windows Media Player: minimized">
+      <input type="radio" class="window-close" name="vis-player" id="closed-player" checked aria-label="Windows Media Player: closed">
+      <input type="checkbox" class="window-max" id="max-player" aria-label="Maximize Windows Media Player">
+      <div class="modal" role="dialog" aria-labelledby="title-player" tabindex="-1">
+        <div class="modal-header">
+          <svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-music"/></svg>
+          <span class="window-title" id="title-player">Windows Media Player</span>
+          <label class="btn-min" for="min-player"><span class="visually-hidden">Minimize</span></label>
+          <label class="btn-max" for="max-player"><span class="visually-hidden">Maximize</span></label>
+          <label class="btn-close" for="closed-player"><span class="visually-hidden">Close</span></label>
+        </div>
+        <ul class="menubar" role="menubar" aria-label="Windows Media Player menu"><li role="none"><button role="menuitem" type="button">File</button></li><li role="none"><button role="menuitem" type="button">View</button></li><li role="none"><button role="menuitem" type="button">Play</button></li><li role="none"><button role="menuitem" type="button">Tools</button></li><li role="none"><button role="menuitem" type="button">Help</button></li></ul>
+        <div class="window-body">
+          <div class="player-app">
+            <div class="player-now window-pane">
+              <div class="visualizer is-mirror" role="img" aria-label="Visualisation of Undertow" style="--visualizer-height: 6rem"><i style="--level:0.79"></i><i style="--level:0.53"></i><i style="--level:0.21"></i><i style="--level:0.26"></i><i style="--level:0.32"></i><i style="--level:0.24"></i><i style="--level:0.14"></i><i style="--level:0.21"></i><i style="--level:0.13"></i><i style="--level:0.33"></i><i style="--level:0.59"></i><i style="--level:0.76"></i><i style="--level:0.71"></i><i style="--level:0.43"></i><i style="--level:0.23"></i><i style="--level:0.64"></i><i style="--level:0.89"></i><i style="--level:0.89"></i><i style="--level:0.65"></i><i style="--level:0.29"></i><i style="--level:0.28"></i><i style="--level:0.45"></i><i style="--level:0.44"></i><i style="--level:0.29"></i><i style="--level:0.15"></i><i style="--level:0.13"></i><i style="--level:0.22"></i><i style="--level:0.43"></i><i style="--level:0.60"></i><i style="--level:0.63"></i><i style="--level:0.44"></i><i style="--level:0.16"></i><i style="--level:0.58"></i><i style="--level:0.88"></i><i style="--level:0.94"></i><i style="--level:0.74"></i><i style="--level:0.37"></i><i style="--level:0.27"></i><i style="--level:0.54"></i><i style="--level:0.61"></i></div>
+              <p class="player-title"><strong>Undertow</strong><span>Marisol Vega · Low Tide Radio</span></p>
+            </div>
+            <div class="player-list window-pane"><ol class="tracklist"><li class="track"><button class="track-play" type="button" aria-label="Play track 1, Night Drive"><span class="track-num">1</span><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-play"/></svg></button><span class="track-main"><span class="track-title">Night Drive</span><span class="track-artist">Lumen Coast</span></span><time class="track-time">4:03</time></li><li class="track"><button class="track-play" type="button" aria-label="Play track 2, Signal Fires"><span class="track-num">2</span><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-play"/></svg></button><span class="track-main"><span class="track-title">Signal Fires</span><span class="track-artist">The Quiet Orbit</span></span><time class="track-time">3:41</time></li><li class="track is-playing"><button class="track-play" type="button" aria-label="Pause track 3, Undertow"><span class="track-num">3</span><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-pause"/></svg></button><span class="track-main"><span class="track-title">Undertow</span><span class="track-artist">Marisol Vega</span></span><time class="track-time">5:12</time></li><li class="track"><button class="track-play" type="button" aria-label="Play track 4, Glass Hours"><span class="track-num">4</span><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-play"/></svg></button><span class="track-main"><span class="track-title">Glass Hours</span><span class="track-artist">North Atlas</span></span><time class="track-time">3:58</time></li><li class="track"><button class="track-play" type="button" aria-label="Play track 5, Brass and Ember"><span class="track-num">5</span><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-play"/></svg></button><span class="track-main"><span class="track-title">Brass and Ember</span><span class="track-artist">Eddie Fenn Trio</span></span><time class="track-time">6:20</time></li></ol></div>
+          </div>
+          <div class="scrubber"><time>1:28</time><div class="waveform" style="--waveform-height:3.5rem"><input type="range" min="0" max="243" step="0.1" value="88" aria-label="Seek" aria-valuetext="1:28 of 4:03"><span class="waveform-bars" aria-hidden="true"><i style="--level:0.26"></i><i style="--level:0.47"></i><i style="--level:0.80"></i><i style="--level:0.93"></i><i style="--level:0.80"></i><i style="--level:0.49"></i><i style="--level:0.16"></i><i style="--level:0.41"></i><i style="--level:0.49"></i><i style="--level:0.40"></i><i style="--level:0.25"></i><i style="--level:0.15"></i><i style="--level:0.18"></i><i style="--level:0.33"></i><i style="--level:0.53"></i><i style="--level:0.65"></i><i style="--level:0.57"></i><i style="--level:0.30"></i><i style="--level:0.39"></i><i style="--level:0.76"></i><i style="--level:0.94"></i><i style="--level:0.88"></i><i style="--level:0.58"></i><i style="--level:0.19"></i><i style="--level:0.45"></i><i style="--level:0.62"></i><i style="--level:0.59"></i><i style="--level:0.42"></i><i style="--level:0.23"></i><i style="--level:0.16"></i><i style="--level:0.20"></i><i style="--level:0.35"></i><i style="--level:0.49"></i><i style="--level:0.49"></i><i style="--level:0.31"></i><i style="--level:0.32"></i><i style="--level:0.67"></i><i style="--level:0.90"></i><i style="--level:0.90"></i><i style="--level:0.65"></i><i style="--level:0.25"></i><i style="--level:0.45"></i><i style="--level:0.70"></i><i style="--level:0.74"></i><i style="--level:0.58"></i><i style="--level:0.34"></i><i style="--level:0.16"></i><i style="--level:0.21"></i><i style="--level:0.17"></i><i style="--level:0.30"></i><i style="--level:0.38"></i><i style="--level:0.30"></i><i style="--level:0.24"></i><i style="--level:0.56"></i><i style="--level:0.81"></i><i style="--level:0.87"></i><i style="--level:0.69"></i><i style="--level:0.31"></i><i style="--level:0.42"></i><i style="--level:0.74"></i><i style="--level:0.85"></i><i style="--level:0.73"></i><i style="--level:0.45"></i><i style="--level:0.17"></i><i style="--level:0.30"></i><i style="--level:0.31"></i><i style="--level:0.20"></i><i style="--level:0.22"></i><i style="--level:0.24"></i><i style="--level:0.19"></i><i style="--level:0.44"></i><i style="--level:0.68"></i><i style="--level:0.79"></i><i style="--level:0.69"></i><i style="--level:0.36"></i><i style="--level:0.36"></i><i style="--level:0.73"></i><i style="--level:0.91"></i><i style="--level:0.84"></i><i style="--level:0.57"></i><i style="--level:0.22"></i><i style="--level:0.35"></i><i style="--level:0.46"></i><i style="--level:0.39"></i><i style="--level:0.25"></i><i style="--level:0.16"></i><i style="--level:0.16"></i><i style="--level:0.31"></i><i style="--level:0.52"></i><i style="--level:0.67"></i><i style="--level:0.64"></i><i style="--level:0.39"></i><i style="--level:0.29"></i><i style="--level:0.68"></i><i style="--level:0.92"></i><i style="--level:0.91"></i><i style="--level:0.67"></i><i style="--level:0.29"></i><i style="--level:0.37"></i><i style="--level:0.57"></i><i style="--level:0.57"></i><i style="--level:0.43"></i><i style="--level:0.25"></i><i style="--level:0.15"></i><i style="--level:0.20"></i><i style="--level:0.35"></i><i style="--level:0.50"></i><i style="--level:0.54"></i><i style="--level:0.39"></i><i style="--level:0.23"></i></span><div class="waveform-region" role="group" aria-label="Chorus" data-color="2" style="--start:.33;--end:.52"><input type="range" min="0" max="243" step="0.1" value="80" aria-label="Chorus start"><input type="range" min="0" max="243" step="0.1" value="126" aria-label="Chorus end"><span class="waveform-region-label">Chorus</span></div><button class="waveform-marker" type="button" data-time="30" style="--at:.1235" aria-label="Verse, 0:30">Verse</button><button class="waveform-marker is-end" type="button" data-time="214" data-color="4" style="--at:.8807" aria-label="Outro, 3:34">Outro</button></div><time>-2:35</time></div>
+          <div class="cluster">
+            <div class="transport is-play" role="group" aria-label="Playback">
+              <label class="btn btn-ghost btn-icon media-toggle"><input type="checkbox" aria-label="Shuffle"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-shuffle"/></svg></label>
+              <button class="btn btn-ghost btn-icon" type="button" aria-label="Previous"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-skip-back"/></svg></button>
+              <button class="btn btn-go btn-icon" type="button" aria-label="Pause"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-pause"/></svg></button>
+              <button class="btn btn-ghost btn-icon" type="button" aria-label="Next"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-skip-forward"/></svg></button>
+              <span class="btn btn-ghost btn-icon media-toggle" role="radiogroup" aria-label="Repeat"><input type="radio" name="wmp-rep" value="off" aria-label="Repeat off" checked><input type="radio" name="wmp-rep" value="all" aria-label="Repeat all"><input type="radio" name="wmp-rep" value="one" aria-label="Repeat one"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-repeat"/></svg></span>
+            </div>
+            <div class="volume push"><label class="btn btn-ghost btn-icon media-toggle"><input type="checkbox" aria-label="Mute"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-volume"/></svg><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-volume-mute"/></svg></label><input type="range" min="0" max="100" value="70" aria-label="Volume"></div>
+          </div>
+        </div>
+        <div class="window-status"><span>Playing</span><span>Undertow — 1:28 / 4:03</span></div>
+        <label class="window-home" for="app-home"><span class="visually-hidden">Home</span></label>
+      </div>
+    </section>
+    <!-- Window: Messenger -->
+    <section class="desktop-window" aria-label="Messenger" style="--x: calc(100% - 39rem); --y: 5rem; --w: 37rem; --h: 28rem">
+      <input type="radio" class="window-app" name="desk-app" id="app-messenger" aria-label="Switch to Messenger">
+      <input type="radio" class="window-open" name="vis-messenger" id="open-messenger" aria-label="Messenger: open">
+      <input type="radio" class="window-minimize" name="vis-messenger" id="min-messenger" aria-label="Messenger: minimized">
+      <input type="radio" class="window-close" name="vis-messenger" id="closed-messenger" checked aria-label="Messenger: closed">
+      <input type="checkbox" class="window-max" id="max-messenger" aria-label="Maximize Messenger">
+      <div class="modal" role="dialog" aria-labelledby="title-messenger" tabindex="-1">
+        <div class="modal-header">
+          <svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-message"/></svg>
+          <span class="window-title" id="title-messenger">Messenger</span>
+          <label class="btn-min" for="min-messenger"><span class="visually-hidden">Minimize</span></label>
+          <label class="btn-max" for="max-messenger"><span class="visually-hidden">Maximize</span></label>
+          <label class="btn-close" for="closed-messenger"><span class="visually-hidden">Close</span></label>
+        </div>
+        <ul class="menubar" role="menubar" aria-label="Messenger menu"><li role="none"><button role="menuitem" type="button">File</button></li><li role="none"><button role="menuitem" type="button">Contacts</button></li><li role="none"><button role="menuitem" type="button">Actions</button></li><li role="none"><button role="menuitem" type="button">Tools</button></li><li role="none"><button role="menuitem" type="button">Help</button></li></ul>
+        <div class="window-body">
+          <div class="messenger">
+            <aside class="window-pane messenger-contacts" aria-label="Contacts">
+              <p class="messenger-me"><span class="avatar" data-color="1" data-status="online">ME</span><span><strong>Visitor</strong><span class="presence-status" data-status="online">Online</span></span></p>
+              <ul class="list" role="radiogroup" aria-label="Conversations">
+                <li><label class="list-item"><input type="radio" name="msn-contact" checked><span class="avatar avatar-sm" data-color="3" data-status="online">PN</span> Priya Nair</label></li>
+                <li><label class="list-item"><input type="radio" name="msn-contact"><span class="avatar avatar-sm" data-color="2" data-status="away">AT</span> Ava Thompson</label></li>
+                <li><label class="list-item"><input type="radio" name="msn-contact"><span class="avatar avatar-sm" data-color="5" data-status="busy">SM</span> Sam Morgan</label></li>
+                <li><label class="list-item"><input type="radio" name="msn-contact"><span class="avatar avatar-sm" data-color="4" data-status="offline">LK</span> Leo Kim</label></li>
+              </ul>
+            </aside>
+            <div class="messenger-chat">
+              <div class="thread window-pane" aria-label="Conversation with Priya Nair">
+                <div class="thread-divider">Today</div>
+                <div class="message"><span class="avatar" data-color="3">PN</span><div class="message-bubble"><div class="message-meta"><strong>Priya Nair</strong> <time>09:41</time></div><p>Did you try the LCARS theme on this desktop? The taskbar turns into elbows.</p></div></div>
+                <div class="message is-own"><div class="message-bubble"><div class="message-meta"><strong>You</strong> <time>09:42</time></div><p>Trying Aqua now: it became a Dock 😄</p></div></div>
+                <div class="message"><span class="avatar" data-color="3">PN</span><div class="message-bubble"><div class="message-meta"><strong>Priya Nair</strong> <time>09:43</time></div><p>And the iOS themes turn it into a home screen. Same markup!</p></div></div>
+              </div>
+              <div class="typing">Priya is typing&hellip;</div>
+              <div class="input-group"><input class="input" type="text" placeholder="Type a message" aria-label="Message to Priya Nair"><button class="btn btn-go" type="button">Send</button></div>
+            </div>
+          </div>
+        </div>
+        <div class="window-status"><span>Priya Nair is online</span></div>
+        <label class="window-home" for="app-home"><span class="visually-hidden">Home</span></label>
+      </div>
+    </section>
+    <!-- Window: Volume Control -->
+    <section class="desktop-window" aria-label="Volume Control" style="--x: calc(50% - 6rem); --y: 2rem; --w: 30rem; --h: 32rem">
+      <input type="radio" class="window-app" name="desk-app" id="app-volume" aria-label="Switch to Volume Control">
+      <input type="radio" class="window-open" name="vis-volume" id="open-volume" aria-label="Volume Control: open">
+      <input type="radio" class="window-minimize" name="vis-volume" id="min-volume" aria-label="Volume Control: minimized">
+      <input type="radio" class="window-close" name="vis-volume" id="closed-volume" checked aria-label="Volume Control: closed">
+      <input type="checkbox" class="window-max" id="max-volume" aria-label="Maximize Volume Control">
+      <div class="modal" role="dialog" aria-labelledby="title-volume" tabindex="-1">
+        <div class="modal-header">
+          <svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-volume"/></svg>
+          <span class="window-title" id="title-volume">Volume Control</span>
+          <label class="btn-min" for="min-volume"><span class="visually-hidden">Minimize</span></label>
+          <label class="btn-max" for="max-volume"><span class="visually-hidden">Maximize</span></label>
+          <label class="btn-close" for="closed-volume"><span class="visually-hidden">Close</span></label>
+        </div>
+        <ul class="menubar" role="menubar" aria-label="Volume Control menu"><li role="none"><button role="menuitem" type="button">Options</button></li><li role="none"><button role="menuitem" type="button">Help</button></li></ul>
+        <div class="window-body">
+          <div class="mixer" role="group" aria-label="Volume Control">
+          <section class="strip" aria-label="Volume">
+            <div class="strip-section"><span class="strip-label">Balance</span><label class="knob knob-sm is-bipolar" style="--value:.5"><input type="range" min="-1" max="1" step=".01" value="0" aria-label="Volume balance"><span class="knob-dial"></span></label></div>
+            <div class="strip-fader">
+              <input class="fader" type="range" min="0" max="100" value="70" aria-label="Volume volume" style="--value:0.7">
+              <div class="meter meter-v is-segmented" style="--meter-level:64%;--meter-peak:76%"><div class="meter-fill"></div><div class="meter-peak"></div></div>
+            </div>
+            <label class="key key-mute"><input type="checkbox">Mute</label>
+            <div class="scribble"><span class="scribble-name">Volume</span></div>
+          </section>
+          <section class="strip" aria-label="Wave">
+            <div class="strip-section"><span class="strip-label">Balance</span><label class="knob knob-sm is-bipolar" style="--value:.5"><input type="range" min="-1" max="1" step=".01" value="0" aria-label="Wave balance"><span class="knob-dial"></span></label></div>
+            <div class="strip-fader">
+              <input class="fader" type="range" min="0" max="100" value="80" aria-label="Wave volume" style="--value:0.8">
+              <div class="meter meter-v is-segmented" style="--meter-level:52%;--meter-peak:66%"><div class="meter-fill"></div><div class="meter-peak"></div></div>
+            </div>
+            <label class="key key-mute"><input type="checkbox">Mute</label>
+            <div class="scribble"><span class="scribble-name">Wave</span></div>
+          </section>
+          <section class="strip" aria-label="SW Synth">
+            <div class="strip-section"><span class="strip-label">Balance</span><label class="knob knob-sm is-bipolar" style="--value:.5"><input type="range" min="-1" max="1" step=".01" value="0" aria-label="SW Synth balance"><span class="knob-dial"></span></label></div>
+            <div class="strip-fader">
+              <input class="fader" type="range" min="0" max="100" value="50" aria-label="SW Synth volume" style="--value:0.5">
+              <div class="meter meter-v is-segmented" style="--meter-level:0%;--meter-peak:0%"><div class="meter-fill"></div><div class="meter-peak"></div></div>
+            </div>
+            <label class="key key-mute"><input type="checkbox" checked>Mute</label>
+            <div class="scribble"><span class="scribble-name">SW Synth</span></div>
+          </section>
+          <section class="strip" aria-label="CD Audio">
+            <div class="strip-section"><span class="strip-label">Balance</span><label class="knob knob-sm is-bipolar" style="--value:.5"><input type="range" min="-1" max="1" step=".01" value="0" aria-label="CD Audio balance"><span class="knob-dial"></span></label></div>
+            <div class="strip-fader">
+              <input class="fader" type="range" min="0" max="100" value="60" aria-label="CD Audio volume" style="--value:0.6">
+              <div class="meter meter-v is-segmented" style="--meter-level:30%;--meter-peak:44%"><div class="meter-fill"></div><div class="meter-peak"></div></div>
+            </div>
+            <label class="key key-mute"><input type="checkbox">Mute</label>
+            <div class="scribble"><span class="scribble-name">CD Audio</span></div>
+          </section>
+          <section class="strip" aria-label="Line In">
+            <div class="strip-section"><span class="strip-label">Balance</span><label class="knob knob-sm is-bipolar" style="--value:.5"><input type="range" min="-1" max="1" step=".01" value="0" aria-label="Line In balance"><span class="knob-dial"></span></label></div>
+            <div class="strip-fader">
+              <input class="fader" type="range" min="0" max="100" value="40" aria-label="Line In volume" style="--value:0.4">
+              <div class="meter meter-v is-segmented" style="--meter-level:12%;--meter-peak:20%"><div class="meter-fill"></div><div class="meter-peak"></div></div>
+            </div>
+            <label class="key key-mute"><input type="checkbox">Mute</label>
+            <div class="scribble"><span class="scribble-name">Line In</span></div>
+          </section>
+          </div>
+        </div>
+        <div class="window-status"><span>Realtek AC97 Audio</span></div>
+        <label class="window-home" for="app-home"><span class="visually-hidden">Home</span></label>
+      </div>
+    </section>
+    <!-- Window: Internet Explorer / Web Browser -->
+    <section class="desktop-window" aria-label="Internet Explorer" style="--x: 7rem; --y: 3rem; --w: 48rem; --h: 32rem">
+      <input type="radio" class="window-app" name="desk-app" id="app-ie" aria-label="Switch to Internet Explorer">
+      <input type="radio" class="window-open" name="vis-ie" id="open-ie" aria-label="Internet Explorer: open">
+      <input type="radio" class="window-minimize" name="vis-ie" id="min-ie" aria-label="Internet Explorer: minimized">
+      <input type="radio" class="window-close" name="vis-ie" id="closed-ie" checked aria-label="Internet Explorer: closed">
+      <input type="checkbox" class="window-max" id="max-ie" aria-label="Maximize Internet Explorer">
+      <div class="modal" role="dialog" aria-labelledby="title-ie" tabindex="-1">
+        <div class="modal-header">
+          <svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-globe"/></svg>
+          <span class="window-title" id="title-ie" data-os-role="browser"><span class="os-lbl">Internet Explorer</span></span>
+          <label class="btn-min" for="min-ie"><span class="visually-hidden">Minimize</span></label>
+          <label class="btn-max" for="max-ie"><span class="visually-hidden">Maximize</span></label>
+          <label class="btn-close" for="closed-ie"><span class="visually-hidden">Close</span></label>
+        </div>
+        <ul class="menubar" role="menubar" aria-label="Web Browser menu">
+          <li role="none" class="has-submenu"><button role="menuitem" type="button" aria-haspopup="menu">File</button>
+            <ul role="menu">
+              <li role="none"><button role="menuitem" type="button" data-browser-act="home">New Start Page</button></li>
+              <li role="none"><button role="menuitem" type="button" data-browser-act="open-store">Open ftl Store</button></li>
+              <li role="none"><button role="menuitem" type="button" data-browser-act="ext">Open in External Tab</button></li>
+              <li role="separator"></li>
+              <li role="none"><label role="menuitem" for="closed-ie">Close</label></li>
+            </ul></li>
+          <li role="none" class="has-submenu"><button role="menuitem" type="button" aria-haspopup="menu">Edit</button>
+            <ul role="menu">
+              <li role="none"><button role="menuitem" type="button" data-browser-act="copy">Copy Address</button></li>
+              <li role="none"><button role="menuitem" type="button" data-browser-act="focus-addr">Focus Address Bar</button></li>
+            </ul></li>
+          <li role="none" class="has-submenu"><button role="menuitem" type="button" aria-haspopup="menu">View</button>
+            <ul role="menu">
+              <li role="none"><button role="menuitem" type="button" data-browser-act="back">Back</button></li>
+              <li role="none"><button role="menuitem" type="button" data-browser-act="forward">Forward</button></li>
+              <li role="none"><button role="menuitem" type="button" data-browser-act="refresh">Refresh</button></li>
+              <li role="none"><button role="menuitem" type="button" data-browser-act="stop">Stop</button></li>
+            </ul></li>
+          <li role="none" class="has-submenu"><button role="menuitem" type="button" aria-haspopup="menu">Favorites</button>
+            <ul role="menu">
+              <li role="none"><button role="menuitem" type="button" data-browser-go-url="ftl://home">Start Portal</button></li>
+              <li role="none"><button role="menuitem" type="button" data-browser-go-url="ftl://store">ftl Store</button></li>
+              <li role="none"><button role="menuitem" type="button" data-browser-go-url="marketing.html">Marketing Site</button></li>
+              <li role="none"><button role="menuitem" type="button" data-browser-go-url="dashboard.html">Analytics Dashboard</button></li>
+              <li role="none"><button role="menuitem" type="button" data-browser-go-url="soundmixer.html">Sound Mixer</button></li>
+              <li role="none"><button role="menuitem" type="button" data-browser-go-url="winamp.html">Winamp Classic</button></li>
+            </ul></li>
+          <li role="none" class="has-submenu"><button role="menuitem" type="button" aria-haspopup="menu">Tools</button>
+            <ul role="menu">
+              <li role="none"><button role="menuitem" type="button" data-browser-act="clear-history">Clear History</button></li>
+              <li role="none"><button role="menuitem" type="button" data-open-target="open-display">Internet / Display Options</button></li>
+            </ul></li>
+          <li role="none" class="has-submenu"><button role="menuitem" type="button" aria-haspopup="menu">Help</button>
+            <ul role="menu">
+              <li role="none"><button role="menuitem" type="button" data-browser-go-url="ftl://about">About Web Browser</button></li>
+            </ul></li>
+        </ul>
+        <div class="window-body">
+          <div class="browser-shell" data-os-browser="store">
+            <div class="browser-toolbar" role="toolbar" aria-label="Browser navigation">
+              <button class="btn btn-ghost btn-icon btn-sm" type="button" data-browser-back aria-label="Back" title="Back" disabled><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-arrow-left"/></svg></button>
+              <button class="btn btn-ghost btn-icon btn-sm" type="button" data-browser-fwd aria-label="Forward" title="Forward" disabled><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-arrow-right"/></svg></button>
+              <button class="btn btn-ghost btn-icon btn-sm" type="button" data-browser-stop aria-label="Stop" title="Stop"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-x"/></svg></button>
+              <button class="btn btn-ghost btn-icon btn-sm" type="button" data-browser-refresh aria-label="Refresh" title="Refresh"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-refresh"/></svg></button>
+              <button class="btn btn-ghost btn-sm" type="button" data-browser-home title="Start Page">Home</button>
+              <button class="btn btn-ghost btn-sm" type="button" data-browser-search-btn title="Search catalog">Search</button>
+              <a class="btn btn-ghost btn-icon btn-sm push" href="marketing.html" target="_blank" rel="noopener" data-browser-ext aria-label="Open in new browser tab" title="Open in new browser tab"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-external-link"/></svg></a>
+            </div>
+            <div class="browser-address">
+              <form class="browser-address-form" data-browser-form>
+                <div class="input-group">
+                  <span class="input-addon">Address</span>
+                  <input class="input input-sm" type="text" value="ftl://store" data-browser-address aria-label="Address" placeholder="Enter URL (e.g. dashboard.html, https://example.com) or search">
+                </div>
+                <button class="btn btn-sm" type="submit" data-browser-go>Go</button>
+              </form>
+            </div>
+            <div class="browser-bookmarks" role="navigation" aria-label="Favorites bar">
+              <button class="btn btn-ghost btn-sm" type="button" data-browser-go-url="ftl://home">Portal</button>
+              <button class="btn btn-ghost btn-sm" type="button" data-browser-go-url="ftl://store">ftl Store</button>
+              <button class="btn btn-ghost btn-sm" type="button" data-browser-go-url="components-shop.html">Shop Demo</button>
+              <button class="btn btn-ghost btn-sm" type="button" data-browser-go-url="marketing.html">Marketing</button>
+              <button class="btn btn-ghost btn-sm" type="button" data-browser-go-url="dashboard.html">Dashboard</button>
+              <button class="btn btn-ghost btn-sm" type="button" data-browser-go-url="soundmixer.html">Sound Mixer</button>
+              <button class="btn btn-ghost btn-sm" type="button" data-browser-go-url="winamp.html">Winamp</button>
+              <button class="btn btn-ghost btn-sm" type="button" data-browser-go-url="404.html">404</button>
+            </div>
+            <div class="browser-infobar" data-browser-infobar hidden>
+              <span>External site previewed inside sandbox frame (blocked if host denies embedding).</span>
+              <span class="cluster">
+                <a class="btn btn-sm btn-primary" href="marketing.html" target="_blank" rel="noopener" data-browser-ext-btn>Open in New Tab</a>
+                <button class="btn btn-sm" type="button" data-browser-home>Start Page</button>
+              </span>
+            </div>
+            <div class="browser-viewport">
+              <div class="window-pane browser-page stack" data-browser-builtin>
+                <div class="section-heading"><div><h2>ftl Store</h2><p>Loading storefront…</p></div></div>
+              </div>
+              <iframe class="browser-frame app-window-frame" data-browser-frame title="Web Browser viewport" hidden></iframe>
+            </div>
+          </div>
+        </div>
+        <div class="window-status"><span data-browser-status>Done</span><span data-browser-zone>Internet</span></div>
+        <label class="window-home" for="app-home"><span class="visually-hidden">Home</span></label>
+      </div>
+    </section>
+    <!-- Window: Windows Task Manager -->
+    <section class="desktop-window is-taskmgr" data-os-taskmgr aria-label="Windows Task Manager" style="--x: calc(50% - 7rem); --y: 3.5rem; --w: 32rem; --h: 34rem">
+      <input type="radio" class="window-app" name="desk-app" id="app-taskmgr" aria-label="Switch to Windows Task Manager">
+      <input type="radio" class="window-open" name="vis-taskmgr" id="open-taskmgr" aria-label="Windows Task Manager: open">
+      <input type="radio" class="window-minimize" name="vis-taskmgr" id="min-taskmgr" aria-label="Windows Task Manager: minimized">
+      <input type="radio" class="window-close" name="vis-taskmgr" id="closed-taskmgr" checked aria-label="Windows Task Manager: closed">
+      <input type="checkbox" class="window-max" id="max-taskmgr" aria-label="Maximize Windows Task Manager">
+      <div class="modal" role="dialog" aria-labelledby="title-taskmgr" tabindex="-1">
+        <div class="modal-header">
+          <svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-activity"/></svg>
+          <span class="window-title" id="title-taskmgr" data-os-role="taskmgr"><span class="os-lbl">Windows Task Manager</span></span>
+          <label class="btn-min" for="min-taskmgr"><span class="visually-hidden">Minimize</span></label>
+          <label class="btn-max" for="max-taskmgr"><span class="visually-hidden">Maximize</span></label>
+          <label class="btn-close" for="closed-taskmgr"><span class="visually-hidden">Close</span></label>
+        </div>
+        <ul class="menubar" role="menubar" aria-label="Task Manager menu">
+          <li role="none" class="has-submenu"><button role="menuitem" type="button" aria-haspopup="menu">File</button>
+            <ul role="menu">
+              <li role="none"><button role="menuitem" type="button" data-tm-act="new-task">New Task (Run…)</button></li>
+              <li role="separator"></li>
+              <li role="none"><label role="menuitem" for="closed-taskmgr">Exit Task Manager</label></li>
+            </ul></li>
+          <li role="none" class="has-submenu"><button role="menuitem" type="button" aria-haspopup="menu">Options</button>
+            <ul role="menu">
+              <li role="none"><button role="menuitemcheckbox" aria-checked="false" data-tm-act="always-top">Always On Top</button></li>
+            </ul></li>
+          <li role="none" class="has-submenu"><button role="menuitem" type="button" aria-haspopup="menu">View</button>
+            <ul role="menu">
+              <li role="none"><button role="menuitem" type="button" data-tm-act="refresh">Refresh Now</button></li>
+              <li role="separator"></li>
+              <li role="none"><button role="menuitemradio" aria-checked="false" data-tm-speed="high">Update Speed: High</button></li>
+              <li role="none"><button role="menuitemradio" aria-checked="true" data-tm-speed="normal">Update Speed: Normal</button></li>
+              <li role="none"><button role="menuitemradio" aria-checked="false" data-tm-speed="low">Update Speed: Low</button></li>
+              <li role="none"><button role="menuitemradio" aria-checked="false" data-tm-speed="paused">Update Speed: Paused</button></li>
+              <li role="separator"></li>
+              <li role="none"><button role="menuitemcheckbox" aria-checked="false" data-tm-act="kernel-times">Show Kernel Times</button></li>
+            </ul></li>
+          <li role="none" class="has-submenu"><button role="menuitem" type="button" aria-haspopup="menu">Shut Down</button>
+            <ul role="menu">
+              <li role="none"><label role="menuitem" for="logged-on">Log Off Visitor</label></li>
+              <li role="none"><button role="menuitem" type="button" popovertarget="shutdown">Turn Off Computer…</button></li>
+              <li role="none"><a role="menuitem" href="gallery.html">Restart</a></li>
+            </ul></li>
+          <li role="none" class="has-submenu"><button role="menuitem" type="button" aria-haspopup="menu">Help</button>
+            <ul role="menu">
+              <li role="none"><button role="menuitem" type="button" data-tm-act="about">About Task Manager</button></li>
+            </ul></li>
+        </ul>
+        <div class="window-body">
+          <div class="tabset">
+            <div class="tabs">
+              <label class="tab"><input type="radio" name="tm-tab" checked>Applications</label>
+              <label class="tab"><input type="radio" name="tm-tab">Processes</label>
+              <label class="tab"><input type="radio" name="tm-tab">Performance</label>
+              <label class="tab"><input type="radio" name="tm-tab">Networking</label>
+              <label class="tab"><input type="radio" name="tm-tab">Users</label>
+            </div>
+            <div class="tab-panel">
+              <div class="tm-table-well">
+                <table class="tm-table" role="grid" aria-label="Applications" data-tm-apps>
+                  <thead><tr><th><span class="tm-sort-btn">Task</span></th><th style="width:7.5rem"><span class="tm-sort-btn">Status</span></th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+              <form class="tm-run-bar" data-tm-run-bar hidden>
+                <label class="visually-hidden" for="tm-run-in-gal">Open program or page</label>
+                <input class="input input-sm" id="tm-run-in-gal" data-tm-run-input type="text" placeholder="cmd, notepad, display, dashboard.html, https://...">
+                <button class="btn btn-sm btn-primary" type="submit">OK</button>
+                <button class="btn btn-sm" type="button" data-tm-run-cancel>Cancel</button>
+              </form>
+              <div class="tm-actions">
+                <button class="btn btn-sm" type="button" data-tm-end-task disabled>End Task</button>
+                <button class="btn btn-sm" type="button" data-tm-switch-to disabled>Switch To</button>
+                <button class="btn btn-sm" type="button" data-tm-new-task>New Task…</button>
+              </div>
+            </div>
+            <div class="tab-panel">
+              <div class="tm-table-well">
+                <table class="tm-table" role="grid" aria-label="Processes" data-tm-procs>
+                  <thead><tr>
+                    <th><button class="tm-sort-btn" type="button" data-tm-sort="name">Image Name</button></th>
+                    <th><button class="tm-sort-btn" type="button" data-tm-sort="user">User Name</button></th>
+                    <th class="num" style="width:3.8rem"><button class="tm-sort-btn" type="button" data-tm-sort="cpu">CPU</button></th>
+                    <th class="num" style="width:5.5rem"><button class="tm-sort-btn" type="button" data-tm-sort="mem">Mem Usage</button></th>
+                  </tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+              <div class="tm-proc-footer">
+                <label class="tm-check"><input type="checkbox" data-tm-all-users checked><span>Show processes from all users</span></label>
+                <button class="btn btn-sm" type="button" data-tm-end-proc disabled>End Process</button>
+              </div>
+            </div>
+            <div class="tab-panel">
+              <div class="tm-perf-grid">
+                <fieldset class="field"><legend>CPU Usage</legend>
+                  <div class="tm-well tm-led-well" data-tm-cpu-gauge style="--level:14%;--kernel:3%" role="meter" aria-label="CPU usage" aria-valuenow="14" aria-valuemin="0" aria-valuemax="100">
+                    <div class="tm-led-bars" aria-hidden="true">
+                      <div class="tm-led-col"><div class="tm-led-fill"></div><div class="tm-led-kernel"></div></div>
+                      <div class="tm-led-col"><div class="tm-led-fill"></div><div class="tm-led-kernel"></div></div>
+                    </div>
+                    <span class="tm-led-readout" data-tm-cpu-val>14 %</span>
+                  </div>
+                </fieldset>
+                <fieldset class="field"><legend>CPU Usage History</legend>
+                  <div class="tm-well tm-scope-grid">
+                    <svg class="tm-trace-svg" viewBox="0 0 240 60" preserveAspectRatio="none" role="img" aria-label="CPU usage history">
+                      <polyline class="tm-trace-line" data-tm-cpu-line points="0,50 240,48"/>
+                      <polyline class="tm-trace-line is-kernel" data-tm-kernel-line points="0,57 240,56"/>
+                    </svg>
+                  </div>
+                </fieldset>
+                <fieldset class="field"><legend>PF Usage</legend>
+                  <div class="tm-well tm-led-well" data-tm-pf-gauge style="--level:28%" role="meter" aria-label="Page file usage" aria-valuenow="28" aria-valuemin="0" aria-valuemax="100">
+                    <div class="tm-led-bars" data-tm-single aria-hidden="true">
+                      <div class="tm-led-col"><div class="tm-led-fill"></div></div>
+                    </div>
+                    <span class="tm-led-readout" data-tm-pf-val>384 MB</span>
+                  </div>
+                </fieldset>
+                <fieldset class="field"><legend>Page File Usage History</legend>
+                  <div class="tm-well tm-scope-grid">
+                    <svg class="tm-trace-svg" viewBox="0 0 240 60" preserveAspectRatio="none" role="img" aria-label="Page file usage history">
+                      <polyline class="tm-trace-line" data-tm-pf-line points="0,44 240,42"/>
+                    </svg>
+                  </div>
+                </fieldset>
+              </div>
+              <div class="tm-stats-grid">
+                <fieldset class="field"><legend>Totals</legend>
+                  <dl class="tm-kv">
+                    <dt>Handles</dt><dd data-tm-handles>7412</dd>
+                    <dt>Threads</dt><dd data-tm-threads>398</dd>
+                    <dt>Processes</dt><dd data-tm-total-procs>28</dd>
+                  </dl>
+                </fieldset>
+                <fieldset class="field"><legend>Physical Memory (K)</legend>
+                  <dl class="tm-kv">
+                    <dt>Total</dt><dd data-tm-mem-total>1048048</dd>
+                    <dt>Available</dt><dd data-tm-mem-avail>654720</dd>
+                    <dt>System Cache</dt><dd data-tm-mem-cache>312880</dd>
+                  </dl>
+                </fieldset>
+                <fieldset class="field"><legend>Commit Charge (K)</legend>
+                  <dl class="tm-kv">
+                    <dt>Total</dt><dd data-tm-commit-total>393216</dd>
+                    <dt>Limit</dt><dd data-tm-commit-limit>2520064</dd>
+                    <dt>Peak</dt><dd data-tm-commit-peak>441840</dd>
+                  </dl>
+                </fieldset>
+                <fieldset class="field"><legend>Kernel Memory (K)</legend>
+                  <dl class="tm-kv">
+                    <dt>Total</dt><dd data-tm-kern-total>64288</dd>
+                    <dt>Paged</dt><dd data-tm-kern-paged>46120</dd>
+                    <dt>Nonpaged</dt><dd data-tm-kern-nonpaged>18168</dd>
+                  </dl>
+                </fieldset>
+              </div>
+            </div>
+            <div class="tab-panel">
+              <fieldset class="field tm-net-frame"><legend>Local Area Connection</legend>
+                <div class="tm-well tm-scope-grid tm-net-well">
+                  <svg class="tm-trace-svg" viewBox="0 0 280 90" preserveAspectRatio="none" role="img" aria-label="Network utilization graph">
+                    <polyline class="tm-trace-line" data-tm-net-rx points="0,86 280,82"/>
+                    <polyline class="tm-trace-line is-send" data-tm-net-tx points="0,88 280,87"/>
+                  </svg>
+                  <div class="tm-net-scale" aria-hidden="true"><span>100%</span><span>0%</span></div>
+                </div>
+              </fieldset>
+              <div class="tm-table-well">
+                <table class="tm-table" data-tm-net>
+                  <thead><tr><th><span class="tm-sort-btn">Adapter Name</span></th><th class="num"><span class="tm-sort-btn">Network Utilization</span></th><th class="num"><span class="tm-sort-btn">Link Speed</span></th><th><span class="tm-sort-btn">State</span></th></tr></thead>
+                  <tbody>
+                    <tr aria-selected="true"><td>Local Area Connection</td><td class="num" data-tm-net-util>0.18 %</td><td class="num">100 Mbps</td><td>Operational</td></tr>
+                    <tr><td>Wireless Network Connection</td><td class="num">0.00 %</td><td class="num">54 Mbps</td><td>Connected</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="tab-panel">
+              <div class="tm-table-well">
+                <table class="tm-table" data-tm-users>
+                  <thead><tr><th><span class="tm-sort-btn">User</span></th><th class="num"><span class="tm-sort-btn">ID</span></th><th><span class="tm-sort-btn">Status</span></th><th><span class="tm-sort-btn">Client Name</span></th><th><span class="tm-sort-btn">Session</span></th></tr></thead>
+                  <tbody>
+                    <tr aria-selected="true" data-tm-user="Visitor"><td>Visitor</td><td class="num">0</td><td>Active</td><td>localhost</td><td>Console</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="tm-actions">
+                <button class="btn btn-sm" type="button" data-tm-disconnect>Disconnect</button>
+                <button class="btn btn-sm" type="button" data-tm-logoff>Logoff</button>
+                <button class="btn btn-sm" type="button" data-tm-send-msg>Send Message…</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="window-status tm-status"><span data-tm-stat="procs">Processes: 28</span><span data-tm-stat="cpu">CPU Usage: 14%</span><span data-tm-stat="commit">Commit Charge: 384M / 2461M</span></div>
+        <label class="window-home" for="app-home"><span class="visually-hidden">Home</span></label>
+      </div>
+    </section>
+    <!-- Window: My Computer — every example -->
+    <section class="desktop-window" aria-label="My Computer — every example" style="--x: 3rem; --y: 2rem; --w: 50rem; --h: 32rem">
+      <input type="radio" class="window-app" name="desk-app" id="app-computer" aria-label="Switch to My Computer — every example">
+      <input type="radio" class="window-open" name="vis-computer" id="open-computer" aria-label="My Computer — every example: open">
+      <input type="radio" class="window-minimize" name="vis-computer" id="min-computer" aria-label="My Computer — every example: minimized">
+      <input type="radio" class="window-close" name="vis-computer" id="closed-computer" checked aria-label="My Computer — every example: closed">
+      <input type="checkbox" class="window-max" id="max-computer" aria-label="Maximize My Computer — every example">
+      <div class="modal" role="dialog" aria-labelledby="title-computer" tabindex="-1">
+        <div class="modal-header">
+          <svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-device-desktop"/></svg>
+          <span class="window-title" id="title-computer" data-os-role="computer"><span class="os-lbl">My Computer — every example</span></span>
+          <label class="btn-min" for="min-computer"><span class="visually-hidden">Minimize</span></label>
+          <label class="btn-max" for="max-computer"><span class="visually-hidden">Maximize</span></label>
+          <label class="btn-close" for="closed-computer"><span class="visually-hidden">Close</span></label>
+        </div>
+        <ul class="menubar" role="menubar" aria-label="My Computer — every example menu"><li role="none"><button role="menuitem" type="button">File</button></li><li role="none"><button role="menuitem" type="button">Edit</button></li><li role="none"><button role="menuitem" type="button">View</button></li><li role="none"><button role="menuitem" type="button">Favorites</button></li><li role="none"><button role="menuitem" type="button">Tools</button></li><li role="none"><button role="menuitem" type="button">Help</button></li></ul>
+        <div class="toolbar explorer-toolbar" role="toolbar" aria-label="Standard buttons">
+          <button class="btn btn-ghost btn-sm" type="button" disabled><span class="explorer-nav"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-arrow-left"/></svg></span>Back</button>
+          <button class="btn btn-ghost btn-sm" type="button" disabled aria-label="Forward"><span class="explorer-nav"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-arrow-right"/></svg></span></button>
+          <span class="explorer-toolbar-sep" aria-hidden="true"></span>
+          <label class="btn btn-ghost btn-sm" for="open-themes"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-search"/></svg>Search</label>
+          <label class="btn btn-ghost btn-sm" for="open-cmd"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-terminal"/></svg>Command Prompt</label>
+        </div>
+        <div class="explorer-address"><label for="address-computer">Address</label><input class="input input-sm" id="address-computer" readonly value="My Computer"></div>
+        <div class="window-body">
+          <div class="explorer">
+            <aside class="explorer-tasks window-tasks" aria-label="System tasks">
+              <details class="explorer-task window-task" open><summary><h2>System tasks</h2></summary><ul class="list">
+                <li><label class="list-item" for="open-themes"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-palette"/></svg> View all themes</label></li>
+                <li><label class="list-item" for="open-display"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-settings"/></svg> Change display settings</label></li>
+                <li><a class="list-item" href="components.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-grid"/></svg> Core components</a></li></ul></details>
+              <details class="explorer-task window-task" open><summary><h2>Other places</h2></summary><ul class="list">
+                <li><a class="list-item" href="desktop.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-layout"/></svg> The desktop shell demo</a></li>
+                <li><a class="list-item" href="https://github.com/DrEVILish/ftl-themes"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-code"/></svg> Source on GitHub</a></li></ul></details>
+            </aside>
+            <div class="window-pane explorer-files stack"><section class="stack stack-sm"><h2 class="explorer-group">Apps</h2><ul class="example-grid" role="list"><li><a class="menu-feature" href="dashboard.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span><strong>Analytics dashboard</strong><span>dashboard.html</span></span></a></li><li><a class="menu-feature" href="marketing.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span><strong>Marketing site</strong><span>marketing.html</span></span></a></li><li><a class="menu-feature" href="ticketsystem.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span><strong>Support desk</strong><span>ticketsystem.html</span></span></a></li><li><a class="menu-feature" href="livechat.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span><strong>Team chat</strong><span>livechat.html</span></span></a></li><li><a class="menu-feature" href="powerstation.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span><strong>Power station</strong><span>powerstation.html</span></span></a></li><li><a class="menu-feature" href="soundmixer.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span><strong>Sound mixer</strong><span>soundmixer.html</span></span></a></li><li><a class="menu-feature" href="mission-control.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span><strong>Mission control</strong><span>mission-control.html</span></span></a></li><li><a class="menu-feature" href="smart-home.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span><strong>Smart home</strong><span>smart-home.html</span></span></a></li><li><a class="menu-feature" href="trading.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span><strong>Trading terminal</strong><span>trading.html</span></span></a></li><li><a class="menu-feature" href="inventory.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span><strong>Inventory & assets</strong><span>inventory.html</span></span></a></li><li><a class="menu-feature" href="fleet.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span><strong>Fleet dispatch</strong><span>fleet.html</span></span></a></li><li><a class="menu-feature" href="planner.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span><strong>Planner</strong><span>planner.html</span></span></a></li><li><a class="menu-feature" href="player.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span><strong>Media player</strong><span>player.html</span></span></a></li><li><a class="menu-feature" href="hud.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span><strong>Game HUD</strong><span>hud.html</span></span></a></li><li><a class="menu-feature" href="desktop.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span><strong>Desktop</strong><span>desktop.html</span></span></a></li><li><a class="menu-feature" href="signage.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span><strong>Event displays</strong><span>signage.html</span></span></a></li></ul></section><section class="stack stack-sm"><h2 class="explorer-group">Vehicles</h2><ul class="example-grid" role="list"><li><a class="menu-feature" href="cockpit-car.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span><strong>Car</strong><span>cockpit-car.html</span></span></a></li><li><a class="menu-feature" href="cockpit-plane.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span><strong>Airliner</strong><span>cockpit-plane.html</span></span></a></li><li><a class="menu-feature" href="cockpit-jet.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span><strong>Fighter jet</strong><span>cockpit-jet.html</span></span></a></li><li><a class="menu-feature" href="cockpit-boat.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span><strong>Boat</strong><span>cockpit-boat.html</span></span></a></li><li><a class="menu-feature" href="cockpit-submarine.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span><strong>Submarine</strong><span>cockpit-submarine.html</span></span></a></li><li><a class="menu-feature" href="cockpit-spaceship.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span><strong>Spaceship</strong><span>cockpit-spaceship.html</span></span></a></li></ul></section><section class="stack stack-sm"><h2 class="explorer-group">Templates</h2><ul class="example-grid" role="list"><li><a class="menu-feature" href="auth.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span><strong>Sign in</strong><span>auth.html</span></span></a></li><li><a class="menu-feature" href="settings.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span><strong>Settings</strong><span>settings.html</span></span></a></li><li><a class="menu-feature" href="master-detail.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span><strong>Master–detail</strong><span>master-detail.html</span></span></a></li><li><a class="menu-feature" href="inbox.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span><strong>Inbox</strong><span>inbox.html</span></span></a></li><li><a class="menu-feature" href="onboarding.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span><strong>Onboarding</strong><span>onboarding.html</span></span></a></li><li><a class="menu-feature" href="pricing.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span><strong>Pricing</strong><span>pricing.html</span></span></a></li><li><a class="menu-feature" href="404.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span><strong>Not found</strong><span>404.html</span></span></a></li></ul></section><section class="stack stack-sm"><h2 class="explorer-group">Components</h2><ul class="example-grid" role="list"><li><a class="menu-feature" href="components.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span><strong>Core components</strong><span>components.html</span></span></a></li><li><a class="menu-feature" href="components-tables.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span><strong>Tables</strong><span>components-tables.html</span></span></a></li><li><a class="menu-feature" href="components-instruments.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span><strong>Instruments</strong><span>components-instruments.html</span></span></a></li><li><a class="menu-feature" href="audio-components.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span><strong>Audio components</strong><span>audio-components.html</span></span></a></li><li><a class="menu-feature" href="audio-blocks.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span><strong>Audio blocks</strong><span>audio-blocks.html</span></span></a></li><li><a class="menu-feature" href="proseries.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span><strong>ProSeries console</strong><span>proseries.html</span></span></a></li><li><a class="menu-feature" href="metering.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span><strong>Metering & EQ</strong><span>metering.html</span></span></a></li><li><a class="menu-feature" href="media-decks.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span><strong>Media decks</strong><span>media-decks.html</span></span></a></li><li><a class="menu-feature" href="components-forms.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span><strong>Buttons & forms</strong><span>components-forms.html</span></span></a></li><li><a class="menu-feature" href="components-navigation.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span><strong>Navigation</strong><span>components-navigation.html</span></span></a></li><li><a class="menu-feature" href="navigation-patterns.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span><strong>Signature navigation patterns</strong><span>navigation-patterns.html</span></span></a></li><li><a class="menu-feature" href="components-surfaces.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span><strong>Surfaces</strong><span>components-surfaces.html</span></span></a></li><li><a class="menu-feature" href="components-experience.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span><strong>Display settings</strong><span>components-experience.html</span></span></a></li><li><a class="menu-feature" href="components-social.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span><strong>Collaboration</strong><span>components-social.html</span></span></a></li><li><a class="menu-feature" href="components-prose.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span><strong>Prose & code</strong><span>components-prose.html</span></span></a></li><li><a class="menu-feature" href="components-sections.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span><strong>Page sections</strong><span>components-sections.html</span></span></a></li><li><a class="menu-feature" href="components-shop.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span><strong>Shop</strong><span>components-shop.html</span></span></a></li><li><a class="menu-feature" href="nesting.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span><strong>Nesting</strong><span>nesting.html</span></span></a></li><li><a class="menu-feature" href="theme-feedback.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span><strong>Theme feedback</strong><span>theme-feedback.html</span></span></a></li></ul></section></div>
+          </div>
+        </div>
+        <div class="window-status"><span>Every page opens with the current theme</span><span>My Computer</span></div>
+        <label class="window-home" for="app-home"><span class="visually-hidden">Home</span></label>
+      </div>
+    </section>
+    <!-- Window: Command Prompt -->
+    <section class="desktop-window" aria-label="Command Prompt" style="--x: 9rem; --y: 11rem; --w: 36rem; --h: 21rem">
+      <input type="radio" class="window-app" name="desk-app" id="app-cmd" aria-label="Switch to Command Prompt">
+      <input type="radio" class="window-open" name="vis-cmd" id="open-cmd" aria-label="Command Prompt: open">
+      <input type="radio" class="window-minimize" name="vis-cmd" id="min-cmd" aria-label="Command Prompt: minimized">
+      <input type="radio" class="window-close" name="vis-cmd" id="closed-cmd" checked aria-label="Command Prompt: closed">
+      <input type="checkbox" class="window-max" id="max-cmd" aria-label="Maximize Command Prompt">
+      <div class="modal" role="dialog" aria-labelledby="title-cmd" tabindex="-1">
+        <div class="modal-header">
+          <svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-terminal"/></svg>
+          <span class="window-title" id="title-cmd" data-os-role="terminal"><span class="os-lbl">Command Prompt</span></span>
+          <label class="btn-min" for="min-cmd"><span class="visually-hidden">Minimize</span></label>
+          <label class="btn-max" for="max-cmd"><span class="visually-hidden">Maximize</span></label>
+          <label class="btn-close" for="closed-cmd"><span class="visually-hidden">Close</span></label>
+        </div>
+        <div class="window-body">
+          <div class="terminal" id="desk-terminal" data-os-terminal>
+            <div class="terminal-output" id="term-out" aria-live="polite" tabindex="0">
+              <div class="terminal-line">Microsoft Windows XP [Version 5.1.2600]</div>
+              <div class="terminal-line is-muted">(C) Copyright 1985-2001 Microsoft Corp. · Type "help" for commands.</div>
+            </div>
+            <label class="terminal-prompt"><span class="terminal-prompt-prefix" data-term-prompt>C:\&gt;</span><input class="terminal-input" id="term-in" type="text" placeholder="help, ver, dir, cd, type, color 0a, tasklist, cls" autocomplete="off" spellcheck="false" aria-label="Command Prompt input"></label>
+          </div>
+        </div>
+        <label class="window-home" for="app-home"><span class="visually-hidden">Home</span></label>
+      </div>
+    </section>
+    <!-- Window: readme.txt - Notepad -->
+    <section class="desktop-window" aria-label="readme.txt - Notepad" style="--x: calc(100% - 36rem); --y: 9rem; --w: 33rem; --h: 24rem">
+      <input type="radio" class="window-app" name="desk-app" id="app-notepad" aria-label="Switch to readme.txt - Notepad">
+      <input type="radio" class="window-open" name="vis-notepad" id="open-notepad" aria-label="readme.txt - Notepad: open">
+      <input type="radio" class="window-minimize" name="vis-notepad" id="min-notepad" aria-label="readme.txt - Notepad: minimized">
+      <input type="radio" class="window-close" name="vis-notepad" id="closed-notepad" checked aria-label="readme.txt - Notepad: closed">
+      <input type="checkbox" class="window-max" id="max-notepad" aria-label="Maximize readme.txt - Notepad">
+      <div class="modal" role="dialog" aria-labelledby="title-notepad" tabindex="-1">
+        <div class="modal-header">
+          <svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file-text"/></svg>
+          <span class="window-title" id="title-notepad">readme.txt - Notepad</span>
+          <label class="btn-min" for="min-notepad"><span class="visually-hidden">Minimize</span></label>
+          <label class="btn-max" for="max-notepad"><span class="visually-hidden">Maximize</span></label>
+          <label class="btn-close" for="closed-notepad"><span class="visually-hidden">Close</span></label>
+        </div>
+        <ul class="menubar" role="menubar" aria-label="readme.txt - Notepad menu"><li role="none"><button role="menuitem" type="button">File</button></li><li role="none"><button role="menuitem" type="button">Edit</button></li><li role="none"><button role="menuitem" type="button">Format</button></li><li role="none"><button role="menuitem" type="button">View</button></li><li role="none"><button role="menuitem" type="button">Help</button></li></ul>
+        <div class="window-body">
+          <div class="notepad"><textarea class="textarea" aria-label="readme.txt" spellcheck="false" readonly>ftl-themes desktop — readme.txt
+================================
+
+NEW IN THIS RELEASE
+- Multi-foldable & multi-screen layouts (dual-segment book/tabletop,
+  tri-fold 3-segment, cover-screen ergonomics) in both PWAs & browsers.
+- ProSeries live-console theme and 21-unit rack/effects faceplate demo.
+- Event displays & signage (signage.html), countdown states, live walls.
+- All 7 Alienware factory variants (Darkstar, Invader, ALX, AlienMorph,
+  Area-51, Aurora Dark/Light) plus iMac G3 fruit variants in pickers.
+- Waveform zoom, fades, regions, markers, and hover time.
+- HTMX-safe window.ftlControls.init(root) and per-variant tint hexes.
+- This desktop: 87 themes / 60 variants (including Marvel Avengers,
+  DC Justice League &amp; X-Men superhero packs), 11 windows, XP boot &amp;
+  logon screens, and iPhone Duo &amp; iOS 27.3 PWA/browser safe-area support.
+
+GAPS THIS DESKTOP FOUND
+- No logon or lock-screen component: the Welcome screen
+  is page CSS on top of .splash parts.
+- Task buttons pair with windows by position only (now
+  up to 12); a bigger desktop needs the limit raised.
+- Windows open draggable and 8-way resizable via window.js,
+  and all 48+ sub-page demos launch live inside desktop.html.
+- The tray clock is static; no notification balloon
+  anchored to the tray (a toast stands in).
+- Theme previews are screenshots: no live thumbnail of
+  a theme inside another theme (themes are page-wide).
+- Only a few themes draw their own boot screen; the rest
+  show core's ring.
+- Wallpapers are CSS drawings: the real ones are
+  copyrighted and stay in references/.
+</textarea></div>
+        </div>
+        
+        <label class="window-home" for="app-home"><span class="visually-hidden">Home</span></label>
+      </div>
+    </section>
+    <!-- Window: Welcome to ftl-themes -->
+    <section class="desktop-window" aria-label="Welcome to ftl-themes" style="--x: calc(50% - 21rem); --y: 1.5rem; --w: 42rem; --h: 31rem">
+      <input type="radio" class="window-app" name="desk-app" id="app-welcome" aria-label="Switch to Welcome to ftl-themes">
+      <input type="radio" class="window-open" name="vis-welcome" id="open-welcome" checked aria-label="Welcome to ftl-themes: open">
+      <input type="radio" class="window-minimize" name="vis-welcome" id="min-welcome" aria-label="Welcome to ftl-themes: minimized">
+      <input type="radio" class="window-close" name="vis-welcome" id="closed-welcome" aria-label="Welcome to ftl-themes: closed">
+      <input type="checkbox" class="window-max" id="max-welcome" aria-label="Maximize Welcome to ftl-themes">
+      <div class="modal" role="dialog" aria-labelledby="title-welcome" tabindex="-1">
+        <div class="modal-header">
+          <svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-star"/></svg>
+          <span class="window-title" id="title-welcome">Welcome to ftl-themes</span>
+          <label class="btn-min" for="min-welcome"><span class="visually-hidden">Minimize</span></label>
+          <label class="btn-max" for="max-welcome"><span class="visually-hidden">Maximize</span></label>
+          <label class="btn-close" for="closed-welcome"><span class="visually-hidden">Close</span></label>
+        </div>
+        
+        <div class="window-body">
+          <div class="welcome stack" tabindex="0" role="region" aria-label="Welcome">
+            <header class="welcome-hero">
+              <div class="splash-art" aria-hidden="true"></div>
+              <div><p class="welcome-kicker">Welcome to</p><h1>ftl-themes</h1>
+              <p>One set of plain HTML, 87 complete themes. Everything on this desktop, from the windows and Start menu to the media player and chat, is ordinary markup styled by ftl-themes. Pick something to explore:</p></div>
+            </header>
+            <ul class="welcome-tour" role="list"><li><label class="menu-feature" for="open-themes"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-palette"/></svg><span><strong>87 themes, one markup</strong><span>Browse every theme and apply it to this whole desktop. Windows 95 to LCARS, Aqua to Skyrim.</span></span></label></li><li><label class="menu-feature" for="open-display"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-settings"/></svg><span><strong>Display settings</strong><span>Wallpapers, text size, contrast and motion, and the loading screens.</span></span></label></li><li><label class="menu-feature" for="open-player"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-music"/></svg><span><strong>Media player</strong><span>Waveform regions and markers, visualisers, track lists and transport.</span></span></label></li><li><label class="menu-feature" for="open-messenger"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-message"/></svg><span><strong>Messenger</strong><span>Presence, conversation threads, typing and mentions.</span></span></label></li><li><label class="menu-feature" for="open-volume"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-volume"/></svg><span><strong>Volume control</strong><span>Mixer strips, faders, meters, pan knobs and mute keys.</span></span></label></li><li><label class="menu-feature" for="open-ie"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-globe"/></svg><span><strong>The web</strong><span>Shop and marketing sections: products, prices, banners and footers.</span></span></label></li><li><label class="menu-feature" for="open-taskmgr"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-activity"/></svg><span><strong>Task manager</strong><span>Live data: meters, telemetry traces, tables and alert states.</span></span></label></li><li><label class="menu-feature" for="open-computer"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-device-desktop"/></svg><span><strong>Every example</strong><span>All the demo apps, cockpits, templates and component pages.</span></span></label></li><li><label class="menu-feature" for="open-cmd"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-terminal"/></svg><span><strong>Quick start</strong><span>Two lines of HTML to adopt a theme.</span></span></label></li><li><label class="menu-feature" for="open-notepad"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file-text"/></svg><span><strong>What's new and what's missing</strong><span>This release, and the gaps this desktop found.</span></span></label></li></ul>
+            <p class="field-hint">Double-click (or tap) a desktop icon to open it, or use the Start menu. Change the whole desktop's theme in <label class="link-label" for="open-themes">Theme Browser</label>.</p>
+          </div>
+        </div>
+        
+        <label class="window-home" for="app-home"><span class="visually-hidden">Home</span></label>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-status taskbar desktop-bar">
+    <button class="taskbar-start" type="button" popovertarget="start-menu"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-grid"/></svg><span class="taskbar-start-label">start</span></button>
+
+    <div class="start-menu" popover id="start-menu" aria-label="Start menu">
+      <div class="start-menu-header"><span class="avatar" data-color="1">V</span><span>Visitor</span></div>
+      <ul class="context-menu start-menu-programs" role="menu" aria-label="Programs">
+        <li role="none" class="is-columns-only"><label role="menuitem" for="open-ie"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-globe"/></svg><span><b>Internet</b><small>Internet Explorer</small></span></label></li>
+        <li role="none" class="is-columns-only"><label role="menuitem" for="open-messenger"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-message"/></svg><span><b>Messenger</b><small>Online</small></span></label></li>
+        <li role="separator" class="is-columns-only"></li>
+        <li role="none" class="is-columns-only"><label role="menuitem" for="open-welcome"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-star"/></svg><span>Welcome to ftl-themes</span></label></li>
+        <li role="none" class="is-columns-only"><label role="menuitem" for="open-themes"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-palette"/></svg><span>Theme Browser</span></label></li>
+        <li role="none" class="is-columns-only"><label role="menuitem" for="open-player"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-music"/></svg><span>Windows Media Player</span></label></li>
+        <li role="none" class="is-columns-only"><label role="menuitem" for="open-volume"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-volume"/></svg><span>Volume Control</span></label></li>
+        <li role="none" class="is-columns-only"><label role="menuitem" for="open-taskmgr"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-activity"/></svg><span>Task Manager</span></label></li>
+        <li role="separator" class="is-columns-only"></li>
+        <li role="none" class="has-submenu start-menu-all"><button role="menuitem" aria-haspopup="menu"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-folder"/></svg><span><span class="is-columns-only">All </span>Programs</span></button>
+          <ul role="menu">
+            <li role="none" class="has-submenu"><button role="menuitem" aria-haspopup="menu"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-folder"/></svg><span>Apps</span></button><ul role="menu"><li role="none"><a role="menuitem" href="dashboard.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span>Analytics dashboard</span></a></li><li role="none"><a role="menuitem" href="marketing.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span>Marketing site</span></a></li><li role="none"><a role="menuitem" href="ticketsystem.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span>Support desk</span></a></li><li role="none"><a role="menuitem" href="livechat.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span>Team chat</span></a></li><li role="none"><a role="menuitem" href="powerstation.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span>Power station</span></a></li><li role="none"><a role="menuitem" href="soundmixer.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span>Sound mixer</span></a></li><li role="none"><a role="menuitem" href="mission-control.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span>Mission control</span></a></li><li role="none"><a role="menuitem" href="smart-home.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span>Smart home</span></a></li><li role="none"><a role="menuitem" href="trading.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span>Trading terminal</span></a></li><li role="none"><a role="menuitem" href="inventory.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span>Inventory & assets</span></a></li><li role="none"><a role="menuitem" href="fleet.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span>Fleet dispatch</span></a></li><li role="none"><a role="menuitem" href="planner.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span>Planner</span></a></li><li role="none"><a role="menuitem" href="player.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span>Media player</span></a></li><li role="none"><a role="menuitem" href="hud.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span>Game HUD</span></a></li><li role="none"><a role="menuitem" href="desktop.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span>Desktop</span></a></li><li role="none"><a role="menuitem" href="signage.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span>Event displays</span></a></li></ul></li><li role="none" class="has-submenu"><button role="menuitem" aria-haspopup="menu"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-folder"/></svg><span>Vehicles</span></button><ul role="menu"><li role="none"><a role="menuitem" href="cockpit-car.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span>Car</span></a></li><li role="none"><a role="menuitem" href="cockpit-plane.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span>Airliner</span></a></li><li role="none"><a role="menuitem" href="cockpit-jet.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span>Fighter jet</span></a></li><li role="none"><a role="menuitem" href="cockpit-boat.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span>Boat</span></a></li><li role="none"><a role="menuitem" href="cockpit-submarine.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span>Submarine</span></a></li><li role="none"><a role="menuitem" href="cockpit-spaceship.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span>Spaceship</span></a></li></ul></li><li role="none" class="has-submenu"><button role="menuitem" aria-haspopup="menu"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-folder"/></svg><span>Templates</span></button><ul role="menu"><li role="none"><a role="menuitem" href="auth.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span>Sign in</span></a></li><li role="none"><a role="menuitem" href="settings.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span>Settings</span></a></li><li role="none"><a role="menuitem" href="master-detail.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span>Master–detail</span></a></li><li role="none"><a role="menuitem" href="inbox.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span>Inbox</span></a></li><li role="none"><a role="menuitem" href="onboarding.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span>Onboarding</span></a></li><li role="none"><a role="menuitem" href="pricing.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span>Pricing</span></a></li><li role="none"><a role="menuitem" href="404.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span>Not found</span></a></li></ul></li><li role="none" class="has-submenu"><button role="menuitem" aria-haspopup="menu"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-folder"/></svg><span>Components</span></button><ul role="menu"><li role="none"><a role="menuitem" href="components.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span>Core components</span></a></li><li role="none"><a role="menuitem" href="components-tables.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span>Tables</span></a></li><li role="none"><a role="menuitem" href="components-instruments.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span>Instruments</span></a></li><li role="none"><a role="menuitem" href="audio-components.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span>Audio components</span></a></li><li role="none"><a role="menuitem" href="audio-blocks.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span>Audio blocks</span></a></li><li role="none"><a role="menuitem" href="proseries.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span>ProSeries console</span></a></li><li role="none"><a role="menuitem" href="metering.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span>Metering & EQ</span></a></li><li role="none"><a role="menuitem" href="media-decks.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span>Media decks</span></a></li><li role="none"><a role="menuitem" href="components-forms.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span>Buttons & forms</span></a></li><li role="none"><a role="menuitem" href="components-navigation.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span>Navigation</span></a></li><li role="none"><a role="menuitem" href="navigation-patterns.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span>Signature navigation patterns</span></a></li><li role="none"><a role="menuitem" href="components-surfaces.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span>Surfaces</span></a></li><li role="none"><a role="menuitem" href="components-experience.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span>Display settings</span></a></li><li role="none"><a role="menuitem" href="components-social.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span>Collaboration</span></a></li><li role="none"><a role="menuitem" href="components-prose.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span>Prose & code</span></a></li><li role="none"><a role="menuitem" href="components-sections.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span>Page sections</span></a></li><li role="none"><a role="menuitem" href="components-shop.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span>Shop</span></a></li><li role="none"><a role="menuitem" href="nesting.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span>Nesting</span></a></li><li role="none"><a role="menuitem" href="theme-feedback.html" data-demo-link><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file"/></svg><span>Theme feedback</span></a></li></ul></li>
+            <li role="none" class="has-submenu"><button role="menuitem" aria-haspopup="menu"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-folder"/></svg><span>Accessories</span></button>
+              <ul role="menu">
+                <li role="none"><label role="menuitem" for="open-cmd"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-terminal"/></svg><span>Command Prompt</span></label></li>
+                <li role="none"><label role="menuitem" for="open-notepad"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file-text"/></svg><span>Notepad</span></label></li>
+                <li role="none"><label role="menuitem" for="open-volume"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-volume"/></svg><span>Volume Control</span></label></li>
+              </ul></li>
+          </ul></li>
+      </ul>
+      <ul class="context-menu start-menu-places" role="menu" aria-label="Places">
+        <li role="none" class="is-columns-only"><label role="menuitem" for="open-notepad"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-folder"/></svg><span><b>My Documents</b></span></label></li>
+        <li role="none" class="is-columns-only"><label role="menuitem" for="open-player"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-music"/></svg><span><b>My Music</b></span></label></li>
+        <li role="none" class="is-columns-only"><label role="menuitem" for="open-computer"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-device-desktop"/></svg><span><b>My Computer</b></span></label></li>
+        <li role="separator" class="is-columns-only"></li>
+        <li role="none"><label role="menuitem" for="open-display"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-settings"/></svg><span data-os-role="settings"><span class="os-lbl">Control Panel</span></span></label></li>
+        <li role="none"><a role="menuitem" href="https://github.com/DrEVILish/ftl-themes#readme"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-help-circle"/></svg><span>Help<span class="is-columns-only"> and Support</span></span></a></li>
+        <li role="none"><label role="menuitem" for="open-cmd"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-external-link"/></svg><span>Run…</span></label></li>
+      </ul>
+      <ul class="context-menu start-menu-footer" role="menu" aria-label="Session">
+        <li role="none" class="is-columns-only"><label role="menuitem" for="logged-on"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-logout"/></svg><span>Log Off</span></label></li>
+        <li role="none"><button role="menuitem" type="button" popovertarget="shutdown"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-power"/></svg><span><span class="is-classic-only">Shut Down…</span><span class="is-columns-only">Turn Off Computer</span></span></button></li>
+      </ul>
+    </div>
+    <nav class="desktop-dock" aria-label="Quick launch and open windows">
+      <ul class="desktop-launchers" aria-label="Quick launch">
+        <li><label class="dock-item" for="open-ie"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-globe"/></svg><span class="visually-hidden">Internet Explorer</span></label></li>
+        <li><label class="dock-item" for="open-player"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-music"/></svg><span class="visually-hidden">Media Player</span></label></li>
+        <li><label class="dock-item" for="open-messenger"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-message"/></svg><span class="visually-hidden">Messenger</span></label></li>
+        <li><label class="dock-item" for="open-themes"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-palette"/></svg><span class="visually-hidden">Theme Browser</span></label></li>
+        <li class="is-trash"><label class="dock-item" for="open-computer"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-trash"/></svg><span class="visually-hidden">Recycle Bin</span></label></li>
+      </ul>
+      <ul class="taskbar-tasks" aria-label="Open windows"><li><label class="taskbar-task" for="app-display"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-settings"/></svg><span data-os-role="settings"><span class="os-lbl">Display Properties</span></span></label><label class="taskbar-restore" for="open-display"><span class="visually-hidden">Restore Display Properties</span></label></li><li><label class="taskbar-task" for="app-themes"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-palette"/></svg><span>Theme Browser</span></label><label class="taskbar-restore" for="open-themes"><span class="visually-hidden">Restore Theme Browser</span></label></li><li><label class="taskbar-task" for="app-player"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-music"/></svg><span data-os-role="media"><span class="os-lbl">Windows Media Player</span></span></label><label class="taskbar-restore" for="open-player"><span class="visually-hidden">Restore Windows Media Player</span></label></li><li><label class="taskbar-task" for="app-messenger"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-message"/></svg><span data-os-role="messenger"><span class="os-lbl">Messenger</span></span></label><label class="taskbar-restore" for="open-messenger"><span class="visually-hidden">Restore Messenger</span></label></li><li><label class="taskbar-task" for="app-volume"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-volume"/></svg><span data-os-role="volume"><span class="os-lbl">Volume Control</span></span></label><label class="taskbar-restore" for="open-volume"><span class="visually-hidden">Restore Volume Control</span></label></li><li><label class="taskbar-task" for="app-ie"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-globe"/></svg><span data-os-role="browser"><span class="os-lbl">Internet Explorer</span></span></label><label class="taskbar-restore" for="open-ie"><span class="visually-hidden">Restore Internet Explorer</span></label></li><li><label class="taskbar-task" for="app-taskmgr"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-activity"/></svg><span data-os-role="taskmgr"><span class="os-lbl">Task Manager</span></span></label><label class="taskbar-restore" for="open-taskmgr"><span class="visually-hidden">Restore Task Manager</span></label></li><li><label class="taskbar-task" for="app-computer"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-device-desktop"/></svg><span data-os-role="computer"><span class="os-lbl">My Computer — every example</span></span></label><label class="taskbar-restore" for="open-computer"><span class="visually-hidden">Restore My Computer — every example</span></label></li><li><label class="taskbar-task" for="app-cmd"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-terminal"/></svg><span data-os-role="terminal"><span class="os-lbl">Command Prompt</span></span></label><label class="taskbar-restore" for="open-cmd"><span class="visually-hidden">Restore Command Prompt</span></label></li><li><label class="taskbar-task" for="app-notepad"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-file-text"/></svg><span data-os-role="notes"><span class="os-lbl">readme.txt - Notepad</span></span></label><label class="taskbar-restore" for="open-notepad"><span class="visually-hidden">Restore readme.txt - Notepad</span></label></li><li><label class="taskbar-task" for="app-welcome"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-star"/></svg><span>Welcome to ftl-themes</span></label><label class="taskbar-restore" for="open-welcome"><span class="visually-hidden">Restore Welcome to ftl-themes</span></label></li></ul>
+    </nav>
+    <div class="taskbar-tray" data-audit-edge="ignore">
+      <button class="btn btn-ghost btn-icon btn-sm" type="button" popovertarget="tray-volume" aria-label="Volume"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-volume"/></svg></button>
+      <button class="btn btn-ghost btn-icon btn-sm" type="button" popovertarget="tray-quick" aria-label="Quick settings"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-settings"/></svg></button>
+      <button class="btn btn-ghost btn-sm" type="button" popovertarget="tray-notifs"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-bell"/></svg><span class="visually-hidden">Notifications</span> <span class="badge badge-accent" id="tray-notif-count">2</span></button>
+      <button class="btn btn-ghost btn-icon btn-sm" type="button" data-open-win="open-messenger" aria-label="Messenger: online"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-message"/></svg></button>
+      <svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-wifi"/></svg>
+      <svg class="icon is-battery" aria-hidden="true"><use href="assets/icons/icons.svg#icon-battery"/></svg>
+      <time datetime="09:41">9:41 AM</time>
+    </div>
+  </footer>
+
+  <div class="popover" popover id="tray-volume" aria-label="Volume">
+    <div class="stack stack-sm" style="align-items:center">
+      <span class="label">Volume</span>
+      <input class="slider is-vertical" type="range" min="0" max="100" value="70" aria-label="Master volume" style="--slider-length: 6rem">
+      <label class="check"><input type="checkbox"> Mute</label>
+      <button class="btn btn-sm" type="button" data-open-win="open-volume">Mixer…</button>
+    </div>
+  </div>
+
+  <div class="popover stack stack-sm" popover id="tray-quick" aria-label="Quick settings">
+    <strong>Quick settings</strong>
+    <form class="prefs stack stack-xs" aria-label="Quick display toggles">
+      <label class="prefs-item"><span>Compact density</span><span class="switch"><input type="checkbox" name="density" value="compact"><span class="switch-track"><span class="switch-thumb"></span></span></span></label>
+      <label class="prefs-item"><span>Reduced motion</span><span class="switch"><input type="checkbox" name="motion" value="reduced" data-media="(prefers-reduced-motion: reduce)" data-off="full"><span class="switch-track"><span class="switch-thumb"></span></span></span></label>
+      <label class="prefs-item"><span>High contrast</span><span class="switch"><input type="checkbox" name="contrast" value="high" data-media="(prefers-contrast: more)" data-off="standard"><span class="switch-track"><span class="switch-thumb"></span></span></span></label>
+    </form>
+    <div class="cluster">
+      <button class="btn btn-sm btn-ghost" type="button" data-open-win="open-display">Display…</button>
+      <button class="btn btn-sm btn-secondary" type="button" popovertarget="token-inspector">Inspect tokens</button>
+    </div>
+  </div>
+
+  <div class="popover notifications stack stack-sm" popover id="tray-notifs" aria-label="Notifications">
+    <div class="toolbar is-plain">
+      <strong>Notifications</strong>
+      <button class="btn btn-sm btn-ghost push" type="button" data-clear-notifs>Clear all</button>
+    </div>
+    <button class="notification is-unread" type="button">
+      <div class="notification-body"><span class="visually-hidden">Unread: </span><strong>87 themes ready</strong><p>Filter by light/dark scheme, nav pattern, or variants.</p></div>
+    </button>
+    <button class="notification is-unread" type="button">
+      <div class="notification-body"><span class="visually-hidden">Unread: </span><strong>Token inspector available</strong><p>Inspect computed colours and WCAG contrast.</p></div>
+    </button>
+    <p class="text-muted" data-notif-empty hidden style="margin:0;">All caught up.</p>
+  </div>
+
+  <div class="toast-region" popover="manual" id="balloon">
+    <div class="toast" role="status">
+      <div><strong>New in ftl-themes</strong>
+      <p>Waveform regions, audio controls, a shop and this desktop. <label class="link-label" for="open-notepad">What's new</label></p></div>
+      <button class="btn-close" type="button" popovertarget="balloon" popovertargetaction="hide" aria-label="Close"></button>
+    </div>
+  </div>
+
+  <div class="modal modal-sm shutdown" popover id="shutdown" aria-labelledby="shutdown-title">
+    <div class="modal-header"><span id="shutdown-title">Turn off computer</span><button class="btn-close" type="button" popovertarget="shutdown" popovertargetaction="hide" aria-label="Close"></button></div>
+    <div class="shutdown-choices">
+      <label class="shutdown-choice is-standby" for="logged-on"><span class="shutdown-tile"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-moon"/></svg></span>Stand By</label>
+      <a class="shutdown-choice is-off" href="index.html"><span class="shutdown-tile"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-power"/></svg></span>Turn Off</a>
+      <a class="shutdown-choice is-restart" href="gallery.html" data-demo-link><span class="shutdown-tile"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-refresh"/></svg></span>Restart</a>
+    </div>
+    <div class="modal-footer"><button class="btn btn-secondary btn-sm" type="button" popovertarget="shutdown" popovertargetaction="hide">Cancel</button></div>
+  </div>
+
+<script src="assets/js/boot.js"></script>
+<script src="assets/js/window.js"></script>
+<script src="assets/js/controls.js"></script>
+<script src="assets/js/tint.js"></script>
+<script src="assets/js/theme-loader.js"></script>
+<script src="assets/js/desktop-apps.js"></script>
+<script src="assets/js/context-menu.js"></script>
+<script src="assets/js/pwa.js"></script>
+<script>
+(function () {
+  var WP_KEY = "gallery-wallpaper";
+  var POS_KEY = "gallery-wallpaper-pos";
+  var posEl = document.getElementById("gallery-wp-pos");
+  var snap = { wp: "theme", pos: "stretch", theme: "" };
+  var initialWp = "theme";
+  var initialPos = "stretch";
+  try {
+    initialWp = localStorage.getItem(WP_KEY) || "theme";
+    initialPos = localStorage.getItem(POS_KEY) || "stretch";
+  } catch (e) {}
+  function applyPos(pos) {
+    var val = (pos === "tile" || pos === "center") ? pos : "stretch";
+    if (document.body && document.body.dataset) document.body.dataset.wpPos = val;
+    if (posEl) posEl.value = val;
+  }
+  applyPos(initialPos);
+  document.querySelectorAll('input[name="wallpaper"]').forEach(function (r) {
+    r.checked = r.value === initialWp;
+    r.addEventListener("change", function () {
+      if (r.checked) { try { localStorage.setItem(WP_KEY, r.value || "theme"); } catch (e) {} }
+    });
+  });
+  posEl?.addEventListener("change", function () {
+    applyPos(posEl.value);
+    try { localStorage.setItem(POS_KEY, posEl.value || "stretch"); } catch (e) {}
+  });
+  function captureSnap() {
+    var curWp = "theme";
+    var curPos = "stretch";
+    try {
+      curWp = localStorage.getItem(WP_KEY) || "theme";
+      curPos = localStorage.getItem(POS_KEY) || "stretch";
+    } catch (e) {}
+    var ds = document.documentElement.dataset;
+    snap = { wp: curWp, pos: curPos, theme: ds.theme + (ds.variant ? ":" + ds.variant : "") };
+  }
+  document.getElementById("open-display")?.addEventListener("change", function (e) { if (e.target.checked) captureSnap(); });
+  document.getElementById("gallery-display-apply")?.addEventListener("click", captureSnap);
+  document.getElementById("gallery-display-ok")?.addEventListener("click", captureSnap);
+  document.getElementById("gallery-display-cancel")?.addEventListener("click", function () {
+    document.querySelectorAll('input[name="wallpaper"]').forEach(function (r) { r.checked = r.value === snap.wp; });
+    try {
+      localStorage.setItem(WP_KEY, snap.wp || "theme");
+      localStorage.setItem(POS_KEY, snap.pos || "stretch");
+    } catch (e) {}
+    applyPos(snap.pos);
+    var pk = document.getElementById("theme-picker");
+    if (pk && snap.theme && pk.value !== snap.theme) { pk.value = snap.theme; pk.dispatchEvent(new Event("change")); }
+  });
+})();
+</script>
+<script>
+// The Theme Browser: one card per theme from dist/themes.json, then the
+// desktop is ready. Apply switches the whole page through the picker.
+fetch("dist/themes.json").then(function (r) { return r.json(); }).then(function (themes) {
+  var grid = document.getElementById("theme-grid");
+  var searchEl = document.getElementById("theme-search");
+  var catSelect = document.getElementById("theme-cat-select");
+  var catRadios = document.querySelectorAll('input[name="theme-cat"]');
+  grid.textContent = "";
+  var cards = [];
+  function buildLiveThumb(t) {
+    var pal = t.palette;
+    if (!pal) {
+      var none = document.createElement("div");
+      none.className = "theme-thumb-missing";
+      none.textContent = "Live preview unavailable — apply to view.";
+      return none;
+    }
+    var live = document.createElement("div");
+    live.className = "theme-thumb-live";
+    live.style.cssText = "--p-bg:" + pal.bg + ";--p-surface:" + pal.surface + ";--p-bar:" + pal.barBg + ";--p-accent:" + pal.accent + ";--p-accent2:" + pal.accent2 + ";--p-text:" + pal.text;
+    live.innerHTML =
+      '<div class="theme-thumb-bar"><span></span><span class="theme-thumb-dots"><i></i><i></i></span></div>' +
+      '<div class="theme-thumb-body"><div class="theme-thumb-rail"></div><div class="theme-thumb-card"><strong></strong><span class="theme-thumb-pill">Apply</span></div></div>';
+    live.querySelector(".theme-thumb-bar > span").textContent = t.label;
+    live.querySelector(".theme-thumb-card > strong").textContent = (t.scheme || "dark").toUpperCase();
+    return live;
+  }
+  themes.forEach(function (t) {
+    var card = document.createElement("article");
+    card.className = "theme-card";
+    card.dataset.category = t.category || "";
+    card.dataset.scheme = t.scheme || "dark";
+    card.dataset.hasNav = t.navigationPatterns && t.navigationPatterns.length ? "true" : "false";
+    card.dataset.hasVariants = t.variants && t.variants.length ? "true" : "false";
+    card.dataset.search = (t.label + " " + t.slug + " " + (t.description || "") + " " + (t.category || "") + " " + ((t.variants || []).map(function (v) { return v.label + " " + v.id; }).join(" "))).toLowerCase();
+    card.innerHTML = '<img loading="lazy" width="320" height="200" alt=""><h3></h3><p></p><div class="cluster"><button class="btn btn-sm btn-primary" type="button">Apply</button><a class="btn btn-sm" data-dash>Dashboard</a><a class="btn btn-sm btn-ghost" data-qa>QA</a></div>';
+    var img = card.querySelector("img");
+    if (t.hasBaseline === false) {
+      img.replaceWith(buildLiveThumb(t));
+    } else {
+      img.src = "test/visual-baseline/" + t.slug + "/dashboard.webp";
+      img.alt = t.label + " dashboard";
+      img.addEventListener("error", function () {
+        this.replaceWith(buildLiveThumb(t));
+      });
+    }
+    card.querySelector("h3").textContent = t.label + (t.variants && t.variants.length ? " (+" + t.variants.length + ")" : "");
+    card.querySelector("p").textContent = t.description || "";
+    card.querySelector("[data-dash]").href = "dashboard.html?theme=" + t.slug;
+    card.querySelector("[data-qa]").href = "components.html?theme=" + t.slug;
+    var applyBtn = card.querySelector("button");
+    applyBtn.addEventListener("click", function () {
+      var picker = document.getElementById("theme-picker");
+      picker.value = t.slug;
+      picker.dispatchEvent(new Event("change"));
+    });
+    applyBtn.setAttribute("aria-label", "Apply " + t.label);
+    if (t.variants && t.variants.length) {
+      var varRow = document.createElement("div");
+      varRow.className = "cluster theme-card-variants";
+      varRow.setAttribute("role", "group");
+      varRow.setAttribute("aria-label", t.label + " sub-themes");
+      [{ id: "", label: "Base" }].concat(t.variants).forEach(function (v) {
+        var chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "btn btn-sm";
+        chip.dataset.variantChip = v.id ? (t.slug + ":" + v.id) : t.slug;
+        chip.textContent = v.label;
+        varRow.appendChild(chip);
+      });
+      card.appendChild(varRow);
+    }
+    grid.appendChild(card);
+    cards.push(card);
+  });
+
+  grid.addEventListener("click", function (e) {
+    var chip = e.target.closest("button[data-variant-chip]");
+    if (!chip) return;
+    var picker = document.getElementById("theme-picker");
+    if (picker) { picker.value = chip.dataset.variantChip; picker.dispatchEvent(new Event("change")); }
+  });
+
+  function syncVariantChips() {
+    var ds = document.documentElement.dataset;
+    var cur = ds.theme + (ds.variant ? ":" + ds.variant : "");
+    grid.querySelectorAll("[data-variant-chip]").forEach(function (btn) {
+      btn.setAttribute("aria-pressed", btn.dataset.variantChip === cur ? "true" : "false");
+    });
+  }
+  syncVariantChips();
+  document.addEventListener("themechange", syncVariantChips);
+
+  function updateCount(n) {
+    var countEl = document.getElementById("theme-count");
+    if (countEl) countEl.textContent = n;
+  }
+
+  function applyFilters() {
+    var q = (searchEl && searchEl.value || "").trim().toLowerCase();
+    var checked = document.querySelector('input[name="theme-cat"]:checked');
+    var cat = checked ? checked.value : "all";
+    var qfBox = document.getElementById("theme-quick-filters");
+    var wantLight = Boolean(qfBox && qfBox.querySelector('[data-qf="light"]:checked'));
+    var wantDark = Boolean(qfBox && qfBox.querySelector('[data-qf="dark"]:checked'));
+    var wantNav = Boolean(qfBox && qfBox.querySelector('[data-qf="nav"]:checked'));
+    var wantVariants = Boolean(qfBox && qfBox.querySelector('[data-qf="variants"]:checked'));
+    var shown = 0;
+    cards.forEach(function (card) {
+      var matchSearch = !q || card.dataset.search.indexOf(q) !== -1;
+      var matchScheme = (!wantLight && !wantDark) || (wantLight && card.dataset.scheme === "light") || (wantDark && card.dataset.scheme === "dark");
+      var matchNav = !wantNav || card.dataset.hasNav === "true";
+      var matchVariants = !wantVariants || card.dataset.hasVariants === "true";
+      var matchAll = matchSearch && matchScheme && matchNav && matchVariants;
+      card.hidden = !matchAll;
+      if (matchAll && (cat === "all" || card.dataset.category === cat)) shown++;
+    });
+    updateCount(shown);
+  }
+
+  if (searchEl) searchEl.addEventListener("input", applyFilters);
+  document.getElementById("theme-quick-filters")?.addEventListener("change", applyFilters);
+  if (catSelect) {
+    catSelect.addEventListener("change", function () {
+      var target = document.querySelector('input[name="theme-cat"][value="' + catSelect.value + '"]');
+      if (target) target.checked = true;
+      applyFilters();
+    });
+  }
+  catRadios.forEach(function (r) {
+    r.addEventListener("change", function () {
+      if (catSelect && r.checked) catSelect.value = r.value;
+      applyFilters();
+    });
+  });
+  updateCount(themes.length);
+}).catch(function () {
+  document.getElementById("theme-grid").innerHTML = '<p class="field-hint">Could not load dist/themes.json.</p>';
+}).finally(function () {
+  var balloon = document.getElementById("balloon");
+  function scheduleBalloon() {
+    if (balloon && balloon.showPopover) setTimeout(function () { balloon.showPopover(); }, 1200);
+  }
+  if ("appReady" in document.documentElement.dataset) {
+    scheduleBalloon();
+  } else {
+    document.addEventListener("ftl:boot-dismissed", scheduleBalloon, { once: true });
+  }
+  window.ftlAppReady();
+});
+document.addEventListener("click", function (e) {
+  var openBtn = e.target.closest("[data-open-win]");
+  if (openBtn) {
+    var openR = document.getElementById(openBtn.dataset.openWin);
+    var win = openR?.closest(".desktop-window");
+    if (openR && win) {
+      openBtn.closest("[popover]")?.hidePopover?.();
+      win.removeAttribute("data-minimized");
+      openR.checked = true;
+      openR.dispatchEvent(new Event("change", { bubbles: true }));
+      var appR = win.querySelector(":scope > input.window-app");
+      if (appR) { appR.checked = true; appR.dispatchEvent(new Event("change", { bubbles: true })); }
+      window.ftlWindows?.focus?.(win);
+      window.ftlWindows?.clamp?.(win);
+    }
+    return;
+  }
+  var closeBtn = e.target.closest("[data-close-win]");
+  if (closeBtn) {
+    var closeR = document.getElementById(closeBtn.dataset.closeWin);
+    if (closeR) { closeR.checked = true; closeR.dispatchEvent(new Event("change", { bubbles: true })); }
+  }
+});
+</script>
+<aside class="drawer" popover id="token-inspector" aria-label="Live theme token inspector"></aside>
+<script src="assets/js/token-inspector.js"></script>
+</body>
+</html>

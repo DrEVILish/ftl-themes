@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="aqua">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b1020">
+<title>Sound Mixer — ftl-themes layout demo</title>
+<link id="theme-link" rel="stylesheet" href="dist/aqua.css">
+<link rel="stylesheet" href="assets/css/demo.css">
+<style>
+  /* Page-specific only; shared demo scaffolding is in assets/css/demo.css. */
+  .demo-eq-bands { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; margin-top: 0.75rem; }
+  .demo-pad { padding: 0 0.9rem 0.9rem; }
+  .demo-deck { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; padding: 0.9rem; }
+  .demo-deck-wave { flex: 1 1 18rem; min-inline-size: 0; }
+  .demo-knob-grid { display: grid; grid-template-columns: repeat(3, auto); gap: 0.6rem 0.9rem; justify-content: start; }
+  @media (max-width: 480px) {
+    .demo-eq-bands { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .demo-knob-grid { grid-template-columns: repeat(2, auto); }
+  }
+  .scribble [data-bank], #aux-mode-badge [data-aux] { display: none; }
+  body:has(#bank-switch [value="bank1"]:checked) .scribble [data-bank="bank1"],
+  body:has(#bank-switch [value="bank2"]:checked) .scribble [data-bank="bank2"],
+  body:has(#bank-switch [value="dca"]:checked) .scribble [data-bank="dca"],
+  body:has([name="aux-tap"][value="pre"]:checked) #aux-mode-badge [data-aux="pre"],
+  body:has([name="aux-tap"][value="post"]:checked) #aux-mode-badge [data-aux="post"] { display: inline; }
+</style>
+<script src="assets/js/foldable.js" defer></script>
+</head>
+<body class="app">
+  <header class="app-bar demo-topbar">
+    <span class="nav-brand">Console 6</span>
+    <nav class="demo-nav" aria-label="Demo pages">
+      <ul class="menubar" role="menubar">
+        <li role="none" class="has-submenu"><button role="menuitem" aria-haspopup="menu" class="is-active">Apps</button>
+          <ul role="menu">
+            <li role="none"><a role="menuitem" href="dashboard.html" data-demo-link>Analytics dashboard</a></li>
+            <li role="none"><a role="menuitem" href="marketing.html" data-demo-link>Marketing site</a></li>
+            <li role="none"><a role="menuitem" href="ticketsystem.html" data-demo-link>Support desk</a></li>
+            <li role="none"><a role="menuitem" href="livechat.html" data-demo-link>Team chat</a></li>
+            <li role="none"><a role="menuitem" href="powerstation.html" data-demo-link>Power station</a></li>
+            <li role="none"><a role="menuitem" href="soundmixer.html" data-demo-link aria-current="page">Sound mixer</a></li>
+            <li role="none"><a role="menuitem" href="mission-control.html" data-demo-link>Mission control</a></li>
+            <li role="none"><a role="menuitem" href="smart-home.html" data-demo-link>Smart home</a></li>
+            <li role="none"><a role="menuitem" href="trading.html" data-demo-link>Trading terminal</a></li>
+            <li role="none"><a role="menuitem" href="inventory.html" data-demo-link>Inventory &amp; assets</a></li>
+            <li role="none"><a role="menuitem" href="fleet.html" data-demo-link>Fleet dispatch</a></li>
+            <li role="none"><a role="menuitem" href="planner.html" data-demo-link>Planner</a></li>
+            <li role="none"><a role="menuitem" href="player.html" data-demo-link>Media player</a></li>
+            <li role="none"><a role="menuitem" href="winamp.html" data-demo-link>Winamp player</a></li>
+            <li role="none"><a role="menuitem" href="hud.html" data-demo-link>Game HUD</a></li>
+            <li role="none"><a role="menuitem" href="desktop.html" data-demo-link>Desktop</a></li>
+            <li role="none"><a role="menuitem" href="signage.html" data-demo-link>Event displays</a></li>
+          </ul></li>
+        <li role="none" class="has-submenu"><button role="menuitem" aria-haspopup="menu">Vehicles</button>
+          <ul role="menu">
+            <li role="none"><a role="menuitem" href="cockpit-car.html" data-demo-link>Car</a></li>
+            <li role="none"><a role="menuitem" href="cockpit-plane.html" data-demo-link>Airliner</a></li>
+            <li role="none"><a role="menuitem" href="cockpit-jet.html" data-demo-link>Fighter jet</a></li>
+            <li role="none"><a role="menuitem" href="cockpit-boat.html" data-demo-link>Boat</a></li>
+            <li role="none"><a role="menuitem" href="cockpit-submarine.html" data-demo-link>Submarine</a></li>
+            <li role="none"><a role="menuitem" href="cockpit-spaceship.html" data-demo-link>Spaceship</a></li>
+          </ul></li>
+        <li role="none" class="has-submenu is-end"><button role="menuitem" aria-haspopup="menu">Templates</button>
+          <ul role="menu">
+            <li role="none"><a role="menuitem" href="auth.html" data-demo-link>Sign in</a></li>
+            <li role="none"><a role="menuitem" href="settings.html" data-demo-link>Settings</a></li>
+            <li role="none"><a role="menuitem" href="master-detail.html" data-demo-link>Master–detail</a></li>
+            <li role="none"><a role="menuitem" href="inbox.html" data-demo-link>Inbox</a></li>
+            <li role="none"><a role="menuitem" href="onboarding.html" data-demo-link>Onboarding</a></li>
+            <li role="none"><a role="menuitem" href="pricing.html" data-demo-link>Pricing</a></li>
+            <li role="none"><a role="menuitem" href="404.html" data-demo-link>Not found</a></li>
+          </ul></li>
+        <li role="none" class="has-submenu is-end"><button role="menuitem" aria-haspopup="menu">Components</button>
+          <ul role="menu">
+            <li role="none"><a role="menuitem" href="gallery.html" data-demo-link>Theme gallery</a></li>
+            <li role="none"><a role="menuitem" href="components.html" data-demo-link>Core components</a></li>
+            <li role="none"><a role="menuitem" href="components-tables.html" data-demo-link>Tables</a></li>
+            <li role="none"><a role="menuitem" href="components-instruments.html" data-demo-link>Instruments</a></li>
+            <li role="none"><a role="menuitem" href="audio-components.html" data-demo-link>Audio components</a></li>
+            <li role="none"><a role="menuitem" href="audio-blocks.html" data-demo-link>Audio blocks</a></li>
+            <li role="none"><a role="menuitem" href="proseries.html" data-demo-link>ProSeries console</a></li>
+            <li role="none"><a role="menuitem" href="metering.html" data-demo-link>Metering &amp; EQ</a></li>
+            <li role="none"><a role="menuitem" href="media-decks.html" data-demo-link>Media decks</a></li>
+            <li role="none"><a role="menuitem" href="components-forms.html" data-demo-link>Buttons &amp; forms</a></li>
+            <li role="none"><a role="menuitem" href="components-navigation.html" data-demo-link>Navigation</a></li>
+            <li role="none"><a role="menuitem" href="navigation-patterns.html" data-demo-link>Signature navigation patterns</a></li>
+            <li role="none"><a role="menuitem" href="components-surfaces.html" data-demo-link>Surfaces</a></li>
+            <li role="none"><a role="menuitem" href="components-experience.html" data-demo-link>Display settings</a></li>
+            <li role="none"><a role="menuitem" href="components-social.html" data-demo-link>Collaboration</a></li>
+            <li role="none"><a role="menuitem" href="components-prose.html" data-demo-link>Prose &amp; code</a></li>
+            <li role="none"><a role="menuitem" href="components-sections.html" data-demo-link>Page sections</a></li>
+            <li role="none"><a role="menuitem" href="components-shop.html" data-demo-link>Shop</a></li>
+            <li role="none"><a role="menuitem" href="nesting.html" data-demo-link>Nesting</a></li>
+            <li role="none"><a role="menuitem" href="theme-feedback.html" data-demo-link>Theme feedback</a></li>
+          </ul></li>
+      </ul>
+    </nav>
+    <div class="cluster push">
+      <select class="select is-auto" id="theme-picker" aria-label="Theme"></select>
+    </div>
+  </header>
+
+  <aside class="app-rail" aria-hidden="true"></aside>
+
+  <main class="app-main">
+    <div class="tabset">
+    <div class="tabs"><label class="tab"><input type="radio" name="desk-view" checked>Faders</label><label class="tab"><input type="radio" name="desk-view">EQ</label><label class="tab"><input type="radio" name="desk-view">Routing</label><label class="tab"><input type="radio" name="desk-view">Scenes</label></div>
+    <div class="tab-panel">
+    <div class="toolbar mb-s" aria-label="Console layer bank">
+      <h1 style="margin:0;font-size:1.25rem;">Front of house</h1>
+      <div class="toggle-group" role="radiogroup" aria-label="Channel bank" id="bank-switch">
+        <label class="toggle-btn"><input type="radio" name="mixer-bank" value="bank1" checked>Ch 1–8 (Stage)</label>
+        <label class="toggle-btn"><input type="radio" name="mixer-bank" value="bank2">Ch 9–16 (Keys/Horns)</label>
+        <label class="toggle-btn"><input type="radio" name="mixer-bank" value="dca">DCAs &amp; FX</label>
+      </div>
+      <span class="badge push" id="active-ch-badge">Selected: CH 7 &middot; Lead vox</span>
+    </div>
+    <div class="transport" id="foh-transport" style="margin: 0.5rem 0 1rem;">
+      <button class="btn btn-go" type="button" id="tr-play">Play</button>
+      <button class="btn" type="button" id="tr-stop">Stop</button>
+      <label class="toggle-btn is-danger"><input type="checkbox" id="tr-rec"><span class="toggle-btn-off">Rec</span><span class="toggle-btn-on">Rec ●</span></label>
+      <span class="readout readout-lg" id="tr-clock">01:24:07<span class="readout-unit">tc</span></span>
+      <span class="readout">48<span class="readout-unit">kHz</span></span>
+      <span class="lamp is-on" title="clock locked"></span>
+      <span class="lamp is-error" title="clip"></span>
+      <div class="toggle-group" role="radiogroup" aria-label="Monitor source"><label class="toggle-btn"><input type="radio" name="monitor" checked>Main</label><label class="toggle-btn"><input type="radio" name="monitor">Cue</label><label class="toggle-btn"><input type="radio" name="monitor">Solo</label></div>
+      <select class="select input-sm is-auto" aria-label="Scene" id="tr-scene"><option>Scene 3 &mdash; Act one</option><option>Scene 4 &mdash; Interval</option><option>Scene 5 &mdash; Encore</option></select>
+      <time class="schedule" datetime="19:30"><svg class="icon"><use href="assets/icons/icons.svg#icon-clock"/></svg><span>Doors 19:30</span></time>
+    </div>
+    <div class="mixer" role="group" aria-label="Input channels">
+      <section class="strip" style="--strip-color:#e5484d" aria-label="Channel 1, Kick">
+        <div class="strip-section"><span class="strip-label">Input</span>
+          <label class="knob knob-sm" style="--value:0.500"><input type="range" min="0" max="60" step="0.5" value="30" aria-label="Kick gain (dB)"><span class="knob-dial"></span><span class="knob-label">Gain</span></label>
+          <label class="key"><input type="checkbox">48V</label><label class="key"><input type="checkbox">&Oslash;</label>
+        </div>
+        <div class="strip-section"><span class="strip-label">EQ &middot; HPF</span>
+          <div class="eq-curve"><svg viewBox="0 0 100 50" preserveAspectRatio="none" aria-hidden="true"><path d="M0,25.0 L0,47.2 L4,42.2 L8,37.1 L12,31.9 L16,27.1 L20,22.7 L24,19.6 L28,20.2 L32,20.9 L36,21.4 L40,21.7 L44,22.2 L48,23.0 L52,23.9 L56,24.9 L60,25.9 L64,26.7 L68,27.0 L72,26.4 L76,25.1 L80,23.4 L84,22.0 L88,21.1 L92,20.9 L96,21.3 L100,22.1 L100,25.0 Z"/></svg></div>
+          <label class="knob knob-sm knob-hf is-bipolar" style="--value:0.600"><input type="range" min="-15" max="15" step="0.5" value="3" aria-label="Kick HF gain"><span class="knob-dial"></span><span class="knob-label">HF</span></label><label class="knob knob-sm knob-hmf is-bipolar" style="--value:0.433"><input type="range" min="-15" max="15" step="0.5" value="-2" aria-label="Kick HMF gain"><span class="knob-dial"></span><span class="knob-label">HMF</span></label>
+          <label class="knob knob-sm knob-lmf is-bipolar" style="--value:0.550"><input type="range" min="-15" max="15" step="0.5" value="1.5" aria-label="Kick LMF gain"><span class="knob-dial"></span><span class="knob-label">LMF</span></label><label class="knob knob-sm knob-lf is-bipolar" style="--value:0.633"><input type="range" min="-15" max="15" step="0.5" value="4" aria-label="Kick LF gain"><span class="knob-dial"></span><span class="knob-label">LF</span></label>
+        </div>
+        <div class="strip-section"><span class="strip-label">Gate &middot; Comp</span>
+          <span class="lamp"></span><span class="lamp is-warn"></span><span class="lamp"></span>
+          <div class="meter is-gr is-segmented" style="--meter-level:24%" title="Gain reduction 4 dB"><div class="meter-fill"></div></div>
+        </div>
+        <div class="strip-section"><label class="knob knob-sm is-bipolar" style="--value:0.550"><input type="range" min="-1" max="1" step="0.01" value="0.1" aria-label="Kick pan"><span class="knob-dial"></span><span class="knob-label">Pan</span></label></div>
+        <div class="strip-section">
+          <label class="key key-mute"><input type="checkbox" >Mute</label><label class="key key-solo"><input type="checkbox" >Solo</label>
+          <label class="key key-sel"><input type="radio" name="mixer-sel" value="0">Sel</label>
+        </div>
+        <span class="readout readout-sm" data-fader-readout>-6<span class="readout-unit">dB</span></span>
+        <div class="strip-fader">
+          <div class="scale" aria-hidden="true"><span style="--at:1.00">+10</span><span style="--at:0.92">+5</span><span style="--at:0.80" class="is-unity">0</span><span style="--at:0.69">-5</span><span style="--at:0.58">-10</span><span style="--at:0.42">-20</span><span style="--at:0.30">-30</span><span style="--at:0.20">-40</span><span style="--at:0.08">-60</span><span style="--at:0">&minus;&infin;</span></div>
+          <input class="fader" type="range" min="0" max="1000" value="668" aria-label="Kick fader">
+          <div class="meter meter-v is-segmented" style="--meter-level:62%;--meter-peak:71%"><div class="meter-fill"></div><div class="meter-peak"></div></div>
+        </div>
+        <div class="scribble"><span class="scribble-num"><span data-bank="bank1">CH 1</span><span data-bank="bank2">CH 9</span><span data-bank="dca">DCA 1</span></span><span class="scribble-name"><span data-bank="bank1">Kick</span><span data-bank="bank2">Horns L</span><span data-bank="dca">Drums</span></span></div>
+      </section>
+      <section class="strip" style="--strip-color:#f5a524" aria-label="Channel 2, Snare">
+        <div class="strip-section"><span class="strip-label">Input</span>
+          <label class="knob knob-sm" style="--value:0.567"><input type="range" min="0" max="60" step="0.5" value="34" aria-label="Snare gain (dB)"><span class="knob-dial"></span><span class="knob-label">Gain</span></label>
+          <label class="key"><input type="checkbox">48V</label><label class="key"><input type="checkbox">&Oslash;</label>
+        </div>
+        <div class="strip-section"><span class="strip-label">EQ &middot; HPF</span>
+          <div class="eq-curve"><svg viewBox="0 0 100 50" preserveAspectRatio="none" aria-hidden="true"><path d="M0,25.0 L0,47.8 L4,43.3 L8,38.7 L12,34.2 L16,29.7 L20,25.5 L24,22.4 L28,22.8 L32,23.3 L36,23.9 L40,24.3 L44,24.6 L48,24.8 L52,24.8 L56,24.6 L60,24.2 L64,23.7 L68,23.1 L72,22.8 L76,22.5 L80,22.4 L84,22.2 L88,22.1 L92,22.2 L96,22.5 L100,23.0 L100,25.0 Z"/></svg></div>
+          <label class="knob knob-sm knob-hf is-bipolar" style="--value:0.567"><input type="range" min="-15" max="15" step="0.5" value="2" aria-label="Snare HF gain"><span class="knob-dial"></span><span class="knob-label">HF</span></label><label class="knob knob-sm knob-hmf is-bipolar" style="--value:0.533"><input type="range" min="-15" max="15" step="0.5" value="1" aria-label="Snare HMF gain"><span class="knob-dial"></span><span class="knob-label">HMF</span></label>
+          <label class="knob knob-sm knob-lmf is-bipolar" style="--value:0.500"><input type="range" min="-15" max="15" step="0.5" value="0" aria-label="Snare LMF gain"><span class="knob-dial"></span><span class="knob-label">LMF</span></label><label class="knob knob-sm knob-lf is-bipolar" style="--value:0.567"><input type="range" min="-15" max="15" step="0.5" value="2" aria-label="Snare LF gain"><span class="knob-dial"></span><span class="knob-label">LF</span></label>
+        </div>
+        <div class="strip-section"><span class="strip-label">Gate &middot; Comp</span>
+          <span class="lamp is-on"></span><span class="lamp"></span><span class="lamp"></span>
+          <div class="meter is-gr is-segmented" style="--meter-level:12%" title="Gain reduction 2 dB"><div class="meter-fill"></div></div>
+        </div>
+        <div class="strip-section"><label class="knob knob-sm is-bipolar" style="--value:0.500"><input type="range" min="-1" max="1" step="0.01" value="0.0" aria-label="Snare pan"><span class="knob-dial"></span><span class="knob-label">Pan</span></label></div>
+        <div class="strip-section">
+          <label class="key key-mute"><input type="checkbox" >Mute</label><label class="key key-solo"><input type="checkbox" >Solo</label>
+          <label class="key key-sel"><input type="radio" name="mixer-sel" value="1">Sel</label>
+        </div>
+        <span class="readout readout-sm" data-fader-readout>-9<span class="readout-unit">dB</span></span>
+        <div class="strip-fader">
+          <div class="scale" aria-hidden="true"><span style="--at:1.00">+10</span><span style="--at:0.92">+5</span><span style="--at:0.80" class="is-unity">0</span><span style="--at:0.69">-5</span><span style="--at:0.58">-10</span><span style="--at:0.42">-20</span><span style="--at:0.30">-30</span><span style="--at:0.20">-40</span><span style="--at:0.08">-60</span><span style="--at:0">&minus;&infin;</span></div>
+          <input class="fader" type="range" min="0" max="1000" value="602" aria-label="Snare fader">
+          <div class="meter meter-v is-segmented" style="--meter-level:55%;--meter-peak:80%"><div class="meter-fill"></div><div class="meter-peak"></div></div>
+        </div>
+        <div class="scribble"><span class="scribble-num"><span data-bank="bank1">CH 2</span><span data-bank="bank2">CH 10</span><span data-bank="dca">DCA 2</span></span><span class="scribble-name"><span data-bank="bank1">Snare</span><span data-bank="bank2">Horns R</span><span data-bank="dca">Bass+Gtr</span></span></div>
+      </section>
+      <section class="strip" style="--strip-color:#f5d90a" aria-label="Channel 3, Hi-hat">
+        <div class="strip-section"><span class="strip-label">Input</span>
+          <label class="knob knob-sm" style="--value:0.433"><input type="range" min="0" max="60" step="0.5" value="26" aria-label="Hi-hat gain (dB)"><span class="knob-dial"></span><span class="knob-label">Gain</span></label>
+          <label class="key"><input type="checkbox">48V</label><label class="key"><input type="checkbox">&Oslash;</label>
+        </div>
+        <div class="strip-section"><span class="strip-label">EQ &middot; HPF</span>
+          <div class="eq-curve"><svg viewBox="0 0 100 50" preserveAspectRatio="none" aria-hidden="true"><path d="M0,25.0 L0,48.0 L4,47.8 L8,45.4 L12,43.1 L16,40.3 L20,36.8 L24,33.2 L28,32.4 L32,31.6 L36,31.2 L40,30.9 L44,30.2 L48,29.1 L52,27.6 L56,26.3 L60,25.3 L64,24.7 L68,24.1 L72,23.3 L76,22.2 L80,21.1 L84,20.1 L88,19.5 L92,19.5 L96,20.1 L100,21.1 L100,25.0 Z"/></svg></div>
+          <label class="knob knob-sm knob-hf is-bipolar" style="--value:0.633"><input type="range" min="-15" max="15" step="0.5" value="4" aria-label="Hi-hat HF gain"><span class="knob-dial"></span><span class="knob-label">HF</span></label><label class="knob knob-sm knob-hmf is-bipolar" style="--value:0.500"><input type="range" min="-15" max="15" step="0.5" value="0" aria-label="Hi-hat HMF gain"><span class="knob-dial"></span><span class="knob-label">HMF</span></label>
+          <label class="knob knob-sm knob-lmf is-bipolar" style="--value:0.400"><input type="range" min="-15" max="15" step="0.5" value="-3" aria-label="Hi-hat LMF gain"><span class="knob-dial"></span><span class="knob-label">LMF</span></label><label class="knob knob-sm knob-lf is-bipolar" style="--value:0.300"><input type="range" min="-15" max="15" step="0.5" value="-6" aria-label="Hi-hat LF gain"><span class="knob-dial"></span><span class="knob-label">LF</span></label>
+        </div>
+        <div class="strip-section"><span class="strip-label">Gate &middot; Comp</span>
+          <span class="lamp is-on"></span><span class="lamp"></span><span class="lamp"></span>
+          <div class="meter is-gr is-segmented" style="--meter-level:0%" title="Gain reduction 0 dB"><div class="meter-fill"></div></div>
+        </div>
+        <div class="strip-section"><label class="knob knob-sm is-bipolar" style="--value:0.350"><input type="range" min="-1" max="1" step="0.01" value="-0.3" aria-label="Hi-hat pan"><span class="knob-dial"></span><span class="knob-label">Pan</span></label></div>
+        <div class="strip-section">
+          <label class="key key-mute"><input type="checkbox" >Mute</label><label class="key key-solo"><input type="checkbox" >Solo</label>
+          <label class="key key-sel"><input type="radio" name="mixer-sel" value="2">Sel</label>
+        </div>
+        <span class="readout readout-sm" data-fader-readout>-14<span class="readout-unit">dB</span></span>
+        <div class="strip-fader">
+          <div class="scale" aria-hidden="true"><span style="--at:1.00">+10</span><span style="--at:0.92">+5</span><span style="--at:0.80" class="is-unity">0</span><span style="--at:0.69">-5</span><span style="--at:0.58">-10</span><span style="--at:0.42">-20</span><span style="--at:0.30">-30</span><span style="--at:0.20">-40</span><span style="--at:0.08">-60</span><span style="--at:0">&minus;&infin;</span></div>
+          <input class="fader" type="range" min="0" max="1000" value="516" aria-label="Hi-hat fader">
+          <div class="meter meter-v is-segmented" style="--meter-level:38%;--meter-peak:48%"><div class="meter-fill"></div><div class="meter-peak"></div></div>
+        </div>
+        <div class="scribble"><span class="scribble-num"><span data-bank="bank1">CH 3</span><span data-bank="bank2">CH 11</span><span data-bank="dca">DCA 3</span></span><span class="scribble-name"><span data-bank="bank1">Hi-hat</span><span data-bank="bank2">Synth</span><span data-bank="dca">Keys</span></span></div>
+      </section>
+      <section class="strip" style="--strip-color:#30a46c" aria-label="Channel 4, Bass">
+        <div class="strip-section"><span class="strip-label">Input</span>
+          <label class="knob knob-sm" style="--value:0.633"><input type="range" min="0" max="60" step="0.5" value="38" aria-label="Bass gain (dB)"><span class="knob-dial"></span><span class="knob-label">Gain</span></label>
+          <label class="key"><input type="checkbox">48V</label><label class="key"><input type="checkbox">&Oslash;</label>
+        </div>
+        <div class="strip-section"><span class="strip-label">EQ</span>
+          <div class="eq-curve"><svg viewBox="0 0 100 50" preserveAspectRatio="none" aria-hidden="true"><path d="M0,25.0 L0,24.0 L4,23.3 L8,22.5 L12,21.7 L16,21.0 L20,20.7 L24,20.9 L28,21.2 L32,21.4 L36,21.4 L40,21.4 L44,21.7 L48,22.4 L52,23.3 L56,24.1 L60,24.7 L64,25.1 L68,25.5 L72,25.9 L76,26.4 L80,27.0 L84,27.5 L88,27.8 L92,27.8 L96,27.5 L100,26.9 L100,25.0 Z"/></svg></div>
+          <label class="knob knob-sm knob-hf is-bipolar" style="--value:0.433"><input type="range" min="-15" max="15" step="0.5" value="-2" aria-label="Bass HF gain"><span class="knob-dial"></span><span class="knob-label">HF</span></label><label class="knob knob-sm knob-hmf is-bipolar" style="--value:0.500"><input type="range" min="-15" max="15" step="0.5" value="0" aria-label="Bass HMF gain"><span class="knob-dial"></span><span class="knob-label">HMF</span></label>
+          <label class="knob knob-sm knob-lmf is-bipolar" style="--value:0.567"><input type="range" min="-15" max="15" step="0.5" value="2" aria-label="Bass LMF gain"><span class="knob-dial"></span><span class="knob-label">LMF</span></label><label class="knob knob-sm knob-lf is-bipolar" style="--value:0.600"><input type="range" min="-15" max="15" step="0.5" value="3" aria-label="Bass LF gain"><span class="knob-dial"></span><span class="knob-label">LF</span></label>
+        </div>
+        <div class="strip-section"><span class="strip-label">Gate &middot; Comp</span>
+          <span class="lamp"></span><span class="lamp is-warn"></span><span class="lamp"></span>
+          <div class="meter is-gr is-segmented" style="--meter-level:36%" title="Gain reduction 6 dB"><div class="meter-fill"></div></div>
+        </div>
+        <div class="strip-section"><label class="knob knob-sm is-bipolar" style="--value:0.500"><input type="range" min="-1" max="1" step="0.01" value="0.0" aria-label="Bass pan"><span class="knob-dial"></span><span class="knob-label">Pan</span></label></div>
+        <div class="strip-section">
+          <label class="key key-mute"><input type="checkbox" >Mute</label><label class="key key-solo"><input type="checkbox" >Solo</label>
+          <label class="key key-sel"><input type="radio" name="mixer-sel" value="3">Sel</label>
+        </div>
+        <span class="readout readout-sm" data-fader-readout>-4<span class="readout-unit">dB</span></span>
+        <div class="strip-fader">
+          <div class="scale" aria-hidden="true"><span style="--at:1.00">+10</span><span style="--at:0.92">+5</span><span style="--at:0.80" class="is-unity">0</span><span style="--at:0.69">-5</span><span style="--at:0.58">-10</span><span style="--at:0.42">-20</span><span style="--at:0.30">-30</span><span style="--at:0.20">-40</span><span style="--at:0.08">-60</span><span style="--at:0">&minus;&infin;</span></div>
+          <input class="fader" type="range" min="0" max="1000" value="712" aria-label="Bass fader">
+          <div class="meter meter-v is-segmented" style="--meter-level:70%;--meter-peak:74%"><div class="meter-fill"></div><div class="meter-peak"></div></div>
+        </div>
+        <div class="scribble"><span class="scribble-num"><span data-bank="bank1">CH 4</span><span data-bank="bank2">CH 12</span><span data-bank="dca">DCA 4</span></span><span class="scribble-name"><span data-bank="bank1">Bass</span><span data-bank="bank2">Perc L</span><span data-bank="dca">Horns</span></span></div>
+      </section>
+      <section class="strip" style="--strip-color:#12a594" aria-label="Channel 5, Guitar">
+        <div class="strip-section"><span class="strip-label">Input</span>
+          <label class="knob knob-sm" style="--value:0.533"><input type="range" min="0" max="60" step="0.5" value="32" aria-label="Guitar gain (dB)"><span class="knob-dial"></span><span class="knob-label">Gain</span></label>
+          <label class="key"><input type="checkbox">48V</label><label class="key"><input type="checkbox">&Oslash;</label>
+        </div>
+        <div class="strip-section"><span class="strip-label">EQ &middot; HPF</span>
+          <div class="eq-curve"><svg viewBox="0 0 100 50" preserveAspectRatio="none" aria-hidden="true"><path d="M0,25.0 L0,48.0 L4,46.7 L8,43.8 L12,40.8 L16,37.7 L20,34.0 L24,30.5 L28,29.9 L32,29.4 L36,29.1 L40,28.9 L44,28.5 L48,27.6 L52,26.3 L56,24.9 L60,23.3 L64,21.8 L68,20.7 L72,20.5 L76,21.1 L80,22.0 L84,22.8 L88,23.2 L92,23.5 L96,23.7 L100,24.0 L100,25.0 Z"/></svg></div>
+          <label class="knob knob-sm knob-hf is-bipolar" style="--value:0.533"><input type="range" min="-15" max="15" step="0.5" value="1" aria-label="Guitar HF gain"><span class="knob-dial"></span><span class="knob-label">HF</span></label><label class="knob knob-sm knob-hmf is-bipolar" style="--value:0.600"><input type="range" min="-15" max="15" step="0.5" value="3" aria-label="Guitar HMF gain"><span class="knob-dial"></span><span class="knob-label">HMF</span></label>
+          <label class="knob knob-sm knob-lmf is-bipolar" style="--value:0.433"><input type="range" min="-15" max="15" step="0.5" value="-2" aria-label="Guitar LMF gain"><span class="knob-dial"></span><span class="knob-label">LMF</span></label><label class="knob knob-sm knob-lf is-bipolar" style="--value:0.367"><input type="range" min="-15" max="15" step="0.5" value="-4" aria-label="Guitar LF gain"><span class="knob-dial"></span><span class="knob-label">LF</span></label>
+        </div>
+        <div class="strip-section"><span class="strip-label">Gate &middot; Comp</span>
+          <span class="lamp is-on"></span><span class="lamp"></span><span class="lamp"></span>
+          <div class="meter is-gr is-segmented" style="--meter-level:0%" title="Gain reduction 0 dB"><div class="meter-fill"></div></div>
+        </div>
+        <div class="strip-section"><label class="knob knob-sm is-bipolar" style="--value:0.700"><input type="range" min="-1" max="1" step="0.01" value="0.4" aria-label="Guitar pan"><span class="knob-dial"></span><span class="knob-label">Pan</span></label></div>
+        <div class="strip-section">
+          <label class="key key-mute"><input type="checkbox" >Mute</label><label class="key key-solo"><input type="checkbox" >Solo</label>
+          <label class="key key-sel"><input type="radio" name="mixer-sel" value="4">Sel</label>
+        </div>
+        <span class="readout readout-sm" data-fader-readout>-11<span class="readout-unit">dB</span></span>
+        <div class="strip-fader">
+          <div class="scale" aria-hidden="true"><span style="--at:1.00">+10</span><span style="--at:0.92">+5</span><span style="--at:0.80" class="is-unity">0</span><span style="--at:0.69">-5</span><span style="--at:0.58">-10</span><span style="--at:0.42">-20</span><span style="--at:0.30">-30</span><span style="--at:0.20">-40</span><span style="--at:0.08">-60</span><span style="--at:0">&minus;&infin;</span></div>
+          <input class="fader" type="range" min="0" max="1000" value="564" aria-label="Guitar fader">
+          <div class="meter meter-v is-segmented" style="--meter-level:48%;--meter-peak:60%"><div class="meter-fill"></div><div class="meter-peak"></div></div>
+        </div>
+        <div class="scribble"><span class="scribble-num"><span data-bank="bank1">CH 5</span><span data-bank="bank2">CH 13</span><span data-bank="dca">DCA 5</span></span><span class="scribble-name"><span data-bank="bank1">Guitar</span><span data-bank="bank2">Perc R</span><span data-bank="dca">All Vox</span></span></div>
+      </section>
+      <section class="strip" style="--strip-color:#3e63dd" aria-label="Channel 6, Keys">
+        <div class="strip-section"><span class="strip-label">Input</span>
+          <label class="knob knob-sm" style="--value:0.367"><input type="range" min="0" max="60" step="0.5" value="22" aria-label="Keys gain (dB)"><span class="knob-dial"></span><span class="knob-label">Gain</span></label>
+          <label class="key"><input type="checkbox">48V</label><label class="key"><input type="checkbox">&Oslash;</label>
+        </div>
+        <div class="strip-section"><span class="strip-label">EQ</span>
+          <div class="eq-curve"><svg viewBox="0 0 100 50" preserveAspectRatio="none" aria-hidden="true"><path d="M0,25.0 L0,25.0 L4,25.0 L8,25.0 L12,25.0 L16,25.0 L20,25.0 L24,25.1 L28,25.3 L32,25.5 L36,25.9 L40,26.3 L44,26.4 L48,26.2 L52,25.8 L56,25.4 L60,25.1 L64,24.8 L68,24.5 L72,24.1 L76,23.6 L80,23.0 L84,22.5 L88,22.2 L92,22.2 L96,22.5 L100,23.1 L100,25.0 Z"/></svg></div>
+          <label class="knob knob-sm knob-hf is-bipolar" style="--value:0.567"><input type="range" min="-15" max="15" step="0.5" value="2" aria-label="Keys HF gain"><span class="knob-dial"></span><span class="knob-label">HF</span></label><label class="knob knob-sm knob-hmf is-bipolar" style="--value:0.500"><input type="range" min="-15" max="15" step="0.5" value="0" aria-label="Keys HMF gain"><span class="knob-dial"></span><span class="knob-label">HMF</span></label>
+          <label class="knob knob-sm knob-lmf is-bipolar" style="--value:0.467"><input type="range" min="-15" max="15" step="0.5" value="-1" aria-label="Keys LMF gain"><span class="knob-dial"></span><span class="knob-label">LMF</span></label><label class="knob knob-sm knob-lf is-bipolar" style="--value:0.500"><input type="range" min="-15" max="15" step="0.5" value="0" aria-label="Keys LF gain"><span class="knob-dial"></span><span class="knob-label">LF</span></label>
+        </div>
+        <div class="strip-section"><span class="strip-label">Gate &middot; Comp</span>
+          <span class="lamp is-on"></span><span class="lamp"></span><span class="lamp"></span>
+          <div class="meter is-gr is-segmented" style="--meter-level:0%" title="Gain reduction 0 dB"><div class="meter-fill"></div></div>
+        </div>
+        <div class="strip-section"><label class="knob knob-sm is-bipolar" style="--value:0.300"><input type="range" min="-1" max="1" step="0.01" value="-0.4" aria-label="Keys pan"><span class="knob-dial"></span><span class="knob-label">Pan</span></label></div>
+        <div class="strip-section">
+          <label class="key key-mute"><input type="checkbox" checked>Mute</label><label class="key key-solo"><input type="checkbox" >Solo</label>
+          <label class="key key-sel"><input type="radio" name="mixer-sel" value="5">Sel</label>
+        </div>
+        <span class="readout readout-sm" data-fader-readout>-12<span class="readout-unit">dB</span></span>
+        <div class="strip-fader">
+          <div class="scale" aria-hidden="true"><span style="--at:1.00">+10</span><span style="--at:0.92">+5</span><span style="--at:0.80" class="is-unity">0</span><span style="--at:0.69">-5</span><span style="--at:0.58">-10</span><span style="--at:0.42">-20</span><span style="--at:0.30">-30</span><span style="--at:0.20">-40</span><span style="--at:0.08">-60</span><span style="--at:0">&minus;&infin;</span></div>
+          <input class="fader" type="range" min="0" max="1000" value="548" aria-label="Keys fader">
+          <div class="meter meter-v is-segmented" style="--meter-level:40%;--meter-peak:52%"><div class="meter-fill"></div><div class="meter-peak"></div></div>
+        </div>
+        <div class="scribble"><span class="scribble-num"><span data-bank="bank1">CH 6</span><span data-bank="bank2">CH 14</span><span data-bank="dca">FX 1</span></span><span class="scribble-name"><span data-bank="bank1">Keys</span><span data-bank="bank2">Strings</span><span data-bank="dca">Plate</span></span></div>
+      </section>
+      <section class="strip" style="--strip-color:#8e4ec6" aria-label="Channel 7, Lead vox">
+        <div class="strip-section"><span class="strip-label">Input</span>
+          <label class="knob knob-sm" style="--value:0.733"><input type="range" min="0" max="60" step="0.5" value="44" aria-label="Lead vox gain (dB)"><span class="knob-dial"></span><span class="knob-label">Gain</span></label>
+          <label class="key"><input type="checkbox" checked>48V</label><label class="key"><input type="checkbox">&Oslash;</label>
+        </div>
+        <div class="strip-section"><span class="strip-label">EQ &middot; HPF</span>
+          <div class="eq-curve"><svg viewBox="0 0 100 50" preserveAspectRatio="none" aria-hidden="true"><path d="M0,25.0 L0,48.0 L4,47.2 L8,44.6 L12,42.0 L16,39.0 L20,35.4 L24,31.9 L28,31.3 L32,30.8 L36,30.6 L40,30.5 L44,30.0 L48,28.9 L52,27.3 L56,25.6 L60,24.0 L64,22.7 L68,21.6 L72,21.0 L76,20.8 L80,20.7 L84,20.6 L88,20.6 L92,20.8 L96,21.3 L100,22.1 L100,25.0 Z"/></svg></div>
+          <label class="knob knob-sm knob-hf is-bipolar" style="--value:0.600"><input type="range" min="-15" max="15" step="0.5" value="3" aria-label="Lead vox HF gain"><span class="knob-dial"></span><span class="knob-label">HF</span></label><label class="knob knob-sm knob-hmf is-bipolar" style="--value:0.567"><input type="range" min="-15" max="15" step="0.5" value="2" aria-label="Lead vox HMF gain"><span class="knob-dial"></span><span class="knob-label">HMF</span></label>
+          <label class="knob knob-sm knob-lmf is-bipolar" style="--value:0.400"><input type="range" min="-15" max="15" step="0.5" value="-3" aria-label="Lead vox LMF gain"><span class="knob-dial"></span><span class="knob-label">LMF</span></label><label class="knob knob-sm knob-lf is-bipolar" style="--value:0.333"><input type="range" min="-15" max="15" step="0.5" value="-5" aria-label="Lead vox LF gain"><span class="knob-dial"></span><span class="knob-label">LF</span></label>
+        </div>
+        <div class="strip-section"><span class="strip-label">Gate &middot; Comp</span>
+          <span class="lamp"></span><span class="lamp"></span><span class="lamp is-error"></span>
+          <div class="meter is-gr is-segmented" style="--meter-level:48%" title="Gain reduction 8 dB"><div class="meter-fill"></div></div>
+        </div>
+        <div class="strip-section"><label class="knob knob-sm is-bipolar" style="--value:0.500"><input type="range" min="-1" max="1" step="0.01" value="0.0" aria-label="Lead vox pan"><span class="knob-dial"></span><span class="knob-label">Pan</span></label></div>
+        <div class="strip-section">
+          <label class="key key-mute"><input type="checkbox" >Mute</label><label class="key key-solo"><input type="checkbox" checked>Solo</label>
+          <label class="key key-sel"><input type="radio" name="mixer-sel" value="6" checked>Sel</label>
+        </div>
+        <span class="readout readout-sm" data-fader-readout>-3<span class="readout-unit">dB</span></span>
+        <div class="strip-fader">
+          <div class="scale" aria-hidden="true"><span style="--at:1.00">+10</span><span style="--at:0.92">+5</span><span style="--at:0.80" class="is-unity">0</span><span style="--at:0.69">-5</span><span style="--at:0.58">-10</span><span style="--at:0.42">-20</span><span style="--at:0.30">-30</span><span style="--at:0.20">-40</span><span style="--at:0.08">-60</span><span style="--at:0">&minus;&infin;</span></div>
+          <input class="fader" type="range" min="0" max="1000" value="734" aria-label="Lead vox fader">
+          <div class="meter meter-v is-segmented" style="--meter-level:78%;--meter-peak:90%"><div class="meter-fill"></div><div class="meter-peak"></div></div>
+        </div>
+        <div class="scribble"><span class="scribble-num"><span data-bank="bank1">CH 7</span><span data-bank="bank2">CH 15</span><span data-bank="dca">FX 2</span></span><span class="scribble-name"><span data-bank="bank1">Lead vox</span><span data-bank="bank2">Click</span><span data-bank="dca">Tap Dly</span></span></div>
+      </section>
+      <section class="strip" style="--strip-color:#d6409f" aria-label="Channel 8, BV">
+        <div class="strip-section"><span class="strip-label">Input</span>
+          <label class="knob knob-sm" style="--value:0.600"><input type="range" min="0" max="60" step="0.5" value="36" aria-label="BV gain (dB)"><span class="knob-dial"></span><span class="knob-label">Gain</span></label>
+          <label class="key"><input type="checkbox" checked>48V</label><label class="key"><input type="checkbox">&Oslash;</label>
+        </div>
+        <div class="strip-section"><span class="strip-label">EQ &middot; HPF</span>
+          <div class="eq-curve"><svg viewBox="0 0 100 50" preserveAspectRatio="none" aria-hidden="true"><path d="M0,25.0 L0,48.0 L4,46.7 L8,43.8 L12,40.8 L16,37.7 L20,34.0 L24,30.5 L28,29.9 L32,29.4 L36,29.1 L40,28.9 L44,28.5 L48,27.7 L52,26.6 L56,25.5 L60,24.6 L64,23.8 L68,23.2 L72,22.8 L76,22.5 L80,22.4 L84,22.2 L88,22.1 L92,22.2 L96,22.5 L100,23.0 L100,25.0 Z"/></svg></div>
+          <label class="knob knob-sm knob-hf is-bipolar" style="--value:0.567"><input type="range" min="-15" max="15" step="0.5" value="2" aria-label="BV HF gain"><span class="knob-dial"></span><span class="knob-label">HF</span></label><label class="knob knob-sm knob-hmf is-bipolar" style="--value:0.533"><input type="range" min="-15" max="15" step="0.5" value="1" aria-label="BV HMF gain"><span class="knob-dial"></span><span class="knob-label">HMF</span></label>
+          <label class="knob knob-sm knob-lmf is-bipolar" style="--value:0.433"><input type="range" min="-15" max="15" step="0.5" value="-2" aria-label="BV LMF gain"><span class="knob-dial"></span><span class="knob-label">LMF</span></label><label class="knob knob-sm knob-lf is-bipolar" style="--value:0.367"><input type="range" min="-15" max="15" step="0.5" value="-4" aria-label="BV LF gain"><span class="knob-dial"></span><span class="knob-label">LF</span></label>
+        </div>
+        <div class="strip-section"><span class="strip-label">Gate &middot; Comp</span>
+          <span class="lamp"></span><span class="lamp is-warn"></span><span class="lamp"></span>
+          <div class="meter is-gr is-segmented" style="--meter-level:18%" title="Gain reduction 3 dB"><div class="meter-fill"></div></div>
+        </div>
+        <div class="strip-section"><label class="knob knob-sm is-bipolar" style="--value:0.620"><input type="range" min="-1" max="1" step="0.01" value="0.24" aria-label="BV pan"><span class="knob-dial"></span><span class="knob-label">Pan</span></label></div>
+        <div class="strip-section">
+          <label class="key key-mute"><input type="checkbox" >Mute</label><label class="key key-solo"><input type="checkbox" >Solo</label>
+          <label class="key key-sel"><input type="radio" name="mixer-sel" value="7">Sel</label>
+        </div>
+        <span class="readout readout-sm" data-fader-readout>-8<span class="readout-unit">dB</span></span>
+        <div class="strip-fader">
+          <div class="scale" aria-hidden="true"><span style="--at:1.00">+10</span><span style="--at:0.92">+5</span><span style="--at:0.80" class="is-unity">0</span><span style="--at:0.69">-5</span><span style="--at:0.58">-10</span><span style="--at:0.42">-20</span><span style="--at:0.30">-30</span><span style="--at:0.20">-40</span><span style="--at:0.08">-60</span><span style="--at:0">&minus;&infin;</span></div>
+          <input class="fader" type="range" min="0" max="1000" value="624" aria-label="BV fader">
+          <div class="meter meter-v is-segmented" style="--meter-level:58%;--meter-peak:66%"><div class="meter-fill"></div><div class="meter-peak"></div></div>
+        </div>
+        <div class="scribble"><span class="scribble-num"><span data-bank="bank1">CH 8</span><span data-bank="bank2">CH 16</span><span data-bank="dca">MTX 1</span></span><span class="scribble-name"><span data-bank="bank1">BV</span><span data-bank="bank2">Spare</span><span data-bank="dca">Fill</span></span></div>
+      </section>
+      <section class="strip is-master" style="--strip-color:var(--accent)" aria-label="Master">
+        <div class="strip-section"><span class="strip-label">Master</span>
+          <div class="vu is-pair" role="group" aria-label="Master VU, left −3, right −4" style="--vu-size:100%;--vu-bezel-width:0.3rem"><ol class="vu-scale" aria-hidden="true"><li style="--at:0.0">20</li><li style="--at:0.165">10</li><li style="--at:0.264">7</li><li style="--at:0.352">5</li><li style="--at:0.463">3</li><li style="--at:0.529"></li><li style="--at:0.603"></li><li style="--at:0.686" class="is-over">0</li><li style="--at:0.779" class="is-over"></li><li style="--at:0.883" class="is-over"></li><li style="--at:1.0" class="is-over">3</li></ol><span class="vu-legend">VU</span><span class="vu-needle" role="meter" aria-label="Master left" aria-valuenow="-3" aria-valuemin="-20" aria-valuemax="3" style="--value:0.463"></span><span class="vu-needle" role="meter" aria-label="Master right" aria-valuenow="-4" aria-valuemin="-20" aria-valuemax="3" style="--value:0.405"></span><span class="vu-peak">Peak</span></div>
+          <div class="eq-curve is-off"><svg viewBox="0 0 100 50" preserveAspectRatio="none" aria-hidden="true"><path d="M0,25 L100,25"/></svg></div>
+          <label class="knob knob-sm is-bipolar" style="--value:0.500"><input type="range" min="-1" max="1" step="0.01" value="0" aria-label="Master balance"><span class="knob-dial"></span><span class="knob-label">Bal</span></label>
+        </div>
+        <div class="strip-section"><label class="key key-on"><input type="checkbox" checked>On</label><label class="key key-solo"><input type="checkbox">Cue</label></div>
+        <span class="readout readout-sm" data-fader-readout>0<span class="readout-unit">dB</span></span>
+        <div class="strip-fader">
+          <div class="scale" aria-hidden="true"><span style="--at:1.00">+10</span><span style="--at:0.92">+5</span><span style="--at:0.80" class="is-unity">0</span><span style="--at:0.69">-5</span><span style="--at:0.58">-10</span><span style="--at:0.42">-20</span><span style="--at:0.30">-30</span><span style="--at:0.20">-40</span><span style="--at:0.08">-60</span><span style="--at:0">&minus;&infin;</span></div>
+          <input class="fader" type="range" min="0" max="1000" value="800" aria-label="Master fader">
+          <div class="meter meter-v is-segmented" style="--meter-level:72%;--meter-peak:81%"><div class="meter-fill"></div><div class="meter-peak"></div></div>
+          <div class="meter meter-v is-segmented" style="--meter-level:69%;--meter-peak:79%"><div class="meter-fill"></div><div class="meter-peak"></div></div>
+          <div class="scale is-meter" aria-hidden="true"><span style="--at:.97">0</span><span style="--at:.85">6</span><span style="--at:.72">12</span><span style="--at:.6">18</span><span style="--at:.48">24</span><span style="--at:.3">36</span><span style="--at:.15">48</span><span style="--at:.02">60</span></div>
+        </div>
+        <div class="scribble"><span class="scribble-num">ST L/R</span><span class="scribble-name">Master</span></div>
+      </section>
+    </div>
+
+    <section class="panel mt-l">
+      <header class="panel-header"><strong>Playback &middot; Take 7</strong><span class="badge">48 kHz &middot; 24-bit</span>
+        <div class="toggle-group push" role="group" aria-label="Playback options"><label class="toggle-btn"><input type="checkbox" checked><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-repeat"/></svg><span class="visually-hidden">Loop</span></label><label class="toggle-btn"><input type="checkbox"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-headphones"/></svg><span class="visually-hidden">Pre-listen on cue bus</span></label></div></header>
+      <div class="demo-deck">
+        <div class="transport">
+          <button class="btn btn-icon" aria-label="Back to start"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-skip-back"/></svg></button>
+          <button class="btn btn-go btn-icon" aria-label="Play"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-player-play"/></svg></button>
+          <button class="btn btn-icon" aria-label="Stop"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-stop"/></svg></button>
+          <button class="btn btn-icon" aria-label="Next marker"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-skip-forward"/></svg></button>
+        </div>
+        <div class="scrubber demo-deck-wave">
+          <time datetime="PT1M28S">1:28</time>
+          <div class="waveform" style="--hover:.52">
+            <input type="range" min="0" max="243" value="88" aria-label="Seek" aria-valuetext="1:28 of 4:03">
+            <span class="waveform-bars" aria-hidden="true"><i style="--level:0.29"></i><i style="--level:0.37"></i><i style="--level:0.58"></i><i style="--level:0.5"></i><i style="--level:0.65"></i><i style="--level:0.59"></i><i style="--level:0.47"></i><i style="--level:0.56"></i><i style="--level:0.44"></i><i style="--level:0.55"></i><i style="--level:0.5"></i><i style="--level:0.57"></i><i style="--level:0.74"></i><i style="--level:0.94"></i><i style="--level:0.69"></i><i style="--level:0.69"></i><i style="--level:0.74"></i><i style="--level:0.71"></i><i style="--level:0.5"></i><i style="--level:0.37"></i><i style="--level:0.39"></i><i style="--level:0.23"></i><i style="--level:0.35"></i><i style="--level:0.34"></i><i style="--level:0.41"></i><i style="--level:0.49"></i><i style="--level:0.58"></i><i style="--level:0.73"></i><i style="--level:0.53"></i><i style="--level:0.6"></i><i style="--level:0.59"></i><i style="--level:0.52"></i><i style="--level:0.6"></i><i style="--level:0.52"></i><i style="--level:0.58"></i><i style="--level:0.69"></i><i style="--level:0.89"></i><i style="--level:0.79"></i><i style="--level:0.69"></i><i style="--level:0.68"></i><i style="--level:0.53"></i><i style="--level:0.4"></i><i style="--level:0.39"></i><i style="--level:0.33"></i><i style="--level:0.25"></i><i style="--level:0.31"></i><i style="--level:0.43"></i><i style="--level:0.63"></i><i style="--level:0.68"></i><i style="--level:0.59"></i><i style="--level:0.78"></i><i style="--level:0.5"></i><i style="--level:0.55"></i><i style="--level:0.62"></i><i style="--level:0.48"></i><i style="--level:0.61"></i><i style="--level:0.54"></i><i style="--level:0.81"></i><i style="--level:0.9"></i><i style="--level:0.85"></i><i style="--level:0.92"></i><i style="--level:0.66"></i><i style="--level:0.66"></i><i style="--level:0.52"></i><i style="--level:0.41"></i><i style="--level:0.31"></i><i style="--level:0.33"></i><i style="--level:0.34"></i><i style="--level:0.35"></i><i style="--level:0.51"></i><i style="--level:0.47"></i><i style="--level:0.7"></i></span>
+          </div>
+          <time datetime="PT2M35S">-2:35</time>
+        </div>
+        <div class="volume"><span class="strip-label">Mon</span><input type="range" min="0" max="100" value="70" aria-label="Monitor volume"></div>
+      </div>
+      <div class="scrubber demo-pad"><time>0:00</time><input type="range" min="0" max="4800" value="1824" aria-label="Show position" aria-valuetext="30 minutes 24 seconds of 80 minutes"><time>-49:36</time></div>
+      <div class="demo-pad"><div class="toggle-group" role="radiogroup" aria-label="Markers">
+        <label class="toggle-btn"><input type="radio" name="marker" checked>Intro</label><label class="toggle-btn"><input type="radio" name="marker">Verse</label><label class="toggle-btn"><input type="radio" name="marker">Chorus</label><label class="toggle-btn"><input type="radio" name="marker">Outro</label>
+      </div></div>
+    </section>
+
+    <div class="columns mt-l" style="--columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 0.8fr);">
+      <section class="panel eq-editor" data-peq data-range="15">
+        <header class="panel-header"><strong>Ch 7 &middot; Lead vox &mdash; EQ</strong><span class="cluster push"><label class="key"><input type="checkbox" data-eq-show="rta" checked>RTA</label><label class="key"><input type="checkbox" data-eq-show="spectrogram" checked>Spec</label><label class="key key-on"><input type="checkbox" data-param="on" checked>EQ</label></span></header>
+        <div class="eq-graph"><div class="spectrogram" aria-hidden="true"><i style="--v:0.05"></i><i style="--v:0.26"></i><i style="--v:0.35"></i><i style="--v:0.48"></i><i style="--v:0.55"></i><i style="--v:0.46"></i><i style="--v:0.46"></i><i style="--v:0.63"></i><i style="--v:0.45"></i><i style="--v:0.40"></i><i style="--v:0.54"></i><i style="--v:0.37"></i><i style="--v:0.41"></i><i style="--v:0.32"></i><i style="--v:0.40"></i><i style="--v:0.33"></i><i style="--v:0.48"></i><i style="--v:0.55"></i><i style="--v:0.47"></i><i style="--v:0.52"></i><i style="--v:0.49"></i><i style="--v:0.32"></i><i style="--v:0.45"></i><i style="--v:0.36"></i><i style="--v:0.22"></i><i style="--v:0.16"></i><i style="--v:0.35"></i><i style="--v:0.25"></i><i style="--v:0.30"></i><i style="--v:0.32"></i><i style="--v:0.27"></i><i style="--v:0.20"></i><i style="--v:0.21"></i><i style="--v:0.44"></i><i style="--v:0.43"></i><i style="--v:0.61"></i><i style="--v:0.64"></i><i style="--v:0.46"></i><i style="--v:0.45"></i><i style="--v:0.43"></i><i style="--v:0.56"></i><i style="--v:0.39"></i><i style="--v:0.40"></i><i style="--v:0.27"></i><i style="--v:0.30"></i><i style="--v:0.32"></i><i style="--v:0.38"></i><i style="--v:0.49"></i><i style="--v:0.55"></i><i style="--v:0.68"></i><i style="--v:0.68"></i><i style="--v:0.76"></i><i style="--v:0.72"></i><i style="--v:0.68"></i><i style="--v:0.51"></i><i style="--v:0.27"></i><i style="--v:0.40"></i><i style="--v:0.39"></i><i style="--v:0.35"></i><i style="--v:0.25"></i><i style="--v:0.27"></i><i style="--v:0.14"></i><i style="--v:0.17"></i><i style="--v:0.25"></i><i style="--v:0.31"></i><i style="--v:0.33"></i><i style="--v:0.58"></i><i style="--v:0.65"></i><i style="--v:0.45"></i><i style="--v:0.60"></i><i style="--v:0.46"></i><i style="--v:0.35"></i><i style="--v:0.34"></i><i style="--v:0.42"></i><i style="--v:0.39"></i><i style="--v:0.17"></i><i style="--v:0.34"></i><i style="--v:0.25"></i><i style="--v:0.45"></i><i style="--v:0.41"></i><i style="--v:0.60"></i><i style="--v:0.70"></i><i style="--v:0.65"></i><i style="--v:0.80"></i><i style="--v:0.61"></i><i style="--v:0.48"></i><i style="--v:0.48"></i><i style="--v:0.28"></i><i style="--v:0.25"></i><i style="--v:0.25"></i><i style="--v:0.27"></i><i style="--v:0.14"></i><i style="--v:0.09"></i><i style="--v:0.17"></i><i style="--v:0.17"></i><i style="--v:0.46"></i><i style="--v:0.52"></i><i style="--v:0.45"></i><i style="--v:0.52"></i><i style="--v:0.54"></i><i style="--v:0.55"></i><i style="--v:0.50"></i><i style="--v:0.44"></i><i style="--v:0.41"></i><i style="--v:0.45"></i><i style="--v:0.29"></i><i style="--v:0.25"></i><i style="--v:0.35"></i><i style="--v:0.27"></i><i style="--v:0.31"></i><i style="--v:0.49"></i><i style="--v:0.41"></i><i style="--v:0.46"></i><i style="--v:0.38"></i><i style="--v:0.51"></i><i style="--v:0.54"></i><i style="--v:0.36"></i><i style="--v:0.41"></i><i style="--v:0.38"></i><i style="--v:0.19"></i><i style="--v:0.29"></i><i style="--v:0.22"></i><i style="--v:0.25"></i><i style="--v:0.15"></i><i style="--v:0.11"></i><i style="--v:0.26"></i><i style="--v:0.22"></i><i style="--v:0.30"></i><i style="--v:0.51"></i><i style="--v:0.62"></i><i style="--v:0.46"></i><i style="--v:0.49"></i><i style="--v:0.48"></i><i style="--v:0.37"></i><i style="--v:0.34"></i><i style="--v:0.28"></i><i style="--v:0.24"></i><i style="--v:0.28"></i><i style="--v:0.23"></i><i style="--v:0.28"></i><i style="--v:0.39"></i><i style="--v:0.20"></i><i style="--v:0.33"></i><i style="--v:0.37"></i><i style="--v:0.27"></i><i style="--v:0.24"></i><i style="--v:0.36"></i><i style="--v:0.20"></i><i style="--v:0.13"></i><i style="--v:0.20"></i><i style="--v:0.26"></i><i style="--v:0.11"></i><i style="--v:0.15"></i><i style="--v:0.15"></i><i style="--v:0.25"></i><i style="--v:0.04"></i><i style="--v:0.28"></i><i style="--v:0.24"></i><i style="--v:0.36"></i><i style="--v:0.50"></i><i style="--v:0.59"></i><i style="--v:0.50"></i><i style="--v:0.43"></i><i style="--v:0.36"></i><i style="--v:0.41"></i><i style="--v:0.28"></i><i style="--v:0.39"></i><i style="--v:0.34"></i><i style="--v:0.16"></i><i style="--v:0.20"></i><i style="--v:0.35"></i><i style="--v:0.30"></i><i style="--v:0.31"></i><i style="--v:0.17"></i><i style="--v:0.09"></i><i style="--v:0.12"></i><i style="--v:0.24"></i><i style="--v:0.11"></i><i style="--v:0.12"></i><i style="--v:0.11"></i><i style="--v:0.15"></i><i style="--v:0.16"></i><i style="--v:0.29"></i><i style="--v:0.10"></i><i style="--v:0.05"></i><i style="--v:0.26"></i><i style="--v:0.13"></i><i style="--v:0.30"></i><i style="--v:0.29"></i><i style="--v:0.49"></i><i style="--v:0.55"></i><i style="--v:0.42"></i><i style="--v:0.56"></i><i style="--v:0.56"></i><i style="--v:0.48"></i><i style="--v:0.39"></i><i style="--v:0.29"></i><i style="--v:0.26"></i><i style="--v:0.18"></i><i style="--v:0.11"></i><i style="--v:0.25"></i><i style="--v:0.19"></i><i style="--v:0.31"></i><i style="--v:0.11"></i><i style="--v:0.30"></i><i style="--v:0.25"></i><i style="--v:0.32"></i><i style="--v:0.33"></i><i style="--v:0.33"></i><i style="--v:0.23"></i><i style="--v:0.05"></i><i style="--v:0.24"></i><i style="--v:0.11"></i><i style="--v:0.13"></i><i style="--v:0.21"></i><i style="--v:0.17"></i><i style="--v:0.13"></i><i style="--v:0.13"></i><i style="--v:0.19"></i><i style="--v:0.26"></i><i style="--v:0.31"></i><i style="--v:0.52"></i><i style="--v:0.47"></i><i style="--v:0.56"></i><i style="--v:0.43"></i><i style="--v:0.35"></i><i style="--v:0.39"></i><i style="--v:0.42"></i><i style="--v:0.23"></i><i style="--v:0.34"></i><i style="--v:0.36"></i><i style="--v:0.39"></i><i style="--v:0.44"></i><i style="--v:0.27"></i><i style="--v:0.42"></i><i style="--v:0.46"></i><i style="--v:0.25"></i><i style="--v:0.28"></i><i style="--v:0.26"></i><i style="--v:0.29"></i><i style="--v:0.22"></i><i style="--v:0.17"></i><i style="--v:0.25"></i><i style="--v:0.06"></i><i style="--v:0.06"></i><i style="--v:0.07"></i><i style="--v:0.06"></i><i style="--v:0.03"></i><i style="--v:0.13"></i><i style="--v:0.24"></i><i style="--v:0.19"></i><i style="--v:0.36"></i><i style="--v:0.38"></i><i style="--v:0.42"></i><i style="--v:0.44"></i><i style="--v:0.50"></i><i style="--v:0.45"></i><i style="--v:0.36"></i><i style="--v:0.31"></i><i style="--v:0.35"></i><i style="--v:0.31"></i><i style="--v:0.45"></i><i style="--v:0.57"></i><i style="--v:0.53"></i><i style="--v:0.45"></i><i style="--v:0.43"></i><i style="--v:0.41"></i><i style="--v:0.40"></i><i style="--v:0.40"></i><i style="--v:0.27"></i><i style="--v:0.34"></i><i style="--v:0.25"></i><i style="--v:0.15"></i><i style="--v:0.14"></i><i style="--v:0.16"></i><i style="--v:0.21"></i><i style="--v:0.13"></i><i style="--v:0.18"></i><i style="--v:0.11"></i><i style="--v:0.00"></i><i style="--v:0.15"></i><i style="--v:0.32"></i><i style="--v:0.25"></i><i style="--v:0.39"></i><i style="--v:0.44"></i><i style="--v:0.56"></i><i style="--v:0.56"></i><i style="--v:0.40"></i><i style="--v:0.51"></i><i style="--v:0.50"></i><i style="--v:0.40"></i><i style="--v:0.47"></i><i style="--v:0.42"></i><i style="--v:0.64"></i><i style="--v:0.62"></i><i style="--v:0.63"></i><i style="--v:0.53"></i><i style="--v:0.43"></i><i style="--v:0.39"></i><i style="--v:0.32"></i><i style="--v:0.18"></i><i style="--v:0.27"></i><i style="--v:0.09"></i><i style="--v:0.07"></i><i style="--v:0.22"></i><i style="--v:0.04"></i><i style="--v:0.05"></i><i style="--v:0.04"></i><i style="--v:0.22"></i><i style="--v:0.03"></i><i style="--v:0.00"></i><i style="--v:0.21"></i><i style="--v:0.17"></i><i style="--v:0.42"></i><i style="--v:0.44"></i><i style="--v:0.52"></i><i style="--v:0.56"></i><i style="--v:0.46"></i><i style="--v:0.48"></i><i style="--v:0.27"></i><i style="--v:0.43"></i><i style="--v:0.37"></i><i style="--v:0.41"></i><i style="--v:0.27"></i><i style="--v:0.47"></i><i style="--v:0.54"></i><i style="--v:0.31"></i><i style="--v:0.33"></i><i style="--v:0.34"></i><i style="--v:0.37"></i><i style="--v:0.21"></i><i style="--v:0.18"></i><i style="--v:0.17"></i><i style="--v:0.23"></i><i style="--v:0.20"></i><i style="--v:0.12"></i><i style="--v:0.11"></i><i style="--v:0.11"></i><i style="--v:0.09"></i><i style="--v:0.09"></i><i style="--v:0.00"></i><i style="--v:0.00"></i><i style="--v:0.23"></i><i style="--v:0.23"></i><i style="--v:0.38"></i><i style="--v:0.31"></i><i style="--v:0.47"></i><i style="--v:0.50"></i><i style="--v:0.46"></i><i style="--v:0.38"></i><i style="--v:0.32"></i><i style="--v:0.32"></i><i style="--v:0.33"></i><i style="--v:0.10"></i><i style="--v:0.06"></i><i style="--v:0.24"></i><i style="--v:0.31"></i><i style="--v:0.23"></i><i style="--v:0.21"></i><i style="--v:0.28"></i><i style="--v:0.15"></i><i style="--v:0.18"></i><i style="--v:0.16"></i><i style="--v:0.24"></i><i style="--v:0.14"></i><i style="--v:0.06"></i><i style="--v:0.18"></i><i style="--v:0.24"></i><i style="--v:0.07"></i><i style="--v:0.16"></i><i style="--v:0.08"></i><i style="--v:0.17"></i><i style="--v:0.00"></i><i style="--v:0.05"></i><i style="--v:0.17"></i><i style="--v:0.20"></i><i style="--v:0.37"></i><i style="--v:0.39"></i><i style="--v:0.35"></i><i style="--v:0.37"></i><i style="--v:0.32"></i><i style="--v:0.38"></i><i style="--v:0.18"></i><i style="--v:0.33"></i><i style="--v:0.14"></i><i style="--v:0.12"></i><i style="--v:0.09"></i><i style="--v:0.18"></i><i style="--v:0.16"></i><i style="--v:0.09"></i><i style="--v:0.08"></i><i style="--v:0.17"></i><i style="--v:0.23"></i><i style="--v:0.15"></i><i style="--v:0.23"></i><i style="--v:0.27"></i><i style="--v:0.10"></i><i style="--v:0.05"></i><i style="--v:0.05"></i><i style="--v:0.16"></i><i style="--v:0.14"></i><i style="--v:0.20"></i><i style="--v:0.16"></i><i style="--v:0.00"></i><i style="--v:0.02"></i><i style="--v:0.17"></i><i style="--v:0.23"></i><i style="--v:0.41"></i><i style="--v:0.49"></i><i style="--v:0.51"></i><i style="--v:0.34"></i><i style="--v:0.44"></i><i style="--v:0.26"></i><i style="--v:0.24"></i><i style="--v:0.27"></i><i style="--v:0.06"></i><i style="--v:0.04"></i><i style="--v:0.23"></i><i style="--v:0.12"></i><i style="--v:0.12"></i><i style="--v:0.16"></i><i style="--v:0.16"></i><i style="--v:0.00"></i><i style="--v:0.09"></i><i style="--v:0.13"></i><i style="--v:0.14"></i><i style="--v:0.06"></i><i style="--v:0.11"></i><i style="--v:0.21"></i><i style="--v:0.07"></i><i style="--v:0.11"></i><i style="--v:0.00"></i><i style="--v:0.02"></i><i style="--v:0.10"></i></div><ol class="rta is-pre" aria-hidden="true"><li style="--v:0.45;--peak:0.56"></li><li style="--v:0.66;--peak:0.69"></li><li style="--v:0.74;--peak:0.80"></li><li style="--v:0.74;--peak:0.84"></li><li style="--v:0.70;--peak:0.80"></li><li style="--v:0.79;--peak:0.90"></li><li style="--v:0.74;--peak:0.84"></li><li style="--v:0.84;--peak:0.93"></li><li style="--v:0.74;--peak:0.78"></li><li style="--v:0.70;--peak:0.76"></li><li style="--v:0.70;--peak:0.79"></li><li style="--v:0.65;--peak:0.70"></li><li style="--v:0.65;--peak:0.74"></li><li style="--v:0.57;--peak:0.68"></li><li style="--v:0.65;--peak:0.69"></li><li style="--v:0.69;--peak:0.73"></li><li style="--v:0.59;--peak:0.69"></li><li style="--v:0.63;--peak:0.71"></li><li style="--v:0.63;--peak:0.70"></li><li style="--v:0.56;--peak:0.61"></li><li style="--v:0.51;--peak:0.61"></li><li style="--v:0.61;--peak:0.69"></li><li style="--v:0.59;--peak:0.66"></li><li style="--v:0.50;--peak:0.57"></li><li style="--v:0.58;--peak:0.62"></li><li style="--v:0.51;--peak:0.56"></li><li style="--v:0.54;--peak:0.60"></li><li style="--v:0.45;--peak:0.52"></li><li style="--v:0.47;--peak:0.57"></li><li style="--v:0.42;--peak:0.53"></li><li style="--v:0.37;--peak:0.42"></li></ol><ol class="rta" aria-hidden="true"><li style="--v:0.30;--peak:0.34"></li><li style="--v:0.55;--peak:0.64"></li><li style="--v:0.58;--peak:0.63"></li><li style="--v:0.69;--peak:0.79"></li><li style="--v:0.82;--peak:0.92"></li><li style="--v:0.83;--peak:0.87"></li><li style="--v:0.81;--peak:0.85"></li><li style="--v:0.81;--peak:0.89"></li><li style="--v:0.71;--peak:0.76"></li><li style="--v:0.75;--peak:0.79"></li><li style="--v:0.72;--peak:0.83"></li><li style="--v:0.70;--peak:0.76"></li><li style="--v:0.58;--peak:0.66"></li><li style="--v:0.57;--peak:0.69"></li><li style="--v:0.61;--peak:0.67"></li><li style="--v:0.67;--peak:0.74"></li><li style="--v:0.64;--peak:0.73"></li><li style="--v:0.54;--peak:0.64"></li><li style="--v:0.64;--peak:0.71"></li><li style="--v:0.62;--peak:0.69"></li><li style="--v:0.57;--peak:0.65"></li><li style="--v:0.54;--peak:0.62"></li><li style="--v:0.62;--peak:0.69"></li><li style="--v:0.58;--peak:0.69"></li><li style="--v:0.57;--peak:0.61"></li><li style="--v:0.56;--peak:0.65"></li><li style="--v:0.44;--peak:0.50"></li><li style="--v:0.46;--peak:0.50"></li><li style="--v:0.50;--peak:0.62"></li><li style="--v:0.46;--peak:0.56"></li><li style="--v:0.50;--peak:0.54"></li></ol><svg class="eq-graph-curve" viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true"><path class="is-band" data-band="1" data-series="1" d="M0,255.5 L10,255.4 L20,255.4 L30,255.4 L40,255.3 L50,255.2 L60,255.1 L70,254.9 L80,254.7 L90,254.4 L100,254.0 L110,253.4 L120,252.7 L130,251.8 L140,250.6 L150,249.1 L160,247.2 L170,244.8 L180,242.0 L190,238.7 L200,235.0 L210,231.0 L220,226.8 L230,222.7 L240,218.9 L250,215.3 L260,212.2 L270,209.6 L280,207.5 L290,205.7 L300,204.4 L310,203.3 L320,202.5 L330,201.9 L340,201.4 L350,201.0 L360,200.8 L370,200.6 L380,200.4 L390,200.3 L400,200.2 L410,200.2 L420,200.1 L430,200.1 L440,200.1 L450,200.1 L460,200.0 L470,200.0 L480,200.0 L490,200.0 L500,200.0 L510,200.0 L520,200.0 L530,200.0 L540,200.0 L550,200.0 L560,200.0 L570,200.0 L580,200.0 L590,200.0 L600,200.0 L610,200.0 L620,200.0 L630,200.0 L640,200.0 L650,200.0 L660,200.0 L670,200.0 L680,200.0 L690,200.0 L700,200.0 L710,200.0 L720,200.0 L730,200.0 L740,200.0 L750,200.0 L760,200.0 L770,200.0 L780,200.0 L790,200.0 L800,200.0 L810,200.0 L820,200.0 L830,200.0 L840,200.0 L850,200.0 L860,200.0 L870,200.0 L880,200.0 L890,200.0 L900,200.0 L910,200.0 L920,200.0 L930,200.0 L940,200.0 L950,200.0 L960,200.0 L970,200.0 L980,200.0 L990,200.0 L1000,200.0"/><path class="is-band" data-band="2" data-series="2" d="M0,200.0 L10,200.0 L20,200.0 L30,200.0 L40,200.0 L50,200.0 L60,200.0 L70,200.0 L80,200.0 L90,200.0 L100,200.0 L110,200.0 L120,200.0 L130,200.0 L140,200.0 L150,200.0 L160,200.0 L170,200.0 L180,200.0 L190,200.0 L200,200.0 L210,200.0 L220,200.0 L230,200.0 L240,200.0 L250,200.0 L260,200.0 L270,200.0 L280,200.0 L290,200.0 L300,200.0 L310,200.0 L320,200.1 L330,200.2 L340,200.6 L350,201.3 L360,202.7 L370,205.1 L380,208.8 L390,213.8 L400,219.7 L410,225.7 L420,230.6 L430,233.1 L440,232.7 L450,229.5 L460,224.2 L470,218.1 L480,212.3 L490,207.7 L500,204.3 L510,202.2 L520,201.1 L530,200.5 L540,200.2 L550,200.1 L560,200.0 L570,200.0 L580,200.0 L590,200.0 L600,200.0 L610,200.0 L620,200.0 L630,200.0 L640,200.0 L650,200.0 L660,200.0 L670,200.0 L680,200.0 L690,200.0 L700,200.0 L710,200.0 L720,200.0 L730,200.0 L740,200.0 L750,200.0 L760,200.0 L770,200.0 L780,200.0 L790,200.0 L800,200.0 L810,200.0 L820,200.0 L830,200.0 L840,200.0 L850,200.0 L860,200.0 L870,200.0 L880,200.0 L890,200.0 L900,200.0 L910,200.0 L920,200.0 L930,200.0 L940,200.0 L950,200.0 L960,200.0 L970,200.0 L980,200.0 L990,200.0 L1000,200.0"/><path class="is-band" data-band="3" data-series="3" d="M0,200.0 L10,200.0 L20,200.0 L30,200.0 L40,200.0 L50,200.0 L60,200.0 L70,200.0 L80,200.0 L90,200.0 L100,200.0 L110,200.0 L120,200.0 L130,200.0 L140,200.0 L150,200.0 L160,200.0 L170,200.0 L180,200.0 L190,200.0 L200,200.0 L210,200.0 L220,200.0 L230,200.0 L240,200.0 L250,200.0 L260,200.0 L270,200.0 L280,200.0 L290,200.0 L300,200.0 L310,200.0 L320,200.0 L330,200.0 L340,200.0 L350,200.0 L360,200.0 L370,200.0 L380,200.0 L390,200.0 L400,200.0 L410,200.0 L420,200.0 L430,200.0 L440,200.0 L450,200.0 L460,200.0 L470,200.0 L480,200.0 L490,200.0 L500,200.0 L510,200.0 L520,200.0 L530,200.0 L540,200.0 L550,200.0 L560,200.0 L570,199.9 L580,199.8 L590,199.7 L600,199.5 L610,199.1 L620,198.5 L630,197.7 L640,196.5 L650,194.9 L660,193.0 L670,190.6 L680,188.0 L690,185.3 L700,182.7 L710,180.4 L720,178.7 L730,177.9 L740,177.9 L750,178.8 L760,180.5 L770,182.8 L780,185.4 L790,188.2 L800,190.8 L810,193.1 L820,195.0 L830,196.6 L840,197.7 L850,198.6 L860,199.1 L870,199.5 L880,199.7 L890,199.8 L900,199.9 L910,200.0 L920,200.0 L930,200.0 L940,200.0 L950,200.0 L960,200.0 L970,200.0 L980,200.0 L990,200.0 L1000,200.0"/><path class="is-band" data-band="4" data-series="4" d="M0,200.0 L10,200.0 L20,200.0 L30,200.0 L40,200.0 L50,200.0 L60,200.0 L70,200.0 L80,200.0 L90,200.0 L100,200.0 L110,200.0 L120,200.0 L130,200.0 L140,200.0 L150,200.0 L160,200.0 L170,200.0 L180,200.0 L190,200.0 L200,200.0 L210,200.0 L220,200.0 L230,200.0 L240,200.0 L250,200.0 L260,200.0 L270,200.0 L280,200.0 L290,200.0 L300,200.0 L310,200.0 L320,200.0 L330,200.0 L340,200.0 L350,200.0 L360,200.0 L370,200.0 L380,200.0 L390,200.0 L400,200.0 L410,200.0 L420,200.0 L430,200.0 L440,200.0 L450,200.0 L460,200.0 L470,200.0 L480,200.0 L490,200.0 L500,200.0 L510,200.0 L520,200.0 L530,200.0 L540,200.0 L550,200.0 L560,200.0 L570,200.0 L580,200.0 L590,200.0 L600,200.0 L610,200.0 L620,200.0 L630,200.0 L640,200.0 L650,199.9 L660,199.9 L670,199.9 L680,199.9 L690,199.8 L700,199.8 L710,199.7 L720,199.6 L730,199.5 L740,199.3 L750,199.0 L760,198.7 L770,198.3 L780,197.7 L790,197.0 L800,196.1 L810,194.9 L820,193.5 L830,191.8 L840,189.8 L850,187.6 L860,185.2 L870,182.7 L880,180.2 L890,177.9 L900,175.8 L910,173.9 L920,172.4 L930,171.1 L940,170.1 L950,169.3 L960,168.6 L970,168.1 L980,167.8 L990,167.5 L1000,167.3"/><path d="M0,200 L0,255.5 L5,255.5 L10,255.4 L15,255.4 L20,255.4 L25,255.4 L30,255.4 L35,255.3 L40,255.3 L45,255.2 L50,255.2 L55,255.1 L60,255.1 L65,255.0 L70,254.9 L75,254.8 L80,254.7 L85,254.5 L90,254.4 L95,254.2 L100,254.0 L105,253.7 L110,253.4 L115,253.1 L120,252.7 L125,252.3 L130,251.8 L135,251.2 L140,250.6 L145,249.9 L150,249.1 L155,248.2 L160,247.2 L165,246.0 L170,244.8 L175,243.4 L180,242.0 L185,240.4 L190,238.7 L195,236.9 L200,235.0 L205,233.0 L210,231.0 L215,228.9 L220,226.8 L225,224.8 L230,222.7 L235,220.8 L240,218.9 L245,217.0 L250,215.3 L255,213.7 L260,212.2 L265,210.9 L270,209.6 L275,208.5 L280,207.5 L285,206.6 L290,205.7 L295,205.0 L300,204.4 L305,203.8 L310,203.3 L315,202.9 L320,202.6 L325,202.3 L330,202.1 L335,202.0 L340,202.0 L345,202.1 L350,202.3 L355,202.8 L360,203.5 L365,204.4 L370,205.7 L375,207.3 L380,209.2 L385,211.5 L390,214.1 L395,216.9 L400,219.9 L405,223.0 L410,225.9 L415,228.5 L420,230.7 L425,232.3 L430,233.2 L435,233.4 L440,232.8 L445,231.5 L450,229.5 L455,227.0 L460,224.2 L465,221.2 L470,218.1 L475,215.1 L480,212.4 L485,209.9 L490,207.7 L495,205.8 L500,204.4 L505,203.2 L510,202.2 L515,201.6 L520,201.1 L525,200.7 L530,200.5 L535,200.3 L540,200.2 L545,200.1 L550,200.0 L555,200.0 L560,200.0 L565,200.0 L570,199.9 L575,199.9 L580,199.8 L585,199.8 L590,199.7 L595,199.6 L600,199.5 L605,199.3 L610,199.1 L615,198.8 L620,198.5 L625,198.1 L630,197.6 L635,197.1 L640,196.5 L645,195.7 L650,194.9 L655,193.9 L660,192.9 L665,191.8 L670,190.5 L675,189.2 L680,187.9 L685,186.5 L690,185.1 L695,183.7 L700,182.4 L705,181.2 L710,180.1 L715,179.1 L720,178.3 L725,177.7 L730,177.3 L735,177.2 L740,177.2 L745,177.4 L750,177.9 L755,178.5 L760,179.2 L765,180.1 L770,181.1 L775,182.1 L780,183.2 L785,184.2 L790,185.2 L795,186.1 L800,186.8 L805,187.5 L810,188.0 L815,188.3 L820,188.5 L825,188.5 L830,188.4 L835,188.0 L840,187.5 L845,186.9 L850,186.1 L855,185.2 L860,184.3 L865,183.2 L870,182.2 L875,181.1 L880,179.9 L885,178.8 L890,177.7 L895,176.7 L900,175.7 L905,174.8 L910,173.9 L915,173.1 L920,172.4 L925,171.7 L930,171.1 L935,170.6 L940,170.1 L945,169.6 L950,169.3 L955,168.9 L960,168.6 L965,168.4 L970,168.1 L975,167.9 L980,167.8 L985,167.6 L990,167.5 L995,167.4 L1000,167.3 L1000,200 Z"/></svg><ol class="eq-freqs" aria-hidden="true"><li style="--f:0.0000">20</li><li style="--f:0.1326">50</li><li style="--f:0.2330">100</li><li style="--f:0.3333">200</li><li style="--f:0.4660">500</li><li style="--f:0.5663">1k</li><li style="--f:0.6667">2k</li><li style="--f:0.7993">5k</li><li style="--f:0.8997">10k</li><li style="--f:1.0000">20k</li></ol><ol class="eq-gains" aria-hidden="true"><li style="--g:0.667">+12</li><li style="--g:0.333">+6</li><li style="--g:0.000">0</li><li style="--g:-0.333">-6</li><li style="--g:-0.667">-12</li></ol><fieldset class="eq-nodes"><legend class="visually-hidden">Selected band</legend><label class="eq-node" style="--f:0.218;--g:-0.278" data-band="1" data-series="1"><input type="radio" name="vox-band"><span class="visually-hidden">Band 1, Low shelf, 90 Hz, -5 dB</span><span aria-hidden="true">1</span></label><label class="eq-node" style="--f:0.434;--g:-0.167" data-band="2" data-series="2"><input type="radio" name="vox-band"><span class="visually-hidden">Band 2, Bell, 400 Hz, -3 dB</span><span aria-hidden="true">2</span></label><label class="eq-node" style="--f:0.735;--g:0.111" data-band="3" data-series="3"><input type="radio" name="vox-band" checked><span class="visually-hidden">Band 3, Bell, 3.2 kHz, +2 dB</span><span aria-hidden="true">3</span></label><label class="eq-node" style="--f:0.867;--g:0.167" data-band="4" data-series="4"><input type="radio" name="vox-band"><span class="visually-hidden">Band 4, High shelf, 8 kHz, +3 dB</span><span aria-hidden="true">4</span></label></fieldset></div>
+        <div class="demo-eq-bands"><div class="stack" style="align-items:center;gap:0.4rem">
+              <input type="checkbox" hidden data-band="4" data-param="shelf" checked>
+              <label class="knob knob-lg knob-hf is-bipolar" style="--value:0.600"><input type="range" min="-15" max="15" step="0.5" value="3" data-band="4" data-param="g" aria-label="Lead vox HF gain"><span class="knob-dial"></span><span class="knob-label">Gain</span></label>
+              <label class="knob knob-sm knob-hf" style="--value:0.867"><input type="range" min="0" max="1" step="0.001" value="0.867" data-band="4" data-param="f" aria-label="Lead vox HF frequency"><span class="knob-dial"></span><span class="knob-label">Freq</span></label>
+              <label class="knob knob-sm knob-hf" style="--value:0.061"><input type="range" min="0.1" max="10" step="0.1" value="0.7" data-band="4" data-param="q" aria-label="Lead vox HF Q"><span class="knob-dial"></span><span class="knob-label">Q</span></label>
+              <span class="readout readout-sm">HF 8.0k</span></div><div class="stack" style="align-items:center;gap:0.4rem">
+              <label class="knob knob-lg knob-hmf is-bipolar" style="--value:0.567"><input type="range" min="-15" max="15" step="0.5" value="2" data-band="3" data-param="g" aria-label="Lead vox HMF gain"><span class="knob-dial"></span><span class="knob-label">Gain</span></label>
+              <label class="knob knob-sm knob-hmf" style="--value:0.735"><input type="range" min="0" max="1" step="0.001" value="0.735" data-band="3" data-param="f" aria-label="Lead vox HMF frequency"><span class="knob-dial"></span><span class="knob-label">Freq</span></label>
+              <label class="knob knob-sm knob-hmf" style="--value:0.111"><input type="range" min="0.1" max="10" step="0.1" value="1.2" data-band="3" data-param="q" aria-label="Lead vox HMF Q"><span class="knob-dial"></span><span class="knob-label">Q</span></label>
+              <span class="readout readout-sm">HMF 3.2k</span></div><div class="stack" style="align-items:center;gap:0.4rem">
+              <label class="knob knob-lg knob-lmf is-bipolar" style="--value:0.400"><input type="range" min="-15" max="15" step="0.5" value="-3" data-band="2" data-param="g" aria-label="Lead vox LMF gain"><span class="knob-dial"></span><span class="knob-label">Gain</span></label>
+              <label class="knob knob-sm knob-lmf" style="--value:0.434"><input type="range" min="0" max="1" step="0.001" value="0.434" data-band="2" data-param="f" aria-label="Lead vox LMF frequency"><span class="knob-dial"></span><span class="knob-label">Freq</span></label>
+              <label class="knob knob-sm knob-lmf" style="--value:0.172"><input type="range" min="0.1" max="10" step="0.1" value="1.8" data-band="2" data-param="q" aria-label="Lead vox LMF Q"><span class="knob-dial"></span><span class="knob-label">Q</span></label>
+              <span class="readout readout-sm">LMF 400</span></div><div class="stack" style="align-items:center;gap:0.4rem">
+              <input type="checkbox" hidden data-band="1" data-param="shelf" checked>
+              <label class="knob knob-lg knob-lf is-bipolar" style="--value:0.333"><input type="range" min="-15" max="15" step="0.5" value="-5" data-band="1" data-param="g" aria-label="Lead vox LF gain"><span class="knob-dial"></span><span class="knob-label">Gain</span></label>
+              <label class="knob knob-sm knob-lf" style="--value:0.218"><input type="range" min="0" max="1" step="0.001" value="0.218" data-band="1" data-param="f" aria-label="Lead vox LF frequency"><span class="knob-dial"></span><span class="knob-label">Freq</span></label>
+              <label class="knob knob-sm knob-lf" style="--value:0.061"><input type="range" min="0.1" max="10" step="0.1" value="0.7" data-band="1" data-param="q" aria-label="Lead vox LF Q"><span class="knob-dial"></span><span class="knob-label">Q</span></label>
+              <span class="readout readout-sm">LF 90</span></div></div>
+      </section>
+      <section class="panel">
+        <header class="panel-header"><strong>Dynamics</strong><label class="key key-on"><input type="checkbox" checked>Comp</label></header>
+        <div class="row" style="gap:0.9rem;align-items:stretch;">
+          <div class="demo-knob-grid">
+            <label class="knob " style="--value:0.700"><input type="range" min="-60" max="0" step="0.5" value="-18" aria-label="Threshold (dB)"><span class="knob-dial"></span><span class="knob-label">Thresh</span></label><label class="knob " style="--value:0.158"><input type="range" min="1" max="20" step="0.5" value="4" aria-label="Ratio"><span class="knob-dial"></span><span class="knob-label">Ratio</span></label>
+            <label class="knob " style="--value:0.200"><input type="range" min="0" max="100" step="0.5" value="20" aria-label="Attack"><span class="knob-dial"></span><span class="knob-label">Attack</span></label><label class="knob " style="--value:0.450"><input type="range" min="0" max="100" step="0.5" value="45" aria-label="Release"><span class="knob-dial"></span><span class="knob-label">Release</span></label>
+            <label class="knob " style="--value:0.300"><input type="range" min="0" max="10" step="0.5" value="3" aria-label="Knee"><span class="knob-dial"></span><span class="knob-label">Knee</span></label><label class="knob " style="--value:0.250"><input type="range" min="0" max="24" step="0.5" value="6" aria-label="Make-up gain (dB)"><span class="knob-dial"></span><span class="knob-label">Gain</span></label>
+          </div>
+          <div class="stack" style="align-items:center;gap:0.3rem"><span class="strip-label">GR</span><div class="meter meter-v is-gr is-segmented" style="--meter-level:40%;height:9rem"><div class="meter-fill"></div></div></div>
+          <div class="stack" style="align-items:center;gap:0.3rem"><span class="strip-label">Gate</span><span class="lamp is-on"></span><span class="lamp"></span><span class="lamp"></span></div>
+        </div>
+      </section>
+      <section class="panel">
+        <header class="panel-header"><strong>Aux sends</strong><span class="badge" id="aux-mode-badge"><span data-aux="pre">pre</span><span data-aux="post">post</span></span></header>
+        <div class="demo-knob-grid">
+          <label class="knob " style="--value:0.720"><input type="range" min="0" max="100" step="0.5" value="72" aria-label="Send to monitor 1"><span class="knob-dial"></span><span class="knob-label">Mon 1</span></label><label class="knob " style="--value:0.550"><input type="range" min="0" max="100" step="0.5" value="55" aria-label="Send to monitor 2"><span class="knob-dial"></span><span class="knob-label">Mon 2</span></label><label class="knob " style="--value:0.000"><input type="range" min="0" max="100" step="0.5" value="0" aria-label="Send to monitor 3"><span class="knob-dial"></span><span class="knob-label">Mon 3</span></label><label class="knob " style="--value:0.400"><input type="range" min="0" max="100" step="0.5" value="40" aria-label="Send to monitor 4"><span class="knob-dial"></span><span class="knob-label">Mon 4</span></label>
+          <label class="knob " style="--value:0.350"><input type="range" min="0" max="100" step="0.5" value="35" aria-label="Send to reverb"><span class="knob-dial"></span><span class="knob-label">Verb</span></label><label class="knob " style="--value:0.180"><input type="range" min="0" max="100" step="0.5" value="18" aria-label="Send to delay"><span class="knob-dial"></span><span class="knob-label">Delay</span></label>
+        </div>
+        <div class="row" style="gap:0.3rem;margin-top:0.75rem;flex-wrap:wrap;"><label class="key key-sel"><input type="radio" name="aux-tap" value="pre" checked>Pre</label><label class="key key-sel"><input type="radio" name="aux-tap" value="post">Post</label><label class="key key-mute"><input type="checkbox">Mute sends</label></div>
+      </section>
+    </div>
+
+    <div class="columns mt-l" style="--columns: repeat(2, minmax(0, 1fr));">
+      <section class="panel">
+        <header class="panel-header"><strong>Routing</strong></header>
+        <div class="table-wrap"><table class="table is-matrix">
+          <thead><tr><th>Source</th><th>Main</th><th>Mon A</th><th>Mon B</th></tr></thead>
+          <tbody>
+            <tr><td>Kick</td><td><label class="check"><input class="checkbox" type="checkbox" checked><span class="visually-hidden">Kick to main</span></label></td><td><label class="check"><input class="checkbox" type="checkbox"><span class="visually-hidden">Kick to Mon A</span></label></td><td><label class="check"><input class="checkbox" type="checkbox" checked><span class="visually-hidden">Kick to Mon B</span></label></td></tr>
+            <tr><td>Vocal</td><td><label class="check"><input class="checkbox" type="checkbox" checked><span class="visually-hidden">Vocal to main</span></label></td><td><label class="check"><input class="checkbox" type="checkbox" checked><span class="visually-hidden">Vocal to Mon A</span></label></td><td><label class="check"><input class="checkbox" type="checkbox" checked><span class="visually-hidden">Vocal to Mon B</span></label></td></tr>
+            <tr class="is-selected"><td>Keys</td><td><label class="check"><input class="checkbox" type="checkbox" checked><span class="visually-hidden">Keys to main</span></label></td><td><label class="check"><input class="checkbox" type="checkbox"><span class="visually-hidden">Keys to Mon A</span></label></td><td><label class="check"><input class="checkbox" type="checkbox"><span class="visually-hidden">Keys to Mon B</span></label></td></tr>
+          </tbody>
+        </table></div>
+        <div class="input-group" style="padding:0.9rem;"><span class="input-addon">Scene</span><input class="input" type="text" value="Act one &mdash; final" aria-label="Scene name"><button class="btn btn-secondary">Save</button></div>
+      </section>
+
+      <section class="panel">
+        <header class="panel-header"><strong>Scenes</strong><span class="badge">5</span></header>
+        <ul class="list">
+          <li><label class="list-item"><input type="radio" name="fader-cue" checked>1 &middot; Line check</label></li>
+          <li><label class="list-item"><input type="radio" name="fader-cue">2 &middot; Overture</label></li>
+          <li><label class="list-item"><input type="radio" name="fader-cue">3 &middot; Act one</label></li>
+          <li><button class="list-item">4 &middot; Interval walk-in</button></li>
+          <li><span class="list-item text-truncate">5 &middot; Act two with the extended orchestral cue list <span class="badge push">draft</span></span></li>
+        </ul>
+        <div class="dropzone" style="margin:0.9rem;">Drop a scene file to import.</div>
+      </section>
+    </div>
+
+    <div class="columns mt-l" style="--columns: repeat(2, minmax(0, 1fr));">
+      <section class="panel">
+        <header class="panel-header"><strong>Recording</strong><span class="badge badge-danger">REC</span></header>
+        <div style="padding:0.9rem;">
+          <span class="readout">00:41:17<span class="readout-unit">elapsed</span></span>
+          <div class="progress mt-s"><div class="progress-bar" style="width:38%"></div></div>
+          <p class="field-hint">Disk: 38% used &middot; 6h 12m remaining</p>
+          <div class="alert alert-warning">Take 7 has a dropped-sample warning.</div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <header class="panel-header"><strong>Event log</strong></header>
+        <div class="log">
+          <div class="log-line"><span class="log-time mono">19:41:02</span><span>Scene 3 recalled</span></div>
+          <div class="log-line" data-level="debug"><span class="log-time mono">19:41:03</span><span>Stage box A link ok</span></div>
+          <div class="log-line" data-level="warn"><span class="log-time mono">19:44:20</span><span>Vocal peaked at -0.3 dBFS</span></div>
+          <div class="log-line" data-level="error"><span class="log-time mono">19:52:07</span><span>Word clock lost, recovered</span></div>
+        </div>
+        <details class="accordion-item" style="margin:0.5rem 0.9rem 0.9rem;"><summary class="accordion-trigger">FX rack</summary><div class="accordion-panel">Hall reverb &middot; plate &middot; 1/4 note delay</div></details>
+      </section>
+
+      <section class="panel">
+        <header class="panel-header"><strong>Master loudness &amp; correlation</strong><span class="badge">EBU R128</span></header>
+        <div class="stack stack-sm" style="padding:0.9rem;">
+          <div class="meter-lufs" style="--level:0.74; --target:0.70">
+            <div class="meter-lufs-bar"><i class="meter-lufs-target"></i></div>
+            <div class="meter-lufs-stats"><span>M -13.2</span><span>S -14.0</span><span>I -14.2 LUFS</span><span>TP -1.3 dBTP</span></div>
+          </div>
+          <div class="phase-meter" style="--phase:0.86" role="meter" aria-label="Master stereo correlation" aria-valuemin="-1" aria-valuemax="1" aria-valuenow="0.86">
+            <span class="phase-meter-bar"><i class="phase-meter-pin"></i></span>
+            <span class="phase-meter-scale"><span>-1</span><span>0 Correlation</span><span>+1</span></span>
+          </div>
+          <div class="cluster">
+            <button class="btn btn-secondary btn-sm" popovertarget="demo-modal" type="button">Overwrite scene 3&hellip;</button>
+            <button class="btn btn-primary btn-sm" type="button" id="quick-save-cue">Quick checkpoint</button>
+          </div>
+        </div>
+      </section>
+    </div>
+    </div>
+
+    <div class="tab-panel stack stack-m">
+      <div class="toolbar">
+        <strong>Channel Processing</strong>
+        <select class="select input-sm is-auto" id="eq-channel-select" aria-label="Active EQ channel">
+          <option value="CH 1 · Kick">CH 1 &middot; Kick</option>
+          <option value="CH 2 · Snare">CH 2 &middot; Snare</option>
+          <option value="CH 3 · Hi-hat">CH 3 &middot; Hi-hat</option>
+          <option value="CH 4 · Bass">CH 4 &middot; Bass</option>
+          <option value="CH 5 · Guitar">CH 5 &middot; Guitar</option>
+          <option value="CH 6 · Keys">CH 6 &middot; Keys</option>
+          <option value="CH 7 · Lead vox" selected>CH 7 &middot; Lead vox</option>
+          <option value="CH 8 · BV">CH 8 &middot; BV</option>
+        </select>
+        <span class="badge badge-accent push" id="eq-target-badge">CH 7 &middot; Lead vox</span>
+      </div>
+
+      <div class="fx-chain" role="group" aria-label="Channel insert chain">
+        <label class="fx-slot"><input type="checkbox" checked><span class="fx-slot-index">1</span><span class="fx-slot-name">HPF 90 Hz</span></label>
+        <label class="fx-slot"><input type="checkbox" checked><span class="fx-slot-index">2</span><span class="fx-slot-name">De-Esser</span></label>
+        <label class="fx-slot"><input type="checkbox" checked><span class="fx-slot-index">3</span><span class="fx-slot-name">4-Band PEQ</span></label>
+        <label class="fx-slot"><input type="checkbox" checked><span class="fx-slot-index">4</span><span class="fx-slot-name">LA-2A Opto</span></label>
+        <label class="fx-slot"><input type="checkbox"><span class="fx-slot-index">5</span><span class="fx-slot-name">Plate Aux</span></label>
+      </div>
+
+      <section class="panel eq-editor" data-peq data-range="15" aria-labelledby="sm-peq-h">
+        <header class="panel-header"><strong id="sm-peq-h">Parametric EQ</strong>
+          <label class="key key-on push"><input type="checkbox" data-param="on" checked>EQ IN</label>
+        </header>
+        <div class="eq-graph">
+          <svg class="eq-graph-curve" viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true"><path d="M0 200 L1000 200"/></svg>
+          <ol class="eq-freqs" aria-hidden="true"><li style="--f:0.000">20</li><li style="--f:0.133">50</li><li style="--f:0.233">100</li><li style="--f:0.333">200</li><li style="--f:0.466">500</li><li style="--f:0.566">1k</li><li style="--f:0.667">2k</li><li style="--f:0.799">5k</li><li style="--f:0.900">10k</li></ol>
+          <ol class="eq-gains" aria-hidden="true"><li style="--g:0.800">+12</li><li style="--g:0.400">+6</li><li style="--g:0.000">0</li><li style="--g:-0.400">-6</li><li style="--g:-0.800">-12</li></ol>
+          <fieldset class="eq-nodes"><legend class="visually-hidden">EQ band</legend>
+            <label class="eq-node" data-band="1" data-series="1" style="--f:.14;--g:-.2"><input type="radio" name="sm-peq-b"><span aria-hidden="true">1</span></label>
+            <label class="eq-node" data-band="2" data-series="2" style="--f:.42;--g:-.15"><input type="radio" name="sm-peq-b"><span aria-hidden="true">2</span></label>
+            <label class="eq-node" data-band="3" data-series="3" style="--f:.70;--g:.25"><input type="radio" name="sm-peq-b" checked><span aria-hidden="true">3</span></label>
+            <label class="eq-node" data-band="4" data-series="4" style="--f:.88;--g:.2"><input type="radio" name="sm-peq-b"><span aria-hidden="true">4</span></label>
+          </fieldset>
+        </div>
+        <div class="eq-bands">
+          <section class="eq-band" data-series="1"><strong>LF</strong><label class="key key-sel"><input type="checkbox" data-band="1" data-param="shelf" checked>Shelf</label><label class="knob knob-sm"><input type="range" id="peq-1f" min="0" max="1" step="0.001" value="0.14" data-band="1" data-param="f" aria-label="Band 1 freq"><span class="knob-dial"></span><span class="knob-label">Freq</span><output for="peq-1f" data-unit="Hz" data-format="hz"></output></label><label class="knob knob-sm is-bipolar"><input type="range" id="peq-1g" min="-15" max="15" step="0.5" value="-3" data-band="1" data-param="g" aria-label="Band 1 gain"><span class="knob-dial"></span><span class="knob-label">Gain</span><output for="peq-1g" data-unit="dB"></output></label><label class="knob knob-sm"><input type="range" id="peq-1q" min="0.3" max="8" step="0.1" value="0.9" data-band="1" data-param="q" aria-label="Band 1 Q"><span class="knob-dial"></span><span class="knob-label">Q</span><output for="peq-1q"></output></label></section>
+          <section class="eq-band" data-series="2"><strong>LMF</strong><label class="knob knob-sm"><input type="range" id="peq-2f" min="0" max="1" step="0.001" value="0.42" data-band="2" data-param="f" aria-label="Band 2 freq"><span class="knob-dial"></span><span class="knob-label">Freq</span><output for="peq-2f" data-unit="Hz" data-format="hz"></output></label><label class="knob knob-sm is-bipolar"><input type="range" id="peq-2g" min="-15" max="15" step="0.5" value="-2.5" data-band="2" data-param="g" aria-label="Band 2 gain"><span class="knob-dial"></span><span class="knob-label">Gain</span><output for="peq-2g" data-unit="dB"></output></label><label class="knob knob-sm"><input type="range" id="peq-2q" min="0.3" max="8" step="0.1" value="2.1" data-band="2" data-param="q" aria-label="Band 2 Q"><span class="knob-dial"></span><span class="knob-label">Q</span><output for="peq-2q"></output></label></section>
+          <section class="eq-band" data-series="3"><strong>HMF</strong><label class="knob knob-sm"><input type="range" id="peq-3f" min="0" max="1" step="0.001" value="0.70" data-band="3" data-param="f" aria-label="Band 3 freq"><span class="knob-dial"></span><span class="knob-label">Freq</span><output for="peq-3f" data-unit="Hz" data-format="hz"></output></label><label class="knob knob-sm is-bipolar"><input type="range" id="peq-3g" min="-15" max="15" step="0.5" value="4" data-band="3" data-param="g" aria-label="Band 3 gain"><span class="knob-dial"></span><span class="knob-label">Gain</span><output for="peq-3g" data-unit="dB"></output></label><label class="knob knob-sm"><input type="range" id="peq-3q" min="0.3" max="8" step="0.1" value="1.6" data-band="3" data-param="q" aria-label="Band 3 Q"><span class="knob-dial"></span><span class="knob-label">Q</span><output for="peq-3q"></output></label></section>
+          <section class="eq-band" data-series="4"><strong>HF</strong><label class="key key-sel"><input type="checkbox" data-band="4" data-param="shelf" checked>Shelf</label><label class="knob knob-sm"><input type="range" id="peq-4f" min="0" max="1" step="0.001" value="0.88" data-band="4" data-param="f" aria-label="Band 4 freq"><span class="knob-dial"></span><span class="knob-label">Freq</span><output for="peq-4f" data-unit="Hz" data-format="hz"></output></label><label class="knob knob-sm is-bipolar"><input type="range" id="peq-4g" min="-15" max="15" step="0.5" value="3" data-band="4" data-param="g" aria-label="Band 4 gain"><span class="knob-dial"></span><span class="knob-label">Gain</span><output for="peq-4g" data-unit="dB"></output></label><label class="knob knob-sm"><input type="range" id="peq-4q" min="0.3" max="8" step="0.1" value="0.8" data-band="4" data-param="q" aria-label="Band 4 Q"><span class="knob-dial"></span><span class="knob-label">Q</span><output for="peq-4q"></output></label></section>
+        </div>
+      </section>
+
+      <div class="columns" style="--columns: repeat(2, minmax(0, 1fr));">
+        <section class="panel" data-dyn="gate" data-range="40">
+          <header class="panel-header"><strong>Noise Gate</strong><label class="key key-on push"><input type="checkbox" class="dyn-bypass" checked>IN</label></header>
+          <div class="row is-items-center" style="padding:0.9rem;gap:1rem;">
+            <svg class="dyn-graph" style="width:8rem;height:8rem;" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="Gate transfer curve"><path class="dyn-graph-fill" d="M0 100 L100 0 L100 100 Z"/><line class="dyn-graph-threshold"/><path class="dyn-graph-line" d="M0 100 L100 0"/></svg>
+            <div class="cluster">
+              <label class="knob knob-sm"><input type="range" id="dyn-g-thr" min="-60" max="0" step="1" value="-38" data-param="threshold" aria-label="Gate threshold"><span class="knob-dial"></span><span class="knob-label">Thresh</span><output for="dyn-g-thr" data-unit="dB"></output></label>
+              <label class="knob knob-sm"><input type="range" id="dyn-g-rng" min="0" max="60" step="1" value="28" data-param="range" aria-label="Gate range"><span class="knob-dial"></span><span class="knob-label">Range</span><output for="dyn-g-rng" data-unit="dB"></output></label>
+            </div>
+          </div>
+        </section>
+        <section class="panel" data-dyn="comp">
+          <header class="panel-header"><strong>Compressor</strong><label class="key key-on push"><input type="checkbox" class="dyn-bypass" checked>IN</label></header>
+          <div class="row is-items-center" style="padding:0.9rem;gap:1rem;">
+            <svg class="dyn-graph" style="width:8rem;height:8rem;" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="Compressor transfer curve"><path class="dyn-graph-fill" d="M0 100 L100 0 L100 100 Z"/><line class="dyn-graph-threshold"/><path class="dyn-graph-line" d="M0 100 L100 0"/></svg>
+            <div class="cluster">
+              <label class="knob knob-sm"><input type="range" id="dyn-c-thr" min="-60" max="0" step="1" value="-20" data-param="threshold" aria-label="Comp threshold"><span class="knob-dial"></span><span class="knob-label">Thresh</span><output for="dyn-c-thr" data-unit="dB"></output></label>
+              <label class="knob knob-sm"><input type="range" id="dyn-c-rat" min="1" max="12" step="0.5" value="3.5" data-param="ratio" aria-label="Comp ratio"><span class="knob-dial"></span><span class="knob-label">Ratio</span><output for="dyn-c-rat" data-unit=":1"></output></label>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div class="tab-panel stack stack-m">
+      <div class="toolbar">
+        <strong>Bus &amp; Patchbay Routing</strong>
+        <div class="btn-group push">
+          <button class="btn btn-sm" type="button" data-undo data-for="foh-patch">Undo</button>
+          <button class="btn btn-sm" type="button" data-redo data-for="foh-patch">Redo</button>
+          <button class="btn btn-sm btn-secondary" type="button" data-checkpoint data-for="foh-patch">Checkpoint</button>
+          <button class="btn btn-sm btn-ghost" type="button" data-restore data-for="foh-patch">Restore</button>
+        </div>
+      </div>
+      <div class="columns" style="--columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));">
+        <section class="panel">
+          <header class="panel-header"><strong>Channel &rarr; Bus Matrix</strong><span class="badge">post-fader</span></header>
+          <div class="routing-matrix" id="foh-patch" data-history="foh-patch">
+            <table>
+              <thead><tr><th>Input</th><th>Main LR</th><th>Sub 1–2</th><th>Mon A</th><th>Mon B</th><th>Verb</th><th>Matrix 1</th></tr></thead>
+              <tbody>
+                <tr><th>1 &middot; Kick</th><td><input class="matrix-point" type="checkbox" checked></td><td><input class="matrix-point" type="checkbox" checked></td><td><input class="matrix-point" type="checkbox"></td><td><input class="matrix-point" type="checkbox" checked></td><td><input class="matrix-point" type="checkbox"></td><td><input class="matrix-point" type="checkbox" checked></td></tr>
+                <tr><th>2 &middot; Snare</th><td><input class="matrix-point" type="checkbox" checked></td><td><input class="matrix-point" type="checkbox"></td><td><input class="matrix-point" type="checkbox"></td><td><input class="matrix-point" type="checkbox" checked></td><td><input class="matrix-point" type="checkbox" checked></td><td><input class="matrix-point" type="checkbox" checked></td></tr>
+                <tr><th>4 &middot; Bass</th><td><input class="matrix-point" type="checkbox" checked></td><td><input class="matrix-point" type="checkbox" checked></td><td><input class="matrix-point" type="checkbox" checked></td><td><input class="matrix-point" type="checkbox"></td><td><input class="matrix-point" type="checkbox"></td><td><input class="matrix-point" type="checkbox" checked></td></tr>
+                <tr><th>6 &middot; Keys</th><td><input class="matrix-point" type="checkbox" checked></td><td><input class="matrix-point" type="checkbox"></td><td><input class="matrix-point" type="checkbox" checked></td><td><input class="matrix-point" type="checkbox" checked></td><td><input class="matrix-point" type="checkbox" checked></td><td><input class="matrix-point" type="checkbox"></td></tr>
+                <tr><th>7 &middot; Lead vox</th><td><input class="matrix-point" type="checkbox" checked></td><td><input class="matrix-point" type="checkbox"></td><td><input class="matrix-point" type="checkbox" checked></td><td><input class="matrix-point" type="checkbox" checked></td><td><input class="matrix-point" type="checkbox" checked></td><td><input class="matrix-point" type="checkbox" checked></td></tr>
+                <tr><th>8 &middot; BV</th><td><input class="matrix-point" type="checkbox" checked></td><td><input class="matrix-point" type="checkbox"></td><td><input class="matrix-point" type="checkbox"></td><td><input class="matrix-point" type="checkbox" checked></td><td><input class="matrix-point" type="checkbox" checked></td><td><input class="matrix-point" type="checkbox"></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <section class="panel">
+          <header class="panel-header"><strong>Dante Stagebox I/O</strong><span class="badge">48 kHz &middot; Pri/Sec</span></header>
+          <div class="prop-panel" style="border:0;border-radius:0;">
+            <div class="prop-group"><h3 class="prop-group-title">AES67 / Dante Redundancy</h3>
+              <div class="prop-row"><span class="prop-label">Stagebox Rio3224-D2</span><span class="prop-value"><span class="status status-ok">Locked &middot; 0.25 ms</span></span></div>
+              <div class="prop-row"><span class="prop-label">Sample clock</span><span class="prop-value mono">48.000 kHz internal</span></div>
+              <div class="prop-row"><span class="prop-label">Record multitrack</span><span class="prop-value">32 ch WAV &middot; 6h 12m free</span></div>
+            </div>
+            <div class="prop-group"><h3 class="prop-group-title">Output Patches</h3>
+              <div class="prop-row"><span class="prop-label">Out 1–2</span><span class="prop-value mono">Main LR (PA L/R)</span></div>
+              <div class="prop-row"><span class="prop-label">Out 3–4</span><span class="prop-value mono">Sub L/R · Cardioid</span></div>
+              <div class="prop-row"><span class="prop-label">Out 5–6</span><span class="prop-value mono">Front Fill · Matrix 1</span></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div class="tab-panel stack stack-m">
+      <div class="toolbar">
+        <strong>Show Automation Cues</strong>
+        <div class="btn-group push">
+          <button class="btn btn-sm" type="button" data-scene-step="-1" data-scene-group="desk-cue">&larr; Prev cue</button>
+          <button class="btn btn-sm btn-primary" type="button" data-scene-step="1" data-scene-group="desk-cue">Next cue &rarr;</button>
+        </div>
+      </div>
+      <div class="columns" style="--columns: minmax(0, 1.5fr) minmax(0, 1fr);">
+        <section class="panel">
+          <header class="panel-header"><strong>Cue Memory</strong><span class="badge badge-accent" id="active-cue-badge">Cue 3 &middot; Act one</span></header>
+          <ul class="list" id="cue-list">
+            <li><label class="list-item"><input type="radio" name="desk-cue" value="1 · Line check"><span>1 &middot; Line check</span><span class="mono push text-muted">0.0s fade</span></label></li>
+            <li><label class="list-item"><input type="radio" name="desk-cue" value="2 · Overture"><span>2 &middot; Overture (Orchestra + Strings)</span><span class="mono push text-muted">2.5s fade</span></label></li>
+            <li><label class="list-item"><input type="radio" name="desk-cue" value="3 · Act one" checked><span>3 &middot; Act one &mdash; Full band</span><span class="mono push text-muted">1.0s fade</span></label></li>
+            <li><label class="list-item"><input type="radio" name="desk-cue" value="4 · Ballad vocal"><span>4 &middot; Ballad vocal + Piano spot</span><span class="mono push text-muted">3.0s fade</span></label></li>
+            <li><label class="list-item"><input type="radio" name="desk-cue" value="5 · Interval walk-in"><span>5 &middot; Interval walk-in BGM</span><span class="mono push text-muted">4.0s fade</span></label></li>
+            <li><label class="list-item"><input type="radio" name="desk-cue" value="6 · Encore finale"><span>6 &middot; Encore finale (+ Horns)</span><span class="mono push text-muted">0.5s fade</span></label></li>
+          </ul>
+          <div class="input-group" style="padding:0.85rem;"><span class="input-addon">New cue</span><input class="input" id="new-cue-name" type="text" placeholder="Cue name…" aria-label="New cue name"><button class="btn btn-secondary" type="button" id="add-cue-btn">Store</button></div>
+        </section>
+        <section class="panel">
+          <header class="panel-header"><strong>Recall Safe &amp; Notes</strong></header>
+          <div class="prop-panel" style="border:0;border-radius:0;">
+            <div class="prop-group"><h3 class="prop-group-title">Isolated Channels</h3>
+              <label class="check"><input class="checkbox" type="checkbox" checked> Lead vox preamp &amp; 48V</label>
+              <label class="check"><input class="checkbox" type="checkbox" checked> Timecode &amp; clock source</label>
+              <label class="check"><input class="checkbox" type="checkbox"> Matrix 1 front fills</label>
+              <label class="check"><input class="checkbox" type="checkbox" checked> Talkback &amp; shout box</label>
+            </div>
+            <div class="prop-group"><h3 class="prop-group-title">Cue Notes</h3>
+              <p class="field-hint" id="cue-note-text" style="margin:0;">Act one full-band recall: unmute stage kit, enable plate verb on snare &amp; lead vocal.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+    </div>
+  </main>
+
+  <footer class="app-status">
+    <span>Console 6</span>
+    <span class="status status-ok" id="mixer-status">Clock locked &middot; 48 kHz</span>
+  </footer>
+
+<div class="modal" popover id="demo-modal" aria-label="Demo dialog">
+          <div class="modal-header">Overwrite scene 3?</div>
+          <p class="field-hint" style="margin:0;">The current fader, EQ and routing state will replace the stored scene.</p>
+          <div class="modal-footer"><button class="btn btn-secondary btn-sm" popovertarget="demo-modal" popovertargetaction="hide">Cancel</button><button class="btn btn-primary btn-sm" popovertarget="demo-modal" popovertargetaction="hide">Overwrite</button></div>
+        </div>
+<script src="assets/js/tint.js"></script>
+<script src="assets/js/theme-loader.js"></script>
+<script src="assets/js/controls.js"></script>
+<script src="assets/js/console.js"></script>
+<script>
+(function () {
+  var strips = Array.prototype.slice.call(document.querySelectorAll(".mixer > .strip:not(.is-master)"));
+  var chBadge = document.getElementById("active-ch-badge"), eqBadge = document.getElementById("eq-target-badge"), eqSel = document.getElementById("eq-channel-select");
+  function selectChannel(label) {
+    if (chBadge) chBadge.textContent = "Selected: " + label;
+    if (eqBadge) eqBadge.textContent = label;
+    if (eqSel) {
+      var found = Array.prototype.some.call(eqSel.options, function (o) { if (o.value === label) { eqSel.value = label; return true; } });
+      if (!found) { var opt = new Option(label, label, true, true); eqSel.add(opt); }
+    }
+  }
+  function syncSelectedFromBank() {
+    var bank = document.querySelector('input[name="mixer-bank"]:checked')?.value || "bank1";
+    strips.forEach(function (strip) {
+      var n = strip.querySelector('.scribble-num [data-bank="' + bank + '"]')?.textContent || "";
+      var nm = strip.querySelector('.scribble-name [data-bank="' + bank + '"]')?.textContent || "";
+      if (n && nm) strip.setAttribute("aria-label", n + ", " + nm);
+    });
+    var checked = document.querySelector('input[name="mixer-sel"]:checked');
+    var strip = checked?.closest(".strip");
+    if (!strip) return;
+    var num = strip.querySelector('.scribble-num [data-bank="' + bank + '"]')?.textContent || "";
+    var name = strip.querySelector('.scribble-name [data-bank="' + bank + '"]')?.textContent || "";
+    if (num || name) selectChannel(num + " · " + name);
+  }
+  document.getElementById("bank-switch")?.addEventListener("change", syncSelectedFromBank);
+  eqSel?.addEventListener("change", function () { selectChannel(eqSel.value); });
+
+  function faderDbText(v) {
+    if (v <= 2) return "−∞";
+    if (v >= 800) return (v > 800 ? "+" : "") + Math.round((v - 800) / 20);
+    if (v >= 580) return String(Math.round(((v - 800) / 220) * 10));
+    if (v >= 300) return String(Math.round(-10 - ((580 - v) / 280) * 20));
+    return String(Math.round(-30 - ((300 - v) / 300) * 35));
+  }
+  document.addEventListener("input", function (e) {
+    if (!e.target?.classList?.contains("fader")) return;
+    var ro = e.target.closest(".strip")?.querySelector("[data-fader-readout]");
+    if (ro && ro.firstChild) ro.firstChild.textContent = faderDbText(+e.target.value);
+  });
+
+  var sec = 5047, timer = null;
+  var tr = document.getElementById("foh-transport"), clock = document.getElementById("tr-clock");
+  function renderClock() {
+    if (!clock) return;
+    var h = String(Math.floor(sec / 3600)).padStart(2, "0");
+    var m = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
+    var s = String(sec % 60).padStart(2, "0");
+    clock.firstChild.textContent = h + ":" + m + ":" + s;
+  }
+  document.getElementById("tr-play")?.addEventListener("click", function () {
+    tr?.classList.add("is-play");
+    if (!timer) timer = setInterval(function () { sec++; renderClock(); }, 1000);
+  });
+  document.getElementById("tr-stop")?.addEventListener("click", function () {
+    tr?.classList.remove("is-play");
+    var rec = document.getElementById("tr-rec"); if (rec) rec.checked = false;
+    if (timer) { clearInterval(timer); timer = null; }
+  });
+  document.getElementById("tr-scene")?.addEventListener("change", function (e) {
+    var st = document.getElementById("mixer-status");
+    if (st) st.textContent = e.target.value + " recalled";
+  });
+  document.getElementById("quick-save-cue")?.addEventListener("click", function () {
+    var list = document.getElementById("cue-list"), b = document.getElementById("active-cue-badge");
+    if (!list) return;
+    var n = list.children.length + 1, label = n + " · Checkpoint";
+    var li = document.createElement("li"), lbl = document.createElement("label");
+    lbl.className = "list-item";
+    var radio = document.createElement("input");
+    radio.type = "radio"; radio.name = "desk-cue"; radio.value = label; radio.checked = true;
+    var title = document.createElement("span"); title.textContent = label;
+    var fade = document.createElement("span"); fade.className = "mono push text-muted"; fade.textContent = "0.0s fade";
+    lbl.append(radio, title, fade); li.appendChild(lbl); list.appendChild(li);
+    if (b) b.textContent = "Cue " + label;
+  });
+  document.addEventListener("change", function (e) {
+    if (e.target.name === "mixer-sel") syncSelectedFromBank();
+    else if (e.target.name === "desk-cue") {
+      var b = document.getElementById("active-cue-badge");
+      if (b) b.textContent = "Cue " + e.target.value;
+    }
+  });
+  document.getElementById("add-cue-btn")?.addEventListener("click", function () {
+    var inp = document.getElementById("new-cue-name"), list = document.getElementById("cue-list");
+    if (!inp || !list || !inp.value.trim()) return;
+    var n = list.children.length + 1, label = n + " · " + inp.value.trim();
+    var li = document.createElement("li");
+    var lbl = document.createElement("label");
+    lbl.className = "list-item";
+    var radio = document.createElement("input");
+    radio.type = "radio";
+    radio.name = "desk-cue";
+    radio.value = label;
+    radio.checked = true;
+    var title = document.createElement("span");
+    title.textContent = label;
+    var fade = document.createElement("span");
+    fade.className = "mono push text-muted";
+    fade.textContent = "1.5s fade";
+    lbl.append(radio, title, fade);
+    li.appendChild(lbl);
+    list.appendChild(li);
+    var b = document.getElementById("active-cue-badge"); if (b) b.textContent = "Cue " + label;
+    inp.value = "";
+  });
+})();
+</script>
+</body>
+</html>

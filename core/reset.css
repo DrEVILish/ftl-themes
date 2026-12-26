@@ -1,0 +1,83 @@
+/* ftl-themes: minimal reset. Loaded once, before core.css. Does not
+ * touch color or type — that's the token contract's job (CONTRACT.md). */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+:root {
+  /* Allow smooth CSS transitions to/from intrinsic keywords like height: auto
+     (e.g. <details> accordions, spoilers, collapsible panels) with zero JS. */
+  interpolate-size: allow-keywords;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+}
+
+h1, h2, h3, h4, h5, h6, p, figure, blockquote {
+  margin: 0;
+}
+
+h1, h2, h3, h4 {
+  text-wrap: balance;
+}
+/* A long word in a wide display face breaks with a hyphen on a phone, not at the screen edge. */
+@media (max-width: 480px) {
+  h1 {
+    overflow-wrap: break-word;
+    -webkit-hyphens: auto;
+    hyphens: auto;
+    hyphenate-limit-chars: 12 4 4;
+  }
+}
+
+p, li, dd {
+  text-wrap: pretty;
+}
+
+img, svg, video {
+  display: block;
+  max-width: 100%;
+}
+
+button, input, select, textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  background: none;
+  border: none;
+}
+
+/* v5: controls keep the arrow cursor, like an application, rather than the
+   web's hand pointer (PLAN.md §4). Text fields keep the I-beam. */
+a[href], button, summary, label, select,
+[role="button"], [role="tab"], [role="menuitem"], [role="option"], [role="switch"] {
+  cursor: var(--cursor-default, default);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+ul, ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+/* Components set their own display, which would otherwise beat the UA's
+   [hidden] rule. until-found is left to the browser: it hides through
+   content-visibility so find-in-page can still reveal it. */
+[hidden]:not([hidden="until-found"]) {
+  display: none !important;
+}
