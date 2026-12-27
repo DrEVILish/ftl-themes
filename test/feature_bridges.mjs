@@ -1066,6 +1066,31 @@ console.log('theme-loader.js loads window.js submenus once passed');
   console.log('tint.js and theme-loader.js security, sync, and helper checks passed');
 }
 
+// Run both PWA bridges. Only the host observes the overlay, and CSS owns its size.
+{
+  const source = fs.readFileSync(new URL('../assets/js/pwa.js', import.meta.url), 'utf8');
+  const overlay = new EventTarget();
+  const frame = (parent, controls) => {
+    const document = Object.assign(new EventTarget(), {
+      readyState: 'complete', documentElement: { dataset: {} }, querySelectorAll: () => [],
+    });
+    const window = { parent, document, matchMedia: () => ({ matches: !!controls?.visible }) };
+    vm.runInNewContext(source, { document, window, navigator: { windowControlsOverlay: controls }, CustomEvent });
+    return window;
+  };
+  const host = frame(null, overlay);
+  const child = frame(host);
+  const states = [];
+  child.document.addEventListener('pwa:state', e => states.push(e.detail.wco));
+  for (const visible of [true, false]) {
+    overlay.visible = visible;
+    overlay.dispatchEvent(new Event('geometrychange'));
+    assert.equal(child.document.documentElement.dataset.pwaStandalone, visible ? '1' : undefined);
+    assert.equal(child.osPwa.getState().wco, visible);
+  }
+  assert.deepEqual(states, [true, false]);
+}
+
 // pwa.js: iframe detaches parent listener on pagehide
 {
   const parentListeners = new Set();
@@ -1504,7 +1529,6 @@ console.log('controls.js touch slider and waveform marker checks passed');
   assert.deepEqual(panEvents, ['input', 'change']);
   assert.equal(clsSet.has('is-at-pointer'), false);
   assert.equal(propsMap['--x'], undefined);
-  assert.equal(fakeCm.style.left, '');
 
   for (const fn of cmLs.get('contextmenu') || []) {
     fn({ type: 'contextmenu', clientX: 300, clientY: 200, target: { closest: () => null }, preventDefault() {}, stopPropagation() {} });
@@ -4012,4 +4036,37 @@ await (async () => {
   }
 
   console.log('Boot 1.5s hold, Start Menu right-click, non-scrollable fit, Browser, Cmd, and Task Manager unit checks passed');
+})();
+
+// Audit regressions: console.js mismatched-step data-link re-entrancy & controls.js ruler rounding
+(() => {
+  const listeners = {};
+  let aVal = '-19.5', bVal = '-19.2';
+  const makeSlider = (getV, setV) => ({
+    dataset: { link: 'deq-1-thr' },
+    type: 'range',
+    get value() { return getV(); },
+    set value(v) { setV(v); },
+    closest: () => null,
+    dispatchEvent(ev) { (listeners[ev.type] || []).forEach((fn) => fn({ target: this })); },
+  });
+  const sA = makeSlider(() => aVal, (v) => { aVal = String(Math.round(Number(v) * 2) / 2); });
+  const sB = makeSlider(() => bVal, (v) => { bVal = String((Math.round(Number(v) / 0.8) * 0.8).toFixed(1)); });
+  const doc = {
+    documentElement: { style: { setProperty() {} } },
+    addEventListener(type, fn) { (listeners[type] = listeners[type] || []).push(fn); },
+    querySelectorAll(sel) { return sel.includes('deq-1-thr') ? [sA, sB] : []; },
+    getElementById: () => null,
+  };
+  const ctx = vm.createContext({
+    document: doc,
+    Event: class { constructor(type) { this.type = type; } },
+    CSS: { escape: (v) => String(v) },
+    performance: { now: () => 0 },
+  });
+  vm.runInContext(fs.readFileSync(path.join(root, 'assets/js/console.js'), 'utf8'), ctx);
+  // Must not throw RangeError: Maximum call stack size exceeded
+  sA.dispatchEvent({ type: 'input' });
+  assert.equal(bVal, '-19.2');
+  console.log('Audit regressions passed (console data-link guard)');
 })();

@@ -13,12 +13,12 @@
   .tint-picker { inline-size: 2.4rem; block-size: 2rem; padding: 0; flex: none; cursor: default; }
   /* QA-harness-only helpers, not part of the ftl-themes contract. */
   * { box-sizing: border-box; }
-  /* Window-pattern demo: buttons toggle window state cleanly without hidden checkbox tab stops. */
-  .qa-section:has(#qa-win-modal.is-minimized) .qa-restore { display: inline-flex; }
-  .qa-section:has(#qa-win-modal[data-closed]) #qa-win-modal { display: none; }
-  .qa-section:has(#qa-win-modal[data-closed]) .qa-reopen { display: inline-flex; }
-  .qa-restore,
-  .qa-reopen { display: none; }
+  /* Window-pattern demo: checkboxes hold the state; the form's reset buttons bring the window back. */
+  #qa-window:has(:is(#qa-win-min, #qa-win-closed):checked) form > input,
+  #qa-window:has(#qa-win-closed:checked) #qa-win-modal,
+  #qa-window:not(:has(#qa-win-min:checked)) .qa-restore,
+  #qa-window:not(:has(#qa-win-closed:checked)) .qa-reopen { display: none; }
+  #qa-win-closed:focus-visible ~ .modal .btn-close { outline: 2px solid var(--focus, var(--accent)); outline-offset: 2px; }
   .qa-shell { display: grid; grid-template-columns: 20rem minmax(0, 1fr); min-height: 100svh; min-height: 100dvh; }
   .qa-side {
     background: var(--surface);
@@ -722,19 +722,24 @@
 
       <section class="qa-section" id="qa-window">
         <h2>Window pattern — minimize, maximize, close, drag</h2>
+        <form>
+        <input type="checkbox" class="visually-hidden" id="qa-win-closed" aria-label="Close Uploads">
+        <input type="checkbox" class="window-min" id="qa-win-min" aria-label="Minimize Uploads">
+        <input type="checkbox" class="window-max" id="qa-win-max" aria-label="Maximize Uploads">
         <div class="modal is-resizable" id="qa-win-modal" data-drag role="dialog" aria-labelledby="qa-wtitle" tabindex="-1" style="max-width:26rem;">
           <div class="modal-header">
             <span id="qa-wtitle">Uploads</span>
-            <button type="button" class="btn-min" id="qa-btn-min" aria-label="Minimize"></button>
-            <button type="button" class="btn-max" id="qa-btn-max" aria-label="Maximize" aria-pressed="false"></button>
-            <button type="button" class="btn-close" id="qa-btn-close" aria-label="Close"></button>
+            <label class="btn-min" for="qa-win-min"><span class="visually-hidden">Minimize</span></label>
+            <label class="btn-max" for="qa-win-max"><span class="visually-hidden">Maximize</span></label>
+            <label class="btn-close" for="qa-win-closed"><span class="visually-hidden">Close</span></label>
           </div>
           <p class="qa-note">Drag by the header (assets/js/window.js is loaded on this page) or resize from the edges and corners.</p>
         </div>
         <div class="qa-row">
-          <button type="button" class="btn btn-secondary qa-restore" id="qa-btn-restore">Restore Uploads</button>
-          <button type="button" class="btn btn-secondary qa-reopen" id="qa-btn-reopen">Reopen Uploads</button>
+          <button type="reset" class="btn btn-secondary qa-restore">Restore Uploads</button>
+          <button type="reset" class="btn btn-secondary qa-reopen">Reopen Uploads</button>
         </div>
+        </form>
       </section>
     </div>
 
@@ -1177,17 +1182,6 @@
     var b = e.target.closest && e.target.closest("button.switch[role=switch]");
     if (b) b.setAttribute("aria-checked", b.getAttribute("aria-checked") !== "true");
   });
-  var qw = document.getElementById("qa-win-modal");
-  var qMin = document.getElementById("qa-btn-min"), qMax = document.getElementById("qa-btn-max"), qClose = document.getElementById("qa-btn-close");
-  var qRestore = document.getElementById("qa-btn-restore"), qReopen = document.getElementById("qa-btn-reopen");
-  qMin?.addEventListener("click", function () { qw?.classList.add("is-minimized"); qRestore?.focus(); });
-  qMax?.addEventListener("click", function () {
-    var m = qw?.classList.toggle("is-maximized");
-    qMax.setAttribute("aria-pressed", String(Boolean(m)));
-  });
-  qClose?.addEventListener("click", function () { qw?.setAttribute("data-closed", ""); qReopen?.focus(); });
-  qRestore?.addEventListener("click", function () { qw?.classList.remove("is-minimized"); qMin?.focus(); });
-  qReopen?.addEventListener("click", function () { qw?.removeAttribute("data-closed"); qClose?.focus(); });
 })();
 </script>
 </body>

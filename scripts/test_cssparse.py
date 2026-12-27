@@ -97,6 +97,30 @@ def test_text_outside_a_rule_is_an_error():
     raise AssertionError("statements() stopped early without saying so")
 
 
+def test_unclosed_block_raises_value_error():
+    try:
+        cssparse.statements("@media (min-width: 1px) { .a { color: red; }")
+    except ValueError:
+        return
+    raise AssertionError("statements() silently truncated an unclosed block")
+
+
+def test_parse_color_rejects_bare_dot_alpha():
+    assert build_manifest.parse_color("rgba(1, 2, 3, .)") is None
+    assert build_manifest.parse_color("rgba(1, 2, 3, .5)") == (1.0, 2.0, 3.0, 0.5)
+
+
+def test_rewrite_urls_handles_single_quotes():
+    out = build_bundles.rewrite_urls("src: url('assets/fonts/a.woff2');")
+    assert "url('../assets/fonts/a.woff2')" in out, out
+
+
+def test_check_mix_colors_two_percentages():
+    import check
+    got = check.mix_colors({}, "color-mix(in srgb, #ff0000 20%, #0000ff 20%)")
+    assert got == "rgba(128, 0, 128, 0.400)", got
+
+
 if __name__ == "__main__":
     tests = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_")]
     failed = 0

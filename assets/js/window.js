@@ -54,7 +54,8 @@
       box.checked = next;
       box.dispatchEvent?.(new Event('change', { bubbles: true }));
     }
-    win.classList.toggle('is-maximized', next);
+    // A modal's checkbox is its whole state; the class as well would outlive a label click or a form reset.
+    win.classList.toggle('is-maximized', next && (!box || win.matches('.desktop-window')));
     if (next) {
       win.classList.remove('is-snapped-left', 'is-snapped-right');
     }
@@ -184,16 +185,7 @@
     if (isHomeMode(win)) return;
     setMax(win, false);
     win.classList.remove('is-snapped-left', 'is-snapped-right');
-    const b = stageBounds(win);
-    const half = b.book ? Math.floor((b.width - 20) / 2) : Math.floor(b.width / 2);
-    win.style.setProperty('--snap-w', half + 'px');
-    if (side === 'left') {
-      win.classList.add('is-snapped-left');
-      applyDesktopRect(win, 0, 0, half, b.height, true);
-    } else if (side === 'right') {
-      win.classList.add('is-snapped-right');
-      applyDesktopRect(win, b.width - half, 0, half, b.height, true);
-    }
+    if (side === 'left' || side === 'right') win.classList.add(`is-snapped-${side}`);
   };
 
   const isHomeMode = (win) => {
@@ -402,6 +394,7 @@
         iconEl.removeEventListener('pointermove', move);
         iconEl.removeEventListener('pointerup', up);
         iconEl.removeEventListener('pointercancel', up);
+        iconEl.removeEventListener('lostpointercapture', up);
         offWin('pointermove', move);
         offWin('pointerup', up);
         offWin('pointercancel', up);
@@ -428,6 +421,8 @@
       };
       const up = (ev) => {
         if (finished) return;
+        // As above: the icon taking a touch over from its picture is not the end of the drag.
+        if (ev?.type === 'lostpointercapture' && ev.target && ev.target !== iconEl) return;
         if (ev?.pointerId != null && e.pointerId != null && ev.pointerId !== e.pointerId) return;
         finished = true;
         iconEl.classList.remove('is-dragging');
@@ -476,6 +471,7 @@
       iconEl.addEventListener('pointermove', move);
       iconEl.addEventListener('pointerup', up);
       iconEl.addEventListener('pointercancel', up);
+      iconEl.addEventListener('lostpointercapture', up);
       onWin('pointermove', move);
       onWin('pointerup', up);
       onWin('pointercancel', up);
@@ -528,10 +524,7 @@
           if (relX < 18 || (b.book && relX > hingeMid - 28 && relX < hingeMid)) snapSide = 'left';
           else if (relX > b.width - 18 || (b.book && relX >= hingeMid && relX < hingeMid + 28)) snapSide = 'right';
           else snapSide = '';
-          if (preview) {
-            preview.style.setProperty('--snap-w', (b.book ? Math.floor((b.width - 20) / 2) : Math.floor(b.width / 2)) + 'px');
-            preview.setAttribute('data-side', snapSide);
-          }
+          preview?.setAttribute('data-side', snapSide);
         }
       } else {
         pinModal(win);
@@ -647,11 +640,9 @@
   onWin('resize', () => {
     document.querySelectorAll?.('.desktop-window, [data-drag][data-drag-x]').forEach((win) => {
       if (win.matches?.('.desktop-window')) {
-        if (!maxed(win) && !win.hasAttribute?.('data-minimized') && !win.querySelector?.(':scope > input.window-minimize:checked, :scope > input.window-close:checked') && !isHomeMode(win)) {
-          if (win.classList?.contains?.('is-snapped-left')) { snap(win, 'left'); return; }
-          if (win.classList?.contains?.('is-snapped-right')) { snap(win, 'right'); return; }
-        }
-        if (win.dataset?.winMoved === '1') clamp(win);
+        // CSS sizes a snapped window; measuring it here would overwrite the size it returns to.
+        const snapped = win.classList?.contains?.('is-snapped-left') || win.classList?.contains?.('is-snapped-right');
+        if (win.dataset?.winMoved === '1' && !snapped) clamp(win);
         return;
       }
       clamp(win);

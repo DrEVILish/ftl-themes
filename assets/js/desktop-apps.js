@@ -172,10 +172,7 @@
     if (!dlg) {
       dlg = document.createElement("dialog");
       dlg.id = "os-props-dialog";
-      dlg.className = "modal";
-      dlg.style.maxInlineSize = "24rem";
-      dlg.style.inlineSize = "min(24rem, calc(100vw - 2rem))";
-      dlg.style.padding = "0";
+      dlg.className = "modal props-dialog";
       dlg.setAttribute("aria-labelledby", "os-props-title");
       const hdr = document.createElement("div");
       hdr.className = "modal-header";
@@ -200,9 +197,6 @@
 
       const footer = document.createElement("div");
       footer.className = "modal-footer";
-      footer.style.display = "flex";
-      footer.style.justifyContent = "flex-end";
-      footer.style.padding = "0 0.75rem 0.75rem";
       const okBtn = document.createElement("button");
       okBtn.type = "button";
       okBtn.className = "btn btn-sm btn-primary";
@@ -527,12 +521,13 @@
     return o && o !== "null" ? o : "*";
   }
 
-  function handleEmbedSizeMessage(d) {
+  function handleEmbedSizeMessage(d, source) {
     if (!d?.win || !window.ftlWindows?.fitToContent) return;
     const win = stage.querySelector(`.desktop-window[data-win-key="${cssEsc(d.win)}"]`);
     if (!win || win.dataset?.winMoved === "1") return;
     const iframe = win.querySelector("iframe.app-window-frame");
     if (!iframe) return;
+    if (source && iframe.contentWindow && source !== iframe.contentWindow) return;
     const bounds = window.ftlWindows.stageBounds?.(win);
     if (!bounds || !bounds.height) return;
     const rect = win.getBoundingClientRect?.() || { width: 0, height: 0 };
@@ -569,11 +564,13 @@
     const d = e?.data;
     if (!d) return;
     if (d.type === "os:size") {
-      handleEmbedSizeMessage(d);
+      handleEmbedSizeMessage(d, e.source);
       return;
     }
     if (d.type !== "os:focus" || !d.win) return;
     const win = stage.querySelector(`.desktop-window[data-win-key="${cssEsc(d.win)}"]`);
+    const iframe = win?.querySelector?.("iframe.app-window-frame");
+    if (e.source && iframe?.contentWindow && e.source !== iframe.contentWindow) return;
     if (win) window.ftlWindows?.focus?.(win);
   });
 
@@ -635,19 +632,9 @@
           return;
         }
         baseItems.forEach((li) => { li.hidden = true; });
-        const builtins = [
-          { title: "Web Browser", open: resolveBuiltInAlias("open-browser"), icon: "globe", sub: "Internet" },
-          { title: "My Computer", open: "open-computer", icon: "device-desktop", sub: "Explorer" },
-          { title: "Control Panel / Display", open: "open-display", icon: "settings", sub: "Personalization" },
-          { title: "Notepad", open: "open-notepad", icon: "file-text", sub: "Text editor" },
-          { title: "Terminal / Command Prompt", open: resolveBuiltInAlias("open-terminal"), icon: "terminal", sub: "Shell" },
-          { title: "Task Manager", open: resolveBuiltInAlias("open-taskman"), icon: "activity", sub: "Processes" },
-          { title: "Calculator", open: "open-calc", icon: "table", sub: "Utility" },
-          { title: "CD Player", open: "open-player", icon: "disc", sub: "Audio" },
-        ];
         const hits = [];
-        builtins.forEach((b) => {
-          if ((b.title + " " + b.sub).toLowerCase().includes(q)) hits.push(b);
+        BUILTINS.forEach((b) => {
+          if ((b.title + " " + b.hint).toLowerCase().includes(q)) hits.push({ ...b, sub: b.hint });
         });
         APPS.forEach((a) => {
           if ((a.title + " " + a.category + " " + a.desc + " " + a.href).toLowerCase().includes(q)) {
@@ -1072,9 +1059,22 @@
       if (tmTimer && typeof clearInterval === "function") clearInterval(tmTimer);
       tmTimer = null;
       if (tmState.speedMs > 0 && typeof setInterval === "function") {
-        tmTimer = setInterval(() => stepTelemetry(false), tmState.speedMs);
+        tmTimer = setInterval(() => {
+          const anyOpen = Array.from(hosts).some((h) => {
+            const w = h.closest?.(".desktop-window");
+            return !w || !w.querySelector?.(":scope > input.window-close:checked");
+          });
+          if (anyOpen) stepTelemetry(false);
+        }, tmState.speedMs);
       }
     };
+    window.addEventListener?.("pagehide", () => {
+      if (tmTimer && typeof clearInterval === "function") clearInterval(tmTimer);
+      tmTimer = null;
+    });
+    window.addEventListener?.("pageshow", (ev) => {
+      if (ev?.persisted && !tmTimer) restartTicker();
+    });
 
     hosts.forEach((host) => {
       const openPromptTask = (val) => {
@@ -1328,8 +1328,6 @@
             const card = document.createElement("button");
             card.type = "button";
             card.className = "card";
-            card.style.textAlign = "start";
-            card.style.padding = "0.65rem";
             const ch = document.createElement("strong");
             ch.textContent = app.title;
             const cd = document.createElement("p");
@@ -1385,11 +1383,9 @@
 
           const ul = document.createElement("ul");
           ul.className = "product-grid";
-          ul.style.setProperty("--product-min", "10rem");
           PRODUCTS.filter((p) => state.storeCat === "all" || p.cat === state.storeCat).forEach((prod) => {
             const li = document.createElement("li");
             li.className = "product";
-            li.style.padding = "0.65rem";
             if (prod.badge) {
               const bd = document.createElement("span");
               bd.className = "badge badge-accent";
@@ -1438,8 +1434,6 @@
             const card = document.createElement("button");
             card.type = "button";
             card.className = "card";
-            card.style.textAlign = "start";
-            card.style.padding = "0.6rem";
             const t = document.createElement("strong");
             t.textContent = app.title;
             const u = document.createElement("p");
@@ -1484,7 +1478,13 @@
           if (titleEl.classList?.contains?.("os-lbl")) titleEl.textContent = winTitle;
           if (!role) titleEl.textContent = winTitle;
         }
-        const extTarget = spec.kind === "external" ? spec.href : (spec.kind === "local" ? `${spec.href.split("?")[0]}?${currentThemeQuery()}` : `marketing.html?${currentThemeQuery()}`);
+        const localExtTarget = (href) => {
+          const hashIdx = href.indexOf("#");
+          const hash = hashIdx >= 0 ? href.slice(hashIdx) : "";
+          const base = (hashIdx >= 0 ? href.slice(0, hashIdx) : href).split("?")[0];
+          return `${base}?${currentThemeQuery()}${hash}`;
+        };
+        const extTarget = spec.kind === "external" ? spec.href : (spec.kind === "local" ? localExtTarget(spec.href) : `marketing.html?${currentThemeQuery()}`);
         if (extLink) extLink.href = extTarget;
         if (extInfoBtn) extInfoBtn.href = extTarget;
 
@@ -1505,7 +1505,7 @@
         if (infoBar) infoBar.hidden = spec.kind !== "external";
         if (frame) {
           if (spec.kind === "external") {
-            frame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-popups");
+            frame.setAttribute("sandbox", "allow-scripts allow-forms allow-popups");
             frame.src = spec.href;
           } else {
             frame.removeAttribute("sandbox");
@@ -1597,7 +1597,7 @@
         else if (act === "refresh") refreshBtn?.click?.();
         else if (act === "stop") stopBtn?.click?.();
         else if (act === "focus-addr") { addrIn?.focus?.(); addrIn?.select?.(); }
-        else if (act === "copy") { try { navigator.clipboard?.writeText(addrIn?.value || ""); } catch (_) {} }
+        else if (act === "copy") navigator.clipboard?.writeText?.(addrIn?.value || "")?.catch?.(() => {});
         else if (act === "ext" && extLink?.href) window.open?.(extLink.href, "_blank", "noopener");
         else if (act === "clear-history") {
           const cur = state.history[state.index] || resolveBrowserUrl("ftl://home");
@@ -1935,7 +1935,7 @@
       snap = {
         wp: cur.wp || "",
         fit: cur.fit || "stretch",
-        theme: ds.theme + (ds.variant ? ":" + ds.variant : ""),
+        theme: (ds.theme || "") + (ds.variant ? ":" + ds.variant : ""),
       };
     };
 
@@ -1999,22 +1999,17 @@
     document.getElementById("saver-preview-btn")?.addEventListener("click", () => {
       const mode = document.getElementById("saver")?.value || "Starfield";
       if (mode === "(None)") return;
-      const saverReturnFocus = document.activeElement || document.getElementById("saver-preview-btn") || null;
-      const overlay = document.createElement("div");
-      overlay.setAttribute("role", "dialog");
+      const overlay = document.createElement("dialog");
+      overlay.className = "screen-saver";
       overlay.setAttribute("aria-label", `${mode} screen saver preview`);
-      overlay.tabIndex = 0;
-      overlay.style.cssText = "position:fixed;inset:0;z-index:9999;background:#020611;display:grid;place-items:center;";
       const canvas = document.createElement("canvas");
       canvas.width = window.innerWidth || 800;
       canvas.height = window.innerHeight || 600;
-      canvas.style.cssText = "width:100%;height:100%;display:block;";
       const hint = document.createElement("span");
       hint.textContent = `${mode} — click or press any key to return`;
-      hint.style.cssText = "position:fixed;bottom:1.25rem;left:50%;transform:translateX(-50%);padding:0.35rem 0.75rem;border-radius:999px;background:rgba(0,0,0,0.65);color:#e2e8f0;font:12px/1.3 sans-serif;";
       overlay.append(canvas, hint);
       document.body.appendChild(overlay);
-      overlay.focus();
+      overlay.showModal();
 
       const motion = document.documentElement?.dataset?.motion;
       const reduced = motion === "none" || motion === "reduced" || window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
@@ -2065,18 +2060,16 @@
         if (!reduced) raf = requestAnimationFrame(draw);
       };
       draw();
-      const closeOverlay = (ev) => {
-        if (ev?.type === "keydown") {
-          ev.preventDefault?.();
-          ev.stopPropagation?.();
-        }
+      overlay.addEventListener("pointerdown", () => overlay.close());
+      overlay.addEventListener("keydown", (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        overlay.close();
+      });
+      overlay.addEventListener("close", () => {
         cancelAnimationFrame(raf);
-        window.removeEventListener("keydown", closeOverlay, true);
         overlay.remove();
-        saverReturnFocus?.focus?.();
-      };
-      overlay.addEventListener("pointerdown", closeOverlay);
-      window.addEventListener("keydown", closeOverlay, true);
+      });
     });
 
     document.getElementById("saver-splash-btn")?.addEventListener("click", () => {
@@ -2089,7 +2082,7 @@
       const st = document.getElementById("sys-theme-val");
       const sv = document.getElementById("sys-view-val");
       const sf = document.getElementById("sys-fold-val");
-      if (st) st.textContent = ds.theme + (ds.variant ? ` (${ds.variant})` : "");
+      if (st) st.textContent = (ds.theme || "default") + (ds.variant ? ` (${ds.variant})` : "");
       if (sv) sv.textContent = `${window.innerWidth}×${window.innerHeight}`;
       if (sf) sf.textContent = ds.foldMode ? `${ds.foldMode} (${ds.foldPosture || "continuous"})` : "Single screen";
     };
@@ -2197,7 +2190,7 @@
       } else if (lbl.includes("word wrap")) {
         wrap = !wrap;
         item.setAttribute("aria-checked", wrap ? "true" : "false");
-        ta.style.whiteSpace = wrap ? "pre-wrap" : "pre";
+        ta.wrap = wrap ? "soft" : "off";
       } else if (lbl.startsWith("find")) {
         const idx = ta.value.toLowerCase().indexOf("theme");
         if (idx >= 0) { ta.focus(); ta.setSelectionRange(idx, idx + 5); }
@@ -2212,9 +2205,9 @@
   const BUILTINS = [
     { type: "builtin", title: "Web Browser", hint: "Internet", open: resolveBuiltInAlias("open-browser"), icon: "globe" },
     { type: "builtin", title: "My Computer", hint: "Explorer", open: "open-computer", icon: "device-desktop" },
-    { type: "builtin", title: "Display Properties", hint: "Appearance & Themes", open: "open-display", icon: "settings" },
+    { type: "builtin", title: "Display Properties", hint: "Control Panel, appearance & themes", open: "open-display", icon: "settings" },
     { type: "builtin", title: "readme.txt - Notepad", hint: "Text editor", open: "open-notepad", icon: "file-text" },
-    { type: "builtin", title: "Terminal", hint: "Shell", open: resolveBuiltInAlias("open-terminal"), icon: "terminal" },
+    { type: "builtin", title: "Terminal", hint: "Command Prompt shell", open: resolveBuiltInAlias("open-terminal"), icon: "terminal" },
     { type: "builtin", title: "Task Manager", hint: "Processes", open: resolveBuiltInAlias("open-taskman"), icon: "activity" },
     { type: "builtin", title: "CD Player", hint: "Audio", open: "open-player", icon: "disc" },
     { type: "builtin", title: "Calculator", hint: "Utility", open: "open-calc", icon: "table" },
@@ -2634,10 +2627,9 @@
       .catch(() => []);
   }
 
-  function makeMenuRadio(label, slug, variant, activeSlug, activeVariant, extraAttr) {
+  function makeMenuRadio(label, slug, variant, activeSlug, activeVariant) {
     const li = document.createElement("li");
     li.setAttribute("role", "none");
-    if (extraAttr) li.dataset[extraAttr] = "1";
     const btn = document.createElement("button");
     btn.setAttribute("role", "menuitemradio");
     btn.type = "button";

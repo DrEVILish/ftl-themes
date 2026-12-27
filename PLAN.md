@@ -1,6 +1,6 @@
 # ftl-themes v5 release plan
 
-Status: **v5.5.0 shipped** (2026-12-26); remaining work is follow-up. Baseline 2026; new theme names agreed. v4 stays the base: the
+Status: **v5.6.0 shipped** (2026-12-27); remaining work is follow-up. Baseline 2026; new theme names agreed. v4 stays the base: the
 token contract, the `@layer ui` bundles, the L0/L1 adoption levels and the
 42-theme catalogue all carry forward (45 themes after the three v5 additions).
 The release addresses four areas where v4 fell short:
@@ -1216,7 +1216,7 @@ are recorded so they can be revisited:
 
 ## 26. Rollout
 
-**Release status (2026-12-26):** v5.5.0 fixes touch dragging and adds the phone test suite and `slim.py`. v5.4.1 fixes touch target sizes. v5.4.0 added the category kits, accent
+**Release status (2026-12-27):** v5.6.0 moves window, filter and form behaviour from JavaScript to HTML and CSS. v5.5.0 fixes touch dragging and adds the phone test suite and `slim.py`. v5.4.1 fixes touch target sizes. v5.4.0 added the category kits, accent
 choices in every theme, the Winamp and `blue-future` desktops, draggable
 desktop windows and a contrast pass over every theme and variant. v5.3.0 added
 metering (`.vu`, `.ledbar`,

@@ -567,8 +567,11 @@
     var leave = typeof getComputedStyle === "function" ? getComputedStyle(root).getPropertyValue("--motion-leave").trim() : "";
     if (/^[a-z-]+$/.test(leave)) root.dataset.leaving = leave;
     var myVt = ++vtSeq;
-    document.startViewTransition(function () { return apply(value, true); })
-      .finished.finally(function () { if (myVt === vtSeq) delete root.dataset.leaving; });
+    var vt = document.startViewTransition(function () { return apply(value, true); });
+    // A newer switch skips this one, which rejects ready.
+    if (vt.ready) vt.ready.catch(function () {});
+    vt.finished.finally(function () { if (myVt === vtSeq) delete root.dataset.leaving; })
+      .catch(function () {});
   }
 
   fetch("dist/themes.json").then(function (r) {

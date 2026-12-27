@@ -25,6 +25,7 @@ npx --prefix scripts playwright install firefox   # optionally add webkit as wel
 | `test/harness_browser.mjs` | Theme readiness rejects wrong stylesheets, variants and failed preparation |
 | `test/feature_extensions_browser.mjs` | Rendered feature flows: family themes, reduced motion, feedback drawing (requires Playwright) |
 | `test/interaction_browser.mjs` | Real pointer, keyboard and frame flows: window resize and split, Always On Top, tint sync, RTL carousel, Winamp playback |
+| `test/page_errors_browser.mjs` | Every example page: script errors, failed requests, repeated ids, dangling id references and dead links, on load and after pressing every button |
 | `test/desktop_os_browser.mjs` | The desktop page across OS themes: windows, start menus, apps, phone home screen |
 | `test/phone_browser.mjs` | What you would check on a real phone, with real touches: see "Phone checks" |
 | `test/slim_browser.mjs` | `scripts/slim.py` output looks the same as the full bundle on every example page |

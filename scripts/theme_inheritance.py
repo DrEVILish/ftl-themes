@@ -21,9 +21,15 @@ NO_ACCENTS = re.compile(r"(?m)^\s*\*\s*Accents:\s*none\s*$")
 KITS = ROOT / "core" / "kits"
 
 
+SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+_CATEGORIES_CACHE = None
+
+
 def chain(slug):
     result, seen = [], set()
     while slug:
+        if not SLUG_RE.fullmatch(slug):
+            raise ValueError(f"invalid theme slug: {slug!r}")
         if slug in seen:
             raise ValueError("theme inheritance cycle: " + " -> ".join([name for name, _ in result] + [slug]))
         seen.add(slug)
@@ -70,7 +76,10 @@ def inherit_mode(source):
 
 def kit(slug, sources):
     """The defaults shared by the theme's category (core/kits/<category>.css)."""
-    meta = json.loads((ROOT / "themes" / "categories.json").read_text()).get(slug, {})
+    global _CATEGORIES_CACHE
+    if _CATEGORIES_CACHE is None:
+        _CATEGORIES_CACHE = json.loads((ROOT / "themes" / "categories.json").read_text(encoding="utf-8"))
+    meta = _CATEGORIES_CACHE.get(slug, {})
     path = KITS / f"{meta.get('category')}.css"
     if not path.is_file():
         return ""

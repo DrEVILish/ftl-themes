@@ -121,6 +121,8 @@ def statements(css):
             elif ch == "}":
                 depth -= 1
             k += 1
+        if depth:
+            raise ValueError(f"CSS has unclosed block: {css[i:j].strip()[:80]!r}")
         out.append((css[i:j].strip(), css[start:k - 1]))
         i = k
     return out

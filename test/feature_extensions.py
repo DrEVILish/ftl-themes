@@ -213,7 +213,10 @@ gallery_card_line = next(line for line in gallery_html.splitlines() if "data-das
 assert "data-demo-link" not in gallery_card_line
 desktop_html = (ROOT / "desktop.html").read_text()
 context_menu_js = (ROOT / "assets/js/context-menu.js").read_text()
-assert context_menu_js.index('menu.style.inset = "auto"') < context_menu_js.index('menu.style.left = "0px"')
+pointer_rule = core_src.split(".context-menu[popover].is-at-pointer {", 1)[1].split("}", 1)[0]
+for edge, axis in (("left", "x"), ("top", "y")):
+    assert pointer_rule.index("inset: auto") < pointer_rule.index(f"{edge}: var(--{axis}, 0)")
+    assert f'menu.style.setProperty?.("--{axis}"' in context_menu_js
 assert "Array.from(pk.options)" in (ROOT / "assets/js/desktop-apps.js").read_text()
 components_html = (ROOT / "components.html").read_text()
 assert '["other", "Other Themes"]' in loader_js and "validCompareValue" in components_html

@@ -5,6 +5,31 @@ changes are called out explicitly here.
 
 ## Unreleased
 
+## v5.6.0 — more HTML and CSS, less JavaScript (2026-12-27)
+
+Compatible feature release; the theme contract remains v4.
+
+### Added
+- **Windows without script:** minimize, maximize, close and reopen work from checkboxes, labels and a form reset button. See CONTRACT.md "Window pattern".
+- `test/page_errors_browser.mjs` opens every example page, presses every button and reports script errors, failed requests, repeated ids and dead links. `scripts/check.sh` runs it.
+
+### Changed
+- **Snapped desktop windows** are sized by CSS. They follow the desktop as it resizes, stop short of a fold, and go back to their earlier size.
+- Gallery filters, wallpaper position, the power station controls, form checks, pointer menu position and the `--wco-*` title bar values now come from HTML and CSS. JavaScript keeps what CSS can't do: dragging, audio, saved settings, live data and messages between frames.
+- The screen saver preview is a native `<dialog>`.
+- The desktop's web browser opens outside sites without `allow-same-origin`, so a framed page can't lift its own sandbox. Sites that need cookies or storage may not work inside it.
+
+### Fixed
+- **Properties box:** its title bar was squashed and its labels cut off.
+- **ProSeries:** linked sliders with different steps no longer crash the page.
+- **Winamp:** the equalizer still works after going back to the page, and a file that can't be played says so.
+- **Waveform rulers** no longer show times such as `0:00.100`.
+- **Phones on their side:** Liquid Glass pages and menus keep clear of the notch, and so does a drawer's close button in every theme. Prometheus no longer scrolls sideways with larger text. With the keyboard up, the bars scroll away instead of covering the field you type in.
+- Interrupted desktop icon drags let go of the icon.
+- Switching themes quickly, or copying where the browser blocks the clipboard, no longer logs errors.
+- A stopped `screenshot_themes.py` run no longer leaves browsers working.
+- **Build:** an unclosed `{` in CSS, a broken `icons.svg` or clashing gradient ids now stop the build, which leaves the old icons in place. `slim.py` no longer writes `;;`. `check.py` reads `color-mix()` with two percentages and sees overrides written with `>`, `+` or `~`.
+
 ## v5.5.0 — phone fixes, a touch test suite and slim stylesheets (2026-12-26)
 
 ### Added

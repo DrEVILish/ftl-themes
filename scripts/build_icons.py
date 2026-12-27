@@ -20,9 +20,12 @@ the sprite after its bundle (dist/core.css) finds one too.
 import glob
 import os
 import re
+import sys
+import tempfile
 
 COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
-SYMBOL_RE = re.compile(r'<symbol\s+id="([\w-]+)"[^>]*>.*?</symbol>', re.DOTALL)
+SYMBOL_RE = re.compile(r'<symbol\b([^>]*)>.*?</symbol>', re.DOTALL)
+ID_ATTR_RE = re.compile(r'\bid=["\']([\w-]+)["\']')
 GRADIENT_RE = re.compile(r"<(?:linear|radial)Gradient\b[^>]*id=[\"']([\w-]+)[\"'][^>]*>.*?</(?:linear|radial)Gradient>", re.DOTALL)
 EMPTY_DEFS_RE = re.compile(r"<defs>\s*</defs>")
 STOP_COLOR_RE = re.compile(r"stop-color=[\"']([^\"']+)[\"']")
@@ -38,6 +41,8 @@ def hoist_gradients(symbols):
         def collect(m):
             gid = m.group(1)
             grad = m.group(0)
+            if gid in gradients and gradients[gid] != grad:
+                raise ValueError(f"conflicting gradient id {gid!r} across symbols")
             gradients.setdefault(gid, grad)
             if gid not in fallbacks:
                 stops = STOP_COLOR_RE.findall(grad)
@@ -59,7 +64,31 @@ def hoist_gradients(symbols):
 def parse_symbols(text):
     """{id: full "<symbol ...>...</symbol>" markup} in source order."""
     text = COMMENT_RE.sub("", text)  # commented-out stubs are not overrides
-    return {m.group(1): m.group(0) for m in SYMBOL_RE.finditer(text)}
+    out = {}
+    for m in SYMBOL_RE.finditer(text):
+        id_m = ID_ATTR_RE.search(m.group(1))
+        if id_m:
+            out[id_m.group(1)] = m.group(0)
+    return out
+
+
+def self_test():
+    syms = parse_symbols('<svg><symbol viewBox="0 0 24 24" id="icon-a"><path/></symbol><symbol id=\'icon-b\'><path/></symbol></svg>')
+    assert list(syms.keys()) == ["icon-a", "icon-b"], syms
+    grads, cleaned = hoist_gradients([
+        '<symbol id="icon-a"><defs><linearGradient id="g1"><stop stop-color="#111"/><stop stop-color="#222"/></linearGradient></defs><path fill="url(#g1)"/></symbol>'
+    ])
+    assert len(grads) == 1 and 'fill="url(#g1) #222"' in cleaned[0], (grads, cleaned)
+    try:
+        hoist_gradients([
+            '<symbol id="icon-a"><defs><linearGradient id="g1"><stop stop-color="#111"/></linearGradient></defs></symbol>',
+            '<symbol id="icon-b"><defs><linearGradient id="g1"><stop stop-color="#999"/></linearGradient></defs></symbol>',
+        ])
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("expected ValueError on conflicting gradient id")
+    print("build_icons self-test passed")
 
 
 def main():
@@ -79,14 +108,8 @@ def main():
     if missing_core:
         raise SystemExit(f"assets/icons/core-set.txt: not in {generic_path}: {missing_core}")
 
-    os.makedirs("dist/icons", exist_ok=True)
-    for path in glob.glob("dist/icons/*.svg"):
-        os.remove(path)
-
-    for name in ("generic", "core"):
-        with open(f"dist/icons/{name}.svg", "w", encoding="utf-8") as f:
-            f.write(generic_text)
-        print(f"built dist/icons/{name}.svg")
+    outputs = {"generic.svg": generic_text, "core.svg": generic_text}
+    logs = ["built dist/icons/generic.svg", "built dist/icons/core.svg"]
 
     for theme_dir in sorted(glob.glob("themes/*/")):
         slug = os.path.basename(os.path.dirname(theme_dir))
@@ -106,7 +129,10 @@ def main():
             merged.update(override_symbols)
             overridden = sorted(override_symbols)
 
-        hoisted, symbols = hoist_gradients([merged[sid] for sid in generic_symbols])  # generic's own order
+        try:
+            hoisted, symbols = hoist_gradients([merged[sid] for sid in generic_symbols])  # generic's own order
+        except ValueError as exc:
+            raise SystemExit(f"{override_path}: {exc}")
         grad_block = ("\n    ".join(hoisted) + "\n    ") if hoisted else ""
         body = "\n    ".join(symbols)
         out = (
@@ -118,12 +144,27 @@ def main():
             f'  <defs>\n    {grad_block}{body}\n  </defs>\n'
             f'</svg>\n'
         )
-        with open(f"dist/icons/{slug}.svg", "w", encoding="utf-8") as f:
-            f.write(out)
+        outputs[f"{slug}.svg"] = out
         have = sum(c in overridden for c in core)
-        print(f"built dist/icons/{slug}.svg" + (f" ({len(overridden)} override(s))" if overridden else "")
-              + f", core set {have}/{len(core)}" + (" (icon complete)" if have == len(core) else ""))
+        logs.append(f"built dist/icons/{slug}.svg" + (f" ({len(overridden)} override(s))" if overridden else "")
+                    + f", core set {have}/{len(core)}" + (" (icon complete)" if have == len(core) else ""))
+
+    os.makedirs("dist/icons", exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix=".tmp-icons-", dir="dist/icons") as tmp:
+        for name, text in outputs.items():
+            with open(os.path.join(tmp, name), "w", encoding="utf-8") as f:
+                f.write(text)
+        for name in outputs:
+            os.replace(os.path.join(tmp, name), os.path.join("dist/icons", name))
+    for path in glob.glob("dist/icons/*.svg"):
+        if os.path.basename(path) not in outputs:
+            os.remove(path)
+    for line in logs:
+        print(line)
 
 
 if __name__ == "__main__":
-    main()
+    if len(sys.argv) > 1 and sys.argv[1] == "--test":
+        self_test()
+    else:
+        main()

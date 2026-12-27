@@ -39,7 +39,7 @@ import theme_inheritance
 CONTRACT = 4
 
 HEX_RE = re.compile(r"^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$")
-RGBA_RE = re.compile(r"^rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)(?:[,\s/]+([\d.]+)(%)?)?\s*\)$")
+RGBA_RE = re.compile(r"^rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)(?:[,\s/]+(\d+(?:\.\d+)?|\.\d+)(%)?)?\s*\)$")
 
 
 def parse_color(value):
@@ -86,12 +86,12 @@ def root_tokens(src, slug):
     are not the theme's default palette and must not stand in for it —
     reading every declaration in the file let a variant declared last
     (imac-g3's tangerine) stamp the default theme's luminance."""
-    root = 'html[data-theme="%s"]' % slug
+    roots = {f'html[data-theme="{slug}"]', f"html[data-theme='{slug}']"}
     out = {}
     for rule in cssparse.rules(src):
         # A root block inside @media/@supports only applies sometimes, so
         # it is not the default palette either.
-        if rule.selector == root and cssparse.unconditional(rule.context):
+        if rule.selector in roots and cssparse.unconditional(rule.context):
             for name, value in cssparse.declarations(rule.body):
                 if name.startswith("--"):
                     out[name] = value
@@ -192,8 +192,8 @@ def icon_ids(path):
         return set()
     try:
         return {el.get("id") for el in ET.parse(path).iter() if el.get("id")}
-    except ET.ParseError:
-        return set()
+    except ET.ParseError as exc:
+        raise SystemExit(f"build_manifest: malformed XML in {path}: {exc}")
 
 
 def version():

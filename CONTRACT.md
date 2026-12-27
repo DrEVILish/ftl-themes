@@ -1430,8 +1430,8 @@ close skins all three coherently; each doubles as a `<button>` or as a
 
 ```html
 <!-- Full window: minimize + maximize without JS, close natively -->
-<input type="checkbox" class="window-max" id="w1max" hidden>
-<input type="checkbox" class="window-min" id="w1min" hidden>
+<input type="checkbox" class="window-min" id="w1min" aria-label="Minimize Uploads">
+<input type="checkbox" class="window-max" id="w1max" aria-label="Maximize Uploads">
 <div class="modal" role="dialog" aria-labelledby="w1title" tabindex="-1">
   <div class="modal-header">
     <span id="w1title">Uploads</span>
@@ -1454,6 +1454,12 @@ close skins all three coherently; each doubles as a `<button>` or as a
   for the same input, flipped visible via a sibling rule in your CSS:
   `.window-min:checked ~ .my-tray-restore { display: inline-flex }`
   (tray chrome itself stays app-owned).
+- **Keyboard** — don't put `hidden` on the two inputs. Core hides them
+  visually and leaves them in the tab order, so Space works the window
+  without script.
+- **Reopen** — put the windows in a `<form>` and a `type="reset"` button
+  brings back everything that was closed or minimized. `components.html`
+  and `components-surfaces.html` show it.
 - **Focus stacking** — `.modal:focus-within` raises to
   `--window-focus-z` (default 1500) for sibling windows sharing one
   overlay container; modals carry buttons by definition, otherwise add

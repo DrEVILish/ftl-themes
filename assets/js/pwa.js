@@ -1,5 +1,5 @@
 // Progressive Web App integration: service worker lifecycle, install prompt,
-// Window Controls Overlay CSS geometry sync, and offline readiness status.
+// and offline readiness status.
 (() => {
   if (typeof window === "undefined" || typeof document === "undefined") return;
   if (window.osPwa) return;
@@ -11,8 +11,7 @@
 
   const isStandalone = () => {
     try {
-      if (window.matchMedia?.("(display-mode: standalone)")?.matches) return true;
-      if (window.matchMedia?.("(display-mode: window-controls-overlay)")?.matches) return true;
+      if (window.matchMedia?.("(display-mode: standalone), (display-mode: window-controls-overlay)")?.matches) return true;
       return Boolean(window.navigator?.standalone);
     } catch (_) {
       return false;
@@ -75,25 +74,6 @@
       }
     });
     document.dispatchEvent?.(new CustomEvent("pwa:state", { detail: s }));
-  };
-
-  const syncWco = () => {
-    const wco = navigator?.windowControlsOverlay;
-    const html = document.documentElement;
-    if (!wco || !html?.style) return;
-    try {
-      if (wco.visible && wco.getTitlebarAreaRect) {
-        const r = wco.getTitlebarAreaRect();
-        html.style.setProperty("--wco-x", `${Math.round(r.x)}px`);
-        html.style.setProperty("--wco-width", `${Math.round(r.width)}px`);
-        html.style.setProperty("--wco-height", `${Math.round(r.height)}px`);
-      } else {
-        html.style.removeProperty("--wco-x");
-        html.style.removeProperty("--wco-width");
-        html.style.removeProperty("--wco-height");
-      }
-    } catch (_) {}
-    syncDom();
   };
 
   const install = async () => {
@@ -175,10 +155,6 @@
   window.addEventListener?.("online", syncDom);
   window.addEventListener?.("offline", syncDom);
 
-  if (navigator?.windowControlsOverlay?.addEventListener) {
-    navigator.windowControlsOverlay.addEventListener("geometrychange", syncWco);
-  }
-
   document.addEventListener?.("click", (e) => {
     const btn = e.target?.closest?.("[data-pwa-install]");
     if (!btn) return;
@@ -193,7 +169,6 @@
   };
 
   const boot = () => {
-    syncWco();
     const p = parentPwa();
     if (p) {
       try {
@@ -207,6 +182,8 @@
       syncDom();
       return;
     }
+    navigator.windowControlsOverlay?.addEventListener?.("geometrychange", syncDom);
+    syncDom();
     registerSw();
   };
   if (document.readyState === "loading") {

@@ -40,6 +40,14 @@
   padding: var(--app-padding, 0);
   background: var(--app-bg, transparent);
 }
+/* Keep the overlay geometry available to hosts as the OS moves its controls. */
+@media (display-mode: window-controls-overlay) {
+  :root {
+    --wco-x: env(titlebar-area-x, 0px);
+    --wco-width: env(titlebar-area-width, 100vw);
+    --wco-height: env(titlebar-area-height, 0px);
+  }
+}
 @media (display-mode: standalone) {
   .app { min-height: 100vh; }
 }
@@ -329,6 +337,11 @@ html[data-embed-measure="1"] body.app {
    iPhone 16/17 landscape 852x393..956x440) in BOTH standard website mode and
    PWA standalone mode: compact vertical chrome and preserve left/right
    Dynamic Island safe-area clearance on .app-bar, .app-main, and .app-status. */
+/* A phone on its side with the keyboard up: a pinned bar would cover the
+   field being typed in, so both scroll away, in themes that pin them too. */
+@media (max-height: 240px) {
+  html[data-theme] .app:not(.desktop, .is-locked) > :is(.app-bar, .app-status) { position: relative; inset-block: auto; }
+}
 @media (orientation: landscape) and (max-height: 500px) {
   .app:not(.desktop) > .app-bar {
     gap: 0.4rem 0.65rem;

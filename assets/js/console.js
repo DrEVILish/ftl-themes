@@ -36,7 +36,7 @@
     if (typeof CSS !== "undefined" && typeof CSS.escape === "function") return CSS.escape(String(v));
     return String(v).replace(/["\\\]\[]/g, "\\$&");
   }
-  function num(el, scope, param, fallback) {
+  function num(scope, param, fallback) {
     var input = scope.querySelector('[data-param="' + param + '"]');
     var v = input ? +input.value : +scope.dataset[param];
     return isNaN(v) ? fallback : v;
@@ -121,9 +121,9 @@
   // --- dynamics transfer curves ---------------------------------------------
   function drawDyn(group) {
     var kind = group.dataset.dyn;
-    var thr = num(null, group, "threshold", -20);
-    var ratio = Math.max(1, num(null, group, "ratio", 4));
-    var range = Math.abs(num(null, group, "range", 40));
+    var thr = num(group, "threshold", -20);
+    var ratio = Math.max(1, num(group, "ratio", 4));
+    var range = Math.abs(num(group, "range", 40));
     function out(i) {
       if (kind === "gate") return i >= thr ? i : Math.max(-60, i - range);
       return i <= thr ? i : thr + (i - thr) / ratio;
@@ -151,14 +151,27 @@
     o.textContent = text + (o.dataset.unit ? " " + o.dataset.unit : "");
   }
 
+  var linking = false;
   function link(target) {
     var name = target.dataset && target.dataset.link;
-    if (!name) return;
-    document.querySelectorAll('[data-link="' + cssEsc(name) + '"]').forEach(function (other) {
-      if (other === target || other.value === target.value) return;
-      other.value = target.value;
-      other.dispatchEvent(new Event("input", { bubbles: true }));
-    });
+    if (!name || linking) return;
+    linking = true;
+    try {
+      document.querySelectorAll('[data-link="' + cssEsc(name) + '"]').forEach(function (other) {
+        if (other === target) return;
+        if (other.type === "checkbox" && target.type === "checkbox") {
+          if (other.checked === target.checked) return;
+          other.checked = target.checked;
+          other.dispatchEvent(new Event("change", { bubbles: true }));
+          return;
+        }
+        if (other.value === target.value) return;
+        other.value = target.value;
+        other.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+    } finally {
+      linking = false;
+    }
   }
 
   function update(target) {
@@ -201,7 +214,7 @@
   });
 
   // Patch history: undo, redo, checkpoint, restore and clear.
-  var hist = {};
+  var hist = Object.create(null);
   function scope(id) { return hist[id] || (hist[id] = { done: [], undone: [], mark: null }); }
   function boxes(id) { var r = document.getElementById(id); return r ? [].slice.call(r.querySelectorAll("input[type=checkbox]")) : []; }
   function snap(id) { return boxes(id).map(function (b) { return b.checked; }); }
@@ -232,7 +245,7 @@
   });
 
   document.addEventListener("input", function (e) { update(e.target); });
-  document.addEventListener("change", function (e) { if (e.target.type === "checkbox" || (e.target.tagName && e.target.tagName.toUpperCase() === "SELECT")) update(e.target); });
+  document.addEventListener("change", function (e) { if (e.target.type === "checkbox" || e.target.type === "radio" || (e.target.tagName && e.target.tagName.toUpperCase() === "SELECT")) update(e.target); });
   document.querySelectorAll("[data-peq]").forEach(drawPeq);
   document.querySelectorAll("[data-dyn]").forEach(drawDyn);
   document.querySelectorAll("output[for]").forEach(show);

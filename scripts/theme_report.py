@@ -17,7 +17,8 @@ args = ap.parse_args()
 core_files = sorted(glob.glob("core/components/*.css"))
 core_classes = set()
 for path in core_files:
-    core_classes.update(re.findall(r"(?<![\w-])\.([a-z][a-z0-9-]*)", open(path, encoding="utf-8").read()))
+    core_classes.update(build_manifest.component_classes(open(path, encoding="utf-8").read()))
+core_icons = {"icon-" + x.strip() for x in open("assets/icons/core-set.txt", encoding="utf-8") if x.strip()}
 themes = sorted(glob.glob("themes/*/theme.css"))
 known = {os.path.basename(os.path.dirname(p)) for p in themes}
 unknown = set(args.theme) - known
@@ -33,7 +34,6 @@ for path in themes:
     own = set(re.findall(r"(?<![\w-])\.([a-z][a-z0-9-]*)", cssparse.strip_comments(full_source)))
     tokens = build_manifest.root_tokens(full_source, slug)
     icons = build_manifest.icon_ids("themes/%s/icons.svg" % slug)
-    core_icons = {"icon-" + x.strip() for x in open("assets/icons/core-set.txt", encoding="utf-8") if x.strip()}
     declared_assets = set(re.findall(r"url\(['\"]?assets/([^)'\"]+)", full_source))
     undeclared = sorted(x for x in declared_assets if not os.path.isfile("themes/%s/assets/%s" % (slug, x)) and not os.path.isfile("assets/%s" % x))
     references = os.path.isdir("references/%s" % slug)
@@ -41,8 +41,8 @@ for path in themes:
     if not references:
         findings.append({"rule": "THM-REFERENCE", "file": "references/%s/" % slug, "line": None, "message": "No research notes or local reference images found; human review required."})
     for asset in undeclared:
-        match = re.search(r"url\(['\"]?assets/" + re.escape(asset), full_source)
-        findings.append({"rule": "THM-ASSET", "file": path, "line": full_source.count("\n", 0, match.start()) + 1 if match else None, "message": "Referenced asset is missing: assets/%s" % asset})
+        match = re.search(r"url\(['\"]?assets/" + re.escape(asset), source)
+        findings.append({"rule": "THM-ASSET", "file": path, "line": source.count("\n", 0, match.start()) + 1 if match else None, "message": "Referenced asset is missing: assets/%s" % asset})
     reports.append({
         "slug": slug,
         "family": [name for name, _ in theme_inheritance.chain(slug)],

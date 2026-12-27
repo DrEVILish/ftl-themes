@@ -293,6 +293,10 @@
   inline-size: var(--snap-w, calc(50% - env(safe-area-inset-right, 0px)));
   block-size: calc(100% - var(--desktop-inset-top, 0px) - var(--desktop-inset-bottom, 0px));
 }
+/* Folded like a book: each half stops short of the hinge. */
+@media (horizontal-viewport-segments: 2) and (min-width: 600px) {
+  .desktop-window, .desktop-snap-preview { --snap-w: calc(50% - 10px); }
+}
 .window-resize {
   position: absolute;
   z-index: calc(var(--z-raised) + 2);
@@ -1734,6 +1738,38 @@ html[data-motion="none"] .desktop-dock .icon { transition: none !important; }
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr));
   gap: 0.65rem;
+}
+.browser-portal-grid > .card { text-align: start; padding: 0.65rem; }
+.browser-page .product-grid { --product-min: 10rem; }
+.browser-page .product { padding: 0.65rem; }
+
+/* The Properties box and the screen-saver preview (desktop-apps.js). */
+.props-dialog { inline-size: min(24rem, calc(100vw - 2rem)); max-inline-size: 24rem; }
+.screen-saver {
+  position: fixed;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  max-inline-size: none;
+  max-block-size: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #020611;
+}
+.screen-saver > canvas { display: block; inline-size: 100%; block-size: 100%; }
+.screen-saver > span {
+  position: fixed;
+  inset-block-end: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+  inset-inline: 0;
+  inline-size: fit-content;
+  max-inline-size: calc(100vw - 2rem);
+  margin-inline: auto;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.65);
+  color: #e2e8f0;
+  font: 12px/1.3 sans-serif;
 }
 
 /* --- Task Manager (.is-taskmgr) — XP-faithful 5-tab layout --------------- */

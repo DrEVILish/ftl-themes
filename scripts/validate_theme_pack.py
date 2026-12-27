@@ -103,7 +103,8 @@ for start in re.finditer(r"(?<![\w-])url\(", syntax, re.I):
         continue
     if not url or url.startswith("#") or url.startswith("var("):
         continue
-    referenced = (css_path.parent / url).resolve() if css_path else root
+    clean_url = re.split(r"[?#]", url, 1)[0]
+    referenced = (css_path.parent / clean_url).resolve() if css_path else root
     if root not in referenced.parents or not referenced.is_file():
         issue("PACK-ASSET", "CSS asset is missing or escapes the pack: " + url)
     else:
@@ -130,8 +131,12 @@ def check_scope(source):
                     issue("PACK-SCOPE", "Selector must start with the theme root: " + selector)
 
 
-check_scope(css)
-tokens = build_manifest.root_tokens(css, slug) if slug else {}
+try:
+    check_scope(css)
+    tokens = build_manifest.root_tokens(css, slug) if slug else {}
+except ValueError as exc:
+    issue("PACK-CSS", str(exc))
+    tokens = {}
 if slug and not tokens:
     issue("PACK-SCOPE", "CSS must scope theme rules to html[data-theme=\"%s\"]" % slug)
 required_tokens = {"--bg", "--surface", "--surface-2", "--border", "--hairline", "--text", "--muted", "--accent", "--accent-2", "--danger", "--success", "--warning", "--on-accent", "--on-danger", "--on-success", "--radius", "--font", "--font-mono", "--flare"}

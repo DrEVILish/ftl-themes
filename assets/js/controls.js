@@ -142,20 +142,22 @@
     e.preventDefault();
     input.focus({ preventScroll: true });
     var step = input.step === "any" ? 0 : (+input.step || 1);
-    var y0 = e.clientY, v0 = +input.value, host = e.target;
+    var y0 = e.clientY, v0 = +input.value, host = e.target, changed = false;
     document.documentElement.classList.add("is-dragging-value");
     window.ftlControls._bindDrag(host, e.pointerId, function (ev) {
       var span = (max - min) * (ev.shiftKey ? 0.1 : 1);
       var v = v0 + (y0 - ev.clientY) / SWEEP * span;
       if (step) v = Math.round((v - min) / step) * step + min;
       v = Math.min(max, Math.max(min, v));
-      if (v !== +input.value) {
-        input.value = v;
+      var was = input.value;
+      input.value = v;
+      if (input.value !== was) {
+        changed = true;
         input.dispatchEvent(new Event("input", { bubbles: true }));
       }
     }, function () {
       document.documentElement.classList.remove("is-dragging-value");
-      input.dispatchEvent(new Event("change", { bubbles: true }));
+      if (changed) input.dispatchEvent(new Event("change", { bubbles: true }));
     });
   });
 })();
@@ -279,7 +281,7 @@
     var s = seekOf(wf), min = s ? +s.min || 0 : 0, max = s ? (s.max === "" ? 100 : +s.max) : 1;
     outOfView(wf);
     ruler(wf, a, b, min, max);
-    if (!fromOverview) document.querySelectorAll(".waveform-overview[data-overview-for='" + wf.id + "'] .waveform-window").forEach(function (r) {
+    if (!fromOverview && wf.id) document.querySelectorAll(".waveform-overview[data-overview-for='" + escId(wf.id) + "'] .waveform-window").forEach(function (r) {
       var e = edges(r);
       if (e[0] && e[1]) { e[0].value = min + a * (max - min); e[1].value = min + b * (max - min); sync(r); }
     });
@@ -304,14 +306,21 @@
     });
   }
   var STEPS = [0.1, 0.25, 0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600];
+  function escId(id) {
+    return typeof CSS !== "undefined" && typeof CSS.escape === "function"
+      ? CSS.escape(String(id))
+      : String(id).replace(/['"\\\]\[]/g, "\\$&");
+  }
   function ruler(wf, a, b, min, max) {
-    document.querySelectorAll(".waveform-ruler[data-for='" + wf.id + "']").forEach(function (el) {
+    if (!wf.id) return;
+    document.querySelectorAll(".waveform-ruler[data-for='" + escId(wf.id) + "']").forEach(function (el) {
       var t0 = min + a * (max - min), t1 = min + b * (max - min);
       if (!(t1 > t0)) { el.innerHTML = ""; return; }
       var want = (t1 - t0) / Math.max(2, el.clientWidth / 80);
       var step = STEPS.find(function (x) { return x >= want; }) || 3600, out = [];
       for (var t = Math.ceil(t0 / step) * step; t <= t1 + 1e-9; t += step) {
-        var label = step < 1 ? time(Math.floor(t)) + "." + String(Math.round((t % 1) * 100)).padStart(2, "0") : time(t);
+        var cs = Math.round(t * 100);
+        var label = step < 1 ? time(Math.floor(cs / 100)) + "." + String(cs % 100).padStart(2, "0") : time(t);
         out.push('<span style="--at:' + ((t - t0) / (t1 - t0)).toFixed(4) + '">' + label + "</span>");
       }
       el.innerHTML = out.join("");
@@ -359,7 +368,7 @@
     }, function () {
       wf.classList.remove("is-zoom-select");
       wf.style.removeProperty("--select-a"); wf.style.removeProperty("--select-b");
-      document.querySelectorAll(".waveform-zoom[data-for='" + wf.id + "'] [data-zoom=select]").forEach(function (btn) { btn.setAttribute("aria-pressed", "false"); });
+      if (wf.id) document.querySelectorAll(".waveform-zoom[data-for='" + escId(wf.id) + "'] [data-zoom=select]").forEach(function (btn) { btn.setAttribute("aria-pressed", "false"); });
       var v = win(wf), lo = Math.min(a, b), hi = Math.max(a, b);
       if (hi - lo > 0.01) view(wf, v[0] + lo * (v[1] - v[0]), v[0] + hi * (v[1] - v[0]));
     });

@@ -499,6 +499,7 @@
 
     let rafPending = false;
     const scheduleRefresh = () => {
+      if (typeof drawer.matches === "function" && !drawer.matches(":popover-open") && !drawer.hasAttribute?.("open")) return;
       if (rafPending) return;
       rafPending = true;
       const run = () => {

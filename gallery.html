@@ -152,6 +152,10 @@
   .explorer:has([name=theme-cat][value=design-system]:checked) .theme-card:not([data-category=design-system]) { display: none; }
   .explorer:has([name=theme-cat][value=app-shell]:checked) .theme-card:not([data-category=app-shell]) { display: none; }
   .explorer:has([name=theme-cat][value=superhero]:checked) .theme-card:not([data-category=superhero]) { display: none; }
+  .explorer:has([data-qf=light]:checked):not(:has([data-qf=dark]:checked)) .theme-card:not([data-scheme=light]),
+  .explorer:has([data-qf=dark]:checked):not(:has([data-qf=light]:checked)) .theme-card:not([data-scheme=dark]),
+  .explorer:has([data-qf=nav]:checked) .theme-card[data-has-nav=false],
+  .explorer:has([data-qf=variants]:checked) .theme-card[data-has-variants=false] { display: none; }
   .welcome-hero { display: flex; gap: 1.25rem; align-items: center; }
   .welcome-hero .splash-art { flex: none; }
   .welcome-hero h1 { margin: 0 0 .4rem; }
@@ -186,10 +190,10 @@
   .desktop:has([name=wallpaper][value=azure]:checked) { --desktop-bg: radial-gradient(80% 70% at 70% 30%, #6fb7ff, transparent 70%), linear-gradient(160deg, #003b8e, #0a6ad6 55%, #00285f); }
   .desktop:has([name=wallpaper][value=dusk]:checked) { --desktop-bg: radial-gradient(60% 40% at 50% 80%, #ffb36b, transparent 70%), linear-gradient(180deg, #1b1747, #6a2f73 55%, #e0735a); }
   .desktop:has([name=wallpaper][value=none]:checked) { --desktop-bg: var(--bg); }
-  .desktop[data-wp-pos="tile"],
-  .desktop[data-wp-pos="tile"] .desktop-monitor-screen { background-size: 96px 72px; background-repeat: repeat; }
-  .desktop[data-wp-pos="center"],
-  .desktop[data-wp-pos="center"] .desktop-monitor-screen { background-size: 72% 72%; background-position: center; background-repeat: no-repeat; }
+  .desktop:has(#gallery-wp-pos [value=tile]:checked),
+  .desktop:has(#gallery-wp-pos [value=tile]:checked) .desktop-monitor-screen { background-size: 96px 72px; background-repeat: repeat; }
+  .desktop:has(#gallery-wp-pos [value=center]:checked),
+  .desktop:has(#gallery-wp-pos [value=center]:checked) .desktop-monitor-screen { background-size: 72% 72%; background-position: center; background-repeat: no-repeat; }
   /* Turn off computer: XP's chrome-less dialog, measured from a genuine
      capture: solid bands top and bottom (a light rule under the top one), a
      body brightest in the middle, and big coloured tiles labelled below.
@@ -1304,7 +1308,6 @@ GAPS THIS DESKTOP FOUND
   } catch (e) {}
   function applyPos(pos) {
     var val = (pos === "tile" || pos === "center") ? pos : "stretch";
-    if (document.body && document.body.dataset) document.body.dataset.wpPos = val;
     if (posEl) posEl.value = val;
   }
   applyPos(initialPos);
@@ -1444,24 +1447,9 @@ fetch("dist/themes.json").then(function (r) { return r.json(); }).then(function 
 
   function applyFilters() {
     var q = (searchEl && searchEl.value || "").trim().toLowerCase();
-    var checked = document.querySelector('input[name="theme-cat"]:checked');
-    var cat = checked ? checked.value : "all";
-    var qfBox = document.getElementById("theme-quick-filters");
-    var wantLight = Boolean(qfBox && qfBox.querySelector('[data-qf="light"]:checked'));
-    var wantDark = Boolean(qfBox && qfBox.querySelector('[data-qf="dark"]:checked'));
-    var wantNav = Boolean(qfBox && qfBox.querySelector('[data-qf="nav"]:checked'));
-    var wantVariants = Boolean(qfBox && qfBox.querySelector('[data-qf="variants"]:checked'));
-    var shown = 0;
-    cards.forEach(function (card) {
-      var matchSearch = !q || card.dataset.search.indexOf(q) !== -1;
-      var matchScheme = (!wantLight && !wantDark) || (wantLight && card.dataset.scheme === "light") || (wantDark && card.dataset.scheme === "dark");
-      var matchNav = !wantNav || card.dataset.hasNav === "true";
-      var matchVariants = !wantVariants || card.dataset.hasVariants === "true";
-      var matchAll = matchSearch && matchScheme && matchNav && matchVariants;
-      card.hidden = !matchAll;
-      if (matchAll && (cat === "all" || card.dataset.category === cat)) shown++;
-    });
-    updateCount(shown);
+    cards.forEach(function (card) { card.hidden = Boolean(q) && card.dataset.search.indexOf(q) === -1; });
+    // CSS hides the cards the other filters rule out; this only counts what is left.
+    updateCount(cards.filter(function (card) { return getComputedStyle(card).display !== "none"; }).length);
   }
 
   if (searchEl) searchEl.addEventListener("input", applyFilters);

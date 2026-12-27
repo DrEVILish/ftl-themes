@@ -325,16 +325,28 @@ def mix_colors(tokens, value):
         mixed = None
         if len(parts) == 3 and parts[0].replace(" ", "") == "insrgb":
             def side(p):
-                m = re.match(r"(.*?)\s+(\d+(?:\.\d+)?)%$", p)
-                return (m.group(1), float(m.group(2)) / 100) if m else (p, None)
+                m = re.match(r"^(.*?)\s+(\d+(?:\.\d+)?)%$", p)
+                if m:
+                    return (m.group(1), float(m.group(2)) / 100)
+                m = re.match(r"^(\d+(?:\.\d+)?)%\s+(.*)$", p)
+                return (m.group(2), float(m.group(1)) / 100) if m else (p, None)
             (ca, pa), (cb, pb) = side(parts[1]), side(parts[2])
-            pa = pa if pa is not None else (1 - pb if pb is not None else 0.5)
-            a_, b_ = resolve(tokens, mix_colors(tokens, ca)), resolve(tokens, mix_colors(tokens, cb))
-            if a_ and b_:
-                # Premultiplied-alpha interpolation, as CSS Color 5 specifies.
-                al = a_[3] * pa + b_[3] * (1 - pa)
-                ch = [round((a_[n] * a_[3] * pa + b_[n] * b_[3] * (1 - pa)) / al) if al else 0 for n in range(3)]
-                mixed = f"rgba({ch[0]}, {ch[1]}, {ch[2]}, {al:.3f})"
+            if pa is None and pb is None:
+                pa, pb = 0.5, 0.5
+            elif pa is None:
+                pa = 1 - pb
+            elif pb is None:
+                pb = 1 - pa
+            total = pa + pb
+            if total > 0:
+                alpha_mult = min(1.0, total)
+                pa, pb = pa / total, pb / total
+                a_, b_ = resolve(tokens, mix_colors(tokens, ca)), resolve(tokens, mix_colors(tokens, cb))
+                if a_ and b_:
+                    # Premultiplied-alpha interpolation, as CSS Color 5 specifies.
+                    al = (a_[3] * pa + b_[3] * pb)
+                    ch = [round((a_[n] * a_[3] * pa + b_[n] * b_[3] * pb) / al) if al else 0 for n in range(3)]
+                    mixed = f"rgba({ch[0]}, {ch[1]}, {ch[2]}, {al * alpha_mult:.3f})"
         out += value[i:j] + (mixed or value[j:k])
         i = k
 
@@ -631,10 +643,12 @@ def main(argv=None):
         for rule in theme_rules:
             sel, decls = rule.selector, rule.body
             props = dict(cssparse.declarations(decls))
-            last = sel.split()[-1] if sel.split() else sel
+            sel_parts = [p for p in re.split(r"[\s>+~]+", sel.strip()) if p]
+            last = sel_parts[-1] if sel_parts else sel
             classes = set(re.findall(r"\.([\w-]+)", last))
             pos_sel = re.sub(r":not\([^)]*\)", "", sel)
-            pos_last = pos_sel.split()[-1] if pos_sel.split() else pos_sel
+            pos_parts = [p for p in re.split(r"[\s>+~]+", pos_sel.strip()) if p]
+            pos_last = pos_parts[-1] if pos_parts else pos_sel
             pos_classes = set(re.findall(r"\.([\w-]+)", pos_last))
             has_pseudo = bool(re.search(r":[\w-]+", last))
             for comp in BASE_COMPONENTS:
@@ -646,7 +660,7 @@ def main(argv=None):
                                  f"core's .{comp}-* variant rules and erases them. Set "
                                  f"--{comp}-bg / --{comp}-fg at root scope instead.")
             for sp in cssparse.split_top(sel):
-                sp_parts = sp.split()
+                sp_parts = [p for p in re.split(r"[\s>+~]+", sp.strip()) if p]
                 if len(sp_parts) == 2 and sp_parts[0].startswith(root_sel):
                     sp_last = sp_parts[1]
                     sp_pos = re.sub(r":not\([^)]*\)", "", sp_last)
@@ -875,13 +889,12 @@ def main(argv=None):
     if staged_raw.returncode == 0:
         try:
             staged_manifest = json.loads(staged_raw.stdout)
-            if any("scheme" not in e for e in staged_manifest):
-                raise json.JSONDecodeError("pre-scheme format", "", 0)
-            if staged_manifest != manifest:
+        except json.JSONDecodeError as exc:
+            failures.append(f"dist/themes.json: staged copy is not valid JSON ({exc}) — run scripts/build.sh")
+        else:
+            if not any("scheme" not in e for e in staged_manifest) and staged_manifest != manifest:
                 failures.append("dist/themes.json: staged copy differs from a fresh build — "
                                 "run scripts/build.sh and commit")
-        except json.JSONDecodeError:
-            pass
 
     if args.budgets:
         print(f"{'theme':22} {'bundle gz':>10} {'theme gz':>9} {'fonts':>13}   (KiB; budgets "

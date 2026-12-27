@@ -16,6 +16,9 @@ const args = process.argv.slice(2);
 const opt = (name, dflt) => { const i = args.indexOf(name); return i >= 0 ? args.splice(i, 2)[1] : dflt; };
 const base = opt('--base', 'http://localhost:8000');
 const outdir = opt('--outdir');
+// Stop with the Python script: a killed run left browsers working for half an hour.
+const parent = process.ppid;
+setInterval(() => { if (process.ppid !== parent) process.exit(1); }, 1000).unref();
 const only = opt('--themes', '');
 const engine = opt('--engine', 'firefox');
 if (!outdir) { console.error('--outdir is required'); process.exit(2); }

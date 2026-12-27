@@ -242,8 +242,12 @@
   }
 
   function revokeUrl(url) {
-    if (url && String(url).indexOf("blob:") === 0 && typeof URL !== "undefined" && URL.revokeObjectURL) {
-      try { URL.revokeObjectURL(url); } catch (_e) {}
+    if (url && String(url).indexOf("blob:") === 0) {
+      var idx = objectUrls.indexOf(url);
+      if (idx >= 0) objectUrls.splice(idx, 1);
+      if (typeof URL !== "undefined" && URL.revokeObjectURL) {
+        try { URL.revokeObjectURL(url); } catch (_e) {}
+      }
     }
   }
 
@@ -296,7 +300,7 @@
         });
         mediaEl.addEventListener("loadedmetadata", function () {
           var active = currentTrack();
-          if (active && isFinite(mediaEl.duration) && mediaEl.duration > 0) {
+          if (active && active.url && (active.url === mediaEl.src || active.url === mediaEl.currentSrc) && isFinite(mediaEl.duration) && mediaEl.duration > 0) {
             active.duration = mediaEl.duration;
             render();
           }
@@ -314,7 +318,12 @@
       }
       resumeAudio();
       var p = mediaEl.play && mediaEl.play();
-      if (p && p.catch) p.catch(function () {});
+      if (p && p.catch) p.catch(function (err) {
+        // Skipping tracks or pausing aborts the old play(); only a real failure stops the deck.
+        if ((err && err.name === "AbortError") || state.status !== "playing" || currentTrack() !== track) return;
+        pause();
+        if (els.statusNote) els.statusNote.textContent = "Playback blocked or unsupported audio";
+      });
     } else if (ensureAudioGraph()) {
       var stepMs = Math.max(110, Math.round(60000 / ((track.bpm || 120) * 2)));
       triggerSynthNote(track);
@@ -511,6 +520,10 @@
       else {
         stopSynthLoop();
         stopAudioFile();
+        if (mediaEl && removed && removed.url && (mediaEl.src === removed.url || mediaEl.currentSrc === removed.url)) {
+          mediaEl.removeAttribute("src");
+          try { mediaEl.load && mediaEl.load(); } catch (_e) {}
+        }
         render();
       }
       return true;
@@ -735,7 +748,6 @@
     els.kbps = document.getElementById("wa-kbps");
     els.khz = document.getElementById("wa-khz");
     els.vis = document.getElementById("wa-vis");
-    els.visBtn = document.getElementById("wa-vis-btn");
     els.vol = document.getElementById("wa-vol");
     els.bal = document.getElementById("wa-bal");
     els.volReadout = document.getElementById("wa-vol-readout");
@@ -856,7 +868,7 @@
         var addedStart = state.tracks.length;
         addTracks(files.map(function (f) {
           return {
-            title: f.name.replace(/\.[^.]+$/, ""),
+            title: f.name.replace(/\.[^.]+$/, "") || f.name,
             duration: 180,
             kbps: 320,
             khz: 44,
@@ -888,6 +900,11 @@
     stopSynthLoop();
     stopClock();
     stopAudioFile();
+    if (mediaEl) {
+      mediaEl.removeAttribute("src");
+      try { mediaEl.load && mediaEl.load(); } catch (_e) {}
+      mediaEl = null;
+    }
     if (rafId && typeof cancelAnimationFrame === "function") {
       cancelAnimationFrame(rafId);
       rafId = 0;

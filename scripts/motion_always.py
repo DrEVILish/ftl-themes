@@ -13,6 +13,8 @@ changes. @keyframes are copied untouched.
 import re
 import sys
 
+import cssparse
+
 NO_PREF = re.compile(r"\(\s*prefers-reduced-motion\s*:\s*no-preference\s*\)")
 REDUCE = re.compile(r"\(\s*prefers-reduced-motion\s*:\s*reduce\s*\)")
 ROOTISH = re.compile(r"^(:root|html)(?![\w-])")
@@ -50,17 +52,7 @@ def match(css, i):
 
 
 def split_selectors(sel):
-    out, depth, start = [], 0, 0
-    for k, ch in enumerate(sel):
-        if ch in "([":
-            depth += 1
-        elif ch in ")]":
-            depth -= 1
-        elif ch == "," and depth == 0:
-            out.append(sel[start:k])
-            start = k + 1
-    out.append(sel[start:])
-    return out
+    return cssparse.split_top(sel)
 
 
 def scope(sel, attr):
@@ -110,7 +102,12 @@ def rewrite(css):
         if j is not None:
             out.append(css[i:j]); i = j; continue
         if css.startswith("@media", i):
-            k = css.find("{", i)
+            k = i + 6
+            while k < n and css[k] not in "{;":
+                s2 = skip(css, k, n)
+                k = s2 if s2 is not None else k + 1
+            if k >= n or css[k] == ";":
+                out.append(css[i:k + 1]); i = k + 1; continue
             prelude = css[i + 6:k]
             if NO_PREF.search(prelude) or REDUCE.search(prelude):
                 end = match(css, k)
@@ -160,6 +157,8 @@ if __name__ == "__main__":
         assert ':root:not([data-motion="always"]) .e' in got
         assert "/* @media (prefers-reduced-motion: reduce) { .f {} } */" in got
         assert got.count('[data-motion="always"]') == 7, got
+        quoted = rewrite('@media (prefers-reduced-motion: no-preference) { a[title="x)y"], .b { animation: spin 1s; } }\n@media (prefers-reduced-motion: no-preference);')
+        assert ':root[data-motion="always"] a[title="x)y"],:root[data-motion="always"] .b' in quoted, quoted
         print("motion_always self-test passed")
     else:
         sys.stdout.write(rewrite(sys.stdin.read()))

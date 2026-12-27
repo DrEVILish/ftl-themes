@@ -79,7 +79,7 @@ def possible(selector, used):
         elif c == "(":
             end = close_of(selector, i, "(", ")")
             name = re.search(r":[\w-]+$", selector[:i])
-            if name and name.group() in ANY_OF and not any(possible(s, used) for s in cssparse.split_top(selector[i + 1:end - 1])):
+            if name and name.group().lower() in ANY_OF and not any(possible(s, used) for s in cssparse.split_top(selector[i + 1:end - 1])):
                 return False
             i = end  # :not(), :nth-child() and the rest never rule a match out here
         else:
@@ -91,8 +91,8 @@ def slim(css, used):
     out = []
     for prelude, body in cssparse.statements(css):
         if body is None:
-            out.append(f"{prelude};")
-        elif prelude.startswith(("@layer", "@media", "@supports", "@container", "@scope", "@starting-style")):
+            out.append(prelude)
+        elif prelude.lower().startswith(("@layer", "@media", "@supports", "@container", "@scope", "@starting-style")):
             inner = slim(body, used)
             if inner:
                 out.append(f"{prelude} {{\n{inner}\n}}")
@@ -116,8 +116,9 @@ def self_test():
         "a:nth-child(2 of .toast)": True, ".w-1\\/2": True, ".btn::before": True,
     }.items():
         assert possible(selector, used) is want, selector
-    css = "@layer ui { .btn { color: red } .toast { color: blue } @media (width > 1px) { .toast { top: 0 } } @keyframes a { to { top: 0 } } }"
+    css = "@layer ui; @layer ui { .btn { color: red } .toast { color: blue } @media (width > 1px) { .toast { top: 0 } } @keyframes a { to { top: 0 } } }"
     got = slim(css, used)
+    assert "@layer ui;;" not in got and "@layer ui;" in got, got
     assert ".btn" in got and "toast" not in got and "@media" not in got and "@keyframes" in got, got
     print("slim self-test passed")
 
@@ -135,8 +136,10 @@ def main():
         return self_test()
     if not (args.theme and args.out and args.paths):
         ap.error("--theme, --out and at least one path are required")
+    if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", args.theme) or args.theme in ("core", "tokens"):
+        sys.exit(f"unknown theme: {args.theme}")
     src = ROOT / "dist" / f"{args.theme}.css"
-    if not src.is_file() or args.theme in ("core", "tokens"):
+    if not src.is_file():
         sys.exit(f"unknown theme: {args.theme}")
     out = Path(args.out)
     if out.resolve().parent == (ROOT / "dist").resolve():

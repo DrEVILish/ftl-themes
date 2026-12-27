@@ -44,6 +44,8 @@ LEFTOVER = re.compile(r"(?<![A-Za-z0-9_])(?:--)?ftl-(?!themes)[A-Za-z0-9]|\bftl[
 
 def iter_files(paths):
     for root in paths:
+        if not os.path.exists(root):
+            sys.exit(f"no such file or folder: {root}")
         if os.path.isfile(root):
             yield root
             continue

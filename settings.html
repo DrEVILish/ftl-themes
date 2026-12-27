@@ -123,7 +123,7 @@
       </section>
       <section class="master-detail-pane panel stack" aria-labelledby="s2-title">
         <div class="cluster"><button class="btn btn-ghost btn-sm master-detail-back" type="reset" form="settings-nav"><svg class="icon" aria-hidden="true"><use href="assets/icons/icons.svg#icon-arrow-left"/></svg>Settings</button><h2 id="s2-title">Account</h2></div>
-        <form class="stack is-validated" action="settings.html" method="get" novalidate>
+        <form class="stack is-validated" action="settings.html" method="get">
           <div class="field"><label class="label" for="a-email">Email</label><input class="input" id="a-email" type="email" value="sam@northstage.example" autocomplete="email"></div>
           <div class="field"><label class="label" for="a-pass">New password</label><input class="input" id="a-pass" type="password" autocomplete="new-password" minlength="12" pattern=".{12,}" aria-describedby="a-pass-hint a-pass-err" value="short">
             <span class="field-hint" id="a-pass-hint">At least 12 characters.</span>
@@ -310,22 +310,9 @@
   }
 
   document.querySelectorAll(".master-detail-pane form:not(.prefs)").forEach(function (form) {
-    form.addEventListener("input", function (e) {
-      if (e.target.hasAttribute?.("aria-invalid") && e.target.checkValidity?.()) e.target.removeAttribute("aria-invalid");
-    });
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       var st = form.querySelector('[role="status"]');
-      if (!form.checkValidity()) {
-        var bad = form.querySelector(":invalid");
-        if (bad) {
-          bad.setAttribute("aria-invalid", "true");
-          bad.focus();
-        }
-        if (st) st.textContent = "Fix validation errors before saving.";
-        return;
-      }
-      form.querySelectorAll("[aria-invalid]").forEach(function (el) { el.removeAttribute("aria-invalid"); });
       if (st) st.textContent = "Changes saved.";
       stamp("Saved");
     });

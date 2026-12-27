@@ -30,10 +30,6 @@
     if (menu.style) {
       menu.style.removeProperty?.("--x");
       menu.style.removeProperty?.("--y");
-      menu.style.left = "";
-      menu.style.top = "";
-      menu.style.inset = "";
-      menu.style.position = "";
     }
   }
 
@@ -79,12 +75,8 @@
     }
     menu.classList?.add?.("is-at-pointer");
     if (menu.style) {
-      menu.style.inset = "auto";
-      menu.style.position = "fixed";
       menu.style.setProperty?.("--x", "0px");
       menu.style.setProperty?.("--y", "0px");
-      menu.style.left = "0px";
-      menu.style.top = "0px";
     }
     try { menu.showPopover?.(); } catch (_) {}
     const rect = menu.getBoundingClientRect?.() || { width: 200, height: 180 };
@@ -94,13 +86,9 @@
     const h = Math.max(80, rect.height || 180);
     const x = Math.max(8, Math.min(clientX, vw - w - 8));
     const y = Math.max(8, Math.min(clientY, vh - h - 8));
-    const rx = `${Math.round(x)}px`;
-    const ry = `${Math.round(y)}px`;
     if (menu.style) {
-      menu.style.setProperty?.("--x", rx);
-      menu.style.setProperty?.("--y", ry);
-      menu.style.left = rx;
-      menu.style.top = ry;
+      menu.style.setProperty?.("--x", `${Math.round(x)}px`);
+      menu.style.setProperty?.("--y", `${Math.round(y)}px`);
     }
     activeMenu = menu;
     if (keepParent && typeof document.addEventListener === "function") {
@@ -500,6 +488,8 @@
                 cloneLi.className = "is-columns-only";
                 cloneLi.dataset.smPinned = "1";
                 const cloned = smItem.cloneNode(true);
+                cloned.removeAttribute?.("id");
+                cloned.querySelectorAll?.("[id]").forEach((n) => n.removeAttribute("id"));
                 cloneLi.appendChild(cloned);
                 const allProgramsLi = progList.querySelector(":scope > li.start-menu-all");
                 if (allProgramsLi) progList.insertBefore(cloneLi, allProgramsLi);
@@ -638,7 +628,8 @@
       const applyBtn = themeCard.querySelector("button");
       const dashA = themeCard.querySelector("[data-dash]");
       const qaA = themeCard.querySelector("[data-qa]");
-      const slug = (dashA?.getAttribute("href") || "").split("theme=")[1] || title;
+      const href = dashA?.getAttribute("href") || "";
+      const slug = new URLSearchParams((href.split("?")[1] || "").split("#")[0]).get("theme") || title;
       const items = [];
       if (applyBtn) items.push({ label: `Apply ${title}`, action: () => applyBtn.click() });
       if (dashA) items.push({ label: "Open Dashboard in Theme", action: () => { window.location.href = dashA.href; } });

@@ -22,13 +22,13 @@
   .demo-annunciator > li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0.15rem 0.5rem; padding: 0.5rem 0.6rem; border: 1px solid var(--border); border-radius: var(--radius); font-size: 0.85em; }
   .demo-annunciator > li > strong { grid-column: 2; font-size: 0.8em; letter-spacing: 0.06em; text-transform: uppercase; }
   [data-pwr-badge] { display: none; }
-  #pwr-panel[data-pwr-mode="sync"] #pwr-transport { --transport-edge: var(--transport-play, var(--success)); }
-  #pwr-panel[data-pwr-mode="scram"] #pwr-transport { --transport-edge: var(--danger); }
-  #pwr-panel[data-pwr-mode="sync"] [data-pwr-badge="sync"],
-  #pwr-panel[data-pwr-mode="hold"] [data-pwr-badge="hold"],
-  #pwr-panel[data-pwr-mode="scram"] [data-pwr-badge="scram"] { display: inline-flex; }
-  #pwr-sync[aria-pressed="true"],
-  #pwr-hold[aria-pressed="true"] { box-shadow: inset 0 0 0 2px currentColor; }
+  #pwr-panel:has(#pwr-sync:checked) #pwr-transport { --transport-edge: var(--transport-play, var(--success)); }
+  #pwr-panel:has(#pwr-scram:checked) #pwr-transport { --transport-edge: var(--danger); }
+  #pwr-panel:has(#pwr-sync:checked) [data-pwr-badge="sync"],
+  #pwr-panel:has(#pwr-hold:checked) [data-pwr-badge="hold"],
+  #pwr-panel:has(#pwr-scram:checked) [data-pwr-badge="scram"] { display: inline-flex; }
+  #pwr-transport .btn:has(:focus-visible) { outline: 2px solid var(--focus, var(--accent)); outline-offset: 2px; }
+  #pwr-transport .btn:has(:checked) { box-shadow: inset 0 0 0 2px currentColor; }
 </style>
 <script src="assets/js/foldable.js" defer></script>
 </head>
@@ -306,13 +306,14 @@
     </div>
 
     <div class="columns mt-l" style="--columns: minmax(0, 1.3fr) minmax(0, 1fr);">
-      <section class="panel" id="pwr-panel" data-pwr-mode="sync">
+      <section class="panel" id="pwr-panel">
         <header class="panel-header"><strong>Primary Control &amp; Bus Dispatch</strong><span class="badge badge-success" id="pwr-state-badge" data-pwr-badge="sync">SYNCHRONISED</span><span class="badge badge-warning" data-pwr-badge="hold">GOVERNOR HOLD</span><span class="badge badge-danger" data-pwr-badge="scram">SCRAM INITIATED</span></header>
         <div class="stack stack-s" style="padding:0.9rem;">
           <div class="transport" id="pwr-transport">
-            <button class="btn btn-go" type="button" id="pwr-sync" aria-pressed="true">Sync</button>
+            <label class="btn btn-go"><input class="visually-hidden" type="radio" name="pwr-mode" id="pwr-sync" checked>Sync</label>
             <label class="toggle-btn"><input type="checkbox" checked id="pwr-auto"><span class="toggle-btn-off">Auto</span><span class="toggle-btn-on">Auto on</span></label>
-            <button class="btn btn-secondary" type="button" id="pwr-hold" aria-pressed="false">Hold</button>
+            <label class="btn btn-secondary"><input class="visually-hidden" type="radio" name="pwr-mode" id="pwr-hold">Hold</label>
+            <input type="radio" name="pwr-mode" id="pwr-scram" hidden>
             <button class="btn btn-danger btn-sm push" type="button" popovertarget="demo-modal">Confirm SCRAM&hellip;</button>
           </div>
           <div class="columns" style="--columns: repeat(2, minmax(0, 1fr));">
@@ -388,7 +389,7 @@
 
 <div class="modal" popover id="demo-modal" aria-label="Demo dialog">
             <div class="modal-header">Confirm SCRAM</div>
-            <form class="is-validated" novalidate id="ps-scram-form">
+            <form class="is-validated" id="ps-scram-form">
               <p class="field-hint" style="margin:0;">All control rods will insert. This cannot be undone from this screen.</p>
               <div class="field mt-xs">
                 <label class="label" for="ps-scram-confirm">Confirmation</label>
@@ -410,28 +411,11 @@
       inp.addEventListener("input", function () { ro.firstChild.textContent = inp.value; });
     }
   });
-  var scramForm = document.getElementById("ps-scram-form"), scramIn = document.getElementById("ps-scram-confirm");
-  var pwrPanel = document.getElementById("pwr-panel"), syncBtn = document.getElementById("pwr-sync"), holdBtn = document.getElementById("pwr-hold");
-  function setPwrMode(mode) {
-    if (pwrPanel) pwrPanel.dataset.pwrMode = mode;
-    syncBtn?.setAttribute("aria-pressed", String(mode === "sync"));
-    holdBtn?.setAttribute("aria-pressed", String(mode === "hold"));
-  }
-  syncBtn?.addEventListener("click", function () { setPwrMode("sync"); });
-  holdBtn?.addEventListener("click", function () { setPwrMode("hold"); });
-  scramIn?.addEventListener("input", function () {
-    scramIn.classList.toggle("is-invalid", !scramForm?.checkValidity() && scramIn.value.length > 0);
-  });
-  scramForm?.addEventListener("submit", function (e) {
+  // The browser checks the confirmation; this runs only once it is right.
+  document.getElementById("ps-scram-form")?.addEventListener("submit", function (e) {
     e.preventDefault();
-    if (!scramForm.checkValidity()) {
-      scramIn?.classList.add("is-invalid");
-      scramIn?.focus();
-      return;
-    }
-    scramIn?.classList.remove("is-invalid");
-    scramForm.reset();
-    setPwrMode("scram");
+    e.target.reset();
+    document.getElementById("pwr-scram").checked = true;
     document.getElementById("demo-modal")?.hidePopover?.();
   });
 })();

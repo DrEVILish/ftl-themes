@@ -104,9 +104,8 @@ def palette(slug):
     accent = solid(t, t.get("--accent"), base) or "#2563eb"
     bar = solid(t, t.get("--app-bar-bg") or t.get("--modal-header-bg"), base) or accent
     danger = solid(t, t.get("--danger"), base) or "#c0392b"
-    radius = re.sub(r"[^\d.a-z%]", "", (t.get("--radius") or "4px").split()[0]) or "4px"
-    if "var(" in (t.get("--radius") or ""):
-        radius = "4px"
+    raw_radius = (t.get("--radius") or "4px").split()[0]
+    radius = raw_radius if re.fullmatch(r"\d+(?:\.\d+)?(?:px|rem|em|%)?", raw_radius) else "4px"
     return dict(bg=bg, surface=surface, text=text, muted=muted, accent=accent,
                 on_accent=ink_on(accent, solid(t, t.get("--on-accent"), base)),
                 bar=bar, on_bar=ink_on(bar, solid(t, t.get("--app-bar-fg"), base), solid(t, t.get("--modal-header-fg"), base)),
@@ -169,8 +168,8 @@ def main(slugs, prune=False):
         d.mkdir(parents=True, exist_ok=True)
         for name, spec in EMAILS.items():
             doc, txt = render(slug, name, spec, colors=colors)
-            (d / f"{name}.html").write_text(doc)
-            (d / f"{name}.txt").write_text(txt)
+            (d / f"{name}.html").write_text(doc, encoding="utf-8")
+            (d / f"{name}.txt").write_text(txt, encoding="utf-8")
     print(f"built dist/email for {len(slugs)} theme(s), {len(EMAILS)} templates each")
 
 
