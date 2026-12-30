@@ -19598,14 +19598,23 @@ html[data-theme="lcars"][data-alert="red"] {
 --accent: #ff4d4d;
 --lcars-peach: #ff3333;
 --lcars-tan: #ff9999;
---lcars-lavender: #cc4444;
+--lcars-lavender: #d44d4d;
 --lcars-periwinkle: #ff6666;
 }
 html[data-theme="lcars"][data-alert="yellow"] {
 --accent: #ffcc33;
 --lcars-peach: #ff9900;
+--lcars-tan: #ffcc99;
 --lcars-lavender: #ffcc66;
 --lcars-periwinkle: #ffaa33;
+}
+html[data-theme="lcars"][data-alert="blue"] {
+--alert-level: var(--accent);
+--accent: #55aaff;
+--lcars-peach: #6699ee;
+--lcars-tan: #99ccff;
+--lcars-lavender: #4088dd;
+--lcars-periwinkle: #77bbff;
 }
 html[data-theme="lcars"][data-alert]::after { box-shadow: inset 0 0 0 0.5rem var(--alert-level); }
 html[data-theme="lcars"][data-alert="red"]::after { animation-duration: 1s; animation-timing-function: steps(1); }
@@ -19626,7 +19635,8 @@ html[data-theme="lcars"] .sparkline.is-down { --sparkline-stroke: var(--lcars-pe
 html[data-theme="lcars"] :is(body, button, select, .dropdown, .context-menu, .popover, .toast, .alert, .modal) {
 text-transform: uppercase;
 }
-html[data-theme="lcars"] :is(input.input, .textarea, code, samp, pre, [contenteditable]) { text-transform: none; }
+html[data-theme="lcars"] :is(input.input, .textarea, code, samp, pre, [contenteditable], .readout-unit, .metric-tile-unit, .tape-unit, .unit, [data-preserve-case]) { text-transform: none; }
+html[data-theme="lcars"] .prose[data-preserve-case] :is(h1, h2, h3, h4, h5, h6, th, label, .label, .btn, .tab, .nav-item) { text-transform: uppercase; }
 html[data-theme="lcars"] fieldset { border: 0; padding-inline: 0; }
 html[data-theme="lcars"] { --bulk-bar-border: transparent; --bulk-bar-bg: #000; }
 html[data-theme="lcars"] .bulk-bar { border-left: 0.6rem solid var(--accent); }
@@ -19961,7 +19971,7 @@ html[data-theme="lcars"] .kanban-card { padding-inline-start: 1.3rem; }
 html[data-theme="lcars"] .calendar-event:not(.is-timed, .is-tentative) { --calendar-event-bg: var(--_ev); }
 html[data-theme="lcars"] .calendar-event:is(.is-timed, .is-tentative) { --calendar-event-fg: var(--text); }
 html[data-theme="lcars"] .gantt-bar { --gantt-bar-bg: var(--_bar); border-color: transparent; }
-html[data-theme="lcars"] .gantt-bar.is-done { --gantt-bar-bg: color-mix(in srgb, var(--_bar) 70%, #000); color: #000; }
+html[data-theme="lcars"] .gantt-bar.is-done { --gantt-bar-bg: color-mix(in srgb, var(--_bar) 24%, #000); color: var(--text); box-shadow: inset 0.4rem 0 0 var(--_bar); }
 html[data-theme="lcars"] .chip:is(.is-accent, .is-success, .is-warning, .is-danger) { --_chip-fg: #000; --_chip-border: transparent; }
 html[data-theme="lcars"] .chip.is-accent { --_chip-bg: var(--accent); }
 html[data-theme="lcars"] .chip.is-success { --_chip-bg: var(--success); }
@@ -20048,7 +20058,7 @@ display: flex;
 align-items: center;
 gap: 1rem;
 padding: 0.6rem 1.5rem;
-background: var(--accent);
+background: var(--lcars-frame, var(--accent));
 border-radius: 0 0 0 3rem;
 min-height: 3.5rem;
 }
@@ -20074,7 +20084,7 @@ background: var(--lcars-lavender);
 }
 html[data-theme="lcars"] .lcars-chrome-rail-bar:nth-child(2) { background: var(--lcars-sky); height: 2.4rem; }
 html[data-theme="lcars"] .lcars-chrome-rail-bar:nth-child(3) {
-background: var(--accent);
+background: var(--lcars-frame, var(--accent));
 flex: 1;
 border-radius: 0.8rem 0 0 3rem;
 }
@@ -20117,10 +20127,13 @@ grid-template-rows: auto auto 1fr;
 }
 html[data-theme="lcars"] .lcars-chrome-rail {
 flex-direction: row;
-height: 2rem;
+align-items: stretch;
+min-height: 2rem;
+height: auto;
+overflow-x: auto;
 }
-html[data-theme="lcars"] .lcars-chrome-rail-bar { height: auto; flex: 1; border-radius: 0.6rem; }
-html[data-theme="lcars"] .lcars-chrome-nav { flex-direction: row; }
+html[data-theme="lcars"] .lcars-chrome-rail-bar:nth-child(n) { height: auto; min-height: 1.4rem; flex: 1; border-radius: 0.6rem; }
+html[data-theme="lcars"] .lcars-chrome-nav { flex-direction: row; flex-wrap: nowrap; }
 }
 @media (prefers-reduced-motion: reduce) {
 html:not([data-motion="always"])[data-theme="lcars"] .lcars-chrome * { transition: none !important; animation: none !important; }

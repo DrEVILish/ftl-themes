@@ -5,6 +5,20 @@ changes are called out explicitly here.
 
 ## Unreleased
 
+## v5.7.0 — LCARS accessibility, alert states, and unit casing (2026-12-30)
+
+Compatible feature release; the theme contract remains v4.
+
+### Added
+- **LCARS:** `data-alert="blue"` (steady blue alert palette with WCAG AA fills) and `[data-preserve-case]` / `.unit` case-preservation opt-out (preserving uppercase headings and controls inside `.prose[data-preserve-case]`).
+
+### Fixed
+- **LCARS:** raised Red Alert `--lcars-lavender` from `#cc4444` (4.48:1) to `#d44d4d` (4.97:1) so buttons, tabs, and badges pass WCAG AA 4.5:1 against black text.
+- **LCARS:** fixed WCAG AA contrast on completed Gantt bars (`.gantt-bar.is-done`) across all variants and alerts by using an unlit candy fill with `--text` and a solid leading cap.
+- **LCARS:** set `--lcars-tan` during Yellow Alert so the Picard variant no longer leaks steel `#b9c4d6` into yellow alert bars and elbows.
+- **LCARS:** preserved SI unit casing on `.readout-unit`, `.metric-tile-unit`, and `.tape-unit` so units like `mW`, `kHz`, `dB`, and `Mb/s` are no longer uppercased.
+- **LCARS (`chrome.css`):** fixed mobile rail height and bar-height selector specificity so `.lcars-chrome-nav` items no longer clip or overlap content at `<= 900px`, and routed structural chrome bars through `--lcars-frame` so Picard keeps slate framing.
+
 ## v5.6.0 — more HTML and CSS, less JavaScript (2026-12-27)
 
 Compatible feature release; the theme contract remains v4.

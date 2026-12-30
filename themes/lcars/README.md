@@ -48,8 +48,11 @@ Every fill keeps black text at 4.5:1 or better (lowest: `#cc6666` 5.66:1).
 6. **Type is tall, condensed, uppercase.** Antonio stands in for the
    original's Swiss 911/Helvetica Compressed, and sets *everything*, body
    copy included — in upper case, prose, table cells, menus and buttons
-   too. Only what the user types (inputs, textareas) and code keep their
-   own case.
+   too. What the user types (inputs, textareas), code, SI unit elements
+   (`.readout-unit`, `.metric-tile-unit`, `.tape-unit`, `.unit`), and any
+   element marked `data-preserve-case` keep their own case (so `mW` stays
+   `mW` and long-form `.prose[data-preserve-case]` blocks can opt into
+   mixed case while keeping headings and controls uppercase).
 7. **Two text colours, three sizes.** Normal text is tan (`#ffcc99`), the
    highlight orange (`--accent`), never white. Two on-screen exceptions:
    a frame's title takes the frame's own colour (as on the ship displays),
