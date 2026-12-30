@@ -5,6 +5,20 @@ changes are called out explicitly here.
 
 ## Unreleased
 
+## v5.8.0 — Hi-fi deck, Departures board, iPod Classic, and retro variants (2026-12-30)
+
+Compatible feature release (90 themes, 71 variants); the theme contract remains v4.
+
+### Added
+- **Stereo Deck (`stereo-deck`):** New brushed charcoal aluminum cassette deck theme with warm amber backlit VU meters, silver piano-key transport controls, and DSEG7 7-segment readouts, plus three variants: `silverline` (1970s brushed-aluminum receiver), `mixtape` (ruled cream j-card paper & red cassette stripe), and `cd-player` (gunmetal Discman with sage-green backlit LCD well and blue LED).
+- **Departures (`departures`):** New Solari di Udine airport/rail split-flap departure board theme with hinged flap seams, warm parchment condensed capitals, and departure gold, plus `flipdot` (electromagnetic transit flip-dot display).
+- **iPod Classic (`ipod-classic`):** New glossy polycarbonate click-wheel handheld theme with recessed monochrome backlit LCD readouts and circular controls, plus `black` (5th Gen Video Black) and `u2` (Special Edition red wheel).
+- **Extended existing themes with new variants:**
+  - `msdos` + `tui` (TUI Dark ANSI terminal palette)
+  - `windows95` + `win98` (Windows 98 warm chrome, slate desktop, and blue titlebar gradient)
+  - `gameboy` + `pocket` (Game Boy Pocket silver-grey LCD) and `amber` (AmpBoy backlit amber LCD)
+  - `vaporwave` + `synthwave` (Outrun midnight indigo & sunset chrome orange-to-magenta)
+
 ## v5.7.0 — LCARS accessibility, alert states, and unit casing (2026-12-30)
 
 Compatible feature release; the theme contract remains v4.
