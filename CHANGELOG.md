@@ -5,6 +5,14 @@ changes are called out explicitly here.
 
 ## Unreleased
 
+## v5.10.0 — Brad Bird themes: The Incredibles and Ray Gunn (2026-12-31)
+
+Compatible feature release (95 themes, 87 variants); the theme contract remains v4.
+
+### Added
+- **Incredibles (`incredibles`):** Mid-century modern 1960s spy-fi theme inspired by Brad Bird, Lou Romano, and Teddy Newton — geometric `Jost` typography, graphic hard-edge shadows, crimson-and-gold title-card headers, plus `nomanisan` (Ken Adam volcanic island lair), `edna` (architectural monochrome studio), and `frozone` (arctic glacier) variants.
+- **Ray Gunn (`ray-gunn`):** Streamline Moderne Technicolor Noir theme ("Buck Rogers meets *The Maltese Falcon*") — venetian-blind shadow wash, triple deco speedline headers, `Michroma` display titles paired with `Jost` body copy, plus `worldsfair` (1939 World's Fair daylight alabaster) and `venus` (Technicolor velvet plum lounge) variants.
+
 ## v5.9.0 — Oscilloscope, Baize, Haight, 8 new variants, and embedded port guardrails (2026-12-31)
 
 Compatible feature release (93 themes, 82 variants); the theme contract remains v4.

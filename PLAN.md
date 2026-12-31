@@ -1,6 +1,6 @@
 # ftl-themes v5 release plan
 
-Status: **v5.9.0 shipped** (2026-12-31); remaining work is follow-up. Baseline 2026; new theme names agreed. v4 stays the base: the
+Status: **v5.10.0 shipped** (2026-12-31); remaining work is follow-up. Baseline 2026; new theme names agreed. v4 stays the base: the
 token contract, the `@layer ui` bundles, the L0/L1 adoption levels and the
 42-theme catalogue all carry forward (45 themes after the three v5 additions).
 The release addresses four areas where v4 fell short:
@@ -1216,7 +1216,7 @@ are recorded so they can be revisited:
 
 ## 26. Rollout
 
-**Release status (2026-12-31):** v5.9.0 adds `oscilloscope`, `baize`, and `haight`, extends 7 existing themes with 8 new variants (`swiss`, `washi`, `vinyl`, `amber-vfd`, `trinitron`, `phosphor`, `hud`, `raygun`) for 93 themes / 82 variants, and documents embedded/TV/compact-phone port guardrails across `CONTRACT.md` and authoring docs. v5.8.0 adds `stereo-deck` (Cassette, Silverline, Mixtape, CD Player), `departures` (Solari split-flap, Flip-Dot), `ipod-classic` (White, 5th Gen Black, Special Edition), and extends `msdos`, `windows95`, `gameboy`, and `vaporwave` with new variants (90 themes, 71 variants). v5.7.0 adds LCARS Blue Alert, SI unit and `[data-preserve-case]` case preservation, and fixes LCARS Red/Yellow alert contrast, completed Gantt bar contrast, and mobile/Picard `chrome.css`. v5.6.0 moves window, filter and form behaviour from JavaScript to HTML and CSS. v5.5.0 fixes touch dragging and adds the phone test suite and `slim.py`. v5.4.1 fixes touch target sizes. v5.4.0 added the category kits, accent
+**Release status (2026-12-31):** v5.10.0 adds Brad Bird-inspired `incredibles` (`nomanisan`, `edna`, `frozone`) and `ray-gunn` (`worldsfair`, `venus`) themes (95 themes, 87 variants). v5.9.0 adds `oscilloscope`, `baize`, and `haight`, extends 7 existing themes with 8 new variants (`swiss`, `washi`, `vinyl`, `amber-vfd`, `trinitron`, `phosphor`, `hud`, `raygun`) for 93 themes / 82 variants, and documents embedded/TV/compact-phone port guardrails across `CONTRACT.md` and authoring docs. v5.8.0 adds `stereo-deck` (Cassette, Silverline, Mixtape, CD Player), `departures` (Solari split-flap, Flip-Dot), `ipod-classic` (White, 5th Gen Black, Special Edition), and extends `msdos`, `windows95`, `gameboy`, and `vaporwave` with new variants (90 themes, 71 variants). v5.7.0 adds LCARS Blue Alert, SI unit and `[data-preserve-case]` case preservation, and fixes LCARS Red/Yellow alert contrast, completed Gantt bar contrast, and mobile/Picard `chrome.css`. v5.6.0 moves window, filter and form behaviour from JavaScript to HTML and CSS. v5.5.0 fixes touch dragging and adds the phone test suite and `slim.py`. v5.4.1 fixes touch target sizes. v5.4.0 added the category kits, accent
 choices in every theme, the Winamp and `blue-future` desktops, draggable
 desktop windows and a contrast pass over every theme and variant. v5.3.0 added
 metering (`.vu`, `.ledbar`,
