@@ -1,6 +1,6 @@
 # ftl-themes!! 🎨🚀✨
 
-LOOK WHAT I BUILT!! I made **96 whole themes** (plus **89 bonus colour variants**!!) so you can write your HTML **one time**, swap **ONE stylesheet**, and your whole app turns into Star Trek LCARS, Windows 95, Windows XP, Windows Media Center, macOS Aqua, Liquid Glass, Matrix, Skyrim, Game Boy, Winamp, Stereo Deck, Departures, iPod Classic, Oscilloscope, Baize, Haight, The Incredibles, Ray Gunn, Batman, Spider-Man, or X-Men!!
+LOOK WHAT I BUILT!! I made **96 whole themes** (plus **95 bonus colour variants**!!) so you can write your HTML **one time**, swap **ONE stylesheet**, and your whole app turns into Star Trek LCARS, Windows 95, Windows XP, Windows Media Center, macOS Aqua, Liquid Glass, Matrix, Skyrim, Game Boy, Winamp, Stereo Deck, Departures, iPod Classic, Oscilloscope, Baize, Haight, The Incredibles, Ray Gunn, Batman, Spider-Man, or X-Men!!
 
 And guess what?! Almost EVERYTHING is just **HTML and CSS**!! No giant JavaScript framework! Even the tabs, menus, popovers, accordions, window buttons, snapped windows, gallery filters, and form checks work with normal HTML and CSS!
 
@@ -61,7 +61,7 @@ And guess what?! Almost EVERYTHING is just **HTML and CSS**!! No giant JavaScrip
 
 ## Wait until you see ALL the cool stuff inside!! 🌟
 
-- **96 themes + 89 variants in `dist/themes.json`:** Don't hardcode theme names! Read `dist/themes.json` to get every theme's `dataTheme`, `label`, `scheme` (`light`/`dark`), `variants`, `tint` colour picker (like Windows 7 Aero glass colour!), and content-hash `version` for `?v=` cache-busting.
+- **96 themes + 95 variants in `dist/themes.json`:** Don't hardcode theme names! Read `dist/themes.json` to get every theme's `dataTheme`, `label`, `scheme` (`light`/`dark`), `variants`, `tint` colour picker (like Windows 7 Aero glass colour!), and content-hash `version` for `?v=` cache-busting.
 - **Category kits & accent swatches:** Every theme category shares smart defaults (`core/kits/`), and themes come with 6 contrast-checked `data-accent` colour picks plus `.prefs` display settings (text size, density, contrast, motion, transparency, underline links).
 - **Shrink your CSS to tiny size with `scripts/slim.py`!** Full bundles have EVERY component, so if your app only uses a few, cut the rest right out:
   ```sh

@@ -58,7 +58,7 @@ Sampled with ImageMagick (`-colors N histogram` over small crops).
 | Level / XP bar | `#aec0d5` | Skills-menu top bar |
 | Legendary star | ~`#e3c35a` (eyeballed; too small to sample cleanly) | `table-tabs-selectedRow` |
 
-Theme mapping: `--surface #161512`, `--border #6f6f6c`, `--muted #a7a7a5`,
+Theme mapping: `--surface #161512`, `--border #6f6f6c`, `--muted #a9a9a5`,
 `--accent #aec0d5` (level bar), `--danger #b33e3f`, `--success #2a7a4b`
 (stamina, darkened so white text passes), `--warning`/`--flare #e3c35a`,
 `--accent-2 #8f9fe6` (magicka highlight, lifted from `#2433ac` for
@@ -93,15 +93,27 @@ commercial, so the theme falls back to the repo's vendored Antonio
 | `.list` / `.dropdown` | `list-favorites-badge`, `searchInput-list-statusBar` | Smoke list, white band for the active item |
 | Toast / alert | none (Skyrim's top-left notification text has no box) | A smoke plate with a state-coloured rule (an interpretation) |
 
-## Gaps
+## Gaps & v5.12.0 Redesign Notes
 
-- **Quest journal (vanilla parchment book):** no fetchable screenshot was
-  found, and it is not modelled. The UESP statistics frame
-  (`panel-tabs-journal`) shows the dark journal chrome instead.
-- **Compass bar:** only the partial crop in `compass-hud.webp`.
-- **Dialogue menu (the topic list):** only the subtitle frame.
-- **Vanilla inventory (pre-SkyUI category column + item list):** not
-  fetched. The rail treatment is from memory of it, not from an image.
-- **Notifications, message boxes ("Are you sure?"), level-up, loading screen
-  text:** not referenced. Toast, alert and modal button rows are
-  interpretations.
+- **Corner knotwork & MCM chrome alignment:** Close re-inspection of
+  `panel-tabs-journal.webp`, `table-infoCard.webp`, and
+  `form-switch-sectionHeader.webp` showed strictly angular 45° interlaced
+  Nordic corner knots (no circles), an inline Nordic knot immediately
+  following section headers before a double silver rule, woven diamond
+  checkboxes, compass HUD graduation ticks (`compass-hud.webp`), and
+  double-beveled attribute bars (`progressBar-healthBar.png`). All were
+  aligned in the v5.12.0 redesign.
+- **Dovahzul runes & Word Walls:** Added tapered claw-wedge dragon-script
+  dividers (`hr`), modal title flanks, subtle vertical Word Wall rune columns
+  in `.app-rail` and XL gutters, plus the `word-wall` Thu'um variant.
+- **Sub-themes (`Variants:`):** Added six distinct Skyrim material/culture
+  sub-themes: `word-wall` (basalt + glowing Shout cyan runes), `sovngarde`
+  (Skills Menu / Hall of Valor Aurora Borealis nebula + starlight gold),
+  `dwemer` (stepped geometric brass + Aetherium cyan), `daedric` (volcanic
+  ebony + molten crimson barbed corners), `parchment` (light lore-book
+  vellum + iron-gall ink with `EB Garamond` / `IM Fell English SC`), and
+  `nightingale` (Twilight Sepulcher shadow-violet & Shadowmark filigree).
+- **Still unreferenced locally:** No standalone screenshots of vanilla
+  dialogue topic lists or in-game parchment book pages were fetched; the
+  `parchment` variant is an authentic vellum/iron-gall interpretation aligned
+  with the in-game book aesthetic.

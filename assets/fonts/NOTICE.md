@@ -112,7 +112,7 @@ files are vendored unmodified (the Inter subset below is the one modified file, 
   and `license: "OFL"` in that directory's `METADATA.pb`
 - **Source:** https://fonts.google.com/specimen/IM+Fell+English+SC
 - **Used by:** `steampunk` (display face: headings, panel nameplates,
-  buttons, the app bar)
+  buttons, the app bar); `skyrim` (`parchment` variant headings, panel/modal titles, tabs, and nav brand)
 
 ## EB Garamond
 
@@ -122,7 +122,7 @@ files are vendored unmodified (the Inter subset below is the one modified file, 
 - **License:** SIL Open Font License, version 1.1 — confirmed by its
   placement at `google/fonts` `ofl/ebgaramond/` (with `OFL.txt`)
 - **Source:** https://fonts.google.com/specimen/EB+Garamond
-- **Used by:** `steampunk` (body text)
+- **Used by:** `steampunk` (body text); `baize` (headings); `skyrim` (`parchment` variant body text)
 
 ## Courier Prime
 

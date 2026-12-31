@@ -5,6 +5,23 @@ changes are called out explicitly here.
 
 ## Unreleased
 
+## v5.12.0 — Skyrim redesign and 6 lore sub-themes (2026-12-31)
+
+Compatible feature release (96 themes, 95 variants); the theme contract remains v4.
+
+### Added
+- **Skyrim sub-themes (`themes/skyrim/theme.css`):** Added 6 distinct `data-variant` sub-themes with material-specific corner frames, carved vertical rune columns, and full Sound Mixer inheritance:
+  - `word-wall` (**Word Wall (Thu'um)**): Carved wet basalt monoliths with luminous frost-cyan Dovahzul runes.
+  - `sovngarde` (**Sovngarde**): Skills Menu & Hall of Valor starry twilight indigo with emerald/violet Aurora Borealis nebulae and starlight gold knotwork.
+  - `dwemer` (**Dwemer Brass**): Stepped geometric Art-Deco bronze-gold corner frets and Aetherium crystal cyan accents.
+  - `daedric` (**Daedric Ebony**): Blackened volcanic ebony veined with molten Oblivion crimson and jagged barbed corner sigils.
+  - `parchment` (**Tome (Parchment)**): Light lore-book and journal variant on aged linen vellum with iron-gall sepia ink, rubricated crimson wax accents, woodblock Nordic corners, `EB Garamond` body text, and `IM Fell English SC` small-caps headings.
+  - `nightingale` (**Nightingale**): Nocturnal's Twilight Sepulcher obsidian velvet, moonlit silver-amethyst Shadowmark corners, and shadow-jade markers.
+- **Skyrim `data-alert="blue"`:** Added a Word Wall Shout-absorption banner (*"Word of Power Learned"*).
+
+### Changed
+- **Skyrim main theme redesign (`themes/skyrim/theme.css`):** Rebuilt the 9-slice corner frame into authentic angular 45° interlaced Nordic knotwork (removing circular loops), added tapered claw-wedge Dovahzul rune dividers (`hr`), modal header rune flanks, subtle vertical Word Wall rune columns in `.app-rail` and XL gutters, HUD compass graduation ticks in `.app-bar`, SkyUI's inline Nordic knot + double horizontal rule on `.panel-header`, woven MCM diamond lattice checkboxes, rising active-tab carets, and double-beveled Health/Magicka/Stamina attribute bars (`.progress`, `.meter`, `.hud-bar`).
+
 ## v5.11.1 — full-repo audit fixes (2026-12-31)
 
 Patch release (96 themes, 89 variants); the theme contract remains v4.
