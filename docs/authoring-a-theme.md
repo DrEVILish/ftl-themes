@@ -168,3 +168,10 @@ fallback for first visits:
   })();
 </script>
 ```
+
+
+## Embedded Apps, Variants & Backdrop Scrims
+
+- **Full-bleed OS-shell apps:** When an OS-shell theme (`windows95`, `winxp-luna`, `win7-aero`, `aqua`) is embedded in a full-screen app (media player, kiosk, mobile, TV), omit desktop wallpaper margins and outer floating window chrome; carry the OS identity through bevels, bars, surface tokens, and typography.
+- **Backdrop scrims:** Any theme with a bright, high-contrast, or animated backdrop (such as `vaporwave`'s horizon grid or `win7-aero`'s bright glass wash) should define a darkened translucent `--list-scrim` / `--meta-scrim` behind text lists so secondary metadata stays `>= 4.5:1`.
+- **Every `data-variant` counts:** Verify muted text (`>= 4.5:1`), selected-row secondary text (`>= 4.5:1`), and disabled control labels (`>= 3.0:1`) in every variant, not just the default palette.

@@ -150,3 +150,11 @@ updating an existing theme.
   recommend.
 - New theme: the reference count and gaps, fonts vendored (with licence),
   and the CONTRACT.md theme index row.
+
+
+## 6. Downstream / Embedded Port Checklist
+
+- **Split panes & TV overscan:** Keep full-width bars/stripes continuous across split panes; apply overscan padding to interior content only; inset or hide `x=0` decorative rulers.
+- **Fonts:** List static (non-`fvar`) open-licensed substitutes and flag wide display faces (`Michroma`, `Audiowide`, `Lexend Exa`) with `375px` width budgets.
+- **Contrast & scrims:** Check every `data-variant` for primary/muted/selected-row contrast (`>= 4.5:1`) and disabled labels (`>= 3.0:1`); declare `--list-scrim` / `--meta-scrim` over busy or luminous backdrops.
+- **Compact `375×667` QA:** Verify single-row toolbars never orphan an icon, toggle labels keep fixed width, list rows are title-first, LED/badge padding is only reserved when present, square covers keep `aspect-ratio: 1` on the outer frame, list fades are `<= 20px`, and animations halt when paused or with `prefers-reduced-motion: reduce`.

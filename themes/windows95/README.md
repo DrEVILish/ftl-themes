@@ -245,3 +245,8 @@ layout at **L1**.
   column of desktop icons (My Computer, a folder, the Recycle Bin) at the
   left and Network Neighborhood at the right, drawn in teal one step off
   `--bg` (about 1.2:1). Still.
+
+
+## Full-bleed / Embedded App Mode
+
+In full-screen embedded apps (media players, kiosks, mobile, or TV), omit the `#008282` teal desktop wallpaper margin and outer floating window border so the `#c0c0c0` (or `#d4d0c8` in `win98`) beveled chrome fills 100% of the viewport edge-to-edge. Keep the Windows 9x identity through 3D outset/inset control bevels, the navy (or 98 gradient) header bar, W95FA/MS Sans Serif typography, and recessed status wells.

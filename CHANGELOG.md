@@ -5,6 +5,24 @@ changes are called out explicitly here.
 
 ## Unreleased
 
+## v5.9.0 — Oscilloscope, Baize, Haight, 8 new variants, and embedded port guardrails (2026-12-31)
+
+Compatible feature release (93 themes, 82 variants); the theme contract remains v4.
+
+### Added
+- **Oscilloscope (`oscilloscope`):** New lab-bench CRT oscilloscope theme with etched graticule grid, P31 phosphor green trace, and `amber` (P3 amber trace) variant.
+- **Baize (`baize`):** New British billiard-table green felt & brushed brass theme with `EB Garamond` headings and `crimson` (Club Crimson velvet) variant.
+- **Haight (`haight`):** New 1967 Fillmore/Haight-Ashbury psychedelic concert poster theme with velvet plum, sunset orange, `Shrikhand` headings, and `electric` variant.
+- **Extended 7 existing themes with 8 new variants:**
+  - `editorial` + `swiss` (Swiss Grid) and `washi` (Washi Paper)
+  - `stereo-deck` + `vinyl` (Vinyl Turntable)
+  - `winamp-classic` + `amber-vfd` (Amber VFD)
+  - `teletext` + `trinitron` (Trinitron CRT)
+  - `bloomberg` + `phosphor` (Amber Phosphor CRT)
+  - `blue-future` + `hud` (Aerospace HUD)
+  - `neobrutalism` + `raygun` (Ray Gun Zine)
+- **Downstream & embedded port guardrails:** Added full-bleed embedded OS-shell mode rules, split-pane/TV overscan chrome continuity, static font substitute & wide-font width budgets, backdrop scrim tokens, and `375×667` compact-phone visual QA rules to `CONTRACT.md`, `docs/authoring-a-theme.md`, `docs/contributing-a-theme.md`, `docs/agent-theme-brief.md`, and OS-shell theme READMEs.
+
 ## v5.8.0 — Hi-fi deck, Departures board, iPod Classic, and retro variants (2026-12-30)
 
 Compatible feature release (90 themes, 71 variants); the theme contract remains v4.

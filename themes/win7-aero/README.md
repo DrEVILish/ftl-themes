@@ -216,3 +216,9 @@ The token is declared as this theme's **tint** (`Tint:` header →
 `tint` in `dist/themes.json`), so apps must offer it as a colour control
 alongside the theme and sub-theme choice — any colour, not only the
 presets, as Win7's colour mixer allowed. See CONTRACT.md "Theme tint".
+
+
+## Full-bleed / Embedded App Mode & Media Chrome
+
+- **Full-bleed mode:** In full-screen embedded apps (media players, kiosks, mobile, or TV), omit Harmony wallpaper margins and outer floating window borders so the Aero glass header, light surface, and frosted bars fill 100% of the viewport edge-to-edge. Over bright glass washes, apply a darkened `--list-scrim` / `--meta-scrim` behind text lists so secondary metadata stays `>= 4.5:1`.
+- **Media & Transport (WMP 12):** For media player chrome, model transport docks after Windows Media Player 12's dark-glazed Now Playing capsule (circular sapphire Play orb, curved wings, glass stadium track) and propagate variant tints (`Ruby`, `Twilight`, etc.) harmoniously across the orb, seek fill, and active indicators.

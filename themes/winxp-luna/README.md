@@ -268,3 +268,8 @@ layout at **L1**.
 - **XL gutter art.** Bliss, washed almost out: a pale sky band and the
   rolling green hill within about 1.15:1 of the tan `--bg`. The
   full-strength Bliss behind the page gives way to `--bg` at XL. Still.
+
+
+## Full-bleed / Embedded App Mode
+
+In full-screen embedded apps (media players, kiosks, mobile, or TV), omit Bliss wallpaper margins and outer floating window borders so the warm `#ece9d8` Luna surface and glossy top/bottom chrome bands fill 100% of the viewport edge-to-edge. Keep top titlebars and bottom bars continuous across split panes without stepping at pane seams.

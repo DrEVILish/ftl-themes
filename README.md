@@ -1,6 +1,6 @@
 # ftl-themes!! 🎨🚀✨
 
-LOOK WHAT I BUILT!! I made **90 whole themes** (plus **71 bonus colour variants**!!) so you can write your HTML **one time**, swap **ONE stylesheet**, and your whole app turns into Star Trek LCARS, Windows 95, Windows XP, macOS Aqua, Liquid Glass, Matrix, Skyrim, Game Boy, Winamp, Stereo Deck, Departures, iPod Classic, Batman, Spider-Man, or X-Men!!
+LOOK WHAT I BUILT!! I made **93 whole themes** (plus **82 bonus colour variants**!!) so you can write your HTML **one time**, swap **ONE stylesheet**, and your whole app turns into Star Trek LCARS, Windows 95, Windows XP, macOS Aqua, Liquid Glass, Matrix, Skyrim, Game Boy, Winamp, Stereo Deck, Departures, iPod Classic, Oscilloscope, Baize, Haight, Batman, Spider-Man, or X-Men!!
 
 And guess what?! Almost EVERYTHING is just **HTML and CSS**!! No giant JavaScript framework! Even the tabs, menus, popovers, accordions, window buttons, snapped windows, gallery filters, and form checks work with normal HTML and CSS!
 
@@ -61,7 +61,7 @@ And guess what?! Almost EVERYTHING is just **HTML and CSS**!! No giant JavaScrip
 
 ## Wait until you see ALL the cool stuff inside!! 🌟
 
-- **90 themes + 71 variants in `dist/themes.json`:** Don't hardcode theme names! Read `dist/themes.json` to get every theme's `dataTheme`, `label`, `scheme` (`light`/`dark`), `variants`, `tint` colour picker (like Windows 7 Aero glass colour!), and content-hash `version` for `?v=` cache-busting.
+- **93 themes + 82 variants in `dist/themes.json`:** Don't hardcode theme names! Read `dist/themes.json` to get every theme's `dataTheme`, `label`, `scheme` (`light`/`dark`), `variants`, `tint` colour picker (like Windows 7 Aero glass colour!), and content-hash `version` for `?v=` cache-busting.
 - **Category kits & accent swatches:** Every theme category shares smart defaults (`core/kits/`), and themes come with 6 contrast-checked `data-accent` colour picks plus `.prefs` display settings (text size, density, contrast, motion, transparency, underline links).
 - **Shrink your CSS to tiny size with `scripts/slim.py`!** Full bundles have EVERY component, so if your app only uses a few, cut the rest right out:
   ```sh
@@ -75,7 +75,7 @@ And guess what?! Almost EVERYTHING is just **HTML and CSS**!! No giant JavaScrip
   - `dist/email/<slug>/` — 6 inline-styled themed HTML + plain-text emails!
   - [`share-card.html`](share-card.html) — Open Graph image card in any theme.
 - **Zero-JS HTML patterns & htmx ready:** Radio tabs, `popover` menus/drawers, `<details>` accordions, native `<dialog>` modals, and built-in `.htmx-request` / `.indicator` spinner styling.
-- **Already have your own CSS?** Just link `dist/tokens.css` for all 90 palettes, or `dist/core.css` for un-themed components. Everything lives inside `@layer ui`, so your own CSS rules always win!
+- **Already have your own CSS?** Just link `dist/tokens.css` for all 93 palettes, or `dist/core.css` for un-themed components. Everything lives inside `@layer ui`, so your own CSS rules always win!
 - **Accessibility baked in:** 4.5:1 contrast floor, visible focus rings, proper touch target sizes, and OS reduced-motion / high-contrast / forced-colours support in every theme.
 
 ---

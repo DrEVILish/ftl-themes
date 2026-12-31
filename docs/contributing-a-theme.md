@@ -181,3 +181,11 @@ catch regressions; they don't judge likeness.
   for the new theme's screenshots.
 - A `CHANGELOG.md` entry under Unreleased.
 - `python3 scripts/check.py` with no failures across the repo.
+
+
+## 8. Embedded, TV & Compact-Phone Guardrails
+
+- **Media & Transport research:** Include a **Media & Transport** row in `references/<slug>/RESEARCH.md` whenever the source era has iconic media chrome (e.g. Win7 WMP 12, Win95 CD Player, Winamp, XMB, Cassette, OP-1, LCARS), and document variant accent-propagation boundaries.
+- **Static font substitutes & wide faces:** Record static (non-`fvar`) open-licensed substitutes for non-web renderers (`Selawik`, `W95FA`, `Antonio`, `Sofia Sans Condensed`, `M PLUS 1p`, `Noto Sans`) and note mobile width budgets for wide display faces (`Michroma`, `Audiowide`, `Lexend Exa`).
+- **Split-pane & TV safe-area continuity:** Full-width horizontal chrome bands must span split panes cleanly without vertical steps at seams; inset or hide `x=0` decorative rulers on TV/overscan tiers.
+- **Compact `375×667` & visual QA:** Test `375×667` single-row toolbars (no orphaned wrap, fixed-width toggle labels), title-first list rows with long titles and multi-artist credits, disabled states, non-first selected rows, `aspect-ratio: 1` outer bordered square media frames, list-end fades `<= 20px`, and zero motion when paused or under `prefers-reduced-motion: reduce`.

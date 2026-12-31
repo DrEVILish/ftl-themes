@@ -2401,3 +2401,14 @@ fixed taxonomy — `os-shell`, `design-system`, `superhero`, `sci-fi`, `game-ui`
 theme's source material is from, e.g. `"1990s"`, omitted when a theme has
 no single clean era). This is curated in `themes/categories.json`, not derived from the CSS; `gallery.html`'s
 category dropdown reads it to filter the grid.
+
+
+## Downstream & Embedded App Guardrails
+
+Rules distilled from full-screen/embedded ports (media players, mobile, TV, and kiosks) so themes hold up outside desktop browser pages:
+
+1. **Full-bleed embedded app mode:** OS-shell themes must document how their chrome fills 100% of the viewport edge-to-edge without decorative desktop wallpaper margins or redundant outer window borders, keeping identity through control bevels, bars, typography, and surface tokens.
+2. **Split-pane & TV overscan chrome continuity:** Full-width horizontal chrome bands (title bars, taskbars, racing stripes) must share one unified full-bleed coordinate system across split panes, applying safe-area/overscan padding only to interior contents — never stepping or breaking at pane seams. Decorative `x=0` edge-pinned rulers must inset inside safe-area margins or hide on TV/overscan tiers.
+3. **Static non-variable fonts & wide-font budgets:** Document static (non-`fvar`) open-licensed substitutes alongside variable WOFF2 faces (`Selawik`, `W95FA`, `Antonio`, `Sofia Sans Condensed`, `M PLUS 1p`, `Noto Sans`). Flag wide display faces (`Michroma`, `Audiowide`, `Lexend Exa`) with mobile tracking/scale budgets and avoid placing them in dense queue rows or cramped `375px` toolbars.
+4. **Variant, disabled & backdrop contrast:** Every non-default `data-variant` must pass WCAG AA (`>= 4.5:1`) for primary, muted, and selected-row secondary text (`scripts/check.py` enforces this automatically), and `>= 3.0:1` for disabled control labels. Themes with bright, high-contrast, or animated backdrops must declare a darkened translucent `--list-scrim` / `--meta-scrim` behind text-bearing lists.
+5. **Compact-phone (`375×667`) toolbars, title-first lists & motion:** Single-row toolbars must never orphan a control onto row 2 at `375px`, and toggle labels must keep fixed width across states. List/queue rows use title-first hierarchy so multi-artist credits never hide the primary title; square media frames put `aspect-ratio: 1` on the outer bordered frame; list-end fades stay `<= 20px`; and animated/visualizer themes must stop all redraws when paused or under `prefers-reduced-motion: reduce`.
