@@ -5,6 +5,13 @@ changes are called out explicitly here.
 
 ## Unreleased
 
+## v5.11.0 — Windows Media Center theme (2026-12-31)
+
+Compatible feature release (96 themes, 89 variants); the theme contract remains v4.
+
+### Added
+- **Windows Media Center (`windows-media-center`):** New 10-foot living-room media center theme featuring luminous sapphire silk backdrop, glossy translucent focus tiles, static `Selawik` light display headings, emerald Green Button `.btn-go` primary trigger, plus `xp-mce` (XP Media Center 2005 Royale Energy Blue) and `vista` (Vista Aurora Glass) variants.
+
 ## v5.10.0 — Brad Bird themes: The Incredibles and Ray Gunn (2026-12-31)
 
 Compatible feature release (95 themes, 87 variants); the theme contract remains v4.
