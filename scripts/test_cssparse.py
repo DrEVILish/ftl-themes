@@ -121,6 +121,39 @@ def test_check_mix_colors_two_percentages():
     assert got == "rgba(128, 0, 128, 0.400)", got
 
 
+def test_starting_style_and_split_combinators():
+    rules = cssparse.rules("@starting-style { .popover:popover-open { opacity: 0; } }")
+    assert len(rules) == 1 and rules[0].selector == ".popover:popover-open"
+    assert rules[0].context == ("@starting-style",)
+    assert not cssparse.unconditional(rules[0].context)
+    parts = cssparse.split_combinators('html[data-theme="x"] .btn:not(.btn-clear, .btn-ghost) > .label')
+    assert parts == ['html[data-theme="x"]', '.btn:not(.btn-clear, .btn-ghost)', '.label'], parts
+
+
+def test_resolve_color_fallbacks_and_hex_token_sheen():
+    toks = {
+        "--bg": "#080c12",
+        "--surface": "#101820",
+        "--sheen": "linear-gradient(180deg, rgba(255,255,255,0.2), rgba(255,255,255,0)), linear-gradient(180deg, #102030, #081018)",
+        "--alias": "var(--missing, var(--surface))",
+    }
+    assert build_manifest.resolve_color(toks, "var(--alias)") == (16, 24, 32, 1.0)
+    assert build_manifest.resolve_color(toks, "var(--missing, #112233)") == (17, 34, 51, 1.0)
+    assert build_manifest.hex_token(toks, "sheen", "#000000") == "#102030"
+
+
+def test_tokens_only_preserves_property_and_container():
+    src = '@property --x { syntax: "<number>"; } @container (min-width: 1px) { html[data-theme="t"] { --a: 1; } }'
+    out = build_bundles.tokens_only(src)
+    assert "@property --x" in out and "@container (min-width: 1px)" in out and "--a: 1" in out, out
+
+
+def test_build_emails_solid_skips_svg_url_layer():
+    import build_emails
+    toks = {"--accent": "#abcdef", "--chev": "url(\"data:image/svg+xml,<svg/>\")", "--bar": "var(--chev), linear-gradient(180deg, #1a1c20, #0e1012)"}
+    assert build_emails.solid(toks, toks["--bar"], (255, 255, 255, 1.0)) == "#1a1c20"
+
+
 if __name__ == "__main__":
     tests = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_")]
     failed = 0

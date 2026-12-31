@@ -5,6 +5,17 @@ changes are called out explicitly here.
 
 ## Unreleased
 
+## v5.11.1 — full-repo audit fixes (2026-12-31)
+
+Patch release (96 themes, 89 variants); the theme contract remains v4.
+
+### Fixed
+- **Core CSS:** Fixed `.btn-secondary` hover tokens inheriting `--btn-variant-*-hover`, wired `--list-scrim` into `.list`, raised default disabled button opacity to `0.55`, restored `data-age` rendering on stale table rows (`tr.is-stale`), replaced `.composer:focus-within`'s border-only focus with a full outline + `--focus-ring`, wired `.app-status` `border-top` to `--app-status-rule-width`, and removed shadowed `.badge-*` and `.head-grid` declarations.
+- **Themes & variants:** Added full Sound Mixer tokens to `baize` and `haight`, fixed variant inheritance and contrast across `editorial:washi`, `stereo-deck` (`silverline`, `mixtape`), `incredibles`, `ray-gunn`, `oscilloscope`, `departures:flipdot`, `ipod-classic`, `neobrutalism:raygun`, `windows95:win98`, `win7-aero` (`twilight`, `chocolate`), `msdos:tui`, `winamp-classic:amber-vfd`, `teletext:trinitron`, `bloomberg:phosphor`, `vaporwave:synthwave`, `steampunk`, `adwaita`, `fluent`, `gameboy`, and `prometheus`; removed 4 unused/duplicate vendored font files and brought `stereo-deck`, `departures`, and `ipod-classic` READMEs up to contract headings.
+- **JS runtime & service worker:** Fixed offline navigation fallback and precache list (`v10`) in `sw.js`, hardened local-page URL matching against protocol-relative and traversal paths in `desktop-apps.js` and `context-menu.js`, added `e.source` verification and sandbox exclusions in `theme-loader.js` and `components.html`, fixed bfcache/lifecycle cleanup in `pwa.js`, `winamp.js`, `desktop.html`, and `theme-loader.js`, fixed `.param` partial number edits and knob sync in `controls.js`, hardened JSON parsing in `prefs.js` and `schedule.js`, and gated clipboard copy confirmation in `token-inspector.js`.
+- **Build, lint & test tooling:** Added `@starting-style` and `split_combinators()` to `scripts/cssparse.py`, preserved `@property` and `@container` overrides in `dist/tokens.css`, fixed `var(--name, fallback)` and multi-layer `barBg`/favicon color resolution in `scripts/build_manifest.py` and `scripts/build_emails.py` (fixing `skyrim` favicons and `matrix`/`prometheus`/`win7-aero`/`windows-media-center` manifest swatches), expanded `scripts/check.py` contrast/focus/bare-button lint checks, fixed escape handling in `scripts/radio_state.py`, hardened `scripts/validate_theme_pack.py`, `scripts/new-theme.sh`, and `scripts/_harness.mjs`, and fixed cleanup/guard gaps in browser test runners.
+- **Catalogue counts:** Updated stale 87-theme catalogue references to 96 themes across `README.md`, `CONTRACT.md`, `gallery.html`, `desktop.html`, `manifest.webmanifest`, `share-card.html`, and `assets/js/desktop-apps.js`.
+
 ## v5.11.0 — Windows Media Center theme (2026-12-31)
 
 Compatible feature release (96 themes, 89 variants); the theme contract remains v4.

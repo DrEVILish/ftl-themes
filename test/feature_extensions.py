@@ -176,7 +176,7 @@ assert "optgroup" in loader_js and "demo-appearance-pop" in loader_js
 controls_js = (ROOT / "assets/js/controls.js").read_text()
 assert "window.ftlControls" in controls_js and "htmx:after:swap" in controls_js and "htmx:afterSwap" in controls_js
 
-# All 87 themes customize Sound Mixer primitives
+# All themes customize Sound Mixer primitives
 mixer_re = re.compile(r"--(?:mixer|strip|knob|fader|key|scribble|eq|vu|scale|meter)-[a-z0-9-]+\s*:")
 for row in catalogue:
     slug = row["slug"]
@@ -224,7 +224,7 @@ assert "--z-popover:" in core_src and "var(--z-popover, var(--z-dropdown))" in (
 assert "env(viewport-segment-left 1 0)" in layout.split("@media (horizontal-viewport-segments: 3)")[1]
 assert ".terminal-prompt:focus-within" in desktop_css
 assert "(pointer: coarse)" in (ROOT / "assets/css/demo.css").read_text()
-assert "87 switchable themes" in (ROOT / "share-card.html").read_text()
+assert f"{len(catalogue)} switchable themes" in (ROOT / "share-card.html").read_text()
 assert len(by_slug["alienware"]["tokens"]) > 300 and "--app-bar-height" in by_slug["alienware"]["tokens"]
 assert len(by_slug["win7-aero"]["tokens"]) > 350 and "surface-2" not in by_slug["win7-aero"]["tokens"]
 
@@ -234,7 +234,7 @@ assert ".app > .app-status:not(.desktop-bar)" in layout
 assert "clamp(0.25rem, calc(var(--x" in desktop_css and "--taskbar-pad-inline" in desktop_css
 assert "@media (max-width: 760px)" in (ROOT / "assets/css/demo.css").read_text()
 assert '<meta name="theme-color" content="#0053ee">' in gallery_html
-assert '<span>Themes (<span data-theme-count>87</span>)</span>' in gallery_html
+assert f'<span>Themes (<span data-theme-count>{len(catalogue)}</span>)</span>' in gallery_html
 xp_src = (ROOT / "themes/winxp-luna/theme.css").read_text()
 assert "calc(-1 * env(safe-area-inset-right, 0px))" in xp_src
 assert "calc(5px + env(safe-area-inset-top, 0px))" in xp_src
@@ -458,7 +458,8 @@ assert "position: relative;" in lcars_src and "position: static;" not in lcars_s
 assert "position: relative;" in prom_src and "position: static;" not in prom_src
 
 sw_src = (ROOT / "sw.js").read_text()
-assert 'CACHE_PREFIX + "v9"' in sw_src and "STATIC_MEDIA_RE" in sw_src
+assert 'CACHE_PREFIX + "v10"' in sw_src and "STATIC_MEDIA_RE" in sw_src
+assert '"./dist/blue-future.css"' in sw_src and '"./assets/js/carousel.js"' in sw_src
 for slug in ("winxp-luna", "windows95", "win7-aero", "alienware"):
     dist_theme_css = (ROOT / "dist" / f"{slug}.css").read_text()
     assert ".desktop-window.is-dialog" in dist_theme_css, f"{slug}.css missing .is-dialog rules"

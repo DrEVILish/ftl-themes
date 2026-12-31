@@ -12,7 +12,12 @@
 (function () {
   var html = document.documentElement, KEY = "display-prefs", prefs = {};
   var NAMES = /^(text-size|density|contrast|motion|transparency|pointer|underline-links|accent)$/;
-  function load() { try { prefs = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { prefs = {}; } }
+  function load() {
+    try {
+      var parsed = JSON.parse(localStorage.getItem(KEY));
+      prefs = parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+    } catch (e) { prefs = {}; }
+  }
   load();
   try { if (sessionStorage.getItem("splash-seen")) html.setAttribute("data-splash-seen", ""); } catch (e) {}
   function os(el) { return Boolean(el?.dataset?.media && typeof matchMedia === "function" && matchMedia(el.dataset.media).matches); }
@@ -81,16 +86,18 @@
   });
   document.addEventListener("reset", function (e) {
     if (!e?.target?.matches?.(".prefs")) return;
-    for (var k in prefs) attr(k, "");
+    for (var k in prefs) if (NAMES.test(k)) attr(k, "");
     prefs = {}; save(); setTimeout(sync);
   });
   document.addEventListener("themechange", accents); // fired by theme-loader.js
-  document.addEventListener("DOMContentLoaded", function () {
+  function initDom() {
     accents();
     var s = document.querySelector(".splash[data-intro]:not([hidden])");
     if (s && html.hasAttribute("data-splash-seen")) s.hidden = true;
     else if (s) intro(s);
-  });
+  }
+  if (document.readyState && document.readyState !== "loading") initDom();
+  else document.addEventListener("DOMContentLoaded", initDom);
   // Timed intro: hide after data-intro ("2s", "800ms"), or on any key,
   // click or tap; remembered for the session.
   var introTimer = 0, introEnd = null;

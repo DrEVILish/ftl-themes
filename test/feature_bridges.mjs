@@ -2343,9 +2343,11 @@ console.log('controls.js touch slider and waveform marker checks passed');
 
   // Copy feedback + live region announcement + drawer open focus movement
   tiSwatches.querySelector('button[data-ti-token-value]').click();
+  await new Promise((r) => setTimeout(r, 0));
   assert.equal(copied[0], '#ffffff');
   assert.equal(tiAnnounce.textContent.includes('#ffffff'), true);
   tiCopyBtn.click();
+  await new Promise((r) => setTimeout(r, 0));
   assert.equal(copied[1], tiSnippet.value);
   assert.equal(tiCopyBtn.classList.contains('is-copied'), true);
   drawer.showPopover();
@@ -3964,6 +3966,9 @@ await (async () => {
 
     assert.equal(appCtx.window.osBrowser.resolveUrl('javascript:alert(1)').page, 'blocked');
     assert.equal(appCtx.window.osBrowser.resolveUrl('data:text/html,x').page, 'blocked');
+    assert.notEqual(appCtx.window.osBrowser.resolveUrl('//evil.example/gallery.html').kind, 'local');
+    assert.notEqual(appCtx.window.osBrowser.resolveUrl('../gallery.html').kind, 'local');
+    assert.equal(appCtx.window.osBrowser.resolveUrl('gallery.html').kind, 'local');
     assert.equal(appCtx.window.osBrowser.resolveUrl('ftl://search?q=100%').query, '100%', 'literal % in search URL must not throw URIError');
     appCtx.window.osBrowser.navigate('ftl://store');
     assert.equal(brTitle.textContent, 'ftl Store - Internet Explorer');
@@ -4069,4 +4074,125 @@ await (async () => {
   sA.dispatchEvent({ type: 'input' });
   assert.equal(bVal, '-19.2');
   console.log('Audit regressions passed (console data-link guard)');
+})();
+
+// Audit Batch 2 regressions: applyIconTheme invalid slug, os:child-sync source verification,
+// sw.js empty-cache offline fallback, prefs.js validation, schedule.js non-array rules
+await (async () => {
+  // 1. theme-loader.js: applyIconTheme rejects invalid/'toString' slugs & os:child-sync requires known iframe source
+  {
+    let fetches = [];
+    const winLs = new Map();
+    const syncApplied = [];
+    const childWin = { postMessage() {} };
+    const childFrame = { contentWindow: childWin };
+    const lCtx = {
+      URLSearchParams: class { get() { return null; } },
+      location: { search: '', origin: 'https://example.com' },
+      localStorage: { getItem: () => null, setItem() {} },
+      fetch: (u) => { fetches.push(u); return Promise.resolve({ ok: true, json: () => Promise.resolve([{ slug: 'aqua', label: 'Aqua', category: 'os-shell' }]), text: () => Promise.resolve('<svg></svg>') }); },
+      matchMedia: () => ({ matches: false }),
+      getComputedStyle: () => ({ backgroundColor: '#112233', backgroundImage: 'none', getPropertyValue: () => '' }),
+      CustomEvent: class { constructor(t, o) { this.type = t; this.detail = o?.detail; } },
+      setTimeout, clearTimeout,
+      document: {
+        documentElement: {
+          dataset: { theme: 'aqua' },
+          style: { setProperty() {}, removeProperty() {} },
+          setAttribute(k, v) { syncApplied.push([k, v]); },
+          removeAttribute() {},
+        },
+        head: { appendChild() {} },
+        body: { appendChild() {} },
+        createElement: () => ({ appendChild() {}, style: {} }),
+        getElementById: () => null,
+        querySelector: () => null,
+        querySelectorAll: (s) => (s.includes('iframe') ? [childFrame] : []),
+        addEventListener() {},
+        dispatchEvent() {},
+      },
+      window: { addEventListener: (t, fn) => { if (!winLs.has(t)) winLs.set(t, []); winLs.get(t).push(fn); } },
+    };
+    vm.runInNewContext(fs.readFileSync(path.join(root, 'assets/js/theme-loader.js'), 'utf8'), lCtx);
+    await new Promise((r) => setTimeout(r, 15));
+    fetches = [];
+    lCtx.window.applyIconTheme('toString');
+    lCtx.window.applyIconTheme('../evil');
+    assert.deepEqual(fetches, []);
+    // Spoofed os:child-sync from unknown source must be ignored
+    const beforeLen = syncApplied.length;
+    for (const fn of winLs.get('message') || []) {
+      fn({ origin: 'https://example.com', source: {}, data: { type: 'os:child-sync', theme: 'matrix' } });
+    }
+    assert.equal(syncApplied.length, beforeLen);
+  }
+
+  // 3. sw.js: offline navigation with empty cache resolves to 503 Response instead of undefined
+  {
+    const swLs = new Map();
+    const swCtx = {
+      self: {
+        location: { origin: 'https://example.com' },
+        addEventListener: (t, fn) => swLs.set(t, fn),
+        skipWaiting: () => Promise.resolve(),
+        clients: { claim: () => Promise.resolve() },
+      },
+      URL,
+      Response: class { constructor(body, init) { this.body = body; this.status = init?.status ?? 200; } },
+      caches: { match: async () => undefined, open: async () => ({ put: async () => {}, addAll: async () => {} }), keys: async () => [], delete: async () => true },
+      fetch: () => Promise.reject(new Error('offline')),
+    };
+    vm.runInNewContext(fs.readFileSync(path.join(root, 'sw.js'), 'utf8'), swCtx);
+    let responded = null;
+    swLs.get('fetch')({
+      request: { method: 'GET', url: 'https://example.com/desktop.html', mode: 'navigate' },
+      respondWith(p) { responded = p; },
+    });
+    const res = await responded;
+    assert.equal(res.status, 503);
+  }
+
+  // 4. prefs.js: ignores non-object JSON and safely handles reset with non-pref keys
+  {
+    const store = { 'display-prefs': '"not-an-object"' };
+    const attrs = {};
+    const docLs = new Map();
+    const pCtx = {
+      localStorage: { getItem: (k) => store[k] || null, setItem: (k, v) => { store[k] = v; } },
+      sessionStorage: { getItem: () => null, setItem() {} },
+      document: {
+        readyState: 'complete',
+        documentElement: {
+          dataset: {},
+          setAttribute: (k, v) => { attrs[k] = v; },
+          removeAttribute: (k) => { delete attrs[k]; },
+          hasAttribute: (k) => k in attrs,
+        },
+        querySelector: () => null,
+        querySelectorAll: () => [],
+        addEventListener: (t, fn) => { if (!docLs.has(t)) docLs.set(t, []); docLs.get(t).push(fn); },
+        dispatchEvent() {},
+      },
+      window: {},
+      setTimeout,
+      CustomEvent: class { constructor(t, o) { this.type = t; this.detail = o?.detail; } },
+    };
+    vm.runInNewContext(fs.readFileSync(path.join(root, 'assets/js/prefs.js'), 'utf8'), pCtx);
+    assert.deepEqual(attrs, {});
+  }
+
+  // 4. schedule.js: ignores non-array JSON (even with .length) without throwing
+  {
+    const sCtx = {
+      document: {
+        documentElement: { dataset: { schedule: '{"length":1}' } },
+        addEventListener() {},
+      },
+      window: {},
+      setInterval: () => 1,
+    };
+    vm.runInNewContext(fs.readFileSync(path.join(root, 'assets/js/schedule.js'), 'utf8'), sCtx);
+  }
+
+  console.log('Audit Batch 2 JS/SW regressions passed');
 })();

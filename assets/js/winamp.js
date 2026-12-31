@@ -453,6 +453,7 @@
   }
 
   function applyPreset(name) {
+    if (!Object.prototype.hasOwnProperty.call(PRESETS, name)) return false;
     var gains = PRESETS[name];
     if (!gains) return false;
     state.preset = name;
@@ -891,23 +892,22 @@
       else if (k === "B") nextTrack(false);
     });
 
-    window.addEventListener("pagehide", cleanup);
+    window.addEventListener("pagehide", function (e) { cleanup(Boolean(e && e.persisted)); });
     render();
     drawVisualizerFrame();
   }
 
-  function cleanup() {
-    stopSynthLoop();
-    stopClock();
-    stopAudioFile();
+  function cleanup(persisted) {
+    stop();
+    if (rafId && typeof cancelAnimationFrame === "function") {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+    if (persisted) return;
     if (mediaEl) {
       mediaEl.removeAttribute("src");
       try { mediaEl.load && mediaEl.load(); } catch (_e) {}
       mediaEl = null;
-    }
-    if (rafId && typeof cancelAnimationFrame === "function") {
-      cancelAnimationFrame(rafId);
-      rafId = 0;
     }
     revokeAllObjectUrls();
     if (audioCtx) {

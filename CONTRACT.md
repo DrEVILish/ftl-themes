@@ -269,7 +269,7 @@ For an app that keeps its own markup and only wants a theme's palette,
 `dist/tokens.css` holds every theme's tokens in one file: each theme's own
 `html[data-theme="slug"]` token blocks (palette variants included), its
 `@font-face` rules and its element-level rules (heading treatments and the
-like), scoped so 87 themes' worth of rules never collide. It contains **no
+like), scoped so 96 themes' worth of rules never collide. It contains **no
 component or app-shell rules**, so the whole file is still smaller
 than a handful of full bundles.
 
@@ -2273,7 +2273,7 @@ scaffold, `scripts/build.sh`, `scripts/check.sh`.
 
 ## Theme index
 
-87 themes currently ship (have a `themes/<slug>/` folder built by
+96 themes currently ship (have a `themes/<slug>/` folder built by
 `scripts/build.sh`). `aperture`, `cue-lab`, `material`, `nerv`, `pipboy`,
 `steampunk` and `tron` were restored from the old pending-reference archive
 in v4; they have no `references/<slug>/` screenshots yet, so their fidelity
@@ -2377,6 +2377,15 @@ for what, if anything, it cites.
 | `xbmc` | XBMC | A glowing blue underline marks selection — never a filled highlight block. | |
 | `xbox` | Xbox | Lime-accented `.app-bar` rule (`#70bc1f`) and dark-glass `.modal-header` with `#b5e24d` titles. | |
 | `xmb` | XMB (PS3/PSP) | Nothing is an opaque fill; every surface is a translucent tint over the wave gradient. | |
+| `baize` | Baize | British billiard-table green woven felt with brushed brass accents, ivory ink, and `crimson` velvet variant. | |
+| `departures` | Departures | Solari di Udine airport/rail split-flap board with hinged flap seams and `flipdot` transit variant. | |
+| `haight` | Haight | 1967 Fillmore/Haight-Ashbury concert poster plum, sunset orange, `Shrikhand` headings, and `electric` variant. | |
+| `incredibles` | Incredibles | 1960s mid-century modern spy-fi with `Jost` geometric type, hard graphic shadows, and `nomanisan`/`edna`/`frozone` variants. | |
+| `ipod-classic` | iPod Classic | Glossy polycarbonate handheld with recessed monochrome LCD readouts, click-wheel pills, and `black`/`u2` variants. | |
+| `oscilloscope` | Oscilloscope | Lab-bench CRT graticule with luminous P31 green trace and `amber` variant. | |
+| `ray-gunn` | Ray Gunn | 1939 Streamline Moderne Technicolor Noir with deco speedlines, venetian-blind wash, and `worldsfair`/`venus` variants. | |
+| `stereo-deck` | Stereo Deck | Brushed charcoal cassette deck with amber VU meters, DSEG7 readouts, and `silverline`/`mixtape`/`cd-player`/`vinyl` variants. | |
+| `windows-media-center` | Windows Media Center | 10-foot sapphire silk living-room media center with specular glass tiles, emerald Green Button, and `xp-mce`/`vista` variants. | |
 
 Verified this pass (`lcars`, `matrix`): checked against `trekcolors`
 (Okuda LCARS reference palette) and the commonly-cited Matrix digital-rain

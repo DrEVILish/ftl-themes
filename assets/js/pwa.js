@@ -80,13 +80,15 @@
     const p = parentPwa();
     if (p && typeof p.install === "function") return p.install();
     if (!deferredPrompt) return { outcome: "unavailable" };
-    deferredPrompt.prompt();
+    const prompt = deferredPrompt;
+    deferredPrompt = null;
+    syncDom();
     let choice = { outcome: "dismissed" };
     try {
-      choice = await deferredPrompt.userChoice;
+      await prompt.prompt();
+      choice = await prompt.userChoice;
     } catch (_) {}
     if (choice?.outcome === "accepted") installed = true;
-    deferredPrompt = null;
     syncDom();
     return choice;
   };
@@ -158,27 +160,29 @@
   document.addEventListener?.("click", (e) => {
     const btn = e.target?.closest?.("[data-pwa-install]");
     if (!btn) return;
-    install();
+    Promise.resolve(install()).catch(() => {});
   });
 
   window.osPwa = {
     getState,
     install,
     clearCaches,
-    ready: () => registerSw(),
   };
 
   const boot = () => {
     const p = parentPwa();
     if (p) {
-      try {
-        window.parent.document?.addEventListener?.("pwa:state", syncDom);
-        const cleanup = () => {
-          try { window.parent?.document?.removeEventListener?.("pwa:state", syncDom); } catch (_) {}
-        };
-        window.addEventListener?.("pagehide", cleanup, { once: true });
-        window.addEventListener?.("unload", cleanup, { once: true });
-      } catch (_) {}
+      const bindParent = () => {
+        try { window.parent.document?.addEventListener?.("pwa:state", syncDom); } catch (_) {}
+      };
+      const cleanup = () => {
+        try { window.parent?.document?.removeEventListener?.("pwa:state", syncDom); } catch (_) {}
+      };
+      bindParent();
+      window.addEventListener?.("pagehide", cleanup);
+      window.addEventListener?.("pageshow", (ev) => {
+        if (ev?.persisted) { bindParent(); syncDom(); }
+      });
       syncDom();
       return;
     }

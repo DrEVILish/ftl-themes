@@ -44,7 +44,7 @@ required = ("formatVersion", "name", "slug", "contract", "minimumLibraryVersion"
 for key in required:
     if key not in manifest:
         issue("PACK-FIELD", "Missing required field: " + key)
-if manifest.get("formatVersion") != 1:
+if type(manifest.get("formatVersion")) is not int or manifest.get("formatVersion") != 1:
     issue("PACK-VERSION", "formatVersion must be 1")
 for key in ("name", "minimumLibraryVersion"):
     if not isinstance(manifest.get(key), str) or not manifest[key].strip():
@@ -65,9 +65,12 @@ assets = manifest.get("assets", [])
 if not isinstance(assets, list):
     issue("PACK-ASSET", "assets must be an array")
     assets = []
+declared = set()
 for value in assets:
-    safe_file(value, "PACK-ASSET")
-if manifest.get("icons"):
+    asset_path = safe_file(value, "PACK-ASSET")
+    if asset_path is not None:
+        declared.add(asset_path.relative_to(root).as_posix())
+if "icons" in manifest and manifest["icons"] is not None:
     safe_file(manifest["icons"], "PACK-ICONS")
 variants = manifest.get("variants", [])
 if not isinstance(variants, list) or any(not isinstance(v, dict) or not isinstance(v.get("id"), str) or not v["id"].strip() or not isinstance(v.get("label"), str) or not v["label"].strip() for v in variants):
@@ -84,7 +87,6 @@ if re.search(r"@import\b", syntax, re.I):
     issue("PACK-REMOTE-CSS", "Remote imports and external/data URLs are not allowed")
 if re.search(r"(?<![\w-])(?:-webkit-)?image-set\(", syntax, re.I):
     issue("PACK-ASSET", "image-set() is not supported; use url() for pack assets")
-declared = {value for value in assets if isinstance(value, str)}
 url_pattern = re.compile(r'''url\(\s*(?:"((?:\\.|[^"\\])*)"|'((?:\\.|[^'\\])*)'|([^)]*))\s*\)''', re.I | re.S)
 for start in re.finditer(r"(?<![\w-])url\(", syntax, re.I):
     match = url_pattern.match(css, start.start())

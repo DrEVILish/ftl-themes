@@ -315,7 +315,7 @@
                 <div class="cluster" id="display-os-links" role="group" aria-label="OS environments"></div>
               </div>
               <div class="cluster">
-                <a class="btn btn-sm btn-primary" href="gallery.html">Browse Theme Gallery (87)</a>
+                <a class="btn btn-sm btn-primary" href="gallery.html">Browse Theme Gallery (96)</a>
                 <a class="btn btn-sm" href="components.html">Component QA</a>
               </div>
             </div>
@@ -1141,7 +1141,7 @@ Pick another theme and the same markup becomes another operating system's shell.
   };
   var currentDir = "computer", expItems = document.getElementById("exp-items"), expTrail = document.getElementById("exp-trail");
   function renderDir(dir) {
-    currentDir = VFS[dir] ? dir : "computer";
+    currentDir = Object.prototype.hasOwnProperty.call(VFS, dir) ? dir : "computer";
     var items = VFS[currentDir];
     if (expItems) {
       expItems.innerHTML = items.map(function (it, idx) {
@@ -1218,7 +1218,7 @@ Pick another theme and the same markup becomes another operating system's shell.
   cdSeek?.addEventListener("input", function () { cdSec = Math.max(0, Math.min(cdTotal, +cdSeek.value || 0)); renderCdPos(); });
   document.getElementById("cd-play")?.addEventListener("click", function (e) {
     cdPlaying = !cdPlaying;
-    e.target.textContent = cdPlaying ? "Pause" : "Play";
+    (e.currentTarget || e.target).textContent = cdPlaying ? "Pause" : "Play";
     var st = document.getElementById("cd-state"); if (st) st.textContent = cdPlaying ? "Playing" : "Paused";
     if (cdPlaying && !cdTimer) {
       cdTimer = setInterval(function () {
@@ -1226,6 +1226,12 @@ Pick another theme and the same markup becomes another operating system's shell.
         renderCdPos();
       }, 1000);
     } else if (!cdPlaying && cdTimer) { clearInterval(cdTimer); cdTimer = null; }
+  });
+  window.addEventListener("pagehide", function () {
+    if (cdTimer) { clearInterval(cdTimer); cdTimer = null; }
+    cdPlaying = false;
+    var playBtn = document.getElementById("cd-play"); if (playBtn) playBtn.textContent = "Play";
+    var st = document.getElementById("cd-state"); if (st) st.textContent = "Paused";
   });
   document.getElementById("cd-prev")?.addEventListener("click", function () { if (cdTrack) { cdTrack.selectedIndex = (cdTrack.selectedIndex + cdTrack.options.length - 1) % cdTrack.options.length; syncCdTrack(true); } });
   document.getElementById("cd-next")?.addEventListener("click", function () { if (cdTrack) { cdTrack.selectedIndex = (cdTrack.selectedIndex + 1) % cdTrack.options.length; syncCdTrack(true); } });

@@ -5,7 +5,7 @@
   const APPS = [
     // Apps
     { id: "desktop", href: "desktop.html", title: "Workspace Desktop", category: "Apps", icon: "device-desktop", w: 920, h: 600, desc: "Interactive multi-OS workspace shell" },
-    { id: "gallery", href: "gallery.html", title: "Theme Gallery", category: "Apps", icon: "layout", w: 920, h: 600, desc: "Browse all 87 themes and variants" },
+    { id: "gallery", href: "gallery.html", title: "Theme Gallery", category: "Apps", icon: "layout", w: 920, h: 600, desc: "Browse all 96 themes and variants" },
     { id: "dashboard", href: "dashboard.html", title: "Analytics Dashboard", category: "Apps", icon: "activity", w: 900, h: 580, desc: "Live metrics, charts, and scenarios" },
     { id: "ticketsystem", href: "ticketsystem.html", title: "Support Desk", category: "Apps", icon: "mailbox", w: 900, h: 580, desc: "Helpdesk queue and ticket inspector" },
     { id: "livechat", href: "livechat.html", title: "Team Chat", category: "Apps", icon: "message", w: 860, h: 560, desc: "Channels, threads, and reactions" },
@@ -628,7 +628,7 @@
         progList.querySelectorAll("li[data-sm-hit]").forEach((n) => n.remove());
         const baseItems = progList.querySelectorAll(":scope > li:not([data-sm-hit])");
         if (!q) {
-          baseItems.forEach((li) => { li.hidden = false; });
+          baseItems.forEach((li) => { li.hidden = li.dataset?.smUnpinned === "1"; });
           return;
         }
         baseItems.forEach((li) => { li.hidden = true; });
@@ -1219,7 +1219,7 @@
       if (/^(javascript|data|vbscript|file):/i.test(raw)) {
         return { kind: "builtin", page: "blocked", display: raw, zone: "Restricted Sites", title: "Blocked Address" };
       }
-      if (/^[a-z0-9._/-]+\.html([?#].*)?$/i.test(raw)) {
+      if (/^(?!\/)(?!.*\.\.)[a-z0-9._/-]+\.html([?#].*)?$/i.test(raw)) {
         const cleanBase = canonicalHref(raw);
         if (!cleanBase || /^(index|share-card)\.html$/i.test(cleanBase)) {
           return { kind: "builtin", page: "home", display: "ftl://home", zone: "My Computer", title: "ftl Portal" };
@@ -1270,7 +1270,7 @@
         { name: "Pocket Tee", cat: "tees", price: "$24", meta: "Clay washed finish", badge: "Sale" },
         { name: "DSP Synth Rack", cat: "audio", price: "$149", meta: "24-band studio rack" },
         { name: "Master Bus Meter Pack", cat: "audio", price: "$48", meta: "LUFS + phase templates", badge: "New" },
-        { name: "UI Theme Kit v5", cat: "bundles", price: "$0", meta: "87 plain HTML themes", badge: "Free" },
+        { name: "UI Theme Kit v5", cat: "bundles", price: "$0", meta: "96 plain HTML themes", badge: "Free" },
       ];
 
       function updateNavButtons() {
@@ -1484,7 +1484,7 @@
           const base = (hashIdx >= 0 ? href.slice(0, hashIdx) : href).split("?")[0];
           return `${base}?${currentThemeQuery()}${hash}`;
         };
-        const extTarget = spec.kind === "external" ? spec.href : (spec.kind === "local" ? localExtTarget(spec.href) : `marketing.html?${currentThemeQuery()}`);
+        const extTarget = spec.kind === "external" ? spec.href : (spec.kind === "local" ? localExtTarget(spec.base) : `marketing.html?${currentThemeQuery()}`);
         if (extLink) extLink.href = extTarget;
         if (extInfoBtn) extInfoBtn.href = extTarget;
 
@@ -1749,7 +1749,7 @@
           emit('<link rel="stylesheet" href="dist/core.css">');
           emit('<body class="app"> …plain HTML, any theme… </body>');
         } else if (f === "theme-audit.md") {
-          emit("87 themes verified · CSS-before-JS · Zero Chromium");
+          emit("96 themes verified · CSS-before-JS · Zero Chromium");
         } else {
           emit(`File not found: ${parts[1]}`, "is-err");
         }
@@ -2617,6 +2617,12 @@
       return Promise.resolve(cachedThemeList);
     }
     if (cachedThemeList) return Promise.resolve(cachedThemeList);
+    if (window.__ftlThemesPromise) {
+      return Promise.resolve(window.__ftlThemesPromise).then((list) => {
+        if (Array.isArray(list) && list.length) cachedThemeList = list;
+        return cachedThemeList || [];
+      }).catch(() => []);
+    }
     if (typeof fetch !== "function") return Promise.resolve([]);
     return fetch("dist/themes.json")
       .then((r) => (r.ok ? r.json() : []))

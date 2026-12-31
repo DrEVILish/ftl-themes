@@ -51,9 +51,9 @@ def tokens_only(css):
     for prelude, body in cssparse.statements(cssparse.strip_comments(css)):
         if body is None or not prelude:
             continue
-        if prelude.startswith("@font-face") or prelude.startswith("@keyframes"):
+        if prelude.startswith(("@font-face", "@keyframes", "@property")):
             kept.append(f"{prelude} {{{body}}}")
-        elif prelude.startswith("@media") or prelude.startswith("@supports"):
+        elif prelude.lower().startswith(cssparse.GROUPING):
             inner = tokens_only(body)
             if inner.strip():
                 kept.append(f"{prelude} {{\n{inner}\n}}")

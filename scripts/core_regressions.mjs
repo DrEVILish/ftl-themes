@@ -48,7 +48,8 @@ try {
     const browser = await launch(engine);
     if (!browser) continue;
     ran.push(engine);
-    const known = knownIssues(engine, 'core_regressions');
+    try {
+      const known = knownIssues(engine, 'core_regressions');
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
     const p = await ctx.newPage();
     await p.route(`${base}/__core-regression.html*`, (route) => {
@@ -83,7 +84,7 @@ try {
     if (process.env.DEBUG && (!r.closeEnd || !r.closeRow)) console.log(t, r.dbg);
     if (!r.closeEnd || !r.closeRow) fail(t, `.btn-close not in the modal's top-right`);
     if (r.titleFg !== r.headFg) fail(t, `<h2> in .modal-header is ${r.titleFg}, header text is ${r.headFg}`);
-    if (+r.thZ <= +r.th2Z) fail(t, `sticky th with an open dropdown not lifted (z ${r.thZ} vs ${r.th2Z})`);
+    if (!(Number(r.thZ) > Number(r.th2Z))) fail(t, `sticky th with an open dropdown not lifted (z ${r.thZ} vs ${r.th2Z})`);
     // Bar text contrast, measured on pixels: hide the text, screenshot what
     // is behind it (gradients, gloss and glass included), take the median.
     // The modal's overlay would dim the bar, so it goes first.
@@ -124,10 +125,12 @@ try {
     if (spill > 1) fail(t, `long option label in a narrow .select overflows its container by ${spill}px`);
     if (small.closed || small.dir !== 'column') fail(t, `.nav-collapse at 390px: closed nav visible=${small.closed}, open direction ${small.dir}`);
   }
-  await browser.close();
-}
+    } finally {
+      await browser.close();
+    }
+  }
 } finally {
   close();
 }
 console.log(`${themes.length} themes x ${ran.join(', ') || 'no engine'}: ${failures} failure(s), ${warnings} known-issue warning(s)`);
-process.exit(failures ? 1 : 0);
+process.exit(failures || !ran.length ? 1 : 0);

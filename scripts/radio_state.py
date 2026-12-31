@@ -50,6 +50,13 @@ def rewrite(css):
             while j < n and css[j] != ch:
                 j += 2 if css[j] == "\\" else 1
             out.append(css[i:j + 1]); i = j + 1; continue
+        if ch == "\\" and i + 1 < n:
+            esc = css[i:i + 2]
+            if not any(block_stack):
+                if not has_prelude_char:
+                    has_prelude_char = True
+                prelude.append(esc)
+            out.append(esc); i += 2; continue
         if ch == ":" and css[i:i + 5].lower() == ":has(":
             depth += 1; has_depth.append(depth); out.append(css[i:i + 5])
             prelude.append(css[i:i + 5]); i += 5; continue
@@ -97,6 +104,8 @@ if __name__ == "__main__":
         assert rewrite(".tab.is-active { x }") == f'.tab:is(.is-active, {CHECKED}) {{ x }}'
         assert rewrite(".a:has(.is-active) {}") == ".a:has(.is-active) {}"
         assert rewrite(".a:HAS(.is-active) {}") == ".a:HAS(.is-active) {}"
+        assert rewrite(r".a:has(.x\)) .is-active {}") == rf".a:has(.x\)) :is(.is-active, {CHECKED}) {{}}"
+        assert rewrite(r".a:has(.x\) .is-active) {}") == r".a:has(.x\) .is-active) {}"
         assert rewrite('/* .is-active */ .b[aria-selected="true"]{}').startswith("/* .is-active */ .b:is([aria-selected")
         assert rewrite('.c { content: ".is-active"; }') == '.c { content: ".is-active"; }'
         assert rewrite(".is-active-x {}") == ".is-active-x {}"

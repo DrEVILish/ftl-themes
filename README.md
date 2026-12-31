@@ -106,7 +106,7 @@ None of these are required — you can render the same `data-*` attributes on yo
 
 ## Make your own theme & run the tests! 🛠️
 
-Want to add theme #88?! Read [`docs/authoring-a-theme.md`](docs/authoring-a-theme.md) and [`docs/contributing-a-theme.md`](docs/contributing-a-theme.md):
+Want to add theme #97?! Read [`docs/authoring-a-theme.md`](docs/authoring-a-theme.md) and [`docs/contributing-a-theme.md`](docs/contributing-a-theme.md):
 
 ```sh
 scripts/new-theme.sh my-cool-theme     # makes a brand new theme folder!

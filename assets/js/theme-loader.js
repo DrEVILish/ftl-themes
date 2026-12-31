@@ -15,7 +15,7 @@
   // a page that builds .icon markup after the fact (e.g. a demo that
   // populates an icon-pack grid from a fetch) can re-run it once its own
   // markup exists.
-  var iconCache = {};
+  var iconCache = Object.create(null);
   var activeIconSlug = "";
 
   function rewriteIconRefs(targetPrefix) {
@@ -57,7 +57,7 @@
   }
 
   function applyIcons(slug) {
-    if (!slug) return;
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(String(slug || ""))) return;
     activeIconSlug = slug;
     rewriteIconRefs("dist/icons/" + slug + ".svg");
     if (typeof fetch !== "function" || typeof DOMParser !== "function" || !document.body) return;
@@ -211,8 +211,9 @@
   var link = document.getElementById("theme-link");
   var picker = document.getElementById("theme-picker");
   var known = null; // slugs from dist/themes.json; null until it loads
-  var entries = {}; // slug -> themes.json entry
+  var entries = Object.create(null); // slug -> themes.json entry
   var syncedTintToken = null;
+  var applySeq = 0;
 
   // Restore display prefs stored by prefs.js or the demo quick popover so
   // text size, contrast, and motion choices carry across every demo page.
@@ -223,7 +224,10 @@
     return name === "contrast" && val === "standard" ? "" : (val || "");
   }
   function loadStoredPrefs(clearMissing) {
-    try { storedPrefs = JSON.parse(localStorage.getItem("display-prefs")) || {}; } catch (e) { storedPrefs = {}; }
+    try {
+      var parsed = JSON.parse(localStorage.getItem("display-prefs"));
+      storedPrefs = parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+    } catch (e) { storedPrefs = {}; }
     var html = document.documentElement;
     if (!html) return;
     if (clearMissing) {
@@ -271,7 +275,7 @@
 
   function broadcastSync(overrideTint, excludeSource) {
     if (isEmbed || !document.querySelectorAll) return;
-    var frames = document.querySelectorAll("iframe.app-window-frame");
+    var frames = document.querySelectorAll("iframe.app-window-frame:not([sandbox])");
     if (!frames || !frames.length) return;
     var html = document.documentElement;
     var slug = html && html.dataset && html.dataset.theme;
@@ -387,13 +391,24 @@
     // Resolves once the new stylesheet has loaded (so a view transition
     // captures the finished theme), then announces it for prefs.js.
     var href = "dist/" + slug + ".css";
+    var myApply = ++applySeq;
     var ready = new Promise(function (done) {
       if (!link || link.getAttribute("href") === href) return done();
-      link.addEventListener("load", done, { once: true });
-      link.addEventListener("error", done, { once: true });
-      setTimeout(done, 3000);
+      var timer = 0;
+      function finish() {
+        if (timer) { if (typeof clearTimeout === "function") clearTimeout(timer); timer = 0; }
+        if (typeof link.removeEventListener === "function") {
+          link.removeEventListener("load", finish);
+          link.removeEventListener("error", finish);
+        }
+        done();
+      }
+      link.addEventListener("load", finish, { once: true });
+      link.addEventListener("error", finish, { once: true });
+      timer = setTimeout(finish, 3000);
       link.href = href;
     }).then(function () {
+      if (myApply !== applySeq) return;
       syncThemeColor();
       document.dispatchEvent(new CustomEvent("themechange", syncSource ? { detail: { source: syncSource } } : undefined));
     });
@@ -574,10 +589,12 @@
       .catch(function () {});
   }
 
-  fetch("dist/themes.json").then(function (r) {
+  var themesPromise = fetch("dist/themes.json").then(function (r) {
     if (!r.ok) throw new Error("themes.json " + r.status);
     return r.json();
-  }).then(function (list) {
+  });
+  if (typeof window !== "undefined") window.__ftlThemesPromise = themesPromise;
+  themesPromise.then(function (list) {
     if (!list.length) throw new Error("themes.json is empty");
     if (typeof window !== "undefined") window.__ftlThemes = list;
     known = list.map(function (t) { entries[t.slug] = t; return t.slug; });
@@ -602,8 +619,16 @@
     apply(applyVal, false, receivedParentSync ? "os-sync" : "init");
     if (receivedParentSync && lastSyncedTint) applyTintPayload(lastSyncedTint);
   }).catch(function () {
-    var wanted = params.get("theme");
-    apply(valid(wanted) ? wanted : "aqua", false);
+    var rawTheme = params.get("theme") || "";
+    var rawVar = params.get("variant") || "";
+    var wanted = rawTheme ? (rawVar && !/[:~]/.test(rawTheme) ? rawTheme + ":" + rawVar : rawTheme) : "";
+    var pageTheme = document.documentElement && document.documentElement.dataset && document.documentElement.dataset.theme;
+    var pageVar = document.documentElement && document.documentElement.dataset && document.documentElement.dataset.variant;
+    var pageVal = pageTheme ? (pageVar ? pageTheme + ":" + pageVar : pageTheme) : "";
+    var pick = [wanted, pageVal, "aqua"].find(function (c) {
+      return c && valid(String(c).split(/[:~]/)[0]);
+    }) || "aqua";
+    apply(pick, false, "init");
   });
 
   // Embedded iframe <-> parent OS sync + focus forwarding
@@ -641,6 +666,11 @@
         if (d.theme) apply(d.theme, false, "os-sync");
         applyTintPayload(lastSyncedTint);
       } else if (!isEmbed && d.type === "os:child-sync") {
+        if (e.source && document.querySelectorAll) {
+          var childFrames = Array.prototype.slice.call(document.querySelectorAll("iframe.app-window-frame:not([sandbox])"));
+          var fromChild = childFrames.some(function (f) { return f && f.contentWindow === e.source; });
+          if (!fromChild) return;
+        }
         var pHtml = document.documentElement;
         var prefsChanged = false;
         if (d.prefs && pHtml && pHtml.setAttribute) {
@@ -765,17 +795,13 @@
     if (document.fonts && document.fonts.ready && typeof document.fonts.ready.then === "function") {
       document.fonts.ready.then(function () { measureAndReportEmbedSize("fonts"); });
     }
-    var resizeRaf = 0;
+    var resizeTimer = 0;
     function scheduleSizeReport(kind) {
-      if (typeof requestAnimationFrame !== "function") {
+      if (resizeTimer) { clearTimeout(resizeTimer); resizeTimer = 0; }
+      resizeTimer = setTimeout(function () {
+        resizeTimer = 0;
         measureAndReportEmbedSize(kind);
-        return;
-      }
-      if (resizeRaf && typeof cancelAnimationFrame === "function") cancelAnimationFrame(resizeRaf);
-      resizeRaf = requestAnimationFrame(function () {
-        resizeRaf = 0;
-        measureAndReportEmbedSize(kind);
-      });
+      }, kind === "resize" ? 120 : 16);
     }
     if (typeof ResizeObserver === "function" && document.body) {
       try {

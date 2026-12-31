@@ -247,10 +247,12 @@
     let parsed = parseColor(raw);
 
     if (raw && !parsed && probeEl) {
-      probeEl.style.color = "";
-      probeEl.style.color = `var(${name})`;
-      const computed = getComputedStyle(probeEl).color;
-      parsed = parseColor(computed);
+      if (typeof CSS === "undefined" || typeof CSS.supports !== "function" || CSS.supports("color", raw)) {
+        probeEl.style.color = "";
+        probeEl.style.color = `var(${name})`;
+        const computed = getComputedStyle(probeEl).color;
+        parsed = parseColor(computed);
+      }
     }
 
     return {
@@ -262,18 +264,23 @@
 
   function copyValue(text, btn, defaultLabel, announceEl) {
     if (!text) return;
-    Promise.resolve(navigator.clipboard?.writeText?.(text)).catch(() => {});
-    if (announceEl) announceEl.textContent = `Copied ${text}`;
-    if (!btn) return;
-    if (!btn.dataset.copyOrig) btn.dataset.copyOrig = defaultLabel || btn.textContent;
-    btn.classList.add("is-copied");
-    const lbl = btn.querySelector?.("[data-ti-val]") || btn;
-    lbl.textContent = "Copied";
-    clearTimeout(btn._tiTimer);
-    btn._tiTimer = setTimeout(() => {
-      btn.classList.remove("is-copied");
-      lbl.textContent = btn.dataset.copyOrig;
-    }, 1200);
+    if (!navigator.clipboard || typeof navigator.clipboard.writeText !== "function") {
+      if (announceEl) announceEl.textContent = "Clipboard unavailable";
+      return;
+    }
+    Promise.resolve(navigator.clipboard.writeText(text)).then(() => {
+      if (announceEl) announceEl.textContent = `Copied ${text}`;
+      if (!btn) return;
+      if (!btn.dataset.copyOrig) btn.dataset.copyOrig = defaultLabel || btn.textContent;
+      btn.classList.add("is-copied");
+      const lbl = btn.querySelector?.("[data-ti-val]") || btn;
+      lbl.textContent = "Copied";
+      clearTimeout(btn._tiTimer);
+      btn._tiTimer = setTimeout(() => {
+        btn.classList.remove("is-copied");
+        lbl.textContent = btn.dataset.copyOrig;
+      }, 1200);
+    }).catch(() => {});
   }
 
   function ensureShell(drawer) {

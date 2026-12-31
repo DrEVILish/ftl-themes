@@ -1,6 +1,6 @@
 // Every project on this origin shares one cache store: only touch our own names.
 const CACHE_PREFIX = "os-shell-cache-";
-const CACHE_NAME = CACHE_PREFIX + "v9";
+const CACHE_NAME = CACHE_PREFIX + "v10";
 const STATIC_MEDIA_RE = /\.(?:png|jpe?g|webp|gif|svg|ico|woff2?|ttf|otf)$/i;
 
 const CORE_ASSETS = [
@@ -23,8 +23,10 @@ const CORE_ASSETS = [
   "./assets/js/context-menu.js",
   "./assets/js/token-inspector.js",
   "./assets/js/console.js",
+  "./assets/js/carousel.js",
   "./dist/themes.json",
   "./dist/core.css",
+  "./dist/blue-future.css",
   "./dist/windows95.css",
   "./dist/winxp-luna.css",
   "./assets/icons/icons.svg",
@@ -97,10 +99,14 @@ self.addEventListener("fetch", (event) => {
         .catch(() =>
           caches.match(cacheKey, { cacheName: CACHE_NAME }).then((hit) => {
             if (hit) return hit;
-            if (req.mode === "navigate") return caches.match("./desktop.html", { cacheName: CACHE_NAME });
-            return typeof Response !== "undefined" && typeof Response.error === "function"
-              ? Response.error()
-              : new Response("Offline", { status: 503 });
+            const offlineRes = () =>
+              typeof Response !== "undefined" && typeof Response.error === "function"
+                ? Response.error()
+                : new Response("Offline", { status: 503 });
+            if (req.mode === "navigate") {
+              return caches.match("./desktop.html", { cacheName: CACHE_NAME }).then((fb) => fb || offlineRes());
+            }
+            return offlineRes();
           })
         )
     );

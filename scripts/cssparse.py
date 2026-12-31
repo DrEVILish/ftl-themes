@@ -16,9 +16,9 @@ from collections import namedtuple
 import re
 
 # At-rules whose body holds ordinary style rules.
-GROUPING = ("@media", "@supports", "@layer", "@container", "@scope")
+GROUPING = ("@media", "@supports", "@layer", "@container", "@scope", "@starting-style")
 # Of those, the ones that make their rules apply only sometimes.
-CONDITIONAL = ("@media", "@supports", "@container", "@scope")
+CONDITIONAL = ("@media", "@supports", "@container", "@scope", "@starting-style")
 
 Rule = namedtuple("Rule", "selector body context")
 Rule.__doc__ = """One (selector, declarations) pair. A comma-separated
@@ -26,29 +26,51 @@ selector list yields one Rule per selector. context is the tuple of
 enclosing at-rule preludes, outermost first; () at top level."""
 
 
+_COMMENT_RE = re.compile(r'("(?:\\[\s\S]|[^"\\])*"|\'(?:\\[\s\S]|[^\'\\])*\')|/\*[\s\S]*?(?:\*/|$)')
+
+
 def strip_comments(css):
     """Remove /* … */ comments, leaving comment-like text in strings alone."""
-    out, i, n, quote = [], 0, len(css), None
+    return _COMMENT_RE.sub(lambda m: m.group(1) or "", css)
+
+
+def split_combinators(selector):
+    """Split a single CSS selector on combinators (whitespace, >, +, ~) outside
+    quotes, (), and []."""
+    parts, buf, depth, quote = [], [], 0, None
+    i, n = 0, len(selector)
     while i < n:
-        ch = css[i]
+        ch = selector[i]
         if quote:
-            out.append(ch)
+            buf.append(ch)
             if ch == "\\" and i + 1 < n:
-                out.append(css[i + 1])
+                buf.append(selector[i + 1])
                 i += 1
             elif ch == quote:
                 quote = None
+        elif ch == "\\" and i + 1 < n:
+            buf.append(ch)
+            buf.append(selector[i + 1])
+            i += 1
         elif ch in "\"'":
             quote = ch
-            out.append(ch)
-        elif css.startswith("/*", i):
-            end = css.find("*/", i + 2)
-            i = n if end == -1 else end + 2
-            continue
+            buf.append(ch)
+        elif ch in "([":
+            depth += 1
+            buf.append(ch)
+        elif ch in ")]":
+            depth = max(0, depth - 1)
+            buf.append(ch)
+        elif depth == 0 and ch in " \t\n\r\f>+~":
+            if buf:
+                parts.append("".join(buf))
+                buf = []
         else:
-            out.append(ch)
+            buf.append(ch)
         i += 1
-    return "".join(out)
+    if buf:
+        parts.append("".join(buf))
+    return parts
 
 
 def split_top(text, sep=","):

@@ -245,7 +245,7 @@
 
   function cleanLocalHref(rawHref) {
     const s = String(rawHref || "");
-    return /^[a-z0-9._/-]+\.html([?#].*)?$/i.test(s) ? s.split(/[?#]/)[0] : s;
+    return /^(?!\/)(?!.*\.\.)[a-z0-9._/-]+\.html([?#].*)?$/i.test(s) ? s.split(/[?#]/)[0] : s;
   }
 
   function hasDesktopShortcut(opts) {
@@ -399,7 +399,7 @@
       const deskDir = smItem.dataset?.deskDir || "";
       const popoverTarget = smItem.getAttribute?.("popovertarget") || "";
       const iconHref = smItem.querySelector?.("svg use")?.getAttribute?.("href") || "assets/icons/icons.svg#icon-file";
-      const isLocalPage = Boolean(effectiveHref && /^[a-z0-9._/-]+\.html([?#].*)?$/i.test(effectiveHref));
+      const isLocalPage = Boolean(effectiveHref && /^(?!\/)(?!.*\.\.)[a-z0-9._/-]+\.html([?#].*)?$/i.test(effectiveHref));
       const isExternal = Boolean(effectiveHref && /^https?:\/\//i.test(effectiveHref));
       const isSessionOnly = popoverTarget === "shutdown" || forId === "logged-on";
 
@@ -461,7 +461,10 @@
             label: "Unpin from Start Menu",
             action: () => {
               if (parentLi.dataset?.smPinned === "1") parentLi.remove();
-              else parentLi.hidden = true;
+              else {
+                parentLi.dataset.smUnpinned = "1";
+                parentLi.hidden = true;
+              }
             },
           });
         } else {
@@ -470,7 +473,12 @@
           const escDir = deskDir ? cssEsc(deskDir) : "";
           const alreadyPinned = Array.from(progList.children || []).some((li) => {
             if (li.hidden || li.dataset?.smHit === "1") return false;
-            if (escHref && li.querySelector?.(`a[href="${escHref}"], [data-app-launch="${escHref}"]`)) return true;
+            if (effectiveHref) {
+              const hasLink = Array.from(li.querySelectorAll?.("a[href]") || []).some(
+                (a) => cleanLocalHref(a.getAttribute("href")) === effectiveHref
+              );
+              if (hasLink || (escHref && li.querySelector?.(`[data-app-launch="${escHref}"]`))) return true;
+            }
             if (escTarget && li.querySelector?.(`[data-open-target="${escTarget}"], label[for="${escTarget}"]`)) {
               return !escDir || Boolean(li.querySelector?.(`[data-desk-dir="${escDir}"]`));
             }

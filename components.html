@@ -863,7 +863,8 @@
       var curOrigin = location.origin || "";
       if (curOrigin && curOrigin !== "null") { if (!e || e.origin !== curOrigin) return; }
       else if (e && e.origin && e.origin !== "null") return;
-      var d = e && e.data;
+      if (!e || (e.source && e.source !== window.parent)) return;
+      var d = e.data;
       if (!d || d.type !== "os:sync") return;
       pendingSync = d;
       applyOsSync(d);
@@ -982,7 +983,10 @@
       .then(function (md) { if (request === readmeRequest) renderReadme(md); })
       .catch(function () {
         if (request !== readmeRequest) return;
-        readmePanel.innerHTML = '<p class="qa-note">Could not load themes/' + slug + '/README.md (serve over HTTP, not file://).</p>';
+        var p = document.createElement("p");
+        p.className = "qa-note";
+        p.textContent = "Could not load themes/" + slug + "/README.md (serve over HTTP, not file://).";
+        readmePanel.replaceChildren(p);
         checklistCount.textContent = "0 / 0";
         checklistProgress.style.width = "0%";
       });
@@ -999,7 +1003,10 @@
 
   // `value` is "slug" or "slug:variant" (CONTRACT.md "Palette variants").
   function applyTheme(value, userPick) {
-    var slug = String(value).split(/[:~]/)[0], variant = String(value).split(/[:~]/)[1];
+    var parts = String(value || "").split(/[:~]/);
+    var slug = parts[0], variant = parts[1];
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) return;
+    if (themes.length && !themes.some(function (t) { return t.slug === slug; })) return;
     document.documentElement.dataset.theme = slug;
     if (variant && /^[a-z0-9-]+$/.test(variant)) document.documentElement.dataset.variant = variant;
     else delete document.documentElement.dataset.variant;

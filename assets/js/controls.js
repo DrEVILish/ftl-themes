@@ -129,7 +129,10 @@
     if (knob) return knob.querySelector("input[type=range]");
     var src = el.closest("[data-for], [data-fader-readout]");
     if (!src) return null;
-    if (src.dataset.for) return document.getElementById(src.dataset.for);
+    if (src.dataset.for) {
+      var byId = document.getElementById(src.dataset.for);
+      return byId && byId.matches && byId.matches("input[type=range]") ? byId : null;
+    }
     var strip = src.closest(".strip");
     return strip && strip.querySelector("input.fader");
   }
@@ -340,7 +343,11 @@
     else if (z === "reset") view(wf, 0, 1);
     else if (z === "fit") {
       var r = wf.querySelector(".waveform-region.is-selected") || wf.querySelector(".waveform-region:focus-within") || wf.querySelector(".waveform-region");
-      if (r) { var st = +r.style.getPropertyValue("--start") || 0, en = +r.style.getPropertyValue("--end") || 1, pad = (en - st) * 0.1; view(wf, st - pad, en + pad); }
+      if (r) {
+        var rawSt = r.style.getPropertyValue("--start").trim(), rawEn = r.style.getPropertyValue("--end").trim();
+        var st = rawSt === "" ? 0 : +rawSt, en = rawEn === "" ? 1 : +rawEn, pad = (en - st) * 0.1;
+        view(wf, st - pad, en + pad);
+      }
     } else if (z === "select") {
       var on = wf.classList.toggle("is-zoom-select");
       btn.setAttribute("aria-pressed", String(on));
@@ -418,7 +425,18 @@
     }
     if (!param) return;
     var slider = param.querySelector("input[type=range]"), num = param.querySelector("input[type=number]");
-    if (slider && num) (t === slider ? num : slider).value = t.value;
+    if (slider && num) {
+      if (t === slider) {
+        num.value = t.value;
+      } else if (t === num && t.value !== "" && Number.isFinite(Number(t.value))) {
+        slider.value = t.value;
+        var sMin = +slider.min || 0, sMax = slider.max === "" ? 100 : +slider.max;
+        var sHost = (slider.closest && slider.closest(".knob")) || slider;
+        if (sMax > sMin && sHost.style && sHost.style.setProperty) {
+          sHost.style.setProperty("--value", ((+slider.value - sMin) / (sMax - sMin)).toFixed(4));
+        }
+      }
+    }
   });
   // Preserve partial number edits; reconcile native range bounds/step on commit.
   document.addEventListener("change", function (e) {
@@ -439,6 +457,7 @@
     if (param) reset(param);
   });
   document.addEventListener("dblclick", function (e) {
+    if (e.target.closest && e.target.closest("input[type=number], button")) return;
     var host = e.target.closest && e.target.closest(".knob, .param, input.fader");
     if (host && host.matches("input")) set(host, host.defaultValue);
     else if (host) reset(host);

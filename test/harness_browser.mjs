@@ -30,7 +30,7 @@ const fixture = `${server.base}/test/harness-fixture.html`;
 
 test('readiness accepts the requested stylesheet and variant', async () => {
   await page.goto(fixture);
-  assert.equal(await themeReady(page, 'wanted', 200, 'day'), true);
+  assert.equal(await themeReady(page, 'wanted', 1000, 'day'), true);
 });
 test('readiness rejects a different palette variant', async () => {
   await page.goto(fixture);

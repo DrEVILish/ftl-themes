@@ -189,15 +189,6 @@ files are vendored unmodified (the Inter subset below is the one modified file, 
 - **Source:** https://fonts.google.com/specimen/Michroma
 - **Used by:** `prometheus` (wide squared label and heading face)
 
-## Orbitron
-
-- **Family:** Orbitron (weight vendored: Bold 700/800 range —
-  `Orbitron-Bold.woff2`)
-- **Designer:** Matt McInerney (The League of Moveable Type)
-- **License:** SIL Open Font License, version 1.1
-- **Source:** https://fonts.google.com/specimen/Orbitron
-- **Used by:** `alienware` (AlienFX display/heading face)
-
 ## Oxanium
 
 - **Family:** Oxanium (variable, weight axis cut to 400-700, Latin subset —
@@ -262,26 +253,10 @@ files are vendored unmodified (the Inter subset below is the one modified file, 
 - **Source:** https://github.com/keshikan/DSEG
 - **Used by:** `cassette-futurism` (seven-segment readout digits)
 
-## Inter
-
-- **Family:** Inter (`InterVariable-Latin.woff2`: Inter 4.0 variable,
-  instanced to `wght` 300–700 at `opsz` 14 and subset to Latin with
-  fontTools — the one file in this folder that is a modified subset, not
-  an unmodified upstream file; Inter's OFL declares no Reserved Font Name,
-  and the theme loads it under its own family name, "Aperture Inter")
-- **Designer:** Rasmus Andersson / The Inter Project Authors
-- **License:** SIL Open Font License, version 1.1 (stated in the font's own
-  name table, ID 13/14)
-- **Source:** https://github.com/rsms/inter (also
-  https://fonts.google.com/specimen/Inter)
-- **Used by:** `aperture` (Univers stand-in for chamber signage: Light 300
-  headings and numerals, SemiBold 600 labels)
-
 ## Titillium Web
 
-- **Family:** Titillium Web (weights vendored: Light 300, Regular 400,
-  SemiBold 600, Bold 700, Bold Italic 700 — `TitilliumWeb-Light.woff2`,
-  `TitilliumWeb-Regular.woff2`, `TitilliumWeb-SemiBold.woff2`,
+- **Family:** Titillium Web (weights vendored: Regular 400, Bold 700,
+  Bold Italic 700 — `TitilliumWeb-Regular.woff2`,
   `TitilliumWeb-Bold.woff2`, `TitilliumWeb-BoldItalic.woff2`; Google Fonts'
   Latin subset, unmodified)
 - **Designer:** Accademia di Belle Arti di Urbino
@@ -319,8 +294,8 @@ files are vendored unmodified (the Inter subset below is the one modified file, 
   `InterVariable.woff2`), subset with fontTools to Basic Latin, Latin-1
   and common punctuation, the weight axis limited to 400-700, hinting
   dropped
-- **Used by:** `ios-flat` and `liquid-glass` (and the themes that extend them), the open
-  stand-in for SF Pro after `-apple-system` and Helvetica Neue
+- **Used by:** `ios-flat`, `liquid-glass`, and `aperture` (and the themes that extend them), the open
+  stand-in for SF Pro / Univers after `-apple-system` and Helvetica Neue
 
 ## Roboto and Roboto Mono
 
@@ -428,9 +403,6 @@ files are vendored unmodified (the Inter subset below is the one modified file, 
   converted to WOFF2)
 - **Used by:** `windows95` (mouse tier, after "Microsoft Sans Serif" / "MS
   Sans Serif": the stand-in for the 8pt bitmap face off Windows)
-
-  Light headings); `wmp11` (Regular and Semibold only; stand-in for
-  Segoe UI)
 
 ## M PLUS 1p
 

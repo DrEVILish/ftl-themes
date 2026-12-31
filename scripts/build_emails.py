@@ -53,20 +53,32 @@ EMAILS = {
 
 
 def solid(tokens, value, base=(255, 255, 255, 1.0), depth=0):
-    """A literal #rrggbb for a token value: first colour of a gradient,
-    translucent colours composited over base."""
-    if value is None:
+    """A literal #rrggbb for a token value: first resolvable colour of a
+    multi-layer/gradient value, translucent colours composited over base."""
+    if not value or depth > 6:
         return None
-    m = re.search(r"(#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|var\(--[a-z0-9-]+[^)]*\))", value)
-    c = resolve_color(tokens, m.group(1) if m else value)
-    if c is None:
-        # The var() may hold a gradient of its own: --app-bar-bg: var(--xp-title).
-        name = re.match(r"var\((--[a-z0-9-]+)", m.group(1)) if m else None
-        inner = tokens.get(name.group(1)) if name and depth < 6 else None
-        return solid(tokens, inner, base, depth + 1)
-    r, g, b, a = c
-    r, g, b = (round(x * a + y * (1 - a)) for x, y in zip((r, g, b), base[:3]))
-    return "#%02x%02x%02x" % (r, g, b)
+    c = resolve_color(tokens, value)
+    if c is not None and c[3] > 0.05:
+        r, g, b, a = c
+        r, g, b = (round(x * a + y * (1 - a)) for x, y in zip((r, g, b), base[:3]))
+        return "#%02x%02x%02x" % (r, g, b)
+    for m in re.finditer(r"(#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|var\(--[a-z0-9-]+[^)]*\))", value):
+        tok = m.group(1)
+        c = resolve_color(tokens, tok)
+        if c is None:
+            name = re.match(r"var\(\s*(--[a-z0-9-]+)", tok)
+            inner = tokens.get(name.group(1)) if name else None
+            if inner:
+                hit = solid(tokens, inner, base, depth + 1)
+                if hit:
+                    return hit
+            continue
+        if c[3] <= 0.05:
+            continue
+        r, g, b, a = c
+        r, g, b = (round(x * a + y * (1 - a)) for x, y in zip((r, g, b), base[:3]))
+        return "#%02x%02x%02x" % (r, g, b)
+    return None
 
 
 def contrast(a, b):

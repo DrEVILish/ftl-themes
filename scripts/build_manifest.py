@@ -116,22 +116,68 @@ def variant_tokens(src, slug):
     return out
 
 
+def _split_var_call(value):
+    """If value is a single balanced var(--name[, fallback]), return (name, fallback)."""
+    s = value.strip()
+    if not s.startswith("var(") or not s.endswith(")"):
+        return None
+    depth = 0
+    for i, ch in enumerate(s):
+        if ch == "(":
+            depth += 1
+        elif ch == ")":
+            depth -= 1
+            if depth == 0 and i < len(s) - 1:
+                return None
+    if depth != 0:
+        return None
+    inner = s[4:-1]
+    parts = cssparse.split_top(inner, ",")
+    name = parts[0].strip()
+    if not re.fullmatch(r"--[a-z0-9-]+", name):
+        return None
+    fallback = ",".join(parts[1:]).strip() if len(parts) > 1 else None
+    return name, fallback
+
+
 def resolve_color(tokens, value, depth=0):
-    """parse_color, following var(--…) chains through tokens."""
-    if depth > 6:
+    """parse_color, following var(--…, fallback) chains through tokens."""
+    if not value or depth > 6:
         return None
     c = parse_color(value)
     if c is not None:
         return c
-    m = re.match(r"^\s*var\(\s*(--[a-z0-9-]+)", value)
-    if m and m.group(1) in tokens:
-        return resolve_color(tokens, tokens[m.group(1)], depth + 1)
+    var_call = _split_var_call(value)
+    if var_call:
+        name, fallback = var_call
+        if name in tokens:
+            hit = resolve_color(tokens, tokens[name], depth + 1)
+            if hit is not None:
+                return hit
+        if fallback:
+            return resolve_color(tokens, fallback, depth + 1)
     return None
 
 
+def _composite_over(fg, bg):
+    a = fg[3]
+    return (
+        fg[0] * a + bg[0] * (1.0 - a),
+        fg[1] * a + bg[1] * (1.0 - a),
+        fg[2] * a + bg[2] * (1.0 - a),
+        1.0,
+    )
+
+
 def hex_token(tokens, name, fallback):
-    """Resolve --name (or first non-transparent gradient stop) to #rrggbb."""
+    """Resolve --name (preferring opaque/bottom layers, compositing translucent
+    ones over --bg/--surface) to #rrggbb."""
     raw = tokens.get("--" + name, "")
+    base = (
+        resolve_color(tokens, tokens.get("--bg", ""))
+        or resolve_color(tokens, tokens.get("--surface", ""))
+        or (0.0, 0.0, 0.0, 1.0)
+    )
     c = resolve_color(tokens, raw)
     if c is None and raw:
         expanded = re.sub(
@@ -139,15 +185,30 @@ def hex_token(tokens, name, fallback):
             lambda m: tokens.get(m.group(1), m.group(0)),
             raw,
         )
-        for m in re.finditer(r"#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)", expanded):
-            stop = parse_color(m.group(0))
-            if stop is not None and stop[3] > 0.05:
-                c = stop
+        # Scan background layers bottom-up so solid base layers win over low-alpha
+        # top sheens/scanlines (e.g. matrix, prometheus, win7-aero, WMC).
+        layers = cssparse.split_top(expanded, ",")
+        opaque_pick = None
+        translucent_pick = None
+        for layer in reversed(layers):
+            for m in re.finditer(r"#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)", layer):
+                stop = parse_color(m.group(0))
+                if stop is None or stop[3] <= 0.05:
+                    continue
+                if stop[3] >= 0.7:
+                    opaque_pick = stop
+                    break
+                if translucent_pick is None:
+                    translucent_pick = stop
+            if opaque_pick is not None:
                 break
+        c = opaque_pick or translucent_pick
     elif c is not None and c[3] <= 0.05:
         c = None
     if c is None:
         return fallback
+    if c[3] < 0.99:
+        c = _composite_over(c, base)
     return "#%02x%02x%02x" % (int(round(c[0])), int(round(c[1])), int(round(c[2])))
 
 

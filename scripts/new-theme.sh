@@ -12,7 +12,7 @@ if [ -z "$slug" ]; then
   echo "usage: $0 <theme-slug>  (e.g. hot-wheels)" >&2
   exit 1
 fi
-if ! printf '%s' "$slug" | grep -qE '^[a-z0-9]+(-[a-z0-9]+)*$'; then
+if [[ ! "$slug" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]]; then
   echo "slug must be lowercase kebab-case (letters, digits, hyphens)" >&2
   exit 1
 fi

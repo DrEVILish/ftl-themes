@@ -60,9 +60,11 @@ async function open(browser, engine, device, pg, entry, { iphoneSliders = false,
   p.uses += 1;
   const [slug, variant] = entry.split('~');
   await p.page.setViewportSize({ width, height });
+  if (p.uses > 1) {
+    await p.page.evaluate(() => { try { localStorage.clear(); sessionStorage.clear(); } catch {} });
+  }
   await p.page.goto(url(await serve(insets ? d.insets : NO_INSETS), pg, entry), { waitUntil: 'load', timeout: 120000 });
   if (!await themeReady(p.page, slug, 90000, variant)) throw new Error(`theme ${entry} never applied`);
-  await p.page.evaluate(() => { try { localStorage.clear(); sessionStorage.clear(); } catch {} });
   await p.page.addStyleTag({ content: FREEZE_CSS });
   if (pg === 'gallery') {  // past the splash and logon screens
     await until(p.page, () => !document.querySelector('[data-boot-screen]')?.checkVisibility());

@@ -25,4 +25,5 @@ trap 'kill "$sweep" 2>/dev/null || true' EXIT
 node test/feature_extensions_browser.mjs
 node test/harness_browser.mjs
 wait "$sweep"
+trap - EXIT
 node test/interaction_browser.mjs

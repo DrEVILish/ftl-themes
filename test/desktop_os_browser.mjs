@@ -170,12 +170,15 @@ async function saveShot(page, name) {
 
 const { base, close } = await serveRoot();
 let totalChecks = 0;
+const ranEngines = [];
 
 try {
   for (const engine of engines) {
     const browser = await launch(engine);
     if (!browser) continue;
+    ranEngines.push(engine);
     console.log(`\n[${engine}] Running multi-device & full OS suite checks...`);
+    try {
 
     // 1. Desktop (1280x800): all 12 OS themes + key sub-theme variants on desktop.html
     {
@@ -982,11 +985,16 @@ try {
       }
       await ctx.close();
     }
-
-    await browser.close();
+    } finally {
+      await browser.close();
+    }
   }
 } finally {
   close();
 }
 
-console.log(`desktop_os_browser passed (${totalChecks} assertions across ${engines.join(', ')})`);
+if (!ranEngines.length) {
+  console.error('desktop_os_browser: no browser engine ran');
+  process.exit(1);
+}
+console.log(`desktop_os_browser passed (${totalChecks} assertions across ${ranEngines.join(', ')})`);

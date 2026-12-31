@@ -21,7 +21,7 @@
   var html = document.documentElement;
   var rules;
   try { rules = JSON.parse(html.dataset.schedule || "[]"); } catch (e) { return; }
-  if (!rules.length) return;
+  if (!Array.isArray(rules) || !rules.length) return;
   var base = { theme: html.dataset.theme, variant: html.dataset.variant, season: html.dataset.season };
 
   function within(from, to, now, inclusive) {

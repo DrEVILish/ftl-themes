@@ -189,19 +189,27 @@ def check_contrast(theme, tokens, exempt):
             continue
         fg_tok = next((t for t in fg_tok.split("|") if t in tokens), fg_tok.split("|")[-1])
         bg_tok = next((t for t in bg_tok.split("|") if t in tokens), bg_tok.split("|")[-1])
-        fg = resolve(tokens, tokens.get(fg_tok, ""))
-        bg = resolve(tokens, tokens.get(bg_tok, ""))
-        if not (fg and bg):
+        fg = resolve(tokens, mix_colors(tokens, tokens.get(fg_tok, "")))
+        bg_raw = tokens.get(bg_tok, "")
+        bg_one = resolve(tokens, mix_colors(tokens, bg_raw))
+        bg_list = [bg_one] if bg_one else background_stops(tokens, bg_raw)
+        if not (fg and bg_list):
             continue
-        if bg[3] < 1:
-            base = resolve(tokens, tokens.get("bg", ""))
-            if bg_tok == "bg" or not base or base[3] < 1:
-                continue  # translucent with nothing known behind it
-            bg = over(bg, base)
-        fg = over(fg, bg)
-        ratio = contrast(fg, bg)
+        base = resolve(tokens, tokens.get("bg", ""))
+        resolved_bgs = []
+        for bg in bg_list:
+            if bg[3] < 1:
+                if bg_tok == "bg" or not base or base[3] < 1:
+                    continue  # translucent with nothing known behind it
+                bg = over(bg, base)
+            resolved_bgs.append(bg)
+        if not resolved_bgs:
+            continue
+        worst_bg = min(resolved_bgs, key=lambda b: contrast(over(fg, b), b))
+        fg_c = over(fg, worst_bg)
+        ratio = contrast(fg_c, worst_bg)
         if ratio < floor:
-            msg = (f"{label}: --{fg_tok} {fg[:3]} on --{bg_tok} {bg[:3]} = "
+            msg = (f"{label}: --{fg_tok} {fg_c[:3]} on --{bg_tok} {worst_bg[:3]} = "
                    f"{ratio:.1f}:1 (floor {floor}:1)")
             (fail if hard else warn)(theme, "contrast", msg)
 
@@ -223,7 +231,7 @@ def check_contrast(theme, tokens, exempt):
             fail(theme, "contrast", f"{label}: --{fg_tok} {fg[:3]} on --{hv_tok} = {worst:.1f}:1 (floor 4.5:1)")
 
 
-def check_state_text(theme, tokens, css, variant=None):
+def check_state_text(theme, tokens, css, variant=None, rules=None):
     """State-coloured small text on the three tinted places core puts it: a
     tinted .badge, a selected table row and the .app-status strip."""
     surface = resolve(tokens, tokens.get("surface", ""))
@@ -232,7 +240,8 @@ def check_state_text(theme, tokens, css, variant=None):
         return
     surface = over(surface, page)
     root = f'html[data-theme="{theme.split("[")[0]}"]'
-    rules = [r for r in cssparse.rules(css) if cssparse.unconditional(r.context)]
+    parsed = cssparse.rules(css) if rules is None else rules
+    rules = [r for r in parsed if cssparse.unconditional(r.context)]
 
     def scoped(*parts):
         """tokens plus what the theme (then the variant) sets on those parts."""
@@ -270,10 +279,10 @@ def check_state_text(theme, tokens, css, variant=None):
         for where, base in (("a panel", surface), ("the page", over(resolve(tokens, tokens.get("app-main-bg", "")) or page, page))):
             measure(f"{state} status in a selected row on {where}", fix, tokens,
                     tokens.get("row-selected-fg", f"var(--{text})"), row_bg, base)
-        if "app-status-state-fg" not in tokens:
-            text = f"{state}-text" if f"{state}-text" in strip else state
-            measure(f"{state} status in .app-status", "Set --app-status-state-fg.",
-                    strip, f"var(--{text})", strip_bg, page, gradients=True)
+        text = f"{state}-text" if f"{state}-text" in strip else state
+        state_fg = strip.get("app-status-state-fg") or f"var(--{text})"
+        measure(f"{state} status in .app-status", "Set --app-status-state-fg.",
+                strip, state_fg, strip_bg, page, gradients=True)
 
 
 def check_accents(theme, tokens):
@@ -325,6 +334,11 @@ def mix_colors(tokens, value):
         mixed = None
         if len(parts) == 3 and parts[0].replace(" ", "") == "insrgb":
             def side(p):
+                p = re.sub(
+                    r"var\(\s*--([a-z0-9-]+)\s*\)",
+                    lambda m: tokens[m.group(1)] if tokens.get(m.group(1), "").strip().endswith("%") else m.group(0),
+                    p,
+                )
                 m = re.match(r"^(.*?)\s+(\d+(?:\.\d+)?)%$", p)
                 if m:
                     return (m.group(1), float(m.group(2)) / 100)
@@ -369,7 +383,7 @@ def background_stops(tokens, value):
         return color_stops(tokens, resolved)
     kept = []
     for layer in layers:
-        if re.search(r"/[^,]*\b[12]px\b", layer):
+        if re.search(r"/[^,]*\b[12]px\b", layer) or re.search(r"/\s*\d{1,2}px\s+\d{1,2}px\b.*\bno-repeat\b", layer):
             continue
         lstops = color_stops(tokens, layer)
         if lstops:
@@ -399,7 +413,7 @@ def color_stops(tokens, value, _seen=None):
     return stops
 
 
-def check_app_bar(theme, tokens, css, variant=None):
+def check_app_bar(theme, tokens, css, variant=None, rules=None):
     """Nav text in the app bar vs every color stop of the bar background.
 
     .nav-brand/-item read --nav-*-fg, which themes tune for their
@@ -417,7 +431,8 @@ def check_app_bar(theme, tokens, css, variant=None):
         return  # not shell-aware; the bar falls back to --nav-bg
     scoped = dict(tokens)
     explicit_bar_clear = False
-    bar_rules = [r for r in cssparse.rules(css)
+    parsed = cssparse.rules(css) if rules is None else rules
+    bar_rules = [r for r in parsed
                  if r.selector.endswith((".app-bar", ".app-bar .btn-clear")) and cssparse.unconditional(r.context)]
     for wanted in (None, variant) if variant else (None,):
         for r in bar_rules:
@@ -428,7 +443,7 @@ def check_app_bar(theme, tokens, css, variant=None):
                 scoped.update(decls)
     bar_value = scoped.get("app-bar-bg") or scoped.get("nav-bg") or scoped.get("surface", "")
     base = resolve(tokens, tokens.get("bg", "")) or (0, 0, 0, 1.0)
-    stops = [over(s, base) for s in color_stops(scoped, bar_value)]
+    stops = [over(s, base) for s in background_stops(scoped, bar_value)]
     if not stops:
         return
     # --app-bar-fg is what core gives text sitting straight on the bar
@@ -470,7 +485,7 @@ def check_app_bar(theme, tokens, css, variant=None):
                  f"bar (floor 4.5:1). Set --go-fg (or --go-bg) in a `.app-bar` scoped block.")
 
     # The status strip's own text (--app-status-fg) on its background.
-    status_stops = [over(s, base) for s in color_stops(
+    status_stops = [over(s, base) for s in background_stops(
         tokens, tokens.get("app-status-bg") or tokens.get("surface", ""))]
     fg = resolve(tokens, tokens.get("app-status-fg", "var(--muted)"))
     if status_stops and fg:
@@ -533,6 +548,11 @@ def main(argv=None):
     unknown = only - {os.path.basename(os.path.dirname(p)) for p in glob.glob("themes/*/theme.css")}
     if unknown:
         sys.exit(f"unknown theme(s): {', '.join(sorted(unknown))} — no themes/<slug>/theme.css")
+
+    generic_ids = set(re.findall(
+        r'<symbol\b[^>]*\bid=["\']([\w-]+)["\']',
+        open("assets/icons/icons.svg", encoding="utf-8").read(),
+    ))
 
     for path in sorted(glob.glob("themes/*/theme.css")):
         theme = os.path.basename(os.path.dirname(path))
@@ -643,11 +663,11 @@ def main(argv=None):
         for rule in theme_rules:
             sel, decls = rule.selector, rule.body
             props = dict(cssparse.declarations(decls))
-            sel_parts = [p for p in re.split(r"[\s>+~]+", sel.strip()) if p]
+            sel_parts = cssparse.split_combinators(sel)
             last = sel_parts[-1] if sel_parts else sel
             classes = set(re.findall(r"\.([\w-]+)", last))
             pos_sel = re.sub(r":not\([^)]*\)", "", sel)
-            pos_parts = [p for p in re.split(r"[\s>+~]+", pos_sel.strip()) if p]
+            pos_parts = cssparse.split_combinators(pos_sel)
             pos_last = pos_parts[-1] if pos_parts else pos_sel
             pos_classes = set(re.findall(r"\.([\w-]+)", pos_last))
             has_pseudo = bool(re.search(r":[\w-]+", last))
@@ -659,23 +679,21 @@ def main(argv=None):
                                  f"`{sel}` sets `{prop}` on a base component — this outranks "
                                  f"core's .{comp}-* variant rules and erases them. Set "
                                  f"--{comp}-bg / --{comp}-fg at root scope instead.")
-            for sp in cssparse.split_top(sel):
-                sp_parts = [p for p in re.split(r"[\s>+~]+", sp.strip()) if p]
-                if len(sp_parts) == 2 and sp_parts[0].startswith(root_sel):
-                    sp_last = sp_parts[1]
-                    sp_pos = re.sub(r":not\([^)]*\)", "", sp_last)
-                    sp_pos_cls = set(re.findall(r"\.([\w-]+)", sp_pos))
-                    sp_has_non_not = bool(re.search(r":[\w-]+", sp_pos))
-                    if sp_pos_cls == {"btn"} and not sp_has_non_not:
-                        nots = " ".join(re.findall(r":not\([^)]*\)", sp_last))
-                        missing_ex = [req for req in (".btn-clear", ".btn-ghost", ".btn-tertiary") if req not in nots]
-                        if missing_ex:
-                            for prop in FORBIDDEN_ON_BARE_BTN:
-                                if prop in props:
-                                    fail(theme, "variants",
-                                         f"`{sp}` sets `{prop}` on bare `.btn` — use `--btn-*` tokens or "
-                                         f"guard with `:not(.btn-clear, .btn-icon.is-clear, .btn-ghost, .btn-tertiary)`.")
-                                    break
+            if len(sel_parts) == 2 and sel_parts[0].startswith(root_sel):
+                sp_last = sel_parts[1]
+                sp_pos = re.sub(r":not\([^)]*\)", "", sp_last)
+                sp_pos_cls = set(re.findall(r"\.([\w-]+)", sp_pos))
+                sp_has_non_not = bool(re.search(r":[\w-]+", sp_pos))
+                if sp_pos_cls == {"btn"} and not sp_has_non_not:
+                    nots = " ".join(re.findall(r":not\([^)]*\)", sp_last))
+                    missing_ex = [req for req in (".btn-clear", ".btn-ghost", ".btn-tertiary") if req not in nots]
+                    if missing_ex:
+                        for prop in FORBIDDEN_ON_BARE_BTN:
+                            if prop in props:
+                                fail(theme, "variants",
+                                     f"`{sel}` sets `{prop}` on bare `.btn` — use `--btn-*` tokens or "
+                                     f"guard with `:not(.btn-clear, .btn-icon.is-clear, .btn-ghost, .btn-tertiary)`.")
+                                break
             for tok in CALC_LENGTH_TOKENS:
                 if props.get(tok, "").strip() == "0":
                     fail(theme, "tokens",
@@ -695,7 +713,11 @@ def main(argv=None):
                         vworst = min(contrast(over(vfg, s), s) for s in vstops)
                         if vworst < 4.5:
                             fail(f"{theme}[{rv}]" if rv else theme, "contrast", f"`{sel}` hover: fg {vfg[:3]} on `{props['--btn-bg-hover']}` = {vworst:.1f}:1 (floor 4.5:1)")
-            if re.match(r"(none|0)\b", props.get("outline", "")) and "focus" in sel:
+            if "focus" in sel and (
+                re.match(r"(?i)(?:none\b|0+(?:\.0+)?(?:[a-z]+|%)?(?=$|[\s;!]))", props.get("outline", ""))
+                or re.match(r"(?i)none\b", props.get("outline-style", ""))
+                or re.match(r"(?i)0+(?:\.0+)?(?:[a-z]+|%)?(?=$|[\s;!])", props.get("outline-width", ""))
+            ):
                 fail(theme, "focus",
                      f"`{sel}` removes the focus outline. Recolor via --focus or add a "
                      f"glow via --focus-ring instead; never remove the indicator.")
@@ -730,13 +752,13 @@ def main(argv=None):
             if have != tm.group(2).lower():
                 fail(theme, "tint", f"Tint header names {tm.group(1)} {tm.group(2)}, but the root block sets it to {have or 'nothing'}")
 
-        check_app_bar(theme, tokens, inherited)
-        check_state_text(theme, tokens, inherited)
+        check_app_bar(theme, tokens, inherited, rules=theme_rules)
+        check_state_text(theme, tokens, inherited, rules=theme_rules)
         check_accents(theme, tokens)
         for v, vtokens in variants.items():
             check_contrast(f"{theme}[{v}]", vtokens, exempt)
-            check_app_bar(f"{theme}[{v}]", vtokens, inherited, variant=v)
-            check_state_text(f"{theme}[{v}]", vtokens, inherited, variant=v)
+            check_app_bar(f"{theme}[{v}]", vtokens, inherited, variant=v, rules=theme_rules)
+            check_state_text(f"{theme}[{v}]", vtokens, inherited, variant=v, rules=theme_rules)
             check_accents(f"{theme}[{v}]", vtokens)
 
         styled = {c for r in theme_rules
@@ -767,8 +789,6 @@ def main(argv=None):
         if os.path.exists(icon_override_path):
             try:
                 override_tree = ET.parse(icon_override_path)
-                generic_ids = set(re.findall(r'<symbol\s+id="([\w-]+)"',
-                                             open("assets/icons/icons.svg").read()))
                 override_ids = {el.get("id") for el in override_tree.getroot().iter()
                                 if el.tag.endswith("symbol") and el.get("id")}
                 unknown_ids = sorted(override_ids - generic_ids)
@@ -877,6 +897,8 @@ def main(argv=None):
                    if k not in entry]
         if missing:
             fail(entry.get("slug", "?"), "manifest", f"missing field(s): {', '.join(missing)}")
+            continue
+        if entry["slug"] not in on_disk:
             continue
         scheme, lum = build_manifest.scheme_of(theme_inheritance.rules(entry["slug"]), entry["slug"])
         if (entry["scheme"], entry["luminance"]) != (scheme, lum):
