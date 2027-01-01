@@ -1,0 +1,771 @@
+/* ftl-themes: *arr Dark
+ * Theme-Name: *arr Dark
+ * Description: Servarr media-manager dark UI (Radarr, Sonarr, Lidarr): #202020 charcoal canvas, #333333 cards, 60px header/toolbar, 210px rail, Roboto typography, and 14 colour-wheel variants.
+ * Accents: none
+ * Variants: amber=Amber (Radarr), cyan=Cyan (Sonarr), green=Green (Lidarr), red=Red, vermilion=Vermilion, orange=Orange, yellow=Yellow, chartreuse=Chartreuse, teal=Teal, blue=Blue, indigo=Indigo, purple=Purple, magenta=Magenta, pink=Pink
+ * Navigation-Patterns: header-bar, sidebar-rail, page-toolbar, status-bar
+ *
+ * Fonts: Roboto Regular (400), Roboto Medium (500), and Roboto Mono (400)
+ * are vendored locally (SIL OFL 1.1, assets/fonts/NOTICE.md). The stacks also
+ * list "open sans" and "Ubuntu Mono" so consumers that vendor Roboto Light
+ * (300) or Ubuntu Mono beside ftl-themes get the exact upstream detail-hero
+ * and monospace cuts with zero changes.
+ */
+
+@font-face {
+  font-family: "Roboto";
+  src: url("assets/fonts/Roboto-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Roboto";
+  src: url("assets/fonts/Roboto-Medium.woff2") format("woff2");
+  font-weight: 500 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Roboto Mono";
+  src: url("assets/fonts/RobotoMono-Regular.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+html[data-theme="arr-dark"] {
+  color-scheme: dark;
+
+  /* Core palette (canonical *arr Dark — defaults to Amber / Radarr) */
+  --bg: #202020;
+  --surface: #333333;
+  --surface-2: #2a2a2a;
+  --border: #858585;
+  --hairline: #393f45;
+  --text: #cccccc;
+  /* Upstream helpTextColor is #909293 (4.04:1 on #333); lifted slightly to
+     #a0a3a5 (4.98:1 on #333, 5.66:1 on #2a2a2a) to hold WCAG AA. */
+  --muted: #a0a3a5;
+  --accent: #ffc230;
+  --accent-2: #2193b5;
+  --accent-text: #ffd15c;
+  --danger: #f05050;
+  --success: #00853d;
+  --warning: #ffa500;
+  --danger-text: #ffa3a3;
+  --success-text: #56e07a;
+  --warning-text: #ffc247;
+  --on-accent: #111111;
+  --on-danger: #111111;
+  --on-success: #ffffff;
+  --on-warning: #111111;
+  --radius: 4px;
+  --font: "Roboto", "open sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-mono: "Ubuntu Mono", "Roboto Mono", Menlo, Monaco, Consolas, "Courier New", monospace;
+  --flare: #ffc230;
+  --link: #68a4ee;
+  --link-hover: #8ec0fa;
+
+  /* -----------------------------------------------------------------------
+   * *arr semantic token layer (--arr-*)
+   * Mirrors Radarr/Sonarr/Lidarr Styles/Themes/{dark,light}.js and
+   * Styles/Variables/dimensions.js for pixel-exact downstream builds.
+   * ----------------------------------------------------------------------- */
+  --arr-header-height: 60px;
+  --arr-sidebar-width: 210px;
+  --arr-toolbar-height: 60px;
+  --arr-toolbar-btn-width: 60px;
+  --arr-page-pad: 20px;
+  --arr-modal-body-pad: 30px;
+  --arr-input-height: 35px;
+  --arr-checkbox-size: 20px;
+  --arr-progress-sm: 5px;
+  --arr-progress-md: 15px;
+  --arr-progress-lg: 20px;
+
+  /* Variant-bound brand & chrome tokens */
+  --arr-accent: #ffc230;
+  --arr-accent-deep: #2193b5;
+  --arr-header-bg: #2a2a2a;
+  --arr-header-fg: #ffffff;
+  --arr-sidebar-bg: #2a2a2a;
+  --arr-sidebar-active-bg: #333333;
+  --arr-sidebar-fg: #e1e2e3;
+  --arr-sidebar-active-border: #ffc230;
+  --arr-toolbar-bg: #262626;
+  --arr-toolbar-fg: #e1e2e3;
+  --arr-toolbar-label-fg: #e1e2e3;
+  --arr-toolbar-menu-bg: #303030;
+  --arr-toolbar-menu-hover-bg: #515151;
+  --arr-rail-accent-fg: var(--accent-text);
+  --arr-toolbar-hover-fg: var(--accent-text);
+  --arr-toolbar-selected-fg: var(--accent-text);
+
+  /* Shared semantic *arr tokens (consistent across variants; green overrides CTA/slider) */
+  --arr-primary: #5d9cec;
+  --arr-primary-border: #5899eb;
+  --arr-primary-hover: #4b91ea;
+  --arr-primary-hover-border: #3483e7;
+  --arr-slider-accent: #5d9cec;
+  --arr-success: #00853d;
+  --arr-btn-success: #27c24c;
+  --arr-btn-success-border: #26be4a;
+  --arr-btn-success-hover: #24b145;
+  --arr-btn-success-hover-border: #1f9c3d;
+  --arr-danger: #f05050;
+  --arr-danger-border: #f04b4b;
+  --arr-danger-hover: #ee3d3d;
+  --arr-danger-hover-border: #ec2626;
+  --arr-warning: #ffa500;
+  --arr-btn-warning: #ff902b;
+  --arr-btn-warning-border: #ff8d26;
+  --arr-btn-warning-hover: #ff8517;
+  --arr-btn-warning-hover-border: #fc7800;
+  --arr-queue: #7a43b6;
+  --arr-torrent: #00853d;
+  --arr-usenet: #17b1d9;
+  --arr-selected: #f9be03;
+  --arr-donate: #c4273c;
+  --arr-advanced-fg: #ff902b;
+  --arr-help-text: #909293;
+  --arr-footer-bg: rgba(0, 0, 0, 0.25);
+  --arr-card-shadow: 0 0 10px 1px #111111;
+  --arr-modal-bg: #2a2a2a;
+  --arr-modal-backdrop: rgba(0, 0, 0, 0.6);
+  --arr-modal-close-hover: #888888;
+  --arr-popover-title-bg: #424242;
+  --arr-popover-title-border: #2a2a2a;
+  --arr-popover-body-bg: #2a2a2a;
+  --arr-popover-shadow: 0 5px 10px rgba(0, 0, 0, 0.2);
+  --arr-calendar-bg: #2a2a2a;
+  --arr-calendar-today-bg: #3e3e3e;
+  --arr-calendar-border: #393f45;
+  --arr-table-row-hover: rgba(255, 255, 255, 0.08);
+  --arr-input-readonly-bg: #222222;
+  --arr-input-focus-border: #66afe9;
+  --arr-input-focus-shadow: rgba(102, 175, 233, 0.6);
+  --arr-scrollbar-thumb: #707070;
+  --arr-scrollbar-thumb-hover: #606060;
+  --arr-progress-bg: #727070;
+  --arr-progress-front-fg: #ffffff;
+  --arr-progress-back-fg: #ffffff;
+  --arr-poster-pill-bg: rgba(32, 32, 32, 0.88);
+  --arr-poster-pill-fg: #ffffff;
+  --arr-alert-danger-bg: rgba(255, 0, 0, 0.1);
+  --arr-alert-danger-border: #a94442;
+  --arr-alert-danger-fg: #cccccc;
+  --arr-alert-info-bg: rgba(0, 0, 255, 0.1);
+  --arr-alert-info-border: #31708f;
+  --arr-alert-info-fg: #cccccc;
+  --arr-alert-success-bg: rgba(0, 255, 0, 0.1);
+  --arr-alert-success-border: #3c763d;
+  --arr-alert-success-fg: #cccccc;
+  --arr-alert-warning-bg: rgba(255, 255, 0, 0.1);
+  --arr-alert-warning-border: #8a6d3b;
+  --arr-alert-warning-fg: #cccccc;
+  --arr-impaired-danger: repeating-linear-gradient(90deg, #cc3737, #cc3737 5px, #b52d2d 5px, #b52d2d 10px);
+  --arr-impaired-warning: repeating-linear-gradient(45deg, #ffa500, #ffa500 5px, #ffb326 5px, #ffb326 10px);
+  --arr-impaired-neutral: repeating-linear-gradient(45deg, #707070, #707070 5px, #424242 5px, #424242 10px);
+
+  /* -----------------------------------------------------------------------
+   * App shell layout & chrome (--app-*)
+   * ----------------------------------------------------------------------- */
+  --app-bg: var(--bg);
+  --app-main-bg: var(--bg);
+  --app-main-padding: var(--arr-page-pad);
+  --app-main-padding-mobile: 10px;
+  --app-main-padding-tablet: 10px;
+  --app-columns: var(--arr-sidebar-width) minmax(0, 1fr);
+  --app-bar-height: var(--arr-header-height);
+  --app-bar-bg: var(--arr-header-bg);
+  --app-bar-fg: var(--arr-sidebar-fg);
+  --app-bar-rule: var(--hairline);
+  --app-bar-rule-width: 1px;
+  --app-bar-pad-block: 0.5rem;
+  --app-bar-pad-inline: 1.25rem;
+  --app-rail-display: flex;
+  --app-rail-bg: var(--arr-sidebar-bg);
+  --app-rail-padding: 0.5rem 0;
+  --app-rail-gap: 0px;
+  --app-status-bg: var(--arr-toolbar-bg);
+  --app-status-fg: #a4a7a9;
+  --app-status-rule: var(--hairline);
+  --app-status-rule-width: 1px;
+  --app-status-pad-block: 0.55rem;
+  --app-status-pad-inline: 1.25rem;
+
+  /* Navigation & rail */
+  --nav-bg: var(--arr-sidebar-bg);
+  --nav-brand-fg: var(--arr-header-fg);
+  --nav-item-fg: var(--arr-sidebar-fg);
+  --nav-item-bg-active: var(--arr-sidebar-active-bg);
+  --nav-item-fg-active: var(--accent-text);
+  --nav-item-radius: 0px;
+  --nav-rule: var(--hairline);
+  --nav-rule-width: 1px;
+  --nav-rail-width: var(--arr-sidebar-width);
+  --nav-rail-bg: var(--arr-sidebar-bg);
+  --nav-rail-rule: var(--hairline);
+  --nav-rail-rule-width: 1px;
+  --nav-rail-pad: 0.5rem 0;
+  --nav-rail-marker: var(--arr-sidebar-active-border);
+
+  /* Buttons (exact 4px radius, crisp 1px borders) */
+  --btn-bg: #333333;
+  --btn-fg: #eeeeee;
+  --btn-border: #393f45;
+  --btn-border-width: 1px;
+  --btn-bg-hover: #444444;
+  --btn-border-hover: #5a6265;
+  --btn-radius: 4px;
+  --btn-weight: 400;
+  --btn-padding: 0.4rem 1rem;
+  --btn-padding-sm: 0.15rem 0.45rem;
+  --btn-padding-lg: 0.625rem 1.25rem;
+  --btn-shadow: none;
+  --btn-shadow-hover: none;
+  --btn-primary-bg-hover: #ffcf54;
+  --btn-primary-border-hover: #ffcf54;
+  --btn-danger-bg-hover: var(--arr-danger-hover);
+  --btn-danger-border-hover: var(--arr-danger-hover-border);
+  --btn-success-bg-hover: #007535;
+  --btn-success-border-hover: #00662e;
+
+  /* Inputs & checkboxes (35px height, 4px radius, #66afe9 Bootstrap focus glow) */
+  --input-bg: #333333;
+  --input-fg: var(--text);
+  --input-readonly-bg: var(--arr-input-readonly-bg);
+  --input-border: #dde6e9;
+  --input-border-width: 1px;
+  --input-radius: 4px;
+  --input-padding: 0.375rem 1rem;
+  --input-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075);
+  --focus: var(--arr-input-focus-border);
+  --focus-ring: 0 0 8px var(--arr-input-focus-shadow);
+  --check-fg: var(--text);
+  --avatar-fg: #ffffff;
+  --message-own-bg: color-mix(in srgb, var(--accent) 10%, #222222);
+
+  /* Cards, panels, modals, popovers */
+  --card-bg: var(--surface);
+  --card-border: #393f45;
+  --card-border-width: 0px;
+  --card-radius: 3px;
+  --card-shadow: var(--arr-card-shadow);
+  --panel-bg: var(--surface);
+  --panel-border: #393f45;
+  --panel-radius: 3px;
+  --panel-shadow: var(--arr-card-shadow);
+  --modal-bg: var(--arr-modal-bg);
+  --modal-border: #393f45;
+  --modal-radius: 6px;
+  --modal-pad: var(--arr-modal-body-pad);
+  --modal-header-bg: var(--arr-modal-bg);
+  --modal-header-fg: var(--text);
+  --modal-header-pad: 15px 18px 15px 30px;
+  --window-header-pad: 0.35rem 0.55rem;
+  --modal-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  --overlay-bg: var(--arr-modal-backdrop);
+  --popover-bg: var(--arr-popover-body-bg);
+  --popover-border: var(--hairline);
+  --popover-radius: 4px;
+  --popover-shadow: var(--arr-popover-shadow);
+
+  /* Tables (clean top borders, no zebra stripes, 8% white hover, 8px cell rhythm) */
+  --table-bg: transparent;
+  --table-head-bg: transparent;
+  --table-head-fg: var(--text);
+  --table-head-rule: var(--border);
+  --table-head-transform: none;
+  --table-head-tracking: normal;
+  --table-rule: var(--border);
+  --cell-pad-y: 8px;
+  --cell-pad-x: 8px;
+  --row-alt-bg: transparent;
+  --row-hover-bg: var(--arr-table-row-hover);
+  --row-selected-bg: rgba(255, 255, 255, 0.08);
+  --row-active-marker: inset 3px 0 0 var(--arr-accent);
+
+  /* Badges, alerts, tabs, progress bars, scrollbars */
+  --badge-radius: 2px;
+  --alert-radius: 4px;
+  --tab-fg: var(--muted);
+  --tab-fg-active: var(--accent-text);
+  --tab-underline-active: var(--arr-accent);
+  --tab-radius: 0px;
+  --progress-bg: var(--arr-progress-bg);
+  --progress-fill: var(--accent);
+  --progress-height: var(--arr-progress-md);
+  --progress-radius: 4px;
+  --scrollbar-thumb: var(--arr-scrollbar-thumb);
+  --scrollbar-thumb-hover: var(--arr-scrollbar-thumb-hover);
+  --scrollbar-track: var(--bg);
+  --scrollbar-radius: 5px;
+
+  /* Desktop, charts & Sound Mixer tokens */
+  --desktop-bg: radial-gradient(circle at 18% 12%, #2e2e2e 0%, #202020 65%, #181818 100%);
+  --chart-series-1: var(--accent);
+  --chart-series-2: #5d9cec;
+  --chart-series-3: #00853d;
+  --chart-series-4: #7a43b6;
+  --chart-series-5: #ffa500;
+  --chart-series-6: #17b1d9;
+
+  --mixer-bg: #202020;
+  --mixer-border: #393f45;
+  --mixer-radius: 4px;
+  --strip-bg: #2a2a2a;
+  --strip-border: #393f45;
+  --strip-radius: 3px;
+  --knob-bg: #333333;
+  --knob-border: #858585;
+  --knob-pointer: var(--accent);
+  --fader-track: #181818;
+  --fader-fill: var(--arr-slider-accent);
+  --fader-thumb: #e1e2e3;
+  --key-bg: #333333;
+  --key-fg: #eeeeee;
+  --key-border: #393f45;
+  --key-radius: 4px;
+  --scribble-bg: #262626;
+  --scribble-fg: #e1e2e3;
+  --eq-grid: rgba(133, 133, 133, 0.25);
+  --eq-curve: var(--accent);
+  --vu-bg: #181818;
+  --meter-track: #262626;
+  --meter-low: #00853d;
+  --meter-mid: #ffa500;
+  --meter-high: #f05050;
+}
+
+/* =========================================================================
+ * 14 Colour-Wheel Subthemes (Dark)
+ * Primary, secondary, tertiary standard colours + pink, anchored to
+ * exact canonical Radarr (amber), Sonarr (cyan), and Lidarr (green).
+ * ========================================================================= */
+
+/* 1. Amber — canonical Radarr (explicit variant matching default) */
+html[data-theme="arr-dark"][data-variant="amber"] {
+  --accent: #ffc230;
+  --accent-2: #2193b5;
+  --accent-text: #ffd15c;
+  --on-accent: #111111;
+  --flare: #ffc230;
+  --btn-primary-bg-hover: #ffcf54;
+  --btn-primary-border-hover: #ffcf54;
+  --arr-accent: #ffc230;
+  --arr-accent-deep: #2193b5;
+  --arr-sidebar-active-border: #ffc230;
+  --arr-toolbar-menu-bg: #303030;
+  --arr-toolbar-menu-hover-bg: #515151;
+}
+
+/* 2. Cyan — canonical Sonarr */
+html[data-theme="arr-dark"][data-variant="cyan"] {
+  --accent: #35c5f4;
+  --accent-2: #2193b5;
+  --accent-text: #6fd8fa;
+  --on-accent: #111111;
+  --flare: #35c5f4;
+  --btn-primary-bg-hover: #5ad0f7;
+  --btn-primary-border-hover: #5ad0f7;
+  --arr-accent: #35c5f4;
+  --arr-accent-deep: #2193b5;
+  --arr-sidebar-active-border: #2193b5;
+  --arr-toolbar-menu-bg: #333333;
+  --arr-toolbar-menu-hover-bg: #414141;
+}
+
+/* 3. Green — canonical Lidarr (overrides CTA & slider to Lidarr #0b8750) */
+html[data-theme="arr-dark"][data-variant="green"] {
+  --accent: #00a65b;
+  --accent-2: #0b8750;
+  --accent-text: #3ce08e;
+  --on-accent: #111111;
+  --flare: #00a65b;
+  --btn-primary-bg-hover: #18bc70;
+  --btn-primary-border-hover: #18bc70;
+  --arr-accent: #00a65b;
+  --arr-accent-deep: #0b8750;
+  --arr-sidebar-active-border: #00a65b;
+  --arr-toolbar-menu-bg: #333333;
+  --arr-toolbar-menu-hover-bg: #414141;
+  --arr-primary: #0b8750;
+  --arr-primary-border: #1d563d;
+  --arr-primary-hover: #097948;
+  --arr-primary-hover-border: #1d563d;
+  --arr-slider-accent: #0b8750;
+}
+
+/* 4. Red (Primary) */
+html[data-theme="arr-dark"][data-variant="red"] {
+  --accent: #ef5350;
+  --accent-2: #c62828;
+  --accent-text: #ff9694;
+  --on-accent: #111111;
+  --flare: #ef5350;
+  --btn-primary-bg-hover: #f47370;
+  --btn-primary-border-hover: #f47370;
+  --arr-accent: #ef5350;
+  --arr-accent-deep: #c62828;
+  --arr-sidebar-active-border: #ef5350;
+  --arr-toolbar-menu-bg: #333333;
+  --arr-toolbar-menu-hover-bg: #414141;
+}
+
+/* 5. Vermilion (Tertiary: Red-Orange) */
+html[data-theme="arr-dark"][data-variant="vermilion"] {
+  --accent: #ff5722;
+  --accent-2: #d84315;
+  --accent-text: #ff9975;
+  --on-accent: #111111;
+  --flare: #ff5722;
+  --btn-primary-bg-hover: #ff774a;
+  --btn-primary-border-hover: #ff774a;
+  --arr-accent: #ff5722;
+  --arr-accent-deep: #d84315;
+  --arr-sidebar-active-border: #ff5722;
+  --arr-toolbar-menu-bg: #333333;
+  --arr-toolbar-menu-hover-bg: #414141;
+}
+
+/* 6. Orange (Secondary) */
+html[data-theme="arr-dark"][data-variant="orange"] {
+  --accent: #ff902b;
+  --accent-2: #e65100;
+  --accent-text: #ffb366;
+  --on-accent: #111111;
+  --flare: #ff902b;
+  --btn-primary-bg-hover: #ffa652;
+  --btn-primary-border-hover: #ffa652;
+  --arr-accent: #ff902b;
+  --arr-accent-deep: #e65100;
+  --arr-sidebar-active-border: #ff902b;
+  --arr-toolbar-menu-bg: #333333;
+  --arr-toolbar-menu-hover-bg: #414141;
+}
+
+/* 7. Yellow (Primary) */
+html[data-theme="arr-dark"][data-variant="yellow"] {
+  --accent: #f5d300;
+  --accent-2: #c7a500;
+  --accent-text: #ffe347;
+  --on-accent: #111111;
+  --flare: #f5d300;
+  --btn-primary-bg-hover: #ffdf29;
+  --btn-primary-border-hover: #ffdf29;
+  --arr-accent: #f5d300;
+  --arr-accent-deep: #c7a500;
+  --arr-sidebar-active-border: #f5d300;
+  --arr-toolbar-menu-bg: #303030;
+  --arr-toolbar-menu-hover-bg: #515151;
+}
+
+/* 8. Chartreuse (Tertiary: Yellow-Green) */
+html[data-theme="arr-dark"][data-variant="chartreuse"] {
+  --accent: #9ccc65;
+  --accent-2: #689f38;
+  --accent-text: #b9e08b;
+  --on-accent: #111111;
+  --flare: #9ccc65;
+  --btn-primary-bg-hover: #aed780;
+  --btn-primary-border-hover: #aed780;
+  --arr-accent: #9ccc65;
+  --arr-accent-deep: #689f38;
+  --arr-sidebar-active-border: #9ccc65;
+  --arr-toolbar-menu-bg: #333333;
+  --arr-toolbar-menu-hover-bg: #414141;
+}
+
+/* 9. Teal (Tertiary: Blue-Green) */
+html[data-theme="arr-dark"][data-variant="teal"] {
+  --accent: #00bfa5;
+  --accent-2: #00897b;
+  --accent-text: #45dec8;
+  --on-accent: #111111;
+  --flare: #00bfa5;
+  --btn-primary-bg-hover: #1fd4bb;
+  --btn-primary-border-hover: #1fd4bb;
+  --arr-accent: #00bfa5;
+  --arr-accent-deep: #00897b;
+  --arr-sidebar-active-border: #00bfa5;
+  --arr-toolbar-menu-bg: #333333;
+  --arr-toolbar-menu-hover-bg: #414141;
+}
+
+/* 10. Blue (Primary) */
+html[data-theme="arr-dark"][data-variant="blue"] {
+  --accent: #5d9cec;
+  --accent-2: #2b73c9;
+  --accent-text: #8ec0fa;
+  --on-accent: #111111;
+  --flare: #5d9cec;
+  --btn-primary-bg-hover: #7ab0f0;
+  --btn-primary-border-hover: #7ab0f0;
+  --arr-accent: #5d9cec;
+  --arr-accent-deep: #2b73c9;
+  --arr-sidebar-active-border: #5d9cec;
+  --arr-toolbar-menu-bg: #333333;
+  --arr-toolbar-menu-hover-bg: #414141;
+}
+
+/* 11. Indigo (Tertiary: Blue-Violet) */
+html[data-theme="arr-dark"][data-variant="indigo"] {
+  --accent: #7986cb;
+  --accent-2: #3949ab;
+  --accent-text: #adb6eb;
+  --on-accent: #111111;
+  --flare: #7986cb;
+  --btn-primary-bg-hover: #939fd9;
+  --btn-primary-border-hover: #939fd9;
+  --arr-accent: #7986cb;
+  --arr-accent-deep: #3949ab;
+  --arr-sidebar-active-border: #7986cb;
+  --arr-toolbar-menu-bg: #333333;
+  --arr-toolbar-menu-hover-bg: #414141;
+}
+
+/* 12. Purple (Secondary) */
+html[data-theme="arr-dark"][data-variant="purple"] {
+  --accent: #a678f2;
+  --accent-2: #7a43b6;
+  --accent-text: #c6a8fa;
+  --on-accent: #111111;
+  --flare: #a678f2;
+  --btn-primary-bg-hover: #b791f6;
+  --btn-primary-border-hover: #b791f6;
+  --arr-accent: #a678f2;
+  --arr-accent-deep: #7a43b6;
+  --arr-sidebar-active-border: #a678f2;
+  --arr-toolbar-menu-bg: #333333;
+  --arr-toolbar-menu-hover-bg: #414141;
+}
+
+/* 13. Magenta (Tertiary: Red-Violet) */
+html[data-theme="arr-dark"][data-variant="magenta"] {
+  --accent: #e056fd;
+  --accent-2: #ad1457;
+  --accent-text: #ec96ff;
+  --on-accent: #111111;
+  --flare: #e056fd;
+  --btn-primary-bg-hover: #e87aff;
+  --btn-primary-border-hover: #e87aff;
+  --arr-accent: #e056fd;
+  --arr-accent-deep: #ad1457;
+  --arr-sidebar-active-border: #e056fd;
+  --arr-toolbar-menu-bg: #333333;
+  --arr-toolbar-menu-hover-bg: #414141;
+}
+
+/* 14. Pink (Standard Accent) */
+html[data-theme="arr-dark"][data-variant="pink"] {
+  --accent: #ff69b4;
+  --accent-2: #c2185b;
+  --accent-text: #ff9cd0;
+  --on-accent: #111111;
+  --flare: #ff69b4;
+  --btn-primary-bg-hover: #ff87c3;
+  --btn-primary-border-hover: #ff87c3;
+  --arr-accent: #ff69b4;
+  --arr-accent-deep: #c2185b;
+  --arr-sidebar-active-border: #ff69b4;
+  --arr-toolbar-menu-bg: #333333;
+  --arr-toolbar-menu-hover-bg: #414141;
+}
+
+/* =========================================================================
+ * Component & Shell Styling (inherited automatically by arr-light)
+ * ========================================================================= */
+
+html[data-theme="arr-dark"] body {
+  line-height: 1.528571429;
+}
+
+/* Header bar */
+html[data-theme="arr-dark"] .app-bar {
+  --nav-brand-fg: var(--arr-header-fg);
+  --nav-item-fg: var(--arr-sidebar-fg);
+  --app-bar-fg: var(--arr-sidebar-fg);
+  box-shadow: 0 1px 0 var(--hairline);
+}
+
+html[data-theme="arr-dark"] .app-bar .nav-brand {
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+@media (hover: hover) {
+  html[data-theme="arr-dark"] .app-bar .nav-item:hover {
+    color: var(--arr-toolbar-hover-fg);
+  }
+}
+
+html[data-theme="arr-dark"] .app-bar .nav-item:is(.is-active, [aria-current="page"], [aria-current]:not([aria-current="false"])) {
+  background: transparent;
+  color: var(--arr-toolbar-selected-fg);
+  box-shadow: inset 0 -3px 0 var(--arr-sidebar-active-border);
+}
+
+/* 210px sidebar rail with 3px active inline-start indicator */
+html[data-theme="arr-dark"] .app-rail {
+  pointer-events: auto;
+  border-inline-end: 1px solid var(--hairline);
+}
+
+html[data-theme="arr-dark"] :is(.app-rail, .nav-rail) {
+  --nav-item-fg: var(--arr-sidebar-fg);
+}
+
+html[data-theme="arr-dark"] .app-rail .nav-item,
+html[data-theme="arr-dark"] .nav-rail:not(.is-collapsed) > .nav-item {
+  border-inline-start: 3px solid transparent;
+  padding: 12px 24px;
+  transition: border-inline-start-color 0.25s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+@media (hover: hover) {
+  html[data-theme="arr-dark"] :is(.app-rail, .nav-rail) .nav-item:hover {
+    color: var(--arr-rail-accent-fg);
+    background: transparent;
+  }
+}
+
+html[data-theme="arr-dark"] :is(.app-rail, .nav-rail) .nav-item:is(.is-active, [aria-current="page"], [aria-current]:not([aria-current="false"])) {
+  border-inline-start-color: var(--arr-sidebar-active-border);
+  background: var(--arr-sidebar-active-bg);
+  color: var(--arr-rail-accent-fg);
+}
+
+/* Secondary toolbar strip (60px *arr PageToolbar rhythm) */
+html[data-theme="arr-dark"] .arr-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--arr-toolbar-height);
+  padding: 0 var(--arr-page-pad);
+  background: var(--arr-toolbar-bg);
+  color: var(--arr-toolbar-fg);
+}
+
+@media (hover: hover) {
+  html[data-theme="arr-dark"] .arr-toolbar :is(a, button):hover {
+    color: var(--arr-toolbar-hover-fg);
+  }
+}
+
+/* Avatars: keep high-contrast white initials across bright accent colours */
+html[data-theme="arr-dark"] .avatar[data-color] {
+  --avatar-bg: color-mix(in srgb, var(--user-color) 22%, var(--surface-2));
+  --avatar-fg: #ffffff;
+}
+
+/* Inputs: 35px height, Bootstrap #66afe9 focus glow without clobbering validation/readonly states */
+html[data-theme="arr-dark"] :is(input.input, select.select):not(.input-sm, .input-lg) {
+  min-height: var(--arr-input-height);
+}
+
+html[data-theme="arr-dark"] :is(input.input, select.select, textarea.textarea):not(.is-invalid, .is-valid, .is-mirror, [readonly]):focus-visible {
+  border-color: var(--focus);
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075), var(--focus-ring);
+}
+
+html[data-theme="arr-dark"] :is(.checkbox, .check > input[type="checkbox"], .prose li > input[type="checkbox"]) {
+  inline-size: var(--arr-checkbox-size);
+  block-size: var(--arr-checkbox-size);
+  border-radius: 2px;
+  accent-color: var(--arr-primary);
+}
+
+/* Bootstrap-3 *arr alerts */
+html[data-theme="arr-dark"] .alert-danger {
+  background: var(--arr-alert-danger-bg);
+  border-color: var(--arr-alert-danger-border);
+  color: var(--arr-alert-danger-fg);
+}
+
+html[data-theme="arr-dark"] .alert-info {
+  background: var(--arr-alert-info-bg);
+  border-color: var(--arr-alert-info-border);
+  color: var(--arr-alert-info-fg);
+}
+
+html[data-theme="arr-dark"] .alert-success {
+  background: var(--arr-alert-success-bg);
+  border-color: var(--arr-alert-success-border);
+  color: var(--arr-alert-success-fg);
+}
+
+html[data-theme="arr-dark"] .alert-warning {
+  background: var(--arr-alert-warning-bg);
+  border-color: var(--arr-alert-warning-border);
+  color: var(--arr-alert-warning-fg);
+}
+
+/* Progress bars (5px / 15px / 20px) + .color-impaired accessibility stripes */
+html[data-theme="arr-dark"] .progress {
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+html[data-theme="arr-dark"] .progress.is-sm {
+  --progress-height: var(--arr-progress-sm);
+}
+
+html[data-theme="arr-dark"] .progress.is-lg {
+  --progress-height: var(--arr-progress-lg);
+}
+
+html[data-theme="arr-dark"] :is(.progress-bar.is-danger, .badge-danger).color-impaired,
+html[data-theme="arr-dark"] .color-impaired :is(.progress-bar.is-danger, .badge-danger) {
+  background: var(--arr-impaired-danger);
+  color: #ffffff;
+}
+
+html[data-theme="arr-dark"] :is(.progress-bar.is-warning, .badge-warning).color-impaired,
+html[data-theme="arr-dark"] .color-impaired :is(.progress-bar.is-warning, .badge-warning) {
+  background: var(--arr-impaired-warning);
+  color: #111111;
+}
+
+/* Tables: bold header rule and smooth 250ms row hover (padding via --cell-pad-*) */
+html[data-theme="arr-dark"] .table th {
+  font-weight: 700;
+  border-bottom: 1px solid var(--table-head-rule);
+}
+
+html[data-theme="arr-dark"] .table tbody tr {
+  transition: background-color 0.25s ease;
+}
+
+/* Popover title band */
+html[data-theme="arr-dark"] .popover-header,
+html[data-theme="arr-dark"] .popover-title {
+  background: var(--arr-popover-title-bg);
+  border-bottom: 1px solid var(--arr-popover-title-border);
+  padding: 10px 20px;
+}
+
+/* Mobile page padding step-down (20px -> 10px matching *arr breakpointSmall) */
+@media (max-width: 768px) {
+  html[data-theme="arr-dark"] {
+    --arr-page-pad: 10px;
+    --app-main-padding: 10px;
+  }
+}
+
+@media print {
+  html[data-theme="arr-dark"] {
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --surface-2: #f5f7fa;
+    --card-bg: #ffffff;
+    --panel-bg: #ffffff;
+    --btn-bg: #ffffff;
+    --btn-fg: #111111;
+    --input-bg: #ffffff;
+    --modal-bg: #ffffff;
+    --popover-bg: #ffffff;
+    --text: #111111;
+    --muted: #515253;
+    --border: #cccccc;
+    --card-shadow: none;
+    --panel-shadow: none;
+  }
+}

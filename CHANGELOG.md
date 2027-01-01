@@ -5,6 +5,15 @@ changes are called out explicitly here.
 
 ## Unreleased
 
+## v5.13.0 — *arr theme family (arr-dark & arr-light) with 14 colour-wheel variants (2027-01-01)
+
+Compatible feature release (98 themes, 123 variants); the theme contract remains v4.
+
+### Added
+- **`*arr` Dark (`themes/arr-dark/theme.css`) & `*arr` Light (`themes/arr-light/theme.css`, extending `arr-dark`):** Two sibling `app-shell` themes faithfully reproducing the Servarr media-management UIs (**Radarr**, **Sonarr**, and **Lidarr**) across exact charcoal dark (`#202020` canvas, `#333333` cards, `#2a2a2a` header/sidebar/modals, `#262626` toolbar) and cool off-white light (`#f5f7fa` canvas, `#ffffff` cards, `#515253` ink, classic Bootstrap-3 light alerts, and dark/tinted header/sidebar/toolbar chrome) surfaces.
+- **14 symmetric colour-wheel `data-variant` subthemes on both `arr-dark` and `arr-light`:** Covers every primary, secondary, and tertiary standard colour plus pink (`amber`, `cyan`, `green`, `red`, `vermilion`, `orange`, `yellow`, `chartreuse`, `teal`, `blue`, `indigo`, `purple`, `magenta`, `pink`), anchored to canonical Radarr (`amber` `#ffc230`), Sonarr (`cyan` `#35c5f4`), and Lidarr (`green` `#00a65b` with `#0b8750` CTA/slider), enabling clean `Auto / Light / Dark` theme swapping while keeping the active colour variant unchanged.
+- **Complete `--arr-*` semantic token layer and `.color-impaired` stripes:** Exposes upstream layout dimensions (`60px` header/toolbar, `210px` rail, `35px` inputs, `20px` checkboxes, `5px`/`15px`/`20px` progress bars, `2px`/`3px`/`4px`/`5px`/`6px` radii), header/sidebar/toolbar/calendar/popover/poster-pill/protocol tokens (`--arr-queue`, `--arr-torrent`, `--arr-usenet`, `--arr-advanced-fg`), and `.color-impaired` 90° danger / 45° warning stripe rules with full WCAG AA contrast across all 28 theme+variant palettes.
+
 ## v5.12.0 — Skyrim redesign and 6 lore sub-themes (2026-12-31)
 
 Compatible feature release (96 themes, 95 variants); the theme contract remains v4.

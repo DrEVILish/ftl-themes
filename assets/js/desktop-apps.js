@@ -5,7 +5,7 @@
   const APPS = [
     // Apps
     { id: "desktop", href: "desktop.html", title: "Workspace Desktop", category: "Apps", icon: "device-desktop", w: 920, h: 600, desc: "Interactive multi-OS workspace shell" },
-    { id: "gallery", href: "gallery.html", title: "Theme Gallery", category: "Apps", icon: "layout", w: 920, h: 600, desc: "Browse all 96 themes and variants" },
+    { id: "gallery", href: "gallery.html", title: "Theme Gallery", category: "Apps", icon: "layout", w: 920, h: 600, desc: "Browse all 98 themes and variants" },
     { id: "dashboard", href: "dashboard.html", title: "Analytics Dashboard", category: "Apps", icon: "activity", w: 900, h: 580, desc: "Live metrics, charts, and scenarios" },
     { id: "ticketsystem", href: "ticketsystem.html", title: "Support Desk", category: "Apps", icon: "mailbox", w: 900, h: 580, desc: "Helpdesk queue and ticket inspector" },
     { id: "livechat", href: "livechat.html", title: "Team Chat", category: "Apps", icon: "message", w: 860, h: 560, desc: "Channels, threads, and reactions" },
@@ -1270,7 +1270,7 @@
         { name: "Pocket Tee", cat: "tees", price: "$24", meta: "Clay washed finish", badge: "Sale" },
         { name: "DSP Synth Rack", cat: "audio", price: "$149", meta: "24-band studio rack" },
         { name: "Master Bus Meter Pack", cat: "audio", price: "$48", meta: "LUFS + phase templates", badge: "New" },
-        { name: "UI Theme Kit v5", cat: "bundles", price: "$0", meta: "96 plain HTML themes", badge: "Free" },
+        { name: "UI Theme Kit v5", cat: "bundles", price: "$0", meta: "98 plain HTML themes", badge: "Free" },
       ];
 
       function updateNavButtons() {
@@ -1749,7 +1749,7 @@
           emit('<link rel="stylesheet" href="dist/core.css">');
           emit('<body class="app"> …plain HTML, any theme… </body>');
         } else if (f === "theme-audit.md") {
-          emit("96 themes verified · CSS-before-JS · Zero Chromium");
+          emit("98 themes verified · CSS-before-JS · Zero Chromium");
         } else {
           emit(`File not found: ${parts[1]}`, "is-err");
         }

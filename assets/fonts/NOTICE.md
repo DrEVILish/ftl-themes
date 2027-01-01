@@ -314,7 +314,8 @@ files are vendored unmodified (the Inter subset below is the one modified file, 
   Fontsource npm packages above: `roboto-latin-400-normal.woff2`,
   `roboto-latin-500-normal.woff2`, `roboto-mono-latin-400-normal.woff2`)
 - **Used by:** `material` (all UI text and the mono face; MD2's own type
-  family, Medium for button, tab and title roles)
+  family, Medium for button, tab and title roles); `arr-dark` and `arr-light`
+  (Servarr UI sans and monospace fallback alongside `"Ubuntu Mono"`)
 
 ## Barlow Condensed
 

@@ -269,7 +269,7 @@ For an app that keeps its own markup and only wants a theme's palette,
 `dist/tokens.css` holds every theme's tokens in one file: each theme's own
 `html[data-theme="slug"]` token blocks (palette variants included), its
 `@font-face` rules and its element-level rules (heading treatments and the
-like), scoped so 96 themes' worth of rules never collide. It contains **no
+like), scoped so 98 themes' worth of rules never collide. It contains **no
 component or app-shell rules**, so the whole file is still smaller
 than a handful of full bundles.
 
@@ -2273,7 +2273,7 @@ scaffold, `scripts/build.sh`, `scripts/check.sh`.
 
 ## Theme index
 
-96 themes currently ship (have a `themes/<slug>/` folder built by
+98 themes currently ship (have a `themes/<slug>/` folder built by
 `scripts/build.sh`). `aperture`, `cue-lab`, `material`, `nerv`, `pipboy`,
 `steampunk` and `tron` were restored from the old pending-reference archive
 in v4; they have no `references/<slug>/` screenshots yet, so their fidelity
@@ -2296,6 +2296,8 @@ for what, if anything, it cites.
 | `aperture` | Aperture (Portal) | Sterile off-white test-chamber panels with portal blue and orange as the only saturated colours. | |
 | `aqua` | Aqua | A 3px repeating pinstripe texture on every panel, under the candy-gloss buttons. | |
 | `aquaman` | Aquaman | Abyssal ocean-teal chrome with royal trident gold accents and bioluminescent sea-emerald links. | |
+| `arr-dark` | *arr Dark | Charcoal `#202020` / `#333333` Servarr console with `3px` active sidebar stripes, `60px` header/toolbar rhythm, and 14 colour-wheel variants (Radarr amber, Sonarr cyan, Lidarr green). | |
+| `arr-light` | *arr Light | Cool `#f5f7fa` canvas and white cards framed by per-variant dark/tinted Servarr header, sidebar, and toolbar chrome with Bootstrap-3 light alerts across all 14 colour-wheel variants. | |
 | `barbie` | Barbie | 999px-radius glossy pills everywhere; mint success state uses dark, not white, text. | |
 | `batman` | Batman | Signal-yellow ruled `.app-bar` and `.app-status` telemetry strip. | |
 | `black-panther` | Black Panther | Vibranium kinetic-purple `.app-bar` rule, obsidian carbon panels, and silver-violet telemetry. | |

@@ -1,0 +1,590 @@
+/* ftl-themes: *arr Light
+ * Theme-Name: *arr Light
+ * Description: Servarr media-manager light UI (Radarr, Sonarr, Lidarr): #f5f7fa canvas, crisp white cards, authentic dark/tinted header-sidebar-toolbar chrome, and 14 colour-wheel variants.
+ * Extends: arr-dark
+ * Accents: none
+ * Variants: amber=Amber (Radarr), cyan=Cyan (Sonarr), green=Green (Lidarr), red=Red, vermilion=Vermilion, orange=Orange, yellow=Yellow, chartreuse=Chartreuse, teal=Teal, blue=Blue, indigo=Indigo, purple=Purple, magenta=Magenta, pink=Pink
+ * Navigation-Patterns: header-bar, sidebar-rail, page-toolbar, status-bar
+ *
+ * Inherits layout geometry, @font-face declarations, and component rules from
+ * arr-dark via scripts/theme_inheritance.py; overrides surfaces, Bootstrap-3
+ * light alerts, light Sound Mixer controls, and all 14 light-mode colour-wheel
+ * header/sidebar/toolbar palettes below.
+ */
+
+html[data-theme="arr-light"] {
+  color-scheme: light;
+
+  /* Core palette (canonical *arr Light — defaults to Amber / Radarr) */
+  --bg: #f5f7fa;
+  --surface: #ffffff;
+  --surface-2: #f1f1f1;
+  --border: #e5e5e5;
+  --hairline: #eaeaea;
+  --text: #515253;
+  /* Upstream helpTextColor (#909293) is 3.13:1 on #fff; lifted to #606366
+     (6.00:1 on #fff, 5.35:1 on #f1f1f1) for WCAG AA compliance. */
+  --muted: #606366;
+  --accent: #9e6b00;
+  --accent-2: #2193b5;
+  --accent-text: #7a5200;
+  --danger: #f05050;
+  --success: #00853d;
+  --warning: #ffa500;
+  --danger-text: #b82222;
+  --success-text: #007032;
+  --warning-text: #945200;
+  --on-accent: #ffffff;
+  --on-danger: #111111;
+  --on-success: #ffffff;
+  --on-warning: #111111;
+  --flare: #ffc230;
+  --link: #1f5fb0;
+  --link-hover: #154585;
+
+  /* *arr Light semantic tokens (default: exact canonical Radarr Light chrome) */
+  --arr-accent: #ffc230;
+  --arr-accent-deep: #2193b5;
+  --arr-header-bg: #464b51;
+  --arr-header-fg: #ffffff;
+  --arr-sidebar-bg: #595959;
+  --arr-sidebar-active-bg: #333333;
+  --arr-sidebar-fg: #e1e2e3;
+  --arr-sidebar-active-border: #ffc230;
+  --arr-toolbar-bg: #707070;
+  --arr-toolbar-fg: #ffffff;
+  --arr-toolbar-label-fg: #ffffff;
+  --arr-toolbar-menu-bg: #606060;
+  --arr-toolbar-menu-hover-bg: #515151;
+  --arr-rail-accent-fg: #ffd666;
+  --arr-toolbar-hover-fg: #fff7db;
+  --arr-toolbar-selected-fg: #fff7db;
+
+  --arr-advanced-fg: #b85d00;
+  --arr-footer-bg: #f1f1f1;
+  --arr-card-shadow: 0 0 10px 1px #e1e1e1;
+  --arr-modal-bg: #ffffff;
+  --arr-modal-backdrop: rgba(0, 0, 0, 0.6);
+  --arr-modal-close-hover: #888888;
+  --arr-popover-title-bg: #f7f7f7;
+  --arr-popover-title-border: #ebebeb;
+  --arr-popover-body-bg: #e9e9e9;
+  --arr-popover-shadow: 0 5px 10px rgba(0, 0, 0, 0.2);
+  --arr-calendar-bg: #e4eaec;
+  --arr-calendar-today-bg: #c5c5c5;
+  --arr-calendar-border: #cecece;
+  --arr-table-row-hover: #fafbfc;
+  --arr-input-readonly-bg: #eeeeee;
+  --arr-scrollbar-thumb: #9ea4b9;
+  --arr-scrollbar-thumb-hover: #656d8c;
+  --arr-progress-bg: #ffffff;
+  --arr-progress-front-fg: #ffffff;
+  --arr-progress-back-fg: #666666;
+  --arr-poster-pill-bg: rgba(42, 42, 42, 0.88);
+  --arr-poster-pill-fg: #ffffff;
+
+  /* Classic Bootstrap-3 light alerts (verbatim *arr Light) */
+  --arr-alert-danger-bg: #f2dede;
+  --arr-alert-danger-border: #ebccd1;
+  --arr-alert-danger-fg: #a94442;
+  --arr-alert-info-bg: #d9edf7;
+  --arr-alert-info-border: #bce8f1;
+  --arr-alert-info-fg: #31708f;
+  --arr-alert-success-bg: #dff0d8;
+  --arr-alert-success-border: #d6e9c6;
+  --arr-alert-success-fg: #3c763d;
+  --arr-alert-warning-bg: #fcf8e3;
+  --arr-alert-warning-border: #faebcc;
+  --arr-alert-warning-fg: #8a6d3b;
+  --arr-impaired-neutral: repeating-linear-gradient(45deg, #ffffff, #ffffff 5px, #f4f5f6 5px, #f4f5f6 10px);
+
+  /* Shell & chrome surfaces */
+  --app-bar-bg: var(--arr-header-bg);
+  --app-bar-fg: #ffffff;
+  --app-bar-rule: rgba(0, 0, 0, 0.18);
+  --app-status-bg: #f1f1f1;
+  --app-status-fg: #515253;
+  --app-status-rule: #e5e5e5;
+  --nav-bg: var(--arr-sidebar-bg);
+  --nav-brand-fg: #ffffff;
+  --nav-item-fg: #ffffff;
+  --nav-item-bg-active: var(--arr-sidebar-active-bg);
+  --nav-item-fg-active: var(--arr-rail-accent-fg);
+
+  /* Light buttons, inputs, cards, tables, modals */
+  --btn-bg: #ffffff;
+  --btn-fg: #333333;
+  --btn-border: #eaeaea;
+  --btn-bg-hover: #f5f5f5;
+  --btn-border-hover: #d6d6d6;
+  --btn-primary-bg-hover: #875b00;
+  --btn-primary-border-hover: #875b00;
+  --btn-danger-bg-hover: var(--arr-danger-hover);
+  --btn-danger-border-hover: var(--arr-danger-hover-border);
+  --btn-success-bg-hover: #007535;
+  --btn-success-border-hover: #00662e;
+
+  --input-bg: #ffffff;
+  --input-fg: #515253;
+  --input-border: #dde6e9;
+  /* WCAG 1.4.11 >= 3:1 focus indicator on light surfaces (upstream #66afe9 is 2.37:1 on #fff) */
+  --focus: var(--accent);
+  --focus-ring: 0 0 0 3px color-mix(in srgb, var(--accent) 26%, transparent);
+  --avatar-fg: #333333;
+  --message-own-bg: color-mix(in srgb, var(--accent) 8%, #ffffff);
+  --card-bg: #ffffff;
+  --card-border: #e5e5e5;
+  --card-shadow: var(--arr-card-shadow);
+  --panel-bg: #ffffff;
+  --panel-border: #e5e5e5;
+  --panel-shadow: var(--arr-card-shadow);
+  --modal-bg: #ffffff;
+  --modal-border: #e5e5e5;
+  --modal-header-bg: #ffffff;
+  --modal-header-fg: #333333;
+  --modal-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+  --popover-bg: var(--arr-popover-body-bg);
+  --popover-border: #dddddd;
+  --table-head-fg: #333333;
+  --table-head-rule: #e5e5e5;
+  --table-rule: #e5e5e5;
+  --row-hover-bg: var(--arr-table-row-hover);
+  --row-selected-bg: rgba(93, 156, 236, 0.12);
+  --row-active-marker: inset 3px 0 0 var(--accent);
+  --tab-fg: var(--muted);
+  --tab-fg-active: var(--accent-text);
+  --tab-underline-active: var(--accent);
+  --progress-bg: #e4eaec;
+  --progress-fill: var(--accent);
+
+  /* Light desktop, charts & Sound Mixer tokens */
+  --desktop-bg: radial-gradient(circle at 18% 12%, #ffffff 0%, #f5f7fa 62%, #e9eef5 100%);
+  --chart-series-1: var(--accent);
+  --chart-series-2: #266ec7;
+  --chart-series-3: #00853d;
+  --chart-series-4: #7a43b6;
+  --chart-series-5: #b85d00;
+  --chart-series-6: #007c9e;
+
+  --mixer-bg: #f5f7fa;
+  --mixer-border: #d9dfe6;
+  --mixer-radius: 4px;
+  --strip-bg: #ffffff;
+  --strip-border: #e5e5e5;
+  --strip-radius: 3px;
+  --knob-bg: #f1f1f1;
+  --knob-border: #9ea4b9;
+  --knob-pointer: var(--accent);
+  --fader-track: #dde6e9;
+  --fader-fill: var(--accent);
+  --fader-thumb: #464b51;
+  --key-bg: #ffffff;
+  --key-fg: #333333;
+  --key-border: #d6d6d6;
+  --key-radius: 4px;
+  --scribble-bg: #f1f1f1;
+  --scribble-fg: #333333;
+  --eq-grid: rgba(81, 82, 83, 0.18);
+  --eq-curve: var(--accent);
+  --vu-bg: #e9eef5;
+  --meter-track: #e4eaec;
+  --meter-low: #00853d;
+  --meter-mid: #ffa500;
+  --meter-high: #f05050;
+}
+
+/* =========================================================================
+ * 14 Colour-Wheel Subthemes (Light)
+ * Exact Radarr / Sonarr / Lidarr light chrome palettes + harmonized tinted
+ * header/sidebar/toolbar trios for all remaining wheel stops.
+ * ========================================================================= */
+
+/* 1. Amber — canonical Radarr Light (verbatim #464b51 / #595959 / #707070) */
+html[data-theme="arr-light"][data-variant="amber"] {
+  --accent: #9e6b00;
+  --accent-2: #2193b5;
+  --accent-text: #7a5200;
+  --on-accent: #ffffff;
+  --flare: #ffc230;
+  --btn-primary-bg-hover: #875b00;
+  --btn-primary-border-hover: #875b00;
+  --arr-accent: #ffc230;
+  --arr-accent-deep: #2193b5;
+  --arr-header-bg: #464b51;
+  --arr-sidebar-bg: #595959;
+  --arr-sidebar-active-bg: #333333;
+  --arr-sidebar-active-border: #ffc230;
+  --arr-toolbar-bg: #707070;
+  --arr-toolbar-label-fg: #ffffff;
+  --arr-toolbar-menu-bg: #606060;
+  --arr-toolbar-menu-hover-bg: #515151;
+  --arr-rail-accent-fg: #ffd666;
+  --arr-toolbar-hover-fg: #fff7db;
+  --arr-toolbar-selected-fg: #fff7db;
+}
+
+/* 2. Cyan — canonical Sonarr Light (#1c7d9b AA header / #3a3f51 / #4f566f) */
+html[data-theme="arr-light"][data-variant="cyan"] {
+  --accent: #007c9e;
+  --accent-2: #2193b5;
+  --accent-text: #00627d;
+  --on-accent: #ffffff;
+  --flare: #35c5f4;
+  --btn-primary-bg-hover: #006987;
+  --btn-primary-border-hover: #006987;
+  --arr-accent: #35c5f4;
+  --arr-accent-deep: #2193b5;
+  --arr-header-bg: #1c7d9b;
+  --arr-sidebar-bg: #3a3f51;
+  --arr-sidebar-active-bg: #252833;
+  --arr-sidebar-active-border: #35c5f4;
+  --arr-toolbar-bg: #4f566f;
+  --arr-toolbar-label-fg: #c8d0de;
+  --arr-toolbar-menu-bg: #454b60;
+  --arr-toolbar-menu-hover-bg: #3a3f51;
+  --arr-rail-accent-fg: #7ce0ff;
+  --arr-toolbar-hover-fg: #a3eaff;
+  --arr-toolbar-selected-fg: #a3eaff;
+}
+
+/* 3. Green — canonical Lidarr Light (#008247 AA header / #353535 / #1d563d) */
+html[data-theme="arr-light"][data-variant="green"] {
+  --accent: #008247;
+  --accent-2: #0b8750;
+  --accent-text: #006637;
+  --on-accent: #ffffff;
+  --flare: #00a65b;
+  --link: #006b39;
+  --link-hover: #00522b;
+  --btn-primary-bg-hover: #006e3c;
+  --btn-primary-border-hover: #006e3c;
+  --arr-accent: #00a65b;
+  --arr-accent-deep: #0b8750;
+  --arr-header-bg: #008247;
+  --arr-sidebar-bg: #353535;
+  --arr-sidebar-active-bg: #252525;
+  --arr-sidebar-active-border: #00a65b;
+  --arr-toolbar-bg: #1d563d;
+  --arr-toolbar-label-fg: #d1e3da;
+  --arr-toolbar-menu-bg: #4d8069;
+  --arr-toolbar-menu-hover-bg: #353535;
+  --arr-rail-accent-fg: #4ee89b;
+  --arr-toolbar-hover-fg: #7ef2b6;
+  --arr-toolbar-selected-fg: #7ef2b6;
+  --arr-primary: #0b8750;
+  --arr-primary-border: #1d563d;
+  --arr-primary-hover: #097948;
+  --arr-primary-hover-border: #1d563d;
+  --arr-slider-accent: #0b8750;
+}
+
+/* 4. Red (Primary) */
+html[data-theme="arr-light"][data-variant="red"] {
+  --accent: #c62828;
+  --accent-2: #ef5350;
+  --accent-text: #a31e1e;
+  --on-accent: #ffffff;
+  --flare: #ef5350;
+  --btn-primary-bg-hover: #ab2020;
+  --btn-primary-border-hover: #ab2020;
+  --arr-accent: #ef5350;
+  --arr-accent-deep: #c62828;
+  --arr-header-bg: #b52626;
+  --arr-sidebar-bg: #423436;
+  --arr-sidebar-active-bg: #2c2224;
+  --arr-sidebar-active-border: #ef5350;
+  --arr-toolbar-bg: #5c3f43;
+  --arr-toolbar-label-fg: #e6d5d7;
+  --arr-toolbar-menu-bg: #4e3639;
+  --arr-toolbar-menu-hover-bg: #423436;
+  --arr-rail-accent-fg: #ffaba8;
+  --arr-toolbar-hover-fg: #ffd0ce;
+  --arr-toolbar-selected-fg: #ffd0ce;
+}
+
+/* 5. Vermilion (Tertiary: Red-Orange) */
+html[data-theme="arr-light"][data-variant="vermilion"] {
+  --accent: #bf360c;
+  --accent-2: #ff5722;
+  --accent-text: #9c2b08;
+  --on-accent: #ffffff;
+  --flare: #ff5722;
+  --btn-primary-bg-hover: #a32d09;
+  --btn-primary-border-hover: #a32d09;
+  --arr-accent: #ff5722;
+  --arr-accent-deep: #d84315;
+  --arr-header-bg: #b8360e;
+  --arr-sidebar-bg: #453632;
+  --arr-sidebar-active-bg: #2e2320;
+  --arr-sidebar-active-border: #ff5722;
+  --arr-toolbar-bg: #61453e;
+  --arr-toolbar-label-fg: #e8dad6;
+  --arr-toolbar-menu-bg: #523a34;
+  --arr-toolbar-menu-hover-bg: #453632;
+  --arr-rail-accent-fg: #ffad8f;
+  --arr-toolbar-hover-fg: #ffd0bf;
+  --arr-toolbar-selected-fg: #ffd0bf;
+}
+
+/* 6. Orange (Secondary) */
+html[data-theme="arr-light"][data-variant="orange"] {
+  --accent: #b05200;
+  --accent-2: #ff902b;
+  --accent-text: #8c4100;
+  --on-accent: #ffffff;
+  --flare: #ff902b;
+  --btn-primary-bg-hover: #944400;
+  --btn-primary-border-hover: #944400;
+  --arr-accent: #ff902b;
+  --arr-accent-deep: #e65100;
+  --arr-header-bg: #a64d00;
+  --arr-sidebar-bg: #473b30;
+  --arr-sidebar-active-bg: #2f271f;
+  --arr-sidebar-active-border: #ff902b;
+  --arr-toolbar-bg: #634e3b;
+  --arr-toolbar-label-fg: #e8dfd6;
+  --arr-toolbar-menu-bg: #544232;
+  --arr-toolbar-menu-hover-bg: #473b30;
+  --arr-rail-accent-fg: #ffc180;
+  --arr-toolbar-hover-fg: #ffdbad;
+  --arr-toolbar-selected-fg: #ffdbad;
+}
+
+/* 7. Yellow (Primary — dark charcoal Radarr chrome so bright yellow reads cleanly) */
+html[data-theme="arr-light"][data-variant="yellow"] {
+  --accent: #8a7200;
+  --accent-2: #c7a500;
+  --accent-text: #6b5800;
+  --on-accent: #ffffff;
+  --flare: #f5d300;
+  --btn-primary-bg-hover: #735f00;
+  --btn-primary-border-hover: #735f00;
+  --arr-accent: #f5d300;
+  --arr-accent-deep: #c7a500;
+  --arr-header-bg: #464b51;
+  --arr-sidebar-bg: #595959;
+  --arr-sidebar-active-bg: #333333;
+  --arr-sidebar-active-border: #f5d300;
+  --arr-toolbar-bg: #707070;
+  --arr-toolbar-label-fg: #ffffff;
+  --arr-toolbar-menu-bg: #606060;
+  --arr-toolbar-menu-hover-bg: #515151;
+  --arr-rail-accent-fg: #ffe64d;
+  --arr-toolbar-hover-fg: #fff9d1;
+  --arr-toolbar-selected-fg: #fff9d1;
+}
+
+/* 8. Chartreuse (Tertiary: Yellow-Green) */
+html[data-theme="arr-light"][data-variant="chartreuse"] {
+  --accent: #4b7a1f;
+  --accent-2: #689f38;
+  --accent-text: #3a6115;
+  --on-accent: #ffffff;
+  --flare: #9ccc65;
+  --btn-primary-bg-hover: #3d6318;
+  --btn-primary-border-hover: #3d6318;
+  --arr-accent: #9ccc65;
+  --arr-accent-deep: #689f38;
+  --arr-header-bg: #48751e;
+  --arr-sidebar-bg: #384232;
+  --arr-sidebar-active-bg: #242b20;
+  --arr-sidebar-active-border: #9ccc65;
+  --arr-toolbar-bg: #4d5c44;
+  --arr-toolbar-label-fg: #dce6d5;
+  --arr-toolbar-menu-bg: #424f3a;
+  --arr-toolbar-menu-hover-bg: #384232;
+  --arr-rail-accent-fg: #c2e897;
+  --arr-toolbar-hover-fg: #d9f2bc;
+  --arr-toolbar-selected-fg: #d9f2bc;
+}
+
+/* 9. Teal (Tertiary: Blue-Green) */
+html[data-theme="arr-light"][data-variant="teal"] {
+  --accent: #007d6c;
+  --accent-2: #00897b;
+  --accent-text: #006355;
+  --on-accent: #ffffff;
+  --flare: #00bfa5;
+  --btn-primary-bg-hover: #006658;
+  --btn-primary-border-hover: #006658;
+  --arr-accent: #00bfa5;
+  --arr-accent-deep: #00897b;
+  --arr-header-bg: #007a6a;
+  --arr-sidebar-bg: #2e4240;
+  --arr-sidebar-active-bg: #1e2c2b;
+  --arr-sidebar-active-border: #00bfa5;
+  --arr-toolbar-bg: #3d5956;
+  --arr-toolbar-label-fg: #d4e6e4;
+  --arr-toolbar-menu-bg: #354d4a;
+  --arr-toolbar-menu-hover-bg: #2e4240;
+  --arr-rail-accent-fg: #5ce8d4;
+  --arr-toolbar-hover-fg: #99f2e6;
+  --arr-toolbar-selected-fg: #99f2e6;
+}
+
+/* 10. Blue (Primary) */
+html[data-theme="arr-light"][data-variant="blue"] {
+  --accent: #266ec7;
+  --accent-2: #5d9cec;
+  --accent-text: #1d58a3;
+  --on-accent: #ffffff;
+  --flare: #5d9cec;
+  --btn-primary-bg-hover: #1e5ba8;
+  --btn-primary-border-hover: #1e5ba8;
+  --arr-accent: #5d9cec;
+  --arr-accent-deep: #2b73c9;
+  --arr-header-bg: #266ec7;
+  --arr-sidebar-bg: #343e52;
+  --arr-sidebar-active-bg: #222938;
+  --arr-sidebar-active-border: #5d9cec;
+  --arr-toolbar-bg: #475570;
+  --arr-toolbar-label-fg: #d4dceb;
+  --arr-toolbar-menu-bg: #3d4961;
+  --arr-toolbar-menu-hover-bg: #343e52;
+  --arr-rail-accent-fg: #9bc7ff;
+  --arr-toolbar-hover-fg: #c2ddff;
+  --arr-toolbar-selected-fg: #c2ddff;
+}
+
+/* 11. Indigo (Tertiary: Blue-Violet) */
+html[data-theme="arr-light"][data-variant="indigo"] {
+  --accent: #4554a4;
+  --accent-2: #7986cb;
+  --accent-text: #364287;
+  --on-accent: #ffffff;
+  --flare: #7986cb;
+  --btn-primary-bg-hover: #37448a;
+  --btn-primary-border-hover: #37448a;
+  --arr-accent: #7986cb;
+  --arr-accent-deep: #3949ab;
+  --arr-header-bg: #42509c;
+  --arr-sidebar-bg: #373a52;
+  --arr-sidebar-active-bg: #242638;
+  --arr-sidebar-active-border: #7986cb;
+  --arr-toolbar-bg: #4b5070;
+  --arr-toolbar-label-fg: #d8daeb;
+  --arr-toolbar-menu-bg: #404461;
+  --arr-toolbar-menu-hover-bg: #373a52;
+  --arr-rail-accent-fg: #bec6ff;
+  --arr-toolbar-hover-fg: #d8ddff;
+  --arr-toolbar-selected-fg: #d8ddff;
+}
+
+/* 12. Purple (Secondary) */
+html[data-theme="arr-light"][data-variant="purple"] {
+  --accent: #6e3db8;
+  --accent-2: #a678f2;
+  --accent-text: #582e96;
+  --on-accent: #ffffff;
+  --flare: #a678f2;
+  --btn-primary-bg-hover: #5b319c;
+  --btn-primary-border-hover: #5b319c;
+  --arr-accent: #a678f2;
+  --arr-accent-deep: #7a43b6;
+  --arr-header-bg: #6a3ab0;
+  --arr-sidebar-bg: #3f3652;
+  --arr-sidebar-active-bg: #292338;
+  --arr-sidebar-active-border: #a678f2;
+  --arr-toolbar-bg: #574a70;
+  --arr-toolbar-label-fg: #dfd7eb;
+  --arr-toolbar-menu-bg: #4b4061;
+  --arr-toolbar-menu-hover-bg: #3f3652;
+  --arr-rail-accent-fg: #d4b8ff;
+  --arr-toolbar-hover-fg: #e8d6ff;
+  --arr-toolbar-selected-fg: #e8d6ff;
+}
+
+/* 13. Magenta (Tertiary: Red-Violet) */
+html[data-theme="arr-light"][data-variant="magenta"] {
+  --accent: #9c1eb8;
+  --accent-2: #e056fd;
+  --accent-text: #7d1494;
+  --on-accent: #ffffff;
+  --flare: #e056fd;
+  --btn-primary-bg-hover: #83169c;
+  --btn-primary-border-hover: #83169c;
+  --arr-accent: #e056fd;
+  --arr-accent-deep: #ad1457;
+  --arr-header-bg: #941cad;
+  --arr-sidebar-bg: #47344d;
+  --arr-sidebar-active-bg: #2f2233;
+  --arr-sidebar-active-border: #e056fd;
+  --arr-toolbar-bg: #614469;
+  --arr-toolbar-label-fg: #e5d4eb;
+  --arr-toolbar-menu-bg: #543b5b;
+  --arr-toolbar-menu-hover-bg: #47344d;
+  --arr-rail-accent-fg: #f2adff;
+  --arr-toolbar-hover-fg: #f8d1ff;
+  --arr-toolbar-selected-fg: #f8d1ff;
+}
+
+/* 14. Pink (Standard Accent) */
+html[data-theme="arr-light"][data-variant="pink"] {
+  --accent: #b8256f;
+  --accent-2: #ff69b4;
+  --accent-text: #941b58;
+  --on-accent: #ffffff;
+  --flare: #ff69b4;
+  --btn-primary-bg-hover: #9c1d5d;
+  --btn-primary-border-hover: #9c1d5d;
+  --arr-accent: #ff69b4;
+  --arr-accent-deep: #c2185b;
+  --arr-header-bg: #b0236a;
+  --arr-sidebar-bg: #4a3441;
+  --arr-sidebar-active-bg: #31222b;
+  --arr-sidebar-active-border: #ff69b4;
+  --arr-toolbar-bg: #664558;
+  --arr-toolbar-label-fg: #ebd5e2;
+  --arr-toolbar-menu-bg: #573b4b;
+  --arr-toolbar-menu-hover-bg: #4a3441;
+  --arr-rail-accent-fg: #ffb0d9;
+  --arr-toolbar-hover-fg: #ffd4ea;
+  --arr-toolbar-selected-fg: #ffd4ea;
+}
+
+/* =========================================================================
+ * Light-mode Header, Rail, Avatar & Print Polish
+ * On chromatic headers and dark-slate sidebars, keep muted headings light
+ * and darken hover pills slightly so #ffffff nav text always clears AA.
+ * ========================================================================= */
+
+html[data-theme="arr-light"] :is(.app-rail, .nav-rail, .app-bar) {
+  --muted: #e2e5e9;
+}
+
+html[data-theme="arr-light"] .app-bar {
+  --nav-brand-fg: #ffffff;
+  --nav-item-fg: #ffffff;
+  --app-bar-fg: #ffffff;
+  box-shadow: none;
+}
+
+@media (hover: hover) {
+  html[data-theme="arr-light"] .app-bar .nav-item:hover {
+    color: #ffffff;
+    background: rgba(0, 0, 0, 0.14);
+  }
+}
+
+html[data-theme="arr-light"] .app-bar .nav-item:is(.is-active, [aria-current="page"], [aria-current]:not([aria-current="false"])) {
+  color: #ffffff;
+  background: rgba(0, 0, 0, 0.2);
+  box-shadow: inset 0 -3px 0 #ffffff;
+}
+
+html[data-theme="arr-light"] .avatar[data-color] {
+  --avatar-bg: color-mix(in srgb, var(--user-color) 16%, var(--surface));
+  --avatar-fg: #333333;
+}
+
+@media print {
+  html[data-theme="arr-light"] {
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --surface-2: #ffffff;
+    --card-bg: #ffffff;
+    --panel-bg: #ffffff;
+    --card-shadow: none;
+    --panel-shadow: none;
+  }
+}
